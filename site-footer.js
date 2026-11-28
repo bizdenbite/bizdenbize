@@ -37,6 +37,21 @@
     document.head.appendChild(k);
   }
 
+  // ── Favicon ────────────────────────────────────────────────
+  // Sekme simgesi tek yerden gelir (bu dosya zaten çoğu sayfada var).
+  // Sayfada kendi favicon'u varsa dokunmaz. Dosyalar icons/ klasöründe.
+  if (!document.querySelector('link[rel~="icon"]')) {
+    var fi = document.createElement('link');
+    fi.rel = 'icon'; fi.type = 'image/png'; fi.sizes = '32x32';
+    fi.href = 'icons/bb-32.png';
+    document.head.appendChild(fi);
+  }
+  if (!document.querySelector('link[rel="apple-touch-icon"]')) {
+    var ai = document.createElement('link');
+    ai.rel = 'apple-touch-icon'; ai.href = 'icons/bb-180.png';
+    document.head.appendChild(ai);
+  }
+
   var YEAR = 2026;
 
   var PLATFORM = [
@@ -75,7 +90,7 @@
   ];
 
   var SOCIAL = [
-    ['https://instagram.com/bizdenbize', 'Instagram', '📸'],
+    ['https://instagram.com/bizdenbize_almanya', 'Instagram', '📸'],
     ['https://tiktok.com/@bizdenbize',   'TikTok',    '🎵'],
     ['https://facebook.com/bizdenbize',  'Facebook',  '👤']
   ];
