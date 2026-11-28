@@ -89,10 +89,15 @@
     ['ucretlendirme.html',           'Ücretlendirme']
   ];
 
+  // TikTok ist ausgeblendet, bis ein eigenes Konto existiert (die alte
+  // Adresse tiktok.com/@bizdenbize ist nicht unsere). Wieder einblenden:
+  // die Zeile unten ergänzen, nachdem die Adresse geprüft ist.
+  //   ['https://tiktok.com/@HANDLE', 'TikTok', '🎵']
+  // Facebook: numerische Seitenadresse, bis ein Benutzername gesetzt ist
+  // (dann ersetzen durch https://facebook.com/BENUTZERNAME).
   var SOCIAL = [
     ['https://instagram.com/bizdenbize_almanya', 'Instagram', '📸'],
-    ['https://tiktok.com/@bizdenbize',   'TikTok',    '🎵'],
-    ['https://facebook.com/bizdenbize',  'Facebook',  '👤']
+    ['https://www.facebook.com/profile.php?id=61596800200548', 'Facebook', '👤']
   ];
 
   function col(title, items) {
