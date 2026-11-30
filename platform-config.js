@@ -12,7 +12,7 @@ window.BB_CONFIG = {
   platform: {
     id: 'bizdenbize',
     name: 'BizdenBize',
-    tagline: 'Gurbetteki İyilerin Dijital Mahallesi',
+    tagline: 'Almanya’daki güvenilir Türklerin dijital mahallesi',
     defaultLanguage: 'tr',
   },
 

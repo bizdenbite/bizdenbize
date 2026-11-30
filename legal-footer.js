@@ -64,7 +64,7 @@
       if (i) frag += '<span style="opacity:.5;">·</span>';
       frag += '<a href="' + l[0] + '" style="color:inherit;text-decoration:none;">' + l[1] + '</a>';
     });
-    frag += '<span style="width:100%;font-size:11.5px;opacity:.8;">© 2026 BizdenBize · Gurbette hayat el ele daha kolay.</span>';
+    frag += '<span style="width:100%;font-size:11.5px;opacity:.8;">© 2026 BizdenBize · Almanya’da hayat el ele daha kolay.</span>';
     wrap.innerHTML = frag;
 
     // Underline on hover only — keeps it quiet until you reach for it.
