@@ -126,10 +126,16 @@
             <option value="teknik">🔧 Teknik Sorun</option>
             <option value="bildir">🚨 İlan / Kullanıcı Bildirimi</option>
             <option value="isbirligi">🤝 İş Birliği</option>
+            <option value="paket">📦 Paket talebi</option>
+            <option value="gorusme">📞 15 dakikalık görüşme</option>
             <option value="basin">📰 Basın & Medya</option>
             <option value="kvkk">🔒 KVKK / Veri Talebi</option>
             <option value="diger">📦 Diğer</option>
           </select>
+        </div>
+        <div id="c-pkg-box" style="display:none;">
+          <label class="field-label" data-de="Seçilen paket">Seçilen paket</label>
+          <input class="field-input" id="c-pkg" type="text" readonly>
         </div>
         <div>
           <label class="field-label">Mesajınız *</label>
@@ -206,11 +212,33 @@
   const _SB_KEY = 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303';
   const _SB_H = { 'apikey': _SB_KEY, 'Authorization': 'Bearer ' + _SB_KEY, 'Content-Type': 'application/json' };
 
+  // Vorbelegung über ?konu=paket&paket=uzman-gorunur&donem=yillik (kommt von den Paketseiten)
+  (function () {
+    try {
+      const q = new URLSearchParams(location.search);
+      const konu = q.get('konu'), paket = q.get('paket'), donem = q.get('donem');
+      const sel = document.getElementById('c-subject');
+      if (konu && sel && [].some.call(sel.options, o => o.value === konu)) sel.value = konu;
+      if (paket && /^[a-z]+-[a-z]+$/.test(paket)) {
+        const N = { 'uzman-profil':'Uzman · Profil','uzman-gorunur':'Uzman · Görünür','uzman-prime':'Uzman · Prime',
+          'isletme-kayit':'İşletme · Kayıt','isletme-buyume':'İşletme · Büyüme','isletme-prime':'İşletme · Prime',
+          'partner-dost':'Partner · Mahalle Dostu','partner-ortak':'Partner · Mahalle Ortağı','partner-kurucu':'Partner · Kurucu Partner' };
+        if (N[paket]) {
+          document.getElementById('c-pkg').value = N[paket] + (donem === 'yillik' ? ' (yıllık)' : donem === 'aylik' ? ' (aylık)' : '');
+          document.getElementById('c-pkg-box').style.display = 'block';
+          if (sel) sel.value = 'paket';
+        }
+      }
+    } catch (e) { console.warn(e); }
+  })();
+
   async function submitContact() {
     const name    = document.getElementById('c-name').value.trim();
     const email   = document.getElementById('c-email').value.trim();
     const subject = document.getElementById('c-subject').value;
-    const message = document.getElementById('c-message').value.trim();
+    let message = document.getElementById('c-message').value.trim();
+    const pk = document.getElementById('c-pkg').value.trim();
+    if (pk) message = '[Paket: ' + pk + ']\n' + message;
     const err     = document.getElementById('c-error');
 
     if (!name || !email || !message) {

@@ -16,6 +16,15 @@ window.BB_CONFIG = {
     defaultLanguage: 'tr',
   },
 
+  // Paketpreise (€/Monat zzgl. MwSt.) — EINZIGE Stelle für Preise der Paketseiten.
+  // Jahreszahlung = yearlyMonths x Monatspreis (10 = zwei Monate gratis).
+  packages: {
+    yearlyMonths: 10,
+    expert:   { profil: 19, gorunur: 49, prime: 99 },
+    business: { kayit: 19,  buyume: 49,  prime: 99 },
+    partner:  { dost: 99,   ortak: 249,  kurucu: 499 },
+  },
+
   languages: [
     { id: 'tr', label: '🇹🇷 Türkçe' },
     { id: 'de', label: '🇩🇪 Deutsch' },
