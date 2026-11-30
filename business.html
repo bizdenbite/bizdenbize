@@ -347,6 +347,7 @@
   </script>
   <link rel="stylesheet" href="brand.css">
 <script src="lang.js"></script>
+<script src="charta.js"></script>
 </head>
 <body>
 <!-- NAV -->
@@ -775,6 +776,7 @@
     <div class="abz-field"><label>Web sitesi</label><input id="ab-website" type="url" maxlength="160" placeholder="https://…"></div>
     <div class="abz-field"><label>Fotoğraf (opsiyonel)</label><input id="ab-photo" type="file" accept="image/*"><div style="font-size:11px;color:var(--muted);margin-top:4px;">Yalnızca işletmeye ait gerçek bir fotoğraf yükle. İnternetten alınan görseller kullanılmaz.</div></div>
     <div class="abz-field"><label>Ne sunuyor?</label><textarea id="ab-desc" maxlength="400" placeholder="Örn: Shop-Cafe, Çiçekçi, Dekorasyon, Aksesuar"></textarea></div>
+    <div id="charta-mount-biz"></div>
     <div class="abz-msg" id="abz-msg"></div>
     <div class="abz-actions">
       <button class="abz-cancel" onclick="closeAddBiz()">Vazgeç</button>
@@ -872,15 +874,17 @@
   function setSort(v){SORT=v;render();}
   function openBiz(id){window.location.href='business-detail.html?id='+encodeURIComponent(id);}
   function mapOpen(q){window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q),'_blank');}
-  function openAddBiz(){if(!ME){window.location.href='login.html';return;}var m=document.getElementById('abz-msg');m.className='abz-msg';m.textContent='';document.getElementById('abz-overlay').classList.add('open');}
+  function openAddBiz(){if(!ME){window.location.href='login.html';return;}if(window.BBCharta&&!window.__bbcMounted){window.__bbcMounted=true;BBCharta.mountBusiness(document.getElementById('charta-mount-biz'),{role:'business',button:document.getElementById('abz-submit-btn')});}var m=document.getElementById('abz-msg');m.className='abz-msg';m.textContent='';document.getElementById('abz-overlay').classList.add('open');}
   function closeAddBiz(){document.getElementById('abz-overlay').classList.remove('open');}
   async function submitBiz(){
     var m=document.getElementById('abz-msg'), btn=document.getElementById('abz-submit-btn');
     var name=val('ab-name');
     if(!name){m.className='abz-msg err';m.textContent='İşletme adı gerekli.';return;}
     if(!ME){window.location.href='login.html';return;}
+    if(window.BBCharta&&!BBCharta.isComplete()){BBCharta.showNeed();return;}
     btn.disabled=true;btn.textContent='Gönderiliyor…';
     try{
+      if(window.BBCharta){var cr=await BBCharta.start(sb,'business');if(cr.error){console.error(cr.error);m.className='abz-msg err';m.textContent=BBCharta.errorText();return;}}
       var payload={owner_id:ME,name:name,category:val('ab-cat')||'diger',city:val('ab-city')||null,address:val('ab-address')||null,phone:val('ab-phone')||null,website:val('ab-website')||null,description:val('ab-desc')||null,source:'member',status:'pending'};
       var res=await sb.from('businesses').insert(payload).select('id').single();
       if(res.error){throw res.error;}
@@ -898,12 +902,12 @@
           }
         }catch(pe){ console.warn('foto yüklenemedi',pe); }
       }
-      m.className='abz-msg ok';m.textContent='Teşekkürler! Başvurun alındı. Ekip onayından sonra yayında olacak.';
+      m.className='abz-msg ok';m.textContent='Teşekkürler! Başvurun alındı. Belgelerini 7 gün içinde “Belge Yükle” sayfasından yükle; ekip onayından sonra yayında olacak.';
       ['ab-name','ab-city','ab-address','ab-phone','ab-website','ab-desc','ab-photo'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
       setTimeout(closeAddBiz,2200);
     }catch(e){
       console.error(e);m.className='abz-msg err';m.textContent='Bir hata oluştu. Lütfen tekrar dene.';
-    }finally{btn.disabled=false;btn.textContent='Gönder';}
+    }finally{btn.disabled=false;btn.textContent='Gönder';if(window.BBCharta)BBCharta.refreshButton();}
   }
 
   window.setCat=setCat;window.setSort=setSort;window.openBiz=openBiz;window.mapOpen=mapOpen;

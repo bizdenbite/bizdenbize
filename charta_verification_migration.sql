@@ -264,6 +264,7 @@ CREATE TABLE IF NOT EXISTS public.verification_cleanup_log (
   reason      text        NOT NULL DEFAULT 'no_valid_proof_within_7_days'
   -- Keine E-Mail, kein Name: Datensparsamkeit. Die user_id genügt als Beleg.
 );
+ALTER TABLE public.verification_cleanup_log ADD COLUMN IF NOT EXISTS action text NOT NULL DEFAULT 'account_deleted'; -- account_deleted | application_reverted
 ALTER TABLE public.verification_cleanup_log ENABLE ROW LEVEL SECURITY;   -- keine Richtlinie = nur service_role/SQL-Editor
 REVOKE ALL ON public.verification_cleanup_log FROM PUBLIC, anon, authenticated;
 
@@ -275,8 +276,12 @@ REVOKE ALL ON public.verification_cleanup_log FROM PUBLIC, anon, authenticated;
 --     status 'submitted' (wartet auf Prüfung) oder 'accepted'. 'rejected' zählt nicht.
 --   • Erinnerung Tag 3: ab Frist − 4 Tage, einmalig, nur ohne Nachweis.
 --   • Erinnerung Tag 6: ab Frist − 1 Tag, einmalig, nur ohne Nachweis.
---   • Löschung: Frist überschritten UND kein gültiger Nachweis → Konto löschen
---     (DELETE auf auth.users; alle Verknüpfungen hängen per CASCADE daran).
+--   • Frist überschritten UND kein gültiger Nachweis:
+--       – Registrierung als Unternehmen/Experte (Charta bei Anmeldung, source='signup')
+--         → Konto löschen (DELETE auf auth.users; Verknüpfungen per CASCADE).
+--       – BESTEHENDES Mitglied, das später Unternehmen/Experte werden wollte
+--         (source='upgrade') → Konto bleibt! Profil zurück auf Mitglied, nur die
+--         noch offenen Anträge (experts/businesses mit status 'pending') werden gelöscht.
 --   • Mit Nachweis in Prüfung bleibt das Profil bestehen, bis ein Admin entscheidet.
 -- Erinnerungen werden als In-App-Benachrichtigung (Tabelle notifications) angelegt.
 -- E-Mail-Versand ist NICHT enthalten (siehe Übergabehinweis).
@@ -287,7 +292,9 @@ DECLARE
   r record;
 BEGIN
   FOR r IN
-    SELECT p.id, p.account_role, p.created_at, p.verification_deadline AS dl,
+    SELECT p.id, p.account_role,
+           (EXISTS (SELECT 1 FROM public.charta_acceptances a WHERE a.user_id = p.id AND a.charta = 'business' AND a.source = 'upgrade')
+            AND NOT EXISTS (SELECT 1 FROM public.charta_acceptances a WHERE a.user_id = p.id AND a.charta = 'business' AND a.source = 'signup')) AS is_upgrade, p.created_at, p.verification_deadline AS dl,
            p.verification_reminder_day3_at AS d3, p.verification_reminder_day6_at AS d6,
            EXISTS (SELECT 1 FROM public.verification_documents d
                     WHERE d.profile_id = p.id AND d.status IN ('submitted','accepted')) AS has_proof
@@ -300,14 +307,34 @@ BEGIN
     END IF;
 
     IF r.dl < now() THEN
-      -- ── Löschung ───────────────────────────────────────────────
-      out_user_id := r.id; out_action := 'delete';
-      out_detail  := 'Frist ' || to_char(r.dl, 'YYYY-MM-DD HH24:MI') || ' abgelaufen, kein Nachweis';
-      RETURN NEXT;
-      IF NOT p_dry_run THEN
-        INSERT INTO public.verification_cleanup_log(user_id, account_role, registered_at, deadline)
-        VALUES (r.id, r.account_role, r.created_at, r.dl);
-        DELETE FROM auth.users WHERE id = r.id;
+      IF r.is_upgrade THEN
+        -- ── Bestehendes Mitglied: Konto bleibt, nur der Antrag wird zurückgenommen ──
+        out_user_id := r.id; out_action := 'revert_application';
+        out_detail  := 'Frist ' || to_char(r.dl, 'YYYY-MM-DD HH24:MI') || ' abgelaufen, kein Nachweis – Konto bleibt, offener Antrag wird entfernt';
+        RETURN NEXT;
+        IF NOT p_dry_run THEN
+          INSERT INTO public.verification_cleanup_log(user_id, account_role, registered_at, deadline, reason, action)
+          VALUES (r.id, r.account_role, r.created_at, r.dl, 'no_valid_proof_within_7_days', 'application_reverted');
+          IF to_regclass('public.experts') IS NOT NULL THEN
+            EXECUTE 'DELETE FROM public.experts WHERE profile_id = $1 AND status = ''pending''' USING r.id;
+          END IF;
+          IF to_regclass('public.businesses') IS NOT NULL THEN
+            EXECUTE 'DELETE FROM public.businesses WHERE owner_id = $1 AND status = ''pending''' USING r.id;
+          END IF;
+          UPDATE public.profiles SET account_role = 'member', verification_status = 'not_required',
+                 verification_deadline = NULL, verification_reminder_day3_at = NULL, verification_reminder_day6_at = NULL
+           WHERE id = r.id;
+        END IF;
+      ELSE
+        -- ── Löschung ───────────────────────────────────────────────
+        out_user_id := r.id; out_action := 'delete';
+        out_detail  := 'Frist ' || to_char(r.dl, 'YYYY-MM-DD HH24:MI') || ' abgelaufen, kein Nachweis';
+        RETURN NEXT;
+        IF NOT p_dry_run THEN
+          INSERT INTO public.verification_cleanup_log(user_id, account_role, registered_at, deadline)
+          VALUES (r.id, r.account_role, r.created_at, r.dl);
+          DELETE FROM auth.users WHERE id = r.id;
+        END IF;
       END IF;
 
     ELSIF r.dl - now() <= interval '1 day' AND r.d6 IS NULL THEN
@@ -319,8 +346,10 @@ BEGIN
         INSERT INTO public.notifications(user_id, type, title, body, link) VALUES (
           r.id, 'verification_reminder',
           'Son gün yaklaşıyor: belgelerini yükle / Letzte Erinnerung: Nachweis hochladen',
-          'Belgelerini yarın sona erecek süre içinde yüklemezsen başvurun otomatik silinir.' || E'\n' ||
-          'Wenn du deine Nachweise nicht bis morgen hochlädst, wird deine Registrierung automatisch gelöscht.',
+          CASE WHEN r.is_upgrade THEN 'Belgelerini yarına kadar yüklemezsen başvurun otomatik geri alınır (hesabın kalır).' || E'\n' ||
+               'Wenn du deine Nachweise nicht bis morgen hochlädst, wird dein Antrag automatisch zurückgenommen (dein Konto bleibt).'
+          ELSE 'Belgelerini yarın sona erecek süre içinde yüklemezsen başvurun otomatik silinir.' || E'\n' ||
+               'Wenn du deine Nachweise nicht bis morgen hochlädst, wird deine Registrierung automatisch gelöscht.' END,
           'nachweis.html');
         UPDATE public.profiles SET verification_reminder_day6_at = now(),
                verification_reminder_day3_at = COALESCE(verification_reminder_day3_at, now())
@@ -370,10 +399,14 @@ BEGIN
       business_charta_accepted_at = now(),
       business_charta_version = left(p_charta_version, 40),
       verification_status = CASE WHEN verification_status = 'verified' THEN 'verified' ELSE 'pending_verification' END,
+      -- laufende Frist bleibt bestehen (kein Verlängern durch erneutes Absenden); abgelaufene/neue Frist: 7 Tage ab jetzt
       verification_deadline = CASE WHEN verification_status = 'verified' THEN verification_deadline
+                                   WHEN verification_status = 'pending_verification' AND verification_deadline > now() THEN verification_deadline
                                    ELSE now() + interval '7 days' END,
-      verification_reminder_day3_at = CASE WHEN verification_status = 'verified' THEN verification_reminder_day3_at END,
-      verification_reminder_day6_at = CASE WHEN verification_status = 'verified' THEN verification_reminder_day6_at END
+      verification_reminder_day3_at = CASE WHEN verification_status = 'verified' THEN verification_reminder_day3_at
+                                           WHEN verification_status = 'pending_verification' AND verification_deadline > now() THEN verification_reminder_day3_at END,
+      verification_reminder_day6_at = CASE WHEN verification_status = 'verified' THEN verification_reminder_day6_at
+                                           WHEN verification_status = 'pending_verification' AND verification_deadline > now() THEN verification_reminder_day6_at END
     WHERE id = v_uid
     RETURNING verification_deadline INTO v_dl;
 
