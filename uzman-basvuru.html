@@ -52,6 +52,7 @@
   </style>
   <link rel="stylesheet" href="brand.css">
 <script src="lang.js"></script>
+<script src="charta.js"></script>
 </head>
 <body>
 
@@ -150,9 +151,11 @@
             ${LANGUAGES.map(l => `<div class="chip" data-id="${l.id}" onclick="window._toggleLang('${l.id}')">${l.label}</div>`).join('')}
           </div>
         </div>
+        <div id="charta-mount-biz"></div>
         <button class="btn-submit" id="app-submit" onclick="window._submitApplication()">Başvuruyu Gönder →</button>
       </div>
     `;
+    if (window.BBCharta) BBCharta.mountBusiness(document.getElementById('charta-mount-biz'), { role: 'expert', button: document.getElementById('app-submit') });
     __ubDraft = bbDraft({
       key:'bb_draft_uzman_basvuru',
       fields:[{id:'app-title',type:'text'},{id:'app-bio',type:'textarea'},{id:'app-address',type:'text'}]
@@ -287,12 +290,19 @@
     if (!address) { alert('Lütfen adresinizi girin.'); return; }
     if (!selectedCats.length) { alert('Lütfen en az bir uzmanlık alanı seçin.'); return; }
     if (!selectedLangs.length) { alert('Lütfen en az bir dil seçin.'); return; }
+    if (window.BBCharta && !BBCharta.isComplete()) { BBCharta.showNeed(); return; }
 
     btn.disabled = true; btn.textContent = 'Gönderiliyor...';
 
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { window.location.href = 'login.html'; return; }
+
+      // Geschäftsethik-Charta + 7-Tage-Frist serverseitig eintragen (vor dem Einreichen)
+      if (window.BBCharta) {
+        const c = await BBCharta.start(supabase, 'expert');
+        if (c.error) { console.error(c.error); throw new Error(BBCharta.errorText()); }
+      }
 
       const { error } = await supabase.from('experts').insert({
         profile_id: session.user.id,
@@ -334,7 +344,7 @@
 
       if(__ubDraft) __ubDraft.clear();
       document.getElementById('page-content').innerHTML = statusBox('📨', 'Başvurunuz alındı!',
-        'Ekibimiz başvurunuzu inceleyip en kısa sürede size dönüş yapacak. Onaylandığında profiliniz yayına alınacak.');
+        'Ekibimiz başvurunuzu inceleyip en kısa sürede size dönüş yapacak. Onaylandığında profiliniz yayına alınacak. Belgelerinizi 7 gün içinde “Belge Yükle” sayfasından yüklemeniz gerekir.');
     } catch(err) {
       console.error(err);
       btn.disabled = false; btn.textContent = 'Başvuruyu Gönder →';
