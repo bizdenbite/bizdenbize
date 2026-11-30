@@ -1,0 +1,24 @@
+BizdenBize — Paket 30.11. (TR | DE, Charta-Gate, Nachweis-Frist)
+
+REIHENFOLGE
+1. SQL ZUERST: charta_verification_migration.sql im Supabase SQL Editor ausführen
+   (alles markieren, Run). Erwartete Antwort: "9/9 Spalten, 2/2 Trigger, 7/7 Funktionen, 1/1 Bucket".
+   Das Skript ist wiederholbar. Es schaltet noch NICHTS scharf (Charta ist noch keine Pflicht,
+   es gibt noch keinen Cron-Job).
+2. Alle übrigen Dateien (HTML/JS) in den Sandbox-Branch hochladen. Neu: charta.js, nachweis.html,
+   verification-banner.js, lang.js, lang-de.js.
+3. In der Sandbox-Vorschau testen (NICHT registrieren, nichts posten – echte Datenbank):
+   Startseite TR/DE, hakkimizda, login.html?tab=register: Button gesperrt, bis alle Häkchen gesetzt;
+   Rolle "Unternehmen" zeigt die zweite Karte; "Volltext lesen" öffnet das Fenster.
+4. PR, Squash and merge, Strg+F5.
+5. Danach auf der echten Seite als Fremde registrieren (privates Fenster), einmal als Nachbar.
+   In Supabase prüfen:  select charta_version, charta_accepted_at, account_role, verification_status,
+   verification_deadline from profiles order by created_at desc limit 3;
+
+SPÄTER (nicht jetzt)
+a) Probelauf:   select * from public.process_verification_deadlines();   -- ändert nichts
+b) Cron an:     select cron.schedule('verification-deadlines','15 3 * * *',
+                  $c$ select public.process_verification_deadlines(false) $c$);
+c) Charta zur Pflicht (erst wenn die neue login.html live ist):
+                create or replace function public.charta_enforced() returns boolean
+                language sql immutable as $f$ select true $f$;

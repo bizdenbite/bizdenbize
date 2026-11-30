@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BizdenBize — Giriş Yap</title>
-  <meta name="description" content="Gurbetteki İyilerin Dijital Mahallesi — bizdenbize.com">
+  <meta name="description" content="Almanya’daki Türklerin Dijital Mahallesi — bizdenbize.com">
 
   <!-- Linkvorschau. Diese Seite hatte keine einzige og-Angabe, und genau sie
        wird in WhatsApp-Gruppen geteilt ("hemen kaydol"). Ohne og:image zeigt
@@ -15,16 +15,16 @@
   <meta property="og:site_name" content="BizdenBize">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="tr_TR">
-  <meta property="og:title" content="BizdenBize'ye katıl — Gurbetteki İyilerin Dijital Mahallesi">
+  <meta property="og:title" content="BizdenBize'ye katıl — Almanya’daki Türklerin Dijital Mahallesi">
   <meta property="og:description" content="Almanya'daki Türk topluluğu için Türkçe platform. Ücretsiz kaydol, mahallene katıl.">
   <meta property="og:image" content="https://bizdenbize.com/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="BizdenBize — Gurbetteki İyilerin Dijital Mahallesi">
+  <meta property="og:image:alt" content="BizdenBize — Almanya’daki Türklerin Dijital Mahallesi">
   <meta property="og:url" content="https://bizdenbize.com/login">
   <link rel="canonical" href="https://bizdenbize.com/login">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="BizdenBize'ye katıl — Gurbetteki İyilerin Dijital Mahallesi">
+  <meta name="twitter:title" content="BizdenBize'ye katıl — Almanya’daki Türklerin Dijital Mahallesi">
   <meta name="twitter:description" content="Almanya'daki Türk topluluğu için Türkçe platform. Ücretsiz kaydol, mahallene katıl.">
   <meta name="twitter:image" content="https://bizdenbize.com/og-image.png">
 <style>
@@ -568,22 +568,30 @@
       if (!rulesOk) {
         document.getElementById('reg-join-err').style.display = 'block'; valid = false;
       }
+      // Charta-Gate: Der Button ist ohne vollständige Zustimmung gesperrt; das hier
+      // fängt den Fall, dass jemand ihn per Entwicklertools freischaltet.
+      // (Serverseitig erzwingt zusätzlich der Trigger, sobald charta_enforced() true ist.)
+      if (!BBCharta.isComplete()) { BBCharta.showNeed(); valid = false; }
       if (!valid) return;
 
       const btn = document.getElementById('register-btn');
-      btn.classList.add('loading'); btn.textContent = 'Kayıt yapılıyor...';
+      const btnLabel = document.getElementById('register-btn-label');
+      btn.classList.add('loading'); btnLabel.textContent = 'Kayıt yapılıyor...';
 
       const { data, error } = await supabase.auth.signUp({
         email, password: pass,
         options: {
-          data: { full_name: fname + ' ' + lname, join_challenges: challenges, join_reason: reason, join_source: source },
+          data: Object.assign(
+            { full_name: fname + ' ' + lname, join_challenges: challenges, join_reason: reason, join_source: source },
+            BBCharta.meta()   // account_role, charta_ack, charta_version (+ business_charta_*): Datum setzt der Server
+          ),
           emailRedirectTo: 'https://bizdenbize.com/login.html'
         }
       });
 
       if (error) {
         btn.classList.remove('loading');
-        btn.textContent = 'Kayıt Ol';
+        BBCharta.refreshButton();     // Beschriftung (je nach Rolle) + Sperrzustand wiederherstellen
         btn.style.background = 'var(--red)';
         alert(hataMetni(error.message));
         return;
@@ -655,6 +663,8 @@
 
       icon.textContent = '⏳';
       title.textContent = 'Neredeyse tamam!';
+      { const note = BBCharta.afterSignupNote();
+        if (note) { const p = document.createElement('p'); p.style.cssText='margin-top:12px;font-size:13px;line-height:1.5;'; p.textContent = note; sub.insertAdjacentElement('afterend', p); } }
       sub.textContent = 'E-posta adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıkladıktan sonra giriş yapıp mahallene katılabilirsin. E-posta birkaç dakika içinde gelmezse spam klasörüne bakmayı unutma.';
       goBtn.textContent = 'Giriş sayfasına dön';
       goBtn.removeAttribute('href');
@@ -942,6 +952,8 @@
   </script>
   <script src="i18n.js"></script>
   <link rel="stylesheet" href="brand.css">
+  <script src="lang.js"></script>
+  <script src="charta.js"></script>
 </head>
 <body>
 
@@ -952,7 +964,7 @@
   </div>
 
   <div class="panel-content">
-    <h1 class="panel-title">Gurbetteki İyilerin<br><em>Dijital Mahallesi.</em></h1>
+    <h1 class="panel-title">Almanya'daki Türklerin<br><em>Dijital Mahallesi.</em></h1>
     <p class="panel-sub">Almanya'daki komşularınla bağlan, güvenle al-sat yap, AbiBOT ile sorularını yanıtla — hepsi tek platformda.</p>
 
     <div style="margin:22px 0 4px;">
@@ -1184,10 +1196,22 @@
       </div>
       <div class="field-error" id="reg-join-err" style="display:none;">Devam edebilmek için topluluk kurallarını kabul etmen gerekiyor.</div>
 
-      <button class="submit-btn" id="register-btn" onclick="doRegister()">
-        Kayıt Ol
+      <!-- Nachbarschafts-Charta (+ Geschäftsethik-Charta bei Unternehmen/Fachleuten).
+           Rendert charta.js; der Button unten bleibt gesperrt, bis alles bestätigt ist. -->
+      <div id="charta-mount"></div>
+
+      <button class="submit-btn" id="register-btn" onclick="doRegister()" disabled>
+        <span id="register-btn-label">Kayıt Ol</span>
         <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </button>
+
+      <script>
+        // Charta-Gate einhängen (charta.js steht im <head>).
+        BBCharta.mount(document.getElementById('charta-mount'), {
+          button: document.getElementById('register-btn'),
+          label:  document.getElementById('register-btn-label')
+        });
+      </script>
 
       <p class="terms-text">
         Kayıt olarak <a href="legal.html#terms">Kullanım Şartları</a>'nı ve <a href="legal.html#privacy">Gizlilik Politikası</a>'nı kabul etmiş olursunuz.
@@ -1271,7 +1295,7 @@
     <a href="legal.html#terms">Kullanım Şartları</a>
     <span>·</span>
     <a href="legal.html#cookies">Çerezler</a>
-    <div style="width:100%;text-align:center;margin-top:8px;font-size:11.5px;color:var(--muted);opacity:.75;">© 2026 BizdenBize · Gurbetteki İyilerin Dijital Mahallesi.</div>
+    <div style="width:100%;text-align:center;margin-top:8px;font-size:11.5px;color:var(--muted);opacity:.75;">© 2026 BizdenBize · Almanya’daki Türklerin Dijital Mahallesi.</div>
   </div>
 </div>
 
