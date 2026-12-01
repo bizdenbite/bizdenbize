@@ -210,6 +210,8 @@
 "© 2026 BizdenBize · Almanya’daki güvenilir Türklerin Dijital Mahallesi.":"© 2026 BizdenBize · Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland.",
 "BizdenBize'ye katıl — Almanya’daki güvenilir Türklerin Dijital Mahallesi":"BizdenBize beitreten — Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland",
 "🔗 Paylaş":"🔗 Teilen",
+"🔗 Link kopyala":"🔗 Link kopieren",
+"↗ Paylaş":"↗ Teilen",
 "Çıkış":"Abmelden",
 "🔒 Güvenliğiniz için mesajlar saklanır ve bir şikayet durumunda incelenebilir.":"🔒 Zu deiner Sicherheit werden Nachrichten gespeichert und können bei einer Beschwerde geprüft werden.",
 "Okunmamış":"Ungelesen",
