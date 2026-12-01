@@ -16,7 +16,7 @@
      and admin layouts, where a page-bottom footer is never visible).
    - Self-contained inline styles: no dependency on per-page CSS.
    - Carries the tagline "Eskiler de, yeniler de bir arada."
-     and the descriptor line "Almanya’daki Türklerin Dijital Mahallesi".
+     and the descriptor line "Almanya’daki güvenilir Türklerin Dijital Mahallesi".
    ============================================================ */
 (function () {
   'use strict';
@@ -153,7 +153,7 @@
 
       '<div style="max-width:1160px;margin:36px auto 0;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);' +
         'display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.35);">' +
-        '<span>© ' + YEAR + ' BizdenBize · Almanya\'daki Türklerin Dijital Mahallesi.</span>' +
+        '<span>© ' + YEAR + ' BizdenBize · Almanya\'daki güvenilir Türklerin Dijital Mahallesi.</span>' +
         '<span>BizdenBize bu platformdaki üçüncü taraf içerik ve ilanlardan sorumlu değildir.</span>' +
       '</div>' +
 

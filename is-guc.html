@@ -11,7 +11,7 @@
   <meta property="og:image" content="https://bizdenbize.com/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="BizdenBize — Almanya’daki Türklerin Dijital Mahallesi">
+  <meta property="og:image:alt" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
   <meta property="og:url" content="https://bizdenbize.com/is-guc.html">
   <meta property="og:type" content="website">
   <script type="module">
@@ -1445,6 +1445,10 @@
       window._dbListings = [];
     }
     renderListings();
+    try {
+      const shared = new URLSearchParams(window.location.search).get('ilan');
+      if (shared && !window._sharedOpened) { window._sharedOpened = true; openDetail(shared); }
+    } catch(_) {}
   }
 
   // Init
@@ -1511,7 +1515,7 @@
     </div>
     <div class="modal-footer" style="display:flex;gap:8px;">
       <a id="detail-contact-btn" href="#" style="flex:1;padding:13px;background:var(--red);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s;" onmouseover="this.style.background='var(--red2)'" onmouseout="this.style.background='var(--red)'">✉️ E-posta Gönder</a>
-      
+      <button id="detail-share-btn" onclick="shareListing()" title="Paylaş" style="padding:13px 16px;background:var(--warm);color:var(--ink);border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">🔗 Paylaş</button>
       <button onclick="closeDetailModal()" style="padding:13px 20px;background:var(--warm);color:var(--ink);border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;">Kapat</button>
     </div>
   </div>
@@ -1531,6 +1535,7 @@
     const l = (window._dbListings||[]).find(x => String(x.id) === String(id)) || listings.find(x => String(x.id) === String(id));
     if (!l) return;
 
+    window._openListingId = l.id;
     const lcat = l.category || l.cat || 'other';
     document.getElementById('detail-icon').style.background = catBg[lcat] || 'rgba(24,95,165,.1)';
     document.getElementById('detail-icon').style.color = catColor[lcat] || '#185FA5';
@@ -1577,6 +1582,25 @@
     document.getElementById('detail-modal').classList.add('open');
     document.body.style.overflow = 'hidden';
   }
+
+  // Anzeige teilen: Link mit ?ilan=<id>, Teilen-Menue des Geraets oder Kopieren
+  async function shareListing() {
+    const id = window._openListingId;
+    if (!id) return;
+    const l = (window._dbListings||[]).find(x => String(x.id) === String(id)) || {};
+    const url = window.location.origin + window.location.pathname + '?ilan=' + encodeURIComponent(id);
+    if (navigator.share) {
+      try { await navigator.share({ title: 'BizdenBize', text: (l.title || 'İlan') + ' — BizdenBize', url }); }
+      catch(e) { /* Abbruch im Teilen-Menue ist kein Fehler */ }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      const b = document.getElementById('detail-share-btn');
+      if (b) { const t = b.textContent; b.textContent = '✓ Kopyalandı'; setTimeout(() => { b.textContent = t; }, 2000); }
+    } catch(e) { prompt('Bağlantıyı kopyalayın:', url); }
+  }
+  window.shareListing = shareListing;
 
   function closeDetailModal() {
     document.getElementById('detail-modal').classList.remove('open');
