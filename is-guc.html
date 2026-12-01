@@ -1515,7 +1515,8 @@
     </div>
     <div class="modal-footer" style="display:flex;gap:8px;">
       <a id="detail-contact-btn" href="#" style="flex:1;padding:13px;background:var(--red);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s;" onmouseover="this.style.background='var(--red2)'" onmouseout="this.style.background='var(--red)'">✉️ E-posta Gönder</a>
-      <button id="detail-share-btn" onclick="shareListing()" title="Paylaş" style="padding:13px 16px;background:var(--warm);color:var(--ink);border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">🔗 Paylaş</button>
+      <button id="detail-copy-btn" onclick="copyListingLink()" style="padding:13px 14px;background:var(--warm);color:var(--ink);border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">🔗 Link kopyala</button>
+      <button id="detail-share-btn" onclick="shareListing()" style="padding:13px 14px;background:var(--warm);color:var(--ink);border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;display:none;">↗ Paylaş</button>
       <button onclick="closeDetailModal()" style="padding:13px 20px;background:var(--warm);color:var(--ink);border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;">Kapat</button>
     </div>
   </div>
@@ -1583,24 +1584,32 @@
     document.body.style.overflow = 'hidden';
   }
 
-  // Anzeige teilen: Link mit ?ilan=<id>, Teilen-Menue des Geraets oder Kopieren
-  async function shareListing() {
+  // Anzeige teilen: Link mit ?ilan=<id>
+  function listingUrl() {
     const id = window._openListingId;
-    if (!id) return;
-    const l = (window._dbListings||[]).find(x => String(x.id) === String(id)) || {};
-    const url = window.location.origin + window.location.pathname + '?ilan=' + encodeURIComponent(id);
-    if (navigator.share) {
-      try { await navigator.share({ title: 'BizdenBize', text: (l.title || 'İlan') + ' — BizdenBize', url }); }
-      catch(e) { /* Abbruch im Teilen-Menue ist kein Fehler */ }
-      return;
-    }
+    return id ? window.location.origin + window.location.pathname + '?ilan=' + encodeURIComponent(id) : '';
+  }
+  // Link direkt in die Zwischenablage
+  async function copyListingLink() {
+    const url = listingUrl();
+    if (!url) return;
     try {
       await navigator.clipboard.writeText(url);
-      const b = document.getElementById('detail-share-btn');
+      const b = document.getElementById('detail-copy-btn');
       if (b) { const t = b.textContent; b.textContent = '✓ Kopyalandı'; setTimeout(() => { b.textContent = t; }, 2000); }
     } catch(e) { prompt('Bağlantıyı kopyalayın:', url); }
   }
+  // Teilen-Menue des Geraets (nur wo vorhanden, z. B. Handy)
+  async function shareListing() {
+    const url = listingUrl();
+    if (!url || !navigator.share) return;
+    const l = (window._dbListings||[]).find(x => String(x.id) === String(window._openListingId)) || {};
+    try { await navigator.share({ title: 'BizdenBize', text: (l.title || 'İlan') + ' — BizdenBize', url }); }
+    catch(e) { /* Abbruch im Teilen-Menue ist kein Fehler */ }
+  }
   window.shareListing = shareListing;
+  window.copyListingLink = copyListingLink;
+  if (navigator.share) { const sb = document.getElementById('detail-share-btn'); if (sb) sb.style.display = ''; }
 
   function closeDetailModal() {
     document.getElementById('detail-modal').classList.remove('open');
