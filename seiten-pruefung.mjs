@@ -1,58 +1,56 @@
 #!/usr/bin/env node
 /**
- * BizdenBize — Seitenprüfung
- * =========================
+ * BizdenBize — page check
+ * =======================
  *
- * Sucht die Sorte Fehler, die niemand meldet, weil nichts abstürzt:
- * ein Knopf sieht bedienbar aus, man klickt, und es passiert nichts.
+ * Looks for the kind of defect nobody reports because nothing crashes:
+ * a button looks usable, you click it, and nothing happens.
  *
- * Geprüft wird pro HTML-Seite:
+ * Checked per HTML page:
  *
- *   1. Handler ohne Funktion
- *      onclick="machWas()" — und machWas gibt es nirgends. Der Knopf
- *      wirft einen Fehler in die Konsole, die niemand offen hat.
+ *   1. Handlers without a function
+ *      onclick="doSomething()" — and doSomething exists nowhere. The button
+ *      throws an error into a console nobody has open.
  *
- *   2. Doppelte IDs
- *      Zwei Elemente mit derselben id. getElementById nimmt das erste,
- *      der Rest ist unerreichbar.
+ *   2. Duplicate IDs
+ *      Two elements with the same id. getElementById takes the first one,
+ *      the rest is unreachable.
  *
- *   3. Blockierte Komponenten
- *      Gemeinsame Bausteine beginnen oft mit
+ *   3. Blocked components
+ *      Shared components often start with
  *          if (document.getElementById('xyz')) return;
- *      Steht ein Element mit dieser id schon fest im HTML, bricht der
- *      Baustein ab — und hängt dabei seine Klick-Handler nicht an.
- *      Genau so war der İletişim-Knopf auf nachhilfe.html kaputt:
- *      das Fenster ging auf, die Knöpfe taten nichts.
+ *      If an element with that id is already hard-coded in the HTML, the
+ *      component aborts — and does not attach its click handlers. That is
+ *      exactly how the contact (İletişim) button on nachhilfe.html broke:
+ *      the window opened, the buttons did nothing.
  *
- *   4. Syntaxfehler in Inline-Skripten
+ *   4. Syntax errors in inline scripts
  *
- * Aufruf:   node seiten-pruefung.mjs [repo-verzeichnis]
- * Vorher:   npm install acorn acorn-walk jsdom
- * Rückgabe: 0 = sauber, 1 = Befunde
+ * Usage:    node seiten-pruefung.mjs [repo-directory]
+ * Setup:    npm install acorn acorn-walk jsdom   (the workflow does this)
+ * Exit:     0 = clean, 1 = findings
  *
- * ── Fallstricke, die beim Bauen echte Fehlalarme erzeugt haben ──
+ * -- Pitfalls that produced real false alarms while building this --
  *
- *  • <script type="module"> muss als Modul geparst werden, sonst
- *    scheitert jedes import und die Datei gilt als leer. Dann sieht
- *    jede Funktion darin "undefiniert" aus. Deshalb: erst als Skript
- *    versuchen, bei Fehler als Modul.
+ *  * <script type="module"> must be parsed as a module, otherwise every
+ *    import fails and the file counts as empty. Then every function in it
+ *    looks "undefined". Hence: try as a script first, as a module on error.
  *
- *  • Ein Modul hat eigenen Gültigkeitsbereich. function x(){} darin
- *    ist NICHT global und aus onclick nicht erreichbar. Nur
- *    window.x = ... macht es global. Das ist kein Fehlalarm, sondern
- *    eine echte Falle — hier absichtlich so gewertet.
+ *  * A module has its own scope. function x(){} inside it is NOT global
+ *    and not reachable from onclick. Only window.x = ... makes it global.
+ *    That is not a false alarm but a real trap — deliberately counted here.
  *
- *  • In eine IIFE gewickelte Dateien — (function(){ ... })() —
- *    exportieren ebenfalls nur über window.
+ *  * Files wrapped in an IIFE — (function(){ ... })() — also export only
+ *    via window.
  *
- *  • site-footer.js lädt site-kesfet.js zur Laufzeit nach. Das steht
- *    in keinem <script src>, die Funktionen sind aber global. Ohne
- *    diesen Sonderfall meldet die Prüfung toggleKesfet & Co. auf
- *    zwanzig Seiten als fehlend. Alles falsch.
+ *  * site-footer.js loads site-kesfet.js at runtime. It appears in no
+ *    <script src>, yet its functions are global. Without this special case
+ *    the check reports toggleKesfet & co. as missing on twenty pages.
+ *    All wrong.
  *
- *  • rgba(), var(), calc() in style-Attributen sind keine
- *    Funktionsaufrufe. Ebenso wenig .setItem() oder .click() —
- *    Methoden an einem Objekt. Nur freistehende Bezeichner zählen.
+ *  * rgba(), var(), calc() in style attributes are not function calls.
+ *    Neither are .setItem() or .click() — methods on an object. Only
+ *    free-standing identifiers count.
  */
 
 import fs from 'fs';
@@ -82,7 +80,7 @@ function globalNames(src, forceModuleScope) {
   if (!r.ast) return { names: new Set(), parseError: r.error };
   const names = new Set();
 
-  // window.X = ... zählt immer, egal wie tief verschachtelt
+  // window.X = ... always counts, however deeply nested
   walk.simple(r.ast, {
     AssignmentExpression(n) {
       const l = n.left;
@@ -103,7 +101,7 @@ function globalNames(src, forceModuleScope) {
   return { names, parseError: null };
 }
 
-/** Ist die ganze Datei in eine IIFE gewickelt? */
+/** Is the whole file wrapped in an IIFE? */
 function isWrapped(src) {
   const r = parseAny(src);
   if (!r.ast) return false;
@@ -138,7 +136,7 @@ function auditPage(file) {
       if (/^https?:|^\/\//.test(src)) continue;          // CDN interessiert nicht
       const base = src.split('?')[0].replace(/^\.?\//, '');
       const p = path.join(REPO, base);
-      if (!fs.existsSync(p)) { found.parseErrors.push(`${base}: Datei fehlt im Repo`); continue; }
+      if (!fs.existsSync(p)) { found.parseErrors.push(`${base}: file missing from the repo`); continue; }
       const js = fs.readFileSync(p, 'utf8');
       const declaredModule = (s.getAttribute('type') || '').includes('module');
       const { names, parseError } = globalNames(js, isWrapped(js) || declaredModule);
@@ -164,7 +162,7 @@ function auditPage(file) {
     globalNames(kjs, isWrapped(kjs)).names.forEach(n => defined.add(n));
   }
 
-  // Aufrufe in den Handler-Attributen
+  // Calls in the handler attributes
   const called = new Map();
   for (const el of doc.querySelectorAll('*')) {
     for (const a of Array.from(el.attributes)) {
@@ -188,13 +186,13 @@ const pages = fs.readdirSync(REPO).filter(f => f.endsWith('.html')).sort();
 const hits = pages.map(auditPage)
   .filter(r => r.dupIds.length || r.missing.length || r.blocked.length || r.parseErrors.length);
 
-console.log(`${pages.length} Seiten geprüft — ${hits.length} mit Befund\n`);
+console.log(`${pages.length} pages checked — ${hits.length} with findings\n`);
 for (const r of hits) {
   console.log('── ' + r.file);
-  if (r.blocked.length)     console.log('   Komponente blockiert  :', r.blocked.map(([f, i]) => `${f} wartet auf #${i}`).join(', '));
-  if (r.dupIds.length)      console.log('   Doppelte ID           :', r.dupIds.map(([i, n]) => `${i} (${n}×)`).join(', '));
-  if (r.missing.length)     console.log('   Handler ohne Funktion :', r.missing.join(', '));
-  if (r.parseErrors.length) console.log('   Syntaxproblem         :', r.parseErrors.join(' | '));
+  if (r.blocked.length)     console.log('   Component blocked     :', r.blocked.map(([f, i]) => `${f} waits for #${i}`).join(', '));
+  if (r.dupIds.length)      console.log('   Duplicate ID          :', r.dupIds.map(([i, n]) => `${i} (${n}×)`).join(', '));
+  if (r.missing.length)     console.log('   Handler without func. :', r.missing.join(', '));
+  if (r.parseErrors.length) console.log('   Syntax problem        :', r.parseErrors.join(' | '));
 }
-if (!hits.length) console.log('Keine toten Handler, keine doppelten IDs, keine blockierten Bausteine.');
+if (!hits.length) console.log('No dead handlers, no duplicate IDs, no blocked components.');
 process.exit(hits.length ? 1 : 0);

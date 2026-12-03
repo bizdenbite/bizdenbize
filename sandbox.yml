@@ -1,0 +1,57 @@
+# BizdenBize — sandbox
+#
+# Runs when someone uploads something to the branch "sandbox".
+#   1. Checks all pages (dead buttons, duplicate IDs, syntax errors).
+#   2. Makes a copy that talks only to the sandbox Supabase project.
+#   3. Writes that copy to the branch "sandbox-deploy".
+#      Vercel builds a preview address from it.
+#
+# "sandbox-deploy" is overwritten on every run and must NEVER be merged
+# into "main". Nothing belongs there.
+
+name: sandbox
+
+on:
+  push:
+    branches: [sandbox]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sandbox
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/sandbox'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install check tools
+        run: npm ci --prefix tools
+
+      - name: Page check
+        run: node tools/seiten-pruefung.mjs .
+
+      - name: Check legal texts TR/DE
+        run: node tools/paare.mjs legal.html
+
+      - name: Create sandbox copy
+        run: node sandbox/make-sandbox.mjs . _out
+
+      - name: Write to branch sandbox-deploy
+        run: |
+          cd _out
+          git init -q
+          git checkout -q -b sandbox-deploy
+          git config user.name "sandbox-bot"
+          git config user.email "sandbox-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Sandbox copy of ${GITHUB_SHA}"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" sandbox-deploy
