@@ -607,6 +607,7 @@
     .bbt-sum{font-size:13px;color:#4a3f33;margin-top:2px;overflow-wrap:anywhere}
     .bbt-link,.bbt-all{font-size:13px;font-weight:600;color:#B5451B;text-decoration:none}
     .bbt-all{display:inline-block;margin-top:4px}
+    .bbt-more{border:0;background:none;padding:4px 0;margin-top:4px;font-size:13px;font-weight:600;color:#B5451B;cursor:pointer}
     .bbt-note{font-size:11px;color:var(--muted,#6B5E4E);margin-top:2px}
     .bbt-row{display:flex;gap:10px;padding:5px 0;text-decoration:none;color:inherit;font-size:14px}
     .bbt-time{min-width:44px;font-weight:700;color:#B5451B}
@@ -1695,6 +1696,7 @@
       fresh: 'Yeni eklenenler', noWebinar: 'Bugün webinar yok.', noEvent: 'Bugün etkinlik yok.',
       allWebinars: 'Tüm webinarlar →', allEvents: 'Tüm etkinlikler →', open: 'Aç ↗',
       external: 'Dış bağlantı — içeriğinden BizdenBize sorumlu değildir.',
+      showAll: 'Tümünü göster ({n})', showLess: 'Daha az göster', allAgenda: 'Tüm gündem →',
       add: '＋ Gündem ekle', cancel: 'Vazgeç', save: 'Yayınla', del: 'Kaldır',
       confirmDel: 'Bu gündem maddesi kaldırılsın mı?',
       kinds: { news: 'Haber', petition: 'Dilekçe', announcement: 'Duyuru', development: 'Önemli gelişme' },
@@ -1715,6 +1717,7 @@
       fresh: 'Neu auf BizdenBize', noWebinar: 'Heute kein Webinar.', noEvent: 'Heute keine Veranstaltung.',
       allWebinars: 'Alle Webinare →', allEvents: 'Alle Veranstaltungen →', open: 'Öffnen ↗',
       external: 'Externer Link — für den Inhalt ist BizdenBize nicht verantwortlich.',
+      showAll: 'Alle anzeigen ({n})', showLess: 'Weniger anzeigen', allAgenda: 'Alle Meldungen →',
       add: '＋ Meldung hinzufügen', cancel: 'Abbrechen', save: 'Veröffentlichen', del: 'Entfernen',
       confirmDel: 'Diese Meldung entfernen?',
       kinds: { news: 'Nachricht', petition: 'Petition', announcement: 'Ankündigung', development: 'Wichtige Entwicklung' },
@@ -1731,6 +1734,7 @@
     }
   };
 
+  let bbtExpanded = false; // 'Tümünü göster' durumu (sayfa yenilenene kadar)
   async function loadTodayCard() {
     const box = document.getElementById('bbt-card');
     if (!box) return;
@@ -1773,7 +1777,9 @@
 
     // Yalnızca şu an geçerli olanlar (redaktörler arka planda süresi dolanları da görür, ama kartta göstermeyiz).
     const nowMs = Date.now();
-    const news = newsAll.filter((n) => new Date(n.starts_at).getTime() <= nowMs && new Date(n.expires_at).getTime() > nowMs).slice(0, 3);
+    const newsValid = newsAll.filter((n) => new Date(n.starts_at).getTime() <= nowMs && new Date(n.expires_at).getTime() > nowMs);
+    const news = bbtExpanded ? newsValid : newsValid.slice(0, 3);
+    const moreCount = newsValid.length - 3;
 
     const pick = (a, b) => (lang === 'de' ? (a || b) : (b || a));
     const KIND_ICON = { news: '📰', petition: '✍️', announcement: '📣', development: '⚡' };
@@ -1841,12 +1847,18 @@
 
     box.innerHTML =
         '<div class="bbt-head"><span class="bbt-h">📍 ' + esc(X.title) + '</span><span class="bbt-date">' + esc(dateStr) + '</span></div>'
-      + ((news.length || isEditor) ? '<div class="bbt-sec"><div class="bbt-st">' + esc(X.agenda) + '</div>' + newsHtml + formHtml + '</div>' : '')
+      + ((news.length || isEditor) ? '<div class="bbt-sec"><div class="bbt-st">' + esc(X.agenda) + '</div>' + newsHtml
+      +   (moreCount > 0 ? '<button type="button" class="bbt-more" id="bbt-more">' + esc(bbtExpanded ? X.showLess : X.showAll.replace('{n}', newsValid.length)) + '</button>' : '')
+      +   (newsValid.length ? '<a class="bbt-all" href="gundem.html" style="margin-left:' + (moreCount > 0 ? '12px' : '0') + '">' + esc(X.allAgenda) + '</a>' : '')
+      +   formHtml + '</div>' : '')
       + '<div class="bbt-sec"><div class="bbt-st">🎥 ' + esc(X.webinars) + '</div>' + webHtml
       +   '<a class="bbt-all" href="webinar.html">' + esc(X.allWebinars) + '</a></div>'
       + '<div class="bbt-sec"><div class="bbt-st">🎉 ' + esc(X.events) + '</div>' + evHtml
       +   '<a class="bbt-all" href="events.html">' + esc(X.allEvents) + '</a></div>'
       + (fresh.length ? '<div class="bbt-sec"><div class="bbt-st">✨ ' + esc(X.fresh) + '</div>' + freshHtml + '</div>' : '');
+
+    const moreBtn = document.getElementById('bbt-more');
+    if (moreBtn) moreBtn.addEventListener('click', () => { bbtExpanded = !bbtExpanded; loadTodayCard(); });
 
     // ── Redaktör: ekle / kaldır ──
     const toggle = document.getElementById('bbt-toggle');

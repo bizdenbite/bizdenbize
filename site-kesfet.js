@@ -30,6 +30,7 @@
   'use strict';
 
   var TILES = [
+    ['gundem.html',     '📍', 'Gündem'],
     ['is-guc.html',     '💼', 'İş İlanları'],
     ['business.html',   '🏢', 'İşletmeler'],
     ['uzmanlar.html',   '👨‍⚖️', 'Uzmanlar'],
