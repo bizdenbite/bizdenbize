@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta name="robots" content="noindex,nofollow">
+  <script src="auth-gate.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BizdenBize — Nachhilfe & Özel Ders</title>
+  <meta property="og:site_name" content="BizdenBize">
+  <meta property="og:title" content="Nachhilfe & Özel Ders — BizdenBize">
+  <meta property="og:description" content="Çocuğunuz için güvenilir, Türkçe konuşan özel öğretmen bulun — ya da kendi derslerinizi listeleyin.">
+  <meta property="og:image" content="https://bizdenbize.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
+  <meta property="og:url" content="https://bizdenbize.com/nachhilfe.html">
+  <meta property="og:type" content="website">
+<script>
+  function toggleDropdown(id,btn){const d=document.getElementById(id),o=d.classList.contains('open');document.querySelectorAll('.nav-dropdown').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.nav-item-btn').forEach(x=>x.classList.remove('open'));if(!o){d.classList.add('open');btn.classList.add('open');}}
+  document.addEventListener('DOMContentLoaded',()=>{document.addEventListener('click',e=>{if(!e.target.closest('.nav-item')){document.querySelectorAll('.nav-dropdown').forEach(d=>d.classList.remove('open'));document.querySelectorAll('.nav-item-btn').forEach(b=>b.classList.remove('open'));}});});
+  function toggleMenu(){const hb=document.getElementById('hamburger'),menu=document.getElementById('mobile-menu');hb.classList.toggle('open');menu.classList.toggle('open');document.body.style.overflow=menu.classList.contains('open')?'hidden':'';}
+  </script>
+  <style>
+    :root{
+      --red:#D42B2B;--cream:#FAF7F2;--warm:#F0EAE0;--sand:#D4C5A9;
+      --ink:#1A1208;--deep:#002266; --deep:#002266;--muted:#6B5E4E;--white:#FFFFFF;--gold:#C9A84C;
+      --green:#1E7B4B;--blue:#185FA5;--indigo:#4338CA;--indigo2:#3730A3;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Instrument Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;}
+
+    /* NAV */
+    nav{position:sticky;top:0;z-index:200;background:rgba(250,247,242,.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,.4);height:58px;display:flex;align-items:center;padding:0 16px 0 12px;gap:4px;}
+    .nav-logo-link{display:flex;align-items:center;flex-shrink:0;margin-right:12px;}
+    .nav-primary{display:flex;align-items:center;gap:2px;margin-left:10px;}
+    .nav-primary a,.nav-kesfet-btn{display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;}
+    .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
+    .nav-primary a.active{background:var(--warm);color:var(--red);}
+
+    .kesfet-panel{display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--sand);border-radius:14px;box-shadow:0 12px 32px rgba(26,18,8,.14);padding:18px;width:560px;z-index:250;}
+    .kesfet-panel.open{display:block;}
+    .kesfet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+    .kesfet-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:12.5px;font-weight:600;text-align:center;background:var(--cream);}
+    .kesfet-tile:hover{background:var(--warm);}
+    .kesfet-tile .e{font-size:22px;}
+
+    .nav-right{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto;}
+    .nav-avatar{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer;}
+    .nav-msg{position:relative;background:none;border:none;font-size:19px;cursor:pointer;padding:8px;border-radius:8px;text-decoration:none;display:inline-flex;color:var(--ink);}
+    .nav-msg:hover{background:var(--warm);}
+
+    .bottom-tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:300;background:#fff;border-top:1px solid var(--sand);padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
+    .bt-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 0;background:none;border:none;font-family:inherit;cursor:pointer;}
+    .bt-item.active{color:var(--red);}
+    .bt-icon{font-size:20px;}
+
+    .kesfet-sheet-overlay{display:none;position:fixed;inset:0;background:rgba(26,18,8,.35);z-index:350;}
+    .kesfet-sheet-overlay.open{display:block;}
+    .kesfet-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));z-index:351;max-height:75vh;overflow-y:auto;}
+    .kesfet-sheet-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+    .kesfet-sheet-title{font-size:15px;font-weight:700;color:var(--ink);}
+    .kesfet-sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+
+    @media (max-width:900px) { .nav-primary { display:none!important; } .bottom-tabbar { display:flex!important; } body{ padding-bottom:64px; } }
+
+    /* HERO */
+    .hero{background:var(--indigo);padding:52px 24px 44px;text-align:center;position:relative;overflow:hidden;}
+    .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 75% 0%,rgba(201,168,76,.18) 0%,transparent 55%),radial-gradient(ellipse at 5% 100%,rgba(212,43,43,.12) 0%,transparent 50%);}
+    .hero-inner{position:relative;max-width:720px;margin:0 auto;}
+    .hero-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.15);padding:4px 12px;border-radius:20px;margin-bottom:18px;}
+    .hero h1{font-family:'Playfair Display',serif;font-size:clamp(32px,5vw,52px);font-weight:900;color:#fff;line-height:1.1;margin-bottom:12px;}
+    .hero h1 em{color:var(--gold);font-style:normal;}
+    .hero-sub{font-size:15px;color:rgba(255,255,255,.5);line-height:1.65;margin-bottom:28px;}
+    .hero-stats{display:flex;justify-content:center;gap:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,.1);}
+    .hstat-val{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#fff;}
+    .hstat-label{font-size:11px;color:rgba(255,255,255,.35);margin-top:1px;}
+
+    /* FILTER BAR */
+    .filter-bar{background:var(--white);border-bottom:1px solid var(--warm);padding:14px 24px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+    .filter-bar-inner{max-width:1100px;margin:0 auto;width:100%;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+    .fbar-input{padding:8px 14px;border:1.5px solid var(--sand);border-radius:20px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .15s;min-width:160px;}
+    .fbar-input:focus{border-color:var(--indigo);}
+    .fbar-select{padding:8px 14px;border:1.5px solid var(--sand);border-radius:20px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--white);cursor:pointer;outline:none;transition:border-color .15s;}
+    .fbar-select:focus{border-color:var(--indigo);}
+    .fbar-pill{padding:7px 16px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid var(--sand);background:var(--white);color:var(--muted);cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap;}
+    .fbar-pill:hover{border-color:var(--indigo);color:var(--indigo);}
+    .fbar-pill.active{border-color:var(--indigo);background:var(--indigo);color:#fff;}
+
+    /* BODY */
+    .page-body{max-width:1100px;margin:0 auto;padding:28px 24px 80px;}
+    /* ── ÜCRETSIZ DESTEK ── */
+    .help-sec{margin-top:44px;padding-top:32px;border-top:1px solid var(--sand);}
+    .help-sec-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--ink);margin-bottom:6px;}
+    .help-sec-sub{font-size:13px;color:var(--muted);line-height:1.65;max-width:680px;margin-bottom:20px;}
+    .help-grid{display:grid;grid-template-columns:1fr;gap:14px;}
+    .help-card{background:var(--white);border:1px solid var(--sand);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:9px;}
+    .help-card.accent{border-left:4px solid var(--gold);}
+    .help-badge{align-self:flex-start;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:3px 9px;border-radius:20px;background:var(--warm);color:var(--muted);}
+    .help-badge.state{background:rgba(201,168,76,.22);color:#8A6F1F;}
+    .help-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--ink);line-height:1.35;}
+    .help-text{font-size:13px;color:var(--ink);line-height:1.7;}
+    .help-how{font-size:12.5px;color:var(--muted);line-height:1.65;background:var(--cream);border-radius:9px;padding:10px 12px;}
+    .help-how b{color:var(--ink);}
+    .help-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:2px;}
+    .help-src{font-size:11px;color:var(--muted);}
+    .help-link{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--indigo);text-decoration:none;}
+    .help-link:hover{text-decoration:underline;}
+    .help-note{margin-top:16px;font-size:11.5px;color:var(--muted);line-height:1.65;background:var(--warm);border-radius:10px;padding:12px 14px;}
+    @media (min-width:760px){ .help-grid{grid-template-columns:1fr 1fr;} }
+    .toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+    .results-count{font-size:13px;color:var(--muted);}
+    .results-count strong{color:var(--ink);}
+
+    /* TUTOR CARDS */
+    .tutor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+    .tutor-card{background:var(--white);border:1px solid var(--sand);border-radius:16px;overflow:hidden;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;}
+    .tutor-card:hover{border-color:var(--indigo);box-shadow:0 6px 24px rgba(67,56,202,.1);transform:translateY(-2px);}
+    .tutor-card.free-card{border-color:rgba(30,123,75,.25);}
+    .tutor-card.free-card:hover{border-color:var(--green);box-shadow:0 6px 24px rgba(30,123,75,.1);}
+    .card-top{padding:16px 18px;display:flex;align-items:flex-start;gap:12px;}
+    .tutor-avatar{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex-shrink:0;}
+    .tutor-name{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:2px;}
+    .tutor-subject{font-size:12px;color:var(--indigo);font-weight:600;margin-bottom:3px;}
+    .tutor-loc{font-size:11px;color:var(--muted);}
+    .card-tags{padding:0 18px 10px;display:flex;gap:5px;flex-wrap:wrap;}
+    .ctag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;}
+    .ctag-turkish{background:rgba(212,43,43,.08);color:var(--red);}
+    .ctag-level{background:rgba(67,56,202,.07);color:var(--indigo);}
+    .ctag-online{background:rgba(30,123,75,.08);color:var(--green);}
+    .ctag-inperson{background:rgba(201,168,76,.1);color:#8a6d00;}
+    .card-desc{padding:0 18px 12px;font-size:12px;color:var(--muted);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+    .card-rating{padding:0 18px 10px;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);}
+    .card-footer{padding:10px 18px;border-top:1px solid var(--warm);display:flex;align-items:center;justify-content:space-between;margin-top:auto;}
+    .card-price{font-size:13px;font-weight:700;}
+    .card-price.paid{color:var(--indigo);}
+    .card-price.free{color:var(--green);}
+    .card-contact-btn{padding:7px 14px;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;color:#fff;}
+    .card-contact-btn.paid{background:var(--indigo);}
+    .card-contact-btn.free{background:var(--green);}
+
+    /* MODAL */
+    .modal-overlay{position:fixed;inset:0;z-index:400;background:rgba(26,18,8,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:var(--white);border-radius:20px;max-width:520px;width:92%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:slideUp .3s ease;}
+    @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .modal-header{padding:22px 24px 16px;border-bottom:1px solid var(--warm);flex-shrink:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+    .modal-close{background:none;border:none;font-size:24px;color:var(--muted);cursor:pointer;line-height:1;flex-shrink:0;}
+    .modal-body{overflow-y:auto;flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:14px;}
+    .modal-footer{padding:14px 24px 20px;border-top:1px solid var(--warm);flex-shrink:0;display:flex;gap:8px;}
+    .field-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;}
+    .field-input{width:100%;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .15s;}
+    .field-input:focus{border-color:var(--indigo);}
+    textarea.field-input{resize:none;min-height:75px;line-height:1.5;}
+    select.field-input{cursor:pointer;}
+    .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .btn-indigo{flex:1;padding:13px;background:var(--indigo);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;}
+    .btn-indigo:hover{background:var(--indigo2);}
+    .btn-green{flex:1;padding:13px;background:var(--green);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .info-box{background:var(--warm);border-radius:10px;padding:12px 14px;}
+    .info-box-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px;}
+    .info-box-val{font-size:13px;font-weight:600;color:var(--ink);}
+    .success-screen{display:none;text-align:center;padding:40px 20px;}
+    .success-screen h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin:16px 0 8px;}
+    .success-screen p{font-size:14px;color:var(--muted);line-height:1.6;}
+
+    .page-tab{padding:9px 22px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:none;font-family:inherit;color:var(--muted);transition:all .2s;}
+    .page-tab.active{background:var(--white);color:var(--indigo);box-shadow:0 2px 8px rgba(0,0,0,.08);}
+    .seeker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+    .seeker-card{background:var(--white);border:1px solid var(--sand);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;transition:all .2s;}
+    .seeker-card:hover{border-color:var(--indigo);box-shadow:0 4px 14px rgba(67,56,202,.08);}
+    .seeker-name{font-size:14px;font-weight:700;color:var(--ink);}
+    .seeker-subject{font-size:12px;color:var(--indigo);font-weight:600;}
+    .seeker-desc{font-size:12px;color:var(--muted);line-height:1.55;}
+    .seeker-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--warm);}
+    .contact-seeker-btn{padding:7px 14px;background:var(--indigo);color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+  </style>
+  <script type="module">
+    import { createClient } from '/supabase.js';
+    const _authSb = createClient('https://nsizpnhffjmockgeyqto.supabase.co','sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft');
+    window._authSb=_authSb;
+    window._authReady=_authSb.auth.getSession().then(({data:{session}})=>{window._currentSession=session||null;});
+  </script>
+  <link rel="stylesheet" href="brand.css">
+<script src="lang.js"></script>
+</head>
+<body>
+
+<nav style="position:sticky;top:0;z-index:200;background:rgba(250,247,242,0.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,0.4);height:58px;display:flex;align-items:center;padding:0 16px 0 12px;gap:4px;">
+  <a href="mahallem.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
+  <div class="nav-primary">
+    <a href="mahallem.html" id="np-mahallem">🏘️ Mahallem</a>
+    <a href="abibot.html" id="np-abibot">🤖 AbiBOT</a>
+    <a href="classifieds.html" id="np-ilanlar">🛍️ İlanlar</a>
+    <button class="nav-kesfet-btn" onclick="toggleKesfet(event)" id="np-kesfet">🔍 Keşfet</button>
+  </div>
+  <div class="kesfet-panel" id="kesfet-panel">
+    <div class="kesfet-grid">
+      <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
+      <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
+      <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
+      <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
+      <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
+      <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
+      <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
+      <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
+      <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
+      <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
+      <a class="kesfet-tile" href="videolar.html"><span class="e">🎬</span>Videothek</a>
+      <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
+    </div>
+  </div>
+  <div style="flex:1;"></div>
+  <div class="nav-right">
+    <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
+    <div class="nav-avatar" id="nav-avatar" onclick="toggleAvatarMenu()" title="Profilim" style="position:relative;">—</div>
+    <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
+      <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
+      <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
+      <button onclick="doLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+    </div>
+  </div>
+</nav>
+
+<!-- KEŞFET SHEET (mobile) -->
+<div class="kesfet-sheet-overlay" id="kesfet-sheet-overlay" onclick="closeKesfetSheet()"></div>
+<div class="kesfet-sheet" id="kesfet-sheet" style="display:none;">
+  <div class="kesfet-sheet-header">
+    <div class="kesfet-sheet-title">Keşfet</div>
+    <button onclick="closeKesfetSheet()" style="background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;">×</button>
+  </div>
+  <div class="kesfet-sheet-grid">
+    <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
+    <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
+    <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
+    <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
+    <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
+    <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
+    <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
+    <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
+    <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
+    <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
+    <a class="kesfet-tile" href="videolar.html"><span class="e">🎬</span>Videothek</a>
+    <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
+    <a class="kesfet-tile" href="messages.html"><span class="e">💬</span>Mesajlar</a>
+  </div>
+</div>
+
+<!-- BOTTOM TAB BAR (mobile) -->
+<div class="bottom-tabbar" id="bottom-tabbar">
+  <a class="bt-item" href="mahallem.html" id="bt-mahallem"><span class="bt-icon">🏘️</span>Mahallem</a>
+  <a class="bt-item" href="abibot.html" id="bt-abibot"><span class="bt-icon">🤖</span>AbiBOT</a>
+  <a class="bt-item" href="classifieds.html" id="bt-ilanlar"><span class="bt-icon">🛍️</span>İlanlar</a>
+  <button class="bt-item" onclick="openKesfetSheet()" id="bt-kesfet"><span class="bt-icon">🔍</span>Keşfet</button>
+  <a class="bt-item" href="profile.html" id="bt-profil"><span class="bt-icon">👤</span>Profil</a>
+</div>
+
+<script>
+  function toggleKesfet(e) { e.stopPropagation(); document.getElementById('kesfet-panel').classList.toggle('open'); }
+  document.addEventListener('click', function(e) {
+    const panel = document.getElementById('kesfet-panel');
+    if (panel && panel.classList.contains('open') && !panel.contains(e.target) && e.target.id !== 'np-kesfet') { panel.classList.remove('open'); }
+  });
+  function openKesfetSheet() { document.getElementById('kesfet-sheet-overlay').classList.add('open'); document.getElementById('kesfet-sheet').style.display = 'block'; }
+  function closeKesfetSheet() { document.getElementById('kesfet-sheet-overlay').classList.remove('open'); document.getElementById('kesfet-sheet').style.display = 'none'; }
+  (function() {
+    const page = window.location.pathname.split('/').pop() || 'mahallem.html';
+    const map = { 'mahallem.html': 'mahallem', 'abibot.html': 'abibot', 'classifieds.html': 'ilanlar', 'profile.html': 'profil' };
+    const key = map[page];
+    if (key) {
+      const npEl = document.getElementById('np-' + key);
+      const btEl = document.getElementById('bt-' + key);
+      if (npEl) npEl.classList.add('active');
+      if (btEl) btEl.classList.add('active');
+    }
+  })();
+</script>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">✏️ Türkçe Konuşan Öğretmenler</div>
+    <h1>Nachhilfe & <em>Özel Ders</em></h1>
+    <p class="hero-sub">Çocuğunuz için güvenilir, Türkçe konuşan özel öğretmen bulun — ya da kendi derslerinizi listeleyin.</p>
+    <div style="display:flex;gap:4px;background:rgba(255,255,255,.12);border-radius:12px;padding:4px;justify-content:center;margin-bottom:16px;">
+      <button class="page-tab active" id="tab-tutors-hero" onclick="switchTab('tutors')" style="color:#fff;background:rgba(255,255,255,.2);padding:10px 24px;font-size:14px;">✏️ Özel Ders Verenler</button>
+      <button class="page-tab" id="tab-seekers-hero" onclick="switchTab('seekers')" style="color:rgba(255,255,255,.65);padding:10px 24px;font-size:14px;">🔍 Özel Öğretmen Arayanlar</button>
+    </div>
+
+    <div class="hero-stats">
+      <div><div class="hstat-val" id="stat-total">—</div><div class="hstat-label">Öğretmen</div></div>
+      <div><div class="hstat-val" id="stat-free">—</div><div class="hstat-label">Ücretsiz</div></div>
+      <div><div class="hstat-val">8</div><div class="hstat-label">Ders</div></div>
+      <div><div class="hstat-val">Türkçe</div><div class="hstat-label">Destek Dili</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <div class="filter-bar-inner">
+    <input class="fbar-input" id="f-search" type="text" placeholder="🔍 Konu veya isim ara..." oninput="filterAndRender()">
+    <select class="fbar-select" id="f-subject" onchange="filterAndRender()">
+      <option value="all">Tüm Dersler</option>
+      <option value="Mathematik">📐 Mathematik</option>
+      <option value="Deutsch">📖 Deutsch</option>
+      <option value="Englisch">🇬🇧 Englisch</option>
+      <option value="Physik">⚛️ Physik</option>
+      <option value="Chemie">🧪 Chemie</option>
+      <option value="Biologie">🌿 Biologie</option>
+      <option value="Türkçe">🇹🇷 Türkçe</option>
+      <option value="Diğer">📦 Diğer</option>
+    </select>
+    <select class="fbar-select" id="f-level" onchange="filterAndRender()">
+      <option value="all">Tüm Seviyeler</option>
+      <option value="Grundschule">Grundschule (1-4)</option>
+      <option value="Hauptschule">Hauptschule</option>
+      <option value="Realschule">Realschule</option>
+      <option value="Gymnasium">Gymnasium</option>
+      <option value="Abitur">Abitur / Lise Son</option>
+    </select>
+    <button class="fbar-pill" id="pill-online" onclick="togglePill('online',this)">🌍 Online</button>
+    <button class="fbar-pill" id="pill-inperson" onclick="togglePill('inperson',this)">📍 Yüz yüze</button>
+    <button class="fbar-pill" id="pill-free" onclick="togglePill('free',this)">✓ Ücretsiz</button>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="page-body">
+  <div id="view-tutors">
+    <div class="toolbar">
+      <div class="results-count" id="results-count"><strong>—</strong> öğretmen bulundu</div>
+      <div style="display:flex;gap:8px;">
+        <button style="display:flex;align-items:center;gap:6px;padding:9px 18px;background:var(--gold);color:var(--ink);border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;" onmouseover="this.style.background='#d4a93c'" onmouseout="this.style.background='var(--gold)'" onclick="openTutorModal()">✏️ Özel Ders Veriyorum</button>
+        <button style="display:flex;align-items:center;gap:6px;padding:9px 18px;background:var(--gold);color:var(--ink);border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;" onmouseover="this.style.background='#d4a93c'" onmouseout="this.style.background='var(--gold)'" onclick="openSeekModal()">🔍 Özel Öğretmen Arıyorum</button>
+      </div>
+    </div>
+    <div class="tutor-grid" id="tutor-grid"></div>
+  </div>
+
+  <div id="view-seekers" style="display:none;">
+    <div class="toolbar">
+      <div class="results-count" id="seeker-count"><strong>—</strong> özel öğretmen arayan bulundu</div>
+      <button style="display:flex;align-items:center;gap:6px;padding:9px 18px;background:var(--gold);color:var(--ink);border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;" onmouseover="this.style.background='#d4a93c'" onmouseout="this.style.background='var(--gold)'" onclick="openSeekModal()">+ İlan Ver</button>
+    </div>
+    <div class="seeker-grid" id="seeker-grid"></div>
+  </div>
+
+  <!-- ÜCRETSIZ DESTEK IMKÂNLARI -->
+  <section class="help-sec">
+    <h2 class="help-sec-title">Ücretsiz Destek İmkânları</h2>
+    <p class="help-sec-sub">Özel ders verenlerin yanında, Almanya'da devletin ve derneklerin sunduğu ücretsiz destekler de var — birçok aile bunları bilmiyor. Aşağıdaki bilgiler kamuya açık resmî kaynaklardan derlendi. Başvuru ve güncel koşullar için doğrudan ilgili kuruma bakın.</p>
+
+    <div class="help-grid">
+
+      <article class="help-card accent">
+        <span class="help-badge state">Devlet ödüyor</span>
+        <h3 class="help-title">Nachhilfe masrafını devlet karşılıyor — “Bildung und Teilhabe”</h3>
+        <p class="help-text">Çocuğunuzun yaşadığı hanede <b>Bürgergeld, Sozialhilfe, Sozialgeld, Wohngeld, Kinderzuschlag</b> veya <b>Asylbewerberleistungen</b> alınıyorsa, okul için özel ders (<i>Lernförderung</i>) masrafları karşılanabiliyor. Eskiden “sınıf tekrarı riski” şartı vardı — bu şart kaldırıldı, yani notunu yükseltmek isteyen öğrenci de yararlanabiliyor. Okula devam eden öğrenciler için 25 yaşına kadar geçerli.</p>
+        <div class="help-how"><b>Nereye başvurulur:</b> Bürgergeld alıyorsanız Jobcenter'a; diğer durumlarda oturduğunuz yerin belediyesine (Stadt, Gemeinde ya da Landratsamt). Başvuru çocuk başına yapılır ve ücretsizdir.</div>
+        <div class="help-meta">
+          <span class="help-src">Kaynak: Familienportal (Bundesfamilienministerium)</span>
+          <a class="help-link" href="https://www.familienportal.de/familienportal/familienleistungen/bildung-und-teilhabe" target="_blank" rel="noopener">Resmî bilgi →</a>
+        </div>
+      </article>
+
+      <article class="help-card">
+        <span class="help-badge">Ücretsiz · Online</span>
+        <h3 class="help-title">Lern-Fair — birebir ücretsiz online ders</h3>
+        <p class="help-text">Gönüllü üniversite öğrencileri, Almanya'da yaşayan <b>7–27 yaş</b> arası öğrenci ve çıraklara birebir ücretsiz online ders veriyor. Dernek kendi ifadesiyle “kostenlose Nachhilfe für benachteiligte Schüler:innen und Azubis” sunuyor. Kayıt internetten yapılıyor.</p>
+        <div class="help-how"><b>Not:</b> Dersler Almanca yapılıyor. Kayıttan sonra öğrenciye uygun bir gönüllü eşleştiriliyor, bu biraz zaman alabiliyor.</div>
+        <div class="help-meta">
+          <span class="help-src">Kaynak: lern-fair.de</span>
+          <a class="help-link" href="https://app.lern-fair.de/registration" target="_blank" rel="noopener">Kayıt ol →</a>
+        </div>
+      </article>
+
+      <article class="help-card">
+        <span class="help-badge">Ücretsiz · Reklamsız</span>
+        <h3 class="help-title">Serlo — ücretsiz çalışma platformu</h3>
+        <p class="help-text">Kâr amacı gütmeyen <b>Serlo Education e.V.</b>'nin platformu: matematik ağırlıklı, ayrıca biyoloji, fizik, kimya ve bilişim. Üyelik gerekmiyor, reklam yok, tamamen ücretsiz. İçerik Vikipedi gibi gönüllüler tarafından yazılıyor ve serbest lisansla paylaşılıyor.</p>
+        <div class="help-how"><b>Ne işe yarar:</b> Konu anlatımı ve bol alıştırma — sınav öncesi tekrar veya öğretmenle çalışırken yanında kullanmak için. İçerik Almanca.</div>
+        <div class="help-meta">
+          <span class="help-src">Kaynak: de.serlo.org</span>
+          <a class="help-link" href="https://de.serlo.org/" target="_blank" rel="noopener">Platforma git →</a>
+        </div>
+      </article>
+
+      <article class="help-card">
+        <span class="help-badge">Gönüllü mentor</span>
+        <h3 class="help-title">LESEMENTOR — okuma ve dil desteği</h3>
+        <p class="help-text">Gönüllü okuma mentorları, çocuklarla <b>haftada bir saat, okulda birebir</b> çalışıyor: okuma alışkanlığı, kelime dağarcığı ve dil becerisi. Evde Türkçe konuşulan ailelerin çocukları için özellikle işe yarıyor.</p>
+        <div class="help-how"><b>Nasıl başvurulur:</b> Eşleştirmeyi okul yapıyor — önce sınıf öğretmeniyle konuşun. Bölgenizde dernek var mı diye merkezden sorabilirsiniz: <b>info@mentor-bundesverband.de</b> · <b>0221 168 447 44</b>. Mentorlar gönüllü çalışıyor; aileden katkı isteniyor mu, bunu dernek söylüyor.</div>
+        <div class="help-meta">
+          <span class="help-src">Kaynak: LESEMENTOR Bundesverband e.V.</span>
+          <a class="help-link" href="https://mentor-bundesverband.de/" target="_blank" rel="noopener">Dernek sayfası →</a>
+        </div>
+      </article>
+
+    </div>
+
+    <p class="help-note">⚠️ Bu kurumlar BizdenBize'nin parçası değil; hizmetlerinden ve koşullarından BizdenBize sorumlu değildir. Bilgiler Eylül 2026'da kurumların kendi sayfalarından derlendi — koşullar değişebilir, başvurmadan önce kontrol edin. Listede olmayan ve işinize yarayan bir destek biliyorsanız bize yazın, ekleyelim.</p>
+  </section>
+</div>
+
+<!-- TUTOR DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal" onclick="if(event.target===this)closeDetailModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div id="dm-avatar" style="width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex-shrink:0;"></div>
+        <div><div style="font-family:'Playfair Display',serif;font-size:17px;font-weight:700;" id="dm-name"></div><div style="font-size:12px;color:var(--indigo);font-weight:600;" id="dm-subject"></div></div>
+      </div>
+      <button class="modal-close" onclick="closeDetailModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-grid" id="dm-info"></div>
+      <div><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px;">Hakkında</div><div style="font-size:13px;color:var(--ink);line-height:1.7;" id="dm-desc"></div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;" id="dm-tags"></div>
+      <div style="background:rgba(67,56,202,.05);border:1px solid rgba(67,56,202,.15);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--muted);line-height:1.6;">⚠️ BizdenBize öğretmen kalitesini garanti etmez. İlk ders denemesi öncesinde referans isteyin.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-indigo" id="dm-contact-btn">✉️ İletişim</button>
+      <button class="btn-green" id="dm-wa-btn">💬 WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- POST TUTOR MODAL -->
+<div class="modal-overlay" id="tutor-modal" onclick="if(event.target===this)closeTutorModal()">
+  <div class="modal">
+    <div class="modal-header"><div><div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;">✏️ Ders İlanı Ver</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Öğrenciler seni bulsun — ücretsiz veya ücretli.</div></div><button class="modal-close" onclick="closeTutorModal()">×</button></div>
+    <div class="modal-body" id="tm-body">
+      <div class="field-row">
+        <div><label class="field-label">Adınız *</label><input class="field-input" id="tm-name" type="text" placeholder="Ayşe Kaya"></div>
+        <div><label class="field-label">Ders / Konu *</label>
+          <select class="field-input" id="tm-subject">
+            <option>Mathematik</option><option>Deutsch</option><option>Englisch</option>
+            <option>Physik</option><option>Chemie</option><option>Biologie</option>
+            <option>Türkçe</option><option>Tarih</option><option>Diğer</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div><label class="field-label">Seviye *</label>
+          <select class="field-input" id="tm-level">
+            <option value="Grundschule">Grundschule (1-4)</option><option value="Hauptschule">Hauptschule</option>
+            <option value="Realschule">Realschule</option><option value="Gymnasium">Gymnasium</option><option value="Abitur">Abitur / Lise Son</option>
+          </select>
+        </div>
+        <div><label class="field-label">Format</label>
+          <select class="field-input" id="tm-format">
+            <option>Online</option><option>Yüz yüze</option><option>Her ikisi</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div><label class="field-label">Şehir</label><input class="field-input" id="tm-city" type="text" placeholder="Berlin"></div>
+        <div><label class="field-label">Saatlik Ücret</label>
+          <select class="field-input" id="tm-price-type">
+            <option value="free">✓ Ücretsiz</option>
+            <option value="10-15">€10-15/saat</option>
+            <option value="15-25">€15-25/saat</option>
+            <option value="25plus">€25+/saat</option>
+          </select>
+        </div>
+      </div>
+      <div><label class="field-label">Kendinizi Tanıtın *</label><textarea class="field-input" id="tm-desc" rows="3" placeholder="Deneyim, eğitim geçmişi..."></textarea></div>
+      <div><label class="field-label">İletişim *</label><input class="field-input" id="tm-contact" type="text" placeholder="email@example.com veya +49 ..."></div>
+      <div id="tm-error" style="display:none;font-size:12px;color:var(--red);padding:8px 12px;background:rgba(212,43,43,.06);border-radius:8px;border-left:2px solid var(--red);"></div>
+    </div>
+    <div class="modal-footer" id="tm-footer"><button class="btn-indigo" onclick="submitTutor()">İlanı Yayınla →</button></div>
+    <div class="success-screen" id="tm-success">
+      <div style="font-size:48px;">⏳</div>
+      <h3>İlanınız Alındı!</h3>
+      <p>Talebiniz yönetici onayına gönderildi. Onaylandıktan sonra platformda yayınlanacaktır.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SEEK MODAL -->
+<div class="modal-overlay" id="seek-modal" onclick="if(event.target===this)closeSeekModal()">
+  <div class="modal">
+    <div class="modal-header"><div><div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;">🔍 Öğretmen Arıyorum</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">İhtiyacınızı paylaşın, öğretmenler size ulaşsın.</div></div><button class="modal-close" onclick="closeSeekModal()">×</button></div>
+    <div class="modal-body" id="sk-body">
+      <div class="field-row">
+        <div><label class="field-label">Ebeveyn Adı *</label><input class="field-input" id="sk-name" type="text" placeholder="Mehmet Yılmaz"></div>
+        <div><label class="field-label">Şehir</label><input class="field-input" id="sk-city" type="text" placeholder="Frankfurt"></div>
+      </div>
+      <div class="field-row">
+        <div><label class="field-label">Hangi Ders? *</label>
+          <select class="field-input" id="sk-subject">
+            <option>Mathematik</option><option>Deutsch</option><option>Englisch</option><option>Physik</option><option>Chemie</option><option>Biologie</option><option>Türkçe</option><option>Diğer</option>
+          </select>
+        </div>
+        <div><label class="field-label">Sınıf / Seviye</label>
+          <select class="field-input" id="sk-level">
+            <option>Grundschule (1-4)</option><option>Hauptschule</option><option>Realschule</option><option>Gymnasium</option><option>Abitur</option>
+          </select>
+        </div>
+      </div>
+      <div><label class="field-label">Bütçe</label>
+        <select class="field-input" id="sk-budget">
+          <option>Ücretsiz tercih edilir</option><option>€10-15/saat</option><option>€15-25/saat</option><option>€25+/saat</option><option>Bütçe esnek</option>
+        </select>
+      </div>
+      <div><label class="field-label">Ek Bilgi</label><textarea class="field-input" id="sk-desc" rows="2" placeholder="Çocuğun yaşı, hangi konuda zorlanıyor..."></textarea></div>
+      <div><label class="field-label">İletişim *</label><input class="field-input" id="sk-contact" type="text" placeholder="email@example.com veya +49 ..."></div>
+      <div id="sk-error" style="display:none;font-size:12px;color:var(--red);padding:8px 12px;background:rgba(212,43,43,.06);border-radius:8px;border-left:2px solid var(--red);"></div>
+    </div>
+    <div class="modal-footer" id="sk-footer"><button class="btn-gold" style="flex:1;border:none;font-family:inherit;cursor:pointer;border-radius:9px;font-size:14px;font-weight:600;" onclick="submitSeek()">İlanı Gönder →</button></div>
+    <div class="success-screen" id="sk-success"><div style="font-size:48px;">🔍</div><h3>İsteğiniz yayınlandı!</h3><p>Size uygun öğretmenler doğrudan iletişime geçecek.</p></div>
+  </div>
+</div>
+
+<script>
+  // Maskiert HTML-Sonderzeichen. Eingefuegt beim Sicherheits-Audit 10.10.2026:
+  // Mitgliedertexte (Namen, Titel, Beschreibungen) gingen vorher unveraendert
+  // in die Seite und konnten dort eigenes HTML/JS mitbringen.
+  function escBB(v) {
+    return String(v ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  const _SB_URL = 'https://nsizpnhffjmockgeyqto.supabase.co';
+  const _SB_KEY = 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft';
+  // Das Zugangstoken der angemeldeten Person MUSS mitgeschickt werden.
+  // Vorher stand hier nur der öffentliche Schlüssel — für die Datenbank
+  // war damit jede Anfrage anonym, auch bei eingeloggtem Mitglied. Eine
+  // RLS-Regel für "authenticated" greift dann nie, und Supabase antwortet
+  // mit HTTP 200 und null Zeilen: kein Fehler, nur eine leere Seite.
+  //
+  // Die Kopfzeilen werden bei JEDEM Aufruf neu gebaut, nicht einmal beim
+  // Laden — sonst hinge ein abgelaufenes Token fest.
+  function _sbToken() {
+    try {
+      const raw = window.localStorage.getItem('sb-nsizpnhffjmockgeyqto-auth-token');
+      if (!raw) return null;
+      const s = JSON.parse(raw);
+      const sess = (s && (s.currentSession || s)) || null;
+      return (sess && sess.access_token) ? sess.access_token : null;
+    } catch (e) { return null; }
+  }
+  function _sbHeaders(extra) {
+    const tok = _sbToken();
+    return Object.assign({
+      'apikey': _SB_KEY,
+      'Authorization': 'Bearer ' + (tok || _SB_KEY),
+      'Content-Type': 'application/json'
+    }, extra || {});
+  }
+
+  async function sbGet(table, params) {
+    const r = await fetch(_SB_URL + '/rest/v1/' + table + '?' + params, { headers: _sbHeaders() });
+    if (!r.ok) throw new Error('DB error: ' + r.status);
+    return r.json();
+  }
+  async function sbPost(table, data) {
+    const r = await fetch(_SB_URL + '/rest/v1/' + table, { method:'POST', headers: _sbHeaders({ 'Prefer': 'return=minimal' }), body: JSON.stringify(data) });
+    if (!r.ok) throw new Error('DB insert error: ' + r.status);
+  }
+
+const avatarColors = ['#4338CA','#0891B2','#D42B2B','#1E7B4B','#C9A84C','#6B3FA0','#D97706'];
+const LEVEL_LABELS = { Grundschule:'Grundschule (1-4)', Hauptschule:'Hauptschule', Realschule:'Realschule', Gymnasium:'Gymnasium', Abitur:'Abitur / Lise Son' };
+
+let activePills = { online: false, inperson: false, free: false };
+
+function togglePill(type, btn) {
+  activePills[type] = !activePills[type];
+  btn.classList.toggle('active');
+  renderTutors();
+}
+
+async function renderTutors() {
+  const grid = document.getElementById('tutor-grid');
+  if (grid) grid.innerHTML = '<div style="text-align:center;padding:48px;color:var(--muted);grid-column:1/-1">⏳ Yükleniyor...</div>';
+
+  let allTutors = [];
+  try {
+    let params = 'active=eq.true&order=verified.desc,rating.desc';
+    if (activePills.free) params += '&price_type=eq.free';
+    if (activePills.online) params += '&format=in.(online,both)';
+    if (activePills.inperson) params += '&format=in.(inperson,both)';
+    allTutors = await sbGet('tutors', params);
+  } catch(e) { console.error('Tutor fetch error:', e); }
+
+  window._tutors = allTutors;
+  document.getElementById('stat-total').textContent = allTutors.length;
+  document.getElementById('stat-free').textContent = allTutors.filter(t => t.price_type === 'free').length;
+
+  filterAndRender();
+}
+
+function filterAndRender() {
+  const q = (document.getElementById('f-search').value || '').toLowerCase();
+  const subj = document.getElementById('f-subject').value;
+  const level = document.getElementById('f-level').value;
+  const allTutors = window._tutors || [];
+
+  const filtered = allTutors.filter(t => {
+    const nameStr = (t.name || '').toLowerCase();
+    const subjStr = (t.subject || '').toLowerCase();
+    const descStr = (t.description || '').toLowerCase();
+    
+    if (q && !nameStr.includes(q) && !subjStr.includes(q) && !descStr.includes(q)) return false;
+    if (subj !== 'all' && t.subject !== subj) return false;
+    if (level !== 'all' && !(t.levels || []).includes(level)) return false;
+    return true;
+  });
+
+  const countEl = document.getElementById('results-count');
+  if (countEl) countEl.innerHTML = `<strong>${filtered.length}</strong> öğretmen bulundu`;
+
+  const grid = document.getElementById('tutor-grid');
+  if (!grid) return;
+  if (!filtered.length) {
+    grid.innerHTML = `<div style="text-align:center;padding:64px 24px;color:var(--muted);grid-column:1/-1"><div style="font-size:40px;margin-bottom:12px">🔍</div><div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--ink);margin-bottom:8px">Sonuç bulunamadı</div><p style="font-size:13px;">Farklı filtreler deneyin ya da yukarıdaki butonları kullanın.</p></div>`;
+    return;
+  }
+
+  const isFree = t => t.price_type === 'free';
+  grid.innerHTML = filtered.map((t, i) => {
+    const tutorName = t.name || 'Öğretmen';
+    const initials = tutorName.split(' ').map(n => n[0] || '').join('').slice(0, 2) || '?';
+    const tutorLevels = Array.isArray(t.levels) ? t.levels : [];
+
+    return `
+      <div class="tutor-card ${isFree(t) ? 'free-card' : ''}" onclick="openDetail(${t.id})">
+        <div class="card-top">
+          <div class="tutor-avatar" style="background:${avatarColors[i % avatarColors.length]}">${initials}</div>
+          <div style="flex:1;min-width:0;">
+            <div class="tutor-name">${tutorName}</div>
+            <div class="tutor-subject">${escBB(t.subject || '')}</div>
+            <div class="tutor-loc">📍 ${escBB(t.city || '—')}</div>
+          </div>
+          ${isFree(t) ? '<div style="font-size:11px;font-weight:700;color:var(--green);background:rgba(30,123,75,.08);padding:3px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0;">Ücretsiz</div>' : ''}
+        </div>
+        <div class="card-tags">
+          ${t.turkish ? '<span class="ctag ctag-turkish">🇹🇷 Türkçe</span>' : ''}
+          ${tutorLevels.slice(0,2).map(l => `<span class="ctag ctag-level">${LEVEL_LABELS[l] || l}</span>`).join('')}
+          ${t.format === 'online' || t.format === 'both' ? '<span class="ctag ctag-online">🌍 Online</span>' : ''}
+          ${t.format === 'inperson' || t.format === 'both' ? '<span class="ctag ctag-inperson">📍 Yüz yüze</span>' : ''}
+        </div>
+        <div class="card-desc">${escBB(t.description || '')}</div>
+        <div class="card-rating">⭐ ${t.rating || '—'} <span style="color:var(--sand);">(${t.review_count || 0} değerlendirme)</span></div>
+        <div class="card-footer">
+          <span class="card-price ${isFree(t) ? 'free' : 'paid'}">${escBB(t.price_label || '')}</span>
+          <button class="card-contact-btn ${isFree(t) ? 'free' : 'paid'}" onclick="event.stopPropagation();openDetail(${t.id})">İletişim →</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function openDetail(id) {
+  const allTutors = window._tutors || [];
+  const t = allTutors.find(x => x.id === id);
+  if (!t) return;
+  const i = allTutors.indexOf(t);
+  const tutorName = t.name || 'Öğretmen';
+  const initials = tutorName.split(' ').map(n => n[0] || '').join('').slice(0, 2) || '?';
+  const tutorLevels = Array.isArray(t.levels) ? t.levels : [];
+
+  document.getElementById('dm-avatar').style.background = avatarColors[i % avatarColors.length];
+  document.getElementById('dm-avatar').textContent = initials;
+  document.getElementById('dm-name').textContent = tutorName;
+  document.getElementById('dm-subject').textContent = (t.subject || '') + ' · ' + (t.city || '');
+  document.getElementById('dm-desc').textContent = t.description || '';
+  document.getElementById('dm-info').innerHTML = `
+    <div class="info-box"><div class="info-box-label">Ücret</div><div class="info-box-val">${escBB(t.price_label || '—')}</div></div>
+    <div class="info-box"><div class="info-box-label">Format</div><div class="info-box-val">${t.format === 'both' ? '🌍 Online & 📍 Yüz yüze' : t.format === 'online' ? '🌍 Online' : t.format === 'inperson' ? '📍 Yüz yüze' : t.format || '—'}</div></div>
+    <div class="info-box"><div class="info-box-label">Puan</div><div class="info-box-val">⭐ ${t.rating || '—'} (${t.review_count || 0})</div></div>
+    <div class="info-box"><div class="info-box-label">Seviyeler</div><div class="info-box-val" style="font-size:11px;">${tutorLevels.map(l => LEVEL_LABELS[l] || l).join(', ')}</div></div>`;
+  document.getElementById('dm-tags').innerHTML = `
+    ${t.turkish ? '<span class="ctag ctag-turkish" style="font-size:11px;padding:3px 10px;">🇹🇷 Türkçe ders</span>' : ''}
+    <span class="ctag ctag-level" style="font-size:11px;padding:3px 10px;">${escBB(t.subject || '')}</span>`;
+  
+  const contactStr = t.contact || '';
+  const isEmail = contactStr.includes('@');
+  const tutorMailSubject = `BizdenBize'deki "${tutorName}" özel ders ilanı hakkında`;
+  
+  const contactBtn = document.getElementById('dm-contact-btn');
+  if (contactBtn) {
+    contactBtn.onclick = () => {
+      if (isEmail) {
+        showEmailModal(contactStr, tutorMailSubject);
+      } else {
+        window.location.href = `tel:${contactStr}`;
+      }
+    };
+    contactBtn.textContent = isEmail ? '✉️ E-posta' : '📞 Ara';
+  }
+  
+  const dmWaBtn = document.getElementById('dm-wa-btn');
+  if (dmWaBtn) {
+    if (isEmail) {
+      dmWaBtn.style.display = 'none';
+    } else {
+      dmWaBtn.style.display = '';
+      dmWaBtn.onclick = () => window.open(`https://wa.me/${contactStr.replace(/\s|\+|-/g,'')}?text=${encodeURIComponent(`Merhaba, BizdenBize üzerinden ${tutorName} ile özel ders hakkında görüşmek istiyorum.`)}`, '_blank');
+    }
+  }
+  document.getElementById('detail-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDetailModal() { document.getElementById('detail-modal').classList.remove('open'); document.body.style.overflow=''; }
+
+
+function openTutorModal() { 
+  const modal = document.getElementById('tutor-modal');
+  if (modal) { modal.classList.add('open'); document.body.style.overflow='hidden'; }
+}
+
+function closeTutorModal() { 
+  const modal = document.getElementById('tutor-modal');
+  if (modal) { modal.classList.remove('open'); document.body.style.overflow=''; }
+  const succ = document.getElementById('tm-success'); if (succ) succ.style.display='none';
+  const body = document.getElementById('tm-body'); if (body) body.style.display='flex';
+  const foot = document.getElementById('tm-footer'); if (foot) foot.style.display='flex';
+  const err = document.getElementById('tm-error'); if (err) err.style.display='none';
+}
+
+// togglePriceInput entfällt: das Ücret-Feld ist jetzt eine Auswahlliste
+// mit denselben Stufen wie das Budget der Suchenden, es gibt kein
+// separates Zahlenfeld mehr ein- oder auszublenden.
+
+  // ── ŞEHİR ADI: Türkçe yazılışı Almanca karşılığına çevirir ──
+  // Google'ın listesinde "Münih" gibi Türkçe adlar da çıkıyor ama bu
+  // kayıtlarda çoğu zaman adres bilgisi olmuyor. O yüzden adı kendimiz
+  // karşılıyoruz; böylece "Münih" yazan da "München" yazan da aynı
+  // mahalleye düşer. Tanımadığımız şehir olduğu gibi kalır.
+  function sehirAdiTr(ad) {
+    const a = String(ad || '').trim().toLowerCase();
+    const harita = {
+      'münih': 'München', 'munih': 'München', 'munich': 'München',
+      'kolonya': 'Köln', 'cologne': 'Köln', 'koln': 'Köln',
+      'nürnberg': 'Nürnberg', 'nurnberg': 'Nürnberg', 'nuremberg': 'Nürnberg',
+      'münster': 'Münster', 'munster': 'Münster',
+      'düsseldorf': 'Düsseldorf', 'dusseldorf': 'Düsseldorf',
+      'frankfurt': 'Frankfurt am Main',
+      'hanover': 'Hannover',
+      'viyana': 'Wien', 'vienna': 'Wien',
+      'zürih': 'Zürich', 'zurih': 'Zürich', 'zurich': 'Zürich',
+      'cenevre': 'Genf', 'geneva': 'Genf',
+      'brüksel': 'Brüssel', 'bruksel': 'Brüssel', 'brussels': 'Brüssel',
+      'lahey': 'Den Haag', 'the hague': 'Den Haag',
+      'amsterdam': 'Amsterdam'
+    };
+    return harita[a] || String(ad || '').trim();
+  }
+
+async function submitTutor() {
+  const name    = document.getElementById('tm-name').value.trim();
+  const desc    = document.getElementById('tm-desc').value.trim();
+  const contact = document.getElementById('tm-contact').value.trim();
+  const err     = document.getElementById('tm-error');
+
+  if (!name || !desc || !contact) { 
+    if (err) { err.textContent = 'Lütfen zorunlu alanları (*) doldurun.'; err.style.display = 'block'; }
+    return; 
+  }
+  // ÜCRET: öğretmen tarafı artık ARAYAN tarafıyla AYNI basamakları
+  // kullanıyor. Eskiden burada serbest bir metin vardı ve listede
+  // yalnızca "5" yazıyordu — beş euro mu, beş ders mi, belli değildi.
+  // Aynı basamaklar sayesinde arayanın bütçesi ile öğretmenin ücreti
+  // doğrudan karşılaştırılabiliyor.
+  const ucretSecim = document.getElementById('tm-price-type');
+  const ucretli = ucretSecim.value !== 'free';
+  const ucretEtiketi = ucretli
+    ? ucretSecim.options[ucretSecim.selectedIndex].text.trim()
+    : 'Ücretsiz';
+
+  if (err) err.style.display = 'none';
+
+  const btn = document.querySelector('#tm-footer button');
+  if (btn) { btn.disabled = true; btn.textContent = 'Gönderiliyor...'; }
+
+  try {
+    let sessionUserId = null;
+    if (window._currentSession && window._currentSession.user) {
+      sessionUserId = window._currentSession.user.id;
+    }
+
+    await sbPost('tutors', {
+      name, 
+      description: desc, 
+      contact,
+      subject:     document.getElementById('tm-subject').value,
+      levels:      [document.getElementById('tm-level').value],
+      city:        sehirAdiTr(document.getElementById('tm-city').value),
+      format:      document.getElementById('tm-format').value === 'Online' ? 'online' : document.getElementById('tm-format').value === 'Her ikisi' ? 'both' : 'inperson',
+      price_type:  ucretli ? 'paid' : 'free',
+      price_label: ucretEtiketi,
+      active:      false,
+      status:      'pending',
+      user_id:     sessionUserId
+    });
+
+    const body = document.getElementById('tm-body'); if (body) body.style.display = 'none';
+    const foot = document.getElementById('tm-footer'); if (foot) foot.style.display = 'none';
+    const succ = document.getElementById('tm-success'); if (succ) succ.style.display = 'block';
+    setTimeout(() => closeTutorModal(), 3500);
+
+  } catch(e) {
+    console.error('Tutor submit error:', e);
+    if (err) { err.textContent = 'İlan kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.'; err.style.display = 'block'; }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'İlanı Yayınla →'; }
+  }
+}
+
+let activeTab = 'tutors';
+
+function switchTab(tab) {
+  activeTab = tab;
+  ['tab-tutors-hero','tab-seekers-hero'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.classList.remove('active'); el.style.background=''; el.style.color='rgba(255,255,255,.65)'; }
+  });
+  const activeId = tab === 'tutors' ? 'tab-tutors-hero' : 'tab-seekers-hero';
+  const activeEl = document.getElementById(activeId);
+  if (activeEl) { activeEl.classList.add('active'); activeEl.style.background='rgba(255,255,255,.2)'; activeEl.style.color='#fff'; }
+  
+  const vTutors = document.getElementById('view-tutors'); if (vTutors) vTutors.style.display = tab === 'tutors' ? 'block' : 'none';
+  const vSeekers = document.getElementById('view-seekers'); if (vSeekers) vSeekers.style.display = tab === 'seekers' ? 'block' : 'none';
+  
+  const fbar = document.querySelector('.filter-bar');
+  if (fbar) fbar.style.display = tab === 'tutors' ? 'block' : 'none';
+  if (tab === 'seekers') renderSeekers();
+}
+
+async function renderSeekers() {
+  const grid = document.getElementById('seeker-grid');
+  if (!grid) return;
+  grid.innerHTML = '<div style="text-align:center;padding:48px;color:var(--muted);grid-column:1/-1">⏳ Yükleniyor...</div>';
+  let requests = [];
+  try {
+    requests = await sbGet('seeker_requests', 'active=eq.true&order=created_at.desc');
+  } catch(e) { console.error('Seeker fetch error:', e); }
+  
+  const cntEl = document.getElementById('seeker-count');
+  if (cntEl) cntEl.innerHTML = `<strong>${requests.length}</strong> özel öğretmen arayan bulundu`;
+  
+  if (!requests.length) {
+    grid.innerHTML = `<div style="text-align:center;padding:64px 24px;color:var(--muted);grid-column:1/-1">
+      <div style="font-size:40px;margin-bottom:12px">🔍</div>
+      <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--ink);margin-bottom:8px">Henüz ilan yok</div>
+      <p style="font-size:13px;margin-bottom:16px;">İlk ilanı siz verin!</p>
+      <button style="display:flex;align-items:center;gap:6px;padding:9px 18px;background:var(--gold);color:var(--ink);border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;" onmouseover="this.style.background='#d4a93c'" onmouseout="this.style.background='var(--gold)'" onclick="openSeekModal()">+ İlan Ver</button>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = requests.map(r => `
+    <div class="seeker-card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+        <div>
+          <div class="seeker-name">👨‍👩‍👧 ${r.parent_name || 'Ebeveyn'}</div>
+          <div class="seeker-subject">${escBB(r.subject || '')}${r.level ? ' · ' + r.level : ''}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">📍 ${escBB(r.city || 'Belirtilmemiş')}</div>
+        </div>
+        ${r.budget ? `<div style="font-size:12px;font-weight:700;color:var(--indigo);white-space:nowrap;">${r.budget}</div>` : ''}
+      </div>
+      ${r.description ? `<div class="seeker-desc">${escBB(r.description)}</div>` : ''}
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:rgba(67,56,202,.07);color:var(--indigo);">${escBB(r.subject || '')}</span>
+        ${r.level ? `<span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--warm);color:var(--muted);">${r.level}</span>` : ''}
+      </div>
+      <div class="seeker-footer">
+        <span style="font-size:11px;color:var(--sand);">${new Date(r.created_at || Date.now()).toLocaleDateString('tr-TR')}</span>
+        <button class="contact-seeker-btn" data-contact="${escBB(r.contact || '')}" data-subject="${escBB(r.subject || '')}" onclick="contactSeekerRequest(this)">İletişim →</button>
+      </div>
+    </div>`).join('');
+}
+
+function contactSeekerRequest(btn) {
+  const contact = btn.dataset.contact || '';
+  const subject = btn.dataset.subject || '';
+  if (contact.includes('@')) {
+    showEmailModal(contact, `BizdenBize'deki ${subject} özel ders talebiniz hakkında`);
+  } else {
+    window.location.href = `tel:${contact}`;
+  }
+}
+
+function openSeekModal() { 
+  const modal = document.getElementById('seek-modal');
+  if (modal) { modal.classList.add('open'); document.body.style.overflow='hidden'; }
+}
+
+function closeSeekModal() { 
+  const modal = document.getElementById('seek-modal');
+  if (modal) { modal.classList.remove('open'); document.body.style.overflow=''; }
+  const succ = document.getElementById('sk-success'); if (succ) succ.style.display='none';
+  const body = document.getElementById('sk-body'); if (body) body.style.display='flex';
+  const foot = document.getElementById('sk-footer'); if (foot) foot.style.display='flex';
+  const err = document.getElementById('sk-error'); if (err) err.style.display='none';
+}
+
+async function submitSeek() {
+  const name    = document.getElementById('sk-name').value.trim();
+  const contact = document.getElementById('sk-contact').value.trim();
+  const err     = document.getElementById('sk-error');
+
+  if (!name || !contact) { 
+    if (err) { err.textContent = 'Lütfen adınızı ve iletişim bilgisini girin.'; err.style.display = 'block'; }
+    return; 
+  }
+  if (err) err.style.display = 'none';
+
+  const btn = document.querySelector('#sk-footer button');
+  if (btn) { btn.disabled = true; btn.textContent = 'Gönderiliyor...'; }
+
+  try {
+    await sbPost('seeker_requests', {
+      parent_name: name,
+      city:        sehirAdiTr(document.getElementById('sk-city').value) || null,
+      subject:     document.getElementById('sk-subject').value,
+      level:       document.getElementById('sk-level').value,
+      budget:      document.getElementById('sk-budget').value,
+      description: document.getElementById('sk-desc').value.trim() || null,
+      contact:     contact,
+      active:      true
+    });
+
+    const body = document.getElementById('sk-body'); if (body) body.style.display = 'none';
+    const foot = document.getElementById('sk-footer'); if (foot) foot.style.display = 'none';
+    const succ = document.getElementById('sk-success'); if (succ) succ.style.display = 'block';
+    setTimeout(() => { closeSeekModal(); if (activeTab === 'seekers') renderSeekers(); }, 2500);
+
+  } catch(e) {
+    console.error('Seeker submit error:', e);
+    if (err) { err.textContent = 'İsteğiniz kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.'; err.style.display = 'block'; }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'İlanı Gönder →'; }
+  }
+}
+
+renderTutors();
+</script>
+
+<footer style="background:var(--deep, #002266);color:rgba(255,255,255,.55);font-family:'Instrument Sans',sans-serif;padding:56px 24px 32px;margin-top:auto;">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.08);">
+      <div>
+        <div class="bb-logo bb-logo--plain">Bizden<span>Bize</span></div>
+        <p style="font-size:13px;line-height:1.7;max-width:280px;margin-bottom:16px;">Avrupa'daki Türk topluluğu için güvenilir dijital platform.</p>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:14px;">Platform</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="mahallem.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;">🏘️ Mahallem</a>
+          <a href="classifieds.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;">🛍️ İlanlar</a>
+          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;">🤖 AbiBOT</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:14px;">Destek</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="hakkimizda.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;">Hakkımızda</a>
+          <a href="iletisim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;">İletişim</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:14px;">Yasal</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="legal.html#privacy" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;">Gizlilik Politikası</a>
+          <a href="legal.html#terms" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;">Kullanım Koşulları</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="nav-msg-badge.js"></script>
+<script src="smart-email.js"></script>
+<script>
+// --- nav avatar menu + logout (was missing on this page) ---
+    function toggleAvatarMenu() { const menu = document.getElementById('avatar-menu'); menu.style.display = menu.style.display === 'none' ? 'block' : 'none'; }
+    document.addEventListener('click', function(e) { if (!e.target.closest('#nav-avatar') && !e.target.closest('#avatar-menu')) { const menu = document.getElementById('avatar-menu'); if (menu) menu.style.display = 'none'; } });
+    async function doLogout() { const { createClient } = await import('/supabase.js'); const sb = createClient('https://nsizpnhffjmockgeyqto.supabase.co', 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft'); await sb.auth.signOut(); Object.keys(localStorage).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); window.location.replace('/login.html'); }
+
+    // Populate the nav avatar with the real logged-in user's initials/photo,
+    // reusing the existing session promise this page already sets up above
+    // (window._authReady / window._currentSession) — same visual logic as
+    // mahallem.html's avatar, for consistency.
+    // NOTE: window._authReady is created inside a deferred module script, which
+    // browsers DEFER until after all regular scripts run. Checking for it
+    // directly here would always find it undefined and silently skip — which is
+    // exactly the bug this replaces. Poll briefly for the session instead, so
+    // this doesn't depend on script execution order at all.
+    (function initNavAvatar() {
+      let waited = 0;
+      const timer = setInterval(async () => {
+        waited += 100;
+        const session = window._currentSession;
+        if (!session) {
+          if (waited >= 5000) clearInterval(timer); // give up quietly (e.g. logged out)
+          return;
+        }
+        clearInterval(timer);
+        const navAvatar = document.getElementById('nav-avatar');
+        if (!navAvatar) return;
+        try {
+          const r = await fetch(`https://nsizpnhffjmockgeyqto.supabase.co/rest/v1/profiles?id=eq.${session.user.id}&select=first_name,last_name,avatar_url`, {
+            headers: { apikey: 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft', Authorization: `Bearer ${session.access_token}` }
+          });
+          const rows = await r.json();
+          const p = rows[0] || {};
+          // Use ONLY the BizdenBize profile record — deliberately NOT the auth
+          // provider's metadata (e.g. a Google account picture/name), which can
+          // differ from the member's actual BizdenBize identity and would show
+          // a different avatar here than on mahallem/abibot/profile.
+          if (p.avatar_url) {
+            navAvatar.innerHTML = `<img src="${p.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+          } else {
+            const initials = ((p.first_name?.[0]||'') + (p.last_name?.[0]||'')).toUpperCase() || '?';
+            const colors = ['#D42B2B','#185FA5','#1E7B4B','#C9A84C','#534AB7'];
+            navAvatar.textContent = initials;
+            navAvatar.style.background = colors[initials.charCodeAt(0) % colors.length];
+          }
+        } catch(e) { console.error('Nav avatar load error:', e); }
+      }, 100);
+    })();
+</script>
+  <script src="site-footer.js" defer></script>
+<div id="bb-sandbox-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#D42B2B;color:#fff;font:600 12px/1.2 system-ui,sans-serif;text-align:center;padding:6px 8px;pointer-events:none;letter-spacing:.02em">SANDBOX — test environment, no real data</div></body>
+</html>

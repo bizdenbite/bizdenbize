@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta name="robots" content="noindex,nofollow">
+  <script src="auth-gate.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BizdenBize — Kütüphane</title>
+  <meta property="og:site_name" content="BizdenBize">
+  <meta property="og:title" content="BizdenBize — Topluluk Kütüphanesi">
+  <meta property="og:description" content="Almanya'daki Türkler için ücretsiz, doğrulanmış kaynaklar.">
+  <meta property="og:image" content="https://bizdenbize.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
+  <meta property="og:url" content="https://bizdenbize.com/library.html">
+  <meta property="og:type" content="website">
+<style>
+    :root {
+      --red:#D42B2B; --red2:#E8393A; --cream:#FAF7F2; --warm:#F0EAE0;
+      --sand:#D4C5A9; --ink:#1A1208;--deep:#002266; --deep:#002266; --muted:#6B5E4E; --white:#FFFFFF;
+      --gold:#C9A84C; --green:#1E7B4B; --blue:#185FA5;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Instrument Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; }
+
+    /* ── NAV ── */
+    nav {
+      height: 58px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px 0 12px;
+      background: rgba(250,247,242,0.95); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(212,197,169,0.4);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-left { display: flex; align-items: center; gap: 4px; flex: 1; }
+    .nav-logo-link { display: flex; align-items: center; flex-shrink: 0; margin-right: 8px; }
+    .nav-tabs { display: flex; gap: 2px; flex: 1; }
+    .nav-tab { padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; border: none; background: none; font-family: 'Instrument Sans', sans-serif; transition: all .15s; text-decoration: none; }
+    .nav-tab:hover { background: var(--warm); color: var(--ink); }
+    .nav-tab.active { background: var(--red); color: var(--white); }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .nav-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    /* ── HERO ── */
+    .hero {
+      background:var(--deep, #002266);
+      padding: 48px 24px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 60% 0%, rgba(201,168,76,.15) 0%, transparent 60%),
+                  radial-gradient(ellipse at 10% 100%, rgba(212,43,43,.1) 0%, transparent 50%);
+    }
+    .hero-inner { position: relative; max-width: 640px; margin: 0 auto; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--gold); border: 1px solid rgba(201,168,76,.3);
+      padding: 4px 12px; border-radius: 20px; margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px; font-weight: 900; color: var(--white);
+      line-height: 1.15; margin-bottom: 12px;
+    }
+    .hero h1 em { color: var(--gold); font-style: normal; }
+    .hero-sub { font-size: 14px; color: rgba(255,255,255,.55); line-height: 1.65; max-width: 460px; margin: 0 auto; }
+
+    /* ── SEARCH BAR ── */
+    .search-bar {
+      max-width: 560px; margin: 28px auto 0;
+      display: flex; align-items: center;
+      background: var(--white); border-radius: 12px;
+      padding: 4px 4px 4px 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.15);
+    }
+    .search-bar input {
+      flex: 1; border: none; outline: none; background: none;
+      font-family: 'Instrument Sans', sans-serif; font-size: 14px; color: var(--ink);
+      padding: 8px 0;
+    }
+    .search-bar input::placeholder { color: var(--sand); }
+    .search-btn {
+      padding: 10px 20px; background: var(--red); color: var(--white);
+      border: none; border-radius: 9px; font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: inherit; transition: background .2s; white-space: nowrap;
+    }
+    .search-btn:hover { background: var(--red2); }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      display: flex; justify-content: center; gap: 32px;
+      padding: 16px 24px;
+      border-bottom: 1px solid rgba(212,197,169,.3);
+      background: var(--white);
+    }
+    .stat { text-align: center; }
+    .stat-num { font-size: 18px; font-weight: 700; color: var(--ink); font-family: 'Playfair Display', serif; }
+    .stat-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-top: 1px; }
+
+    /* ── LAYOUT ── */
+    .page-body { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+
+    /* ── FILTERS ── */
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; align-items: center; }
+    .filter-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 4px; }
+    .filter-divider { width: 1px; height: 22px; background: var(--sand); margin: 0 6px; }
+
+    .filter-btn {
+      padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500;
+      border: 1.5px solid var(--sand); background: var(--white); color: var(--muted);
+      cursor: pointer; font-family: inherit; transition: all .15s; white-space: nowrap;
+    }
+    .filter-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .filter-btn.active { border-color: var(--red); background: var(--red); color: var(--white); }
+
+    /* Type filters with icons */
+    .type-btn {
+      display: flex; align-items: center; gap: 5px;
+      padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
+      border: 1.5px solid var(--sand); background: var(--white); color: var(--muted);
+      cursor: pointer; font-family: inherit; transition: all .15s;
+    }
+    .type-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .type-btn.active { border-color: var(--red); background: rgba(212,43,43,.07); color: var(--red); }
+
+    /* ── RESULTS COUNT ── */
+    .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .results-count { font-size: 13px; color: var(--muted); }
+    .results-count strong { color: var(--ink); }
+
+    /* ── RESOURCE GRID ── */
+    .resource-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+
+    .resource-card {
+      background: var(--white); border: 1px solid var(--sand);
+      border-radius: 14px; padding: 18px 20px;
+      cursor: pointer; transition: all .2s;
+      display: flex; flex-direction: column; gap: 10px;
+      text-decoration: none;
+    }
+    .resource-card:hover { border-color: var(--red); box-shadow: 0 4px 16px rgba(212,43,43,.08); transform: translateY(-1px); }
+
+    .card-top { display: flex; align-items: flex-start; gap: 12px; }
+    .card-type-icon {
+      width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .card-type-icon.doc  { background: rgba(24,95,165,.1); }
+    .card-type-icon.guide { background: rgba(30,123,75,.1); }
+    .card-type-icon.link { background: rgba(201,168,76,.1); }
+    .card-type-icon.video { background: rgba(212,43,43,.08); }
+
+    .card-meta { flex: 1; min-width: 0; }
+    .card-title { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.4; margin-bottom: 3px; }
+    .card-source { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .card-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+    .card-tag {
+      font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+      background: var(--warm); color: var(--muted);
+    }
+    .card-tag.cat { background: rgba(212,43,43,.07); color: var(--red); }
+    .card-tag.country { background: rgba(24,95,165,.07); color: var(--blue); }
+    .card-tag.verified { background: rgba(30,123,75,.08); color: var(--green); }
+
+    .card-desc { font-size: 12px; color: var(--muted); line-height: 1.55; }
+
+    .card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--warm); }
+    .card-lang { font-size: 10px; color: var(--muted); }
+    .card-arrow { font-size: 14px; color: var(--sand); transition: color .15s, transform .15s; }
+    .resource-card:hover .card-arrow { color: var(--red); transform: translateX(2px); }
+
+    /* ── EMPTY STATE ── */
+    .empty-state { text-align: center; padding: 64px 24px; color: var(--muted); }
+    .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--ink); margin-bottom: 8px; }
+    .empty-state p { font-size: 13px; line-height: 1.6; }
+
+    /* ── MOBILE ── */
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 26px; }
+      .stats-bar { gap: 16px; }
+      .resource-grid { grid-template-columns: 1fr; }
+      .filters { gap: 6px; }
+      .nav-divider, .nav-title { display: none; }
+    }
+  
+    /* ── MOBILE NAV ── */
+    .hamburger { display: none; flex-direction: column; justify-content: center; align-items: center; gap: 5px; width: 38px; height: 38px; background: var(--red); border: none; cursor: pointer; border-radius: 8px; flex-shrink: 0; transition: background .15s; }
+    .hamburger:hover { background: var(--red2); }
+    .hamburger span { display: block; width: 20px; height: 2.5px; background: #ffffff; border-radius: 2px; transition: all .3s ease; }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .mobile-menu { display: none; position: fixed; inset: 0; z-index: 200; flex-direction: column; background: var(--white); }
+    .mobile-menu.open { display: flex; }
+    .mm-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid var(--warm); height: 58px; }
+    .mm-links { display: flex; flex-direction: column; padding: 12px 16px; gap: 2px; flex: 1; overflow-y: auto; }
+    .mm-link { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 10px; text-decoration: none; color: var(--ink); font-size: 15px; font-weight: 500; transition: background .15s; }
+    .mm-link:hover { background: var(--warm); }
+    .mm-link.active { background: rgba(212,43,43,.07); color: var(--red); font-weight: 600; }
+    .mm-link-icon { font-size: 22px; width: 30px; text-align: center; flex-shrink: 0; }
+    .mm-footer { padding: 16px 20px; border-top: 1px solid var(--warm); }
+    @media (max-width: 768px) {
+      .nav-tabs { display: none !important; }
+      .hamburger { display: flex !important; }
+    }
+  
+    /* ── DROPDOWN NAV ── */
+    .nav-logo-link { display:flex;align-items:center;flex-shrink:0;margin-right:12px; }
+    .nav-menu { display:flex;gap:2px;flex:1;align-items:center; }
+    .nav-item { position:relative; }
+    .nav-item-btn {
+      display:flex;align-items:center;gap:5px;
+      padding:8px 12px; border-radius:7px;
+      font-size:13px;font-weight:500;color:var(--muted,#6B5E4E);
+      cursor:pointer;border:none;background:none;
+      font-family:'Instrument Sans',sans-serif;
+      transition:all .15s; white-space:nowrap;
+    }
+    .nav-item-btn:hover,.nav-item-btn.open { background:var(--warm,#F0EAE0);color:var(--ink,#1A1208); }
+    .nav-item-btn.active { background:var(--red,#D42B2B);color:#fff; }
+    .nav-item-btn .chevron { font-size:9px;opacity:.5;transition:transform .2s; }
+    .nav-item-btn.open .chevron { transform:rotate(180deg); }
+    .nav-dropdown {
+      display:none;position:absolute;top:calc(100% + 8px);left:0;
+      background:var(--white,#fff);border:1px solid rgba(212,197,169,.5);
+      border-radius:12px;padding:8px;min-width:200px;
+      box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;
+    }
+    .nav-dropdown.open { display:block;animation:dropIn .15s ease; }
+    @keyframes dropIn { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+    .nav-dropdown a {
+      display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;
+      font-size:13px;font-weight:500;color:var(--ink,#1A1208);text-decoration:none;transition:background .12s;white-space:nowrap;
+    }
+    .nav-dropdown a:hover { background:var(--warm,#F0EAE0); }
+    .nav-dropdown a.active { color:var(--red,#D42B2B);font-weight:600; }
+    .nav-dropdown hr { border:none;border-top:1px solid var(--warm,#F0EAE0);margin:4px 0; }
+    .nav-right { display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto; }
+    .hamburger { display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:38px;height:38px;background:var(--red,#D42B2B);border:none;cursor:pointer;border-radius:8px;flex-shrink:0; }
+    .hamburger:hover { background:#E8393A; }
+    .hamburger span { display:block;width:20px;height:2.5px;background:#fff;border-radius:2px;transition:all .3s; }
+    .hamburger.open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity:0; }
+    .hamburger.open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+    .mobile-menu { display:none;position:fixed;inset:0;z-index:500;flex-direction:column;background:#fff;overflow-y:auto; }
+    .mobile-menu.open { display:flex; }
+    .mm-header { display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--warm,#F0EAE0);height:58px;flex-shrink:0; }
+    .mm-section { padding:12px 20px 4px; }
+    .mm-section-title { font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted,#6B5E4E);margin-bottom:6px; }
+    .mm-link { display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;text-decoration:none;color:var(--ink,#1A1208);font-size:14px;font-weight:500;transition:background .15s; }
+    .mm-link:hover { background:var(--warm,#F0EAE0); }
+    .mm-link.active { background:rgba(212,43,43,.07);color:#D42B2B;font-weight:600; }
+    .mm-link-icon { font-size:20px;width:28px;text-align:center;flex-shrink:0; }
+    .mm-footer { padding:16px 20px 32px;border-top:1px solid var(--warm,#F0EAE0);margin-top:auto; }
+        @media (max-width:900px) { .nav-primary { display:none!important; } .bottom-tabbar { display:flex!important; } body{ padding-bottom:64px; } }
+
+    /* ── SIMPLIFIED PRIMARY NAV ── */
+    .nav-primary{display:flex;align-items:center;gap:2px;margin-left:10px;}
+    .nav-primary a,.nav-kesfet-btn{
+      display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:8px;
+      font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;
+      background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;
+    }
+    .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
+    .nav-primary a.active{background:var(--warm);color:var(--red);}
+
+    /* ── KEŞFET PANEL (desktop) ── */
+    .kesfet-panel{
+      display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);
+      background:#fff;border:1px solid var(--sand);border-radius:14px;
+      box-shadow:0 12px 32px rgba(26,18,8,.14);padding:18px;width:560px;z-index:250;
+    }
+    .kesfet-panel.open{display:block;}
+    .kesfet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+    .kesfet-tile{display:flex;flex-direction:column;align-items:center;gap:6px;
+      padding:14px 8px;border-radius:10px;text-decoration:none;color:var(--ink);
+      font-size:12.5px;font-weight:600;text-align:center;background:var(--cream);}
+    .kesfet-tile:hover{background:var(--warm);}
+    .kesfet-tile .e{font-size:22px;}
+
+    /* ── UTILITY: messages icon (matches existing notif-bell styling) ── */
+    .nav-msg{position:relative;background:none;border:none;font-size:19px;cursor:pointer;
+      padding:8px;border-radius:8px;text-decoration:none;display:inline-flex;color:var(--ink);}
+    .nav-msg:hover{background:var(--warm);}
+
+    /* ── BOTTOM TAB BAR (mobile only) ── */
+    .bottom-tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:300;
+      background:#fff;border-top:1px solid var(--sand);
+      padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
+    .bt-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+      font-size:10px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 0;
+      background:none;border:none;font-family:inherit;cursor:pointer;}
+    .bt-item.active{color:var(--red);}
+    .bt-icon{font-size:20px;}
+
+    /* ── KEŞFET SHEET (mobile) ── */
+    .kesfet-sheet-overlay{display:none;position:fixed;inset:0;background:rgba(26,18,8,.35);z-index:350;}
+    .kesfet-sheet-overlay.open{display:block;}
+    .kesfet-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;
+      border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));
+      z-index:351;max-height:75vh;overflow-y:auto;}
+    .kesfet-sheet-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+    .kesfet-sheet-title{font-size:15px;font-weight:700;color:var(--ink);}
+    .kesfet-sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+
+  
+    /* ── COUNTRY BAR ── */
+    .cbar-btn { padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:rgba(255,255,255,.6);cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:4px; }
+    .cbar-btn:hover { border-color:rgba(255,255,255,.5);color:#fff; }
+    .cbar-btn.active { border-color:var(--red);background:var(--red);color:#fff; }
+    .cbar-soon { opacity:.45;cursor:default!important; }
+    .cbar-soon:hover { border-color:rgba(255,255,255,.2)!important;color:rgba(255,255,255,.6)!important; }
+    .cbar-soon-badge { font-size:9px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.6);padding:1px 5px;border-radius:8px;font-weight:600; }
+
+  </style>
+<script>
+  function toggleDropdown(id, btn) {
+    const dropdown = document.getElementById(id);
+    const isOpen = dropdown.classList.contains('open');
+    document.querySelectorAll('.nav-dropdown').forEach(d => d.classList.remove('open'));
+    document.querySelectorAll('.nav-item-btn').forEach(b => b.classList.remove('open'));
+    if (!isOpen) { dropdown.classList.add('open'); btn.classList.add('open'); }
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.nav-item')) {
+      document.querySelectorAll('.nav-dropdown').forEach(d => d.classList.remove('open'));
+      document.querySelectorAll('.nav-item-btn').forEach(b => b.classList.remove('open'));
+    }
+  });
+  function toggleMenu() {
+    const hb = document.getElementById('hamburger');
+    const menu = document.getElementById('mobile-menu');
+    hb.classList.toggle('open');
+    menu.classList.toggle('open');
+    document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+  }
+  (function() {
+    const page = window.location.pathname.split('/').pop() || 'mahallem.html';
+    document.querySelectorAll('.nav-dropdown a, .mm-link').forEach(a => {
+      if ((a.getAttribute('href')||'').split('?')[0] === page) a.classList.add('active');
+    });
+    document.querySelectorAll('.nav-item').forEach(item => {
+      if (item.querySelector('a.active')) item.querySelector('.nav-item-btn').classList.add('active');
+    });
+  })();
+
+  function setCbarCountry(c, btn) {
+    document.querySelectorAll('.cbar-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (typeof renderDoctors === 'function') renderDoctors();
+    if (typeof renderSwaps === 'function') renderSwaps();
+    if (typeof render === 'function') render();
+    if (typeof renderListings === 'function') renderListings();
+  }
+
+  </script>
+  <script type="module">
+    import { createClient } from '/supabase.js';
+    const _authSb = createClient('https://nsizpnhffjmockgeyqto.supabase.co','sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft');
+    window._authSb=_authSb;
+    window._authReady=_authSb.auth.getSession().then(({data:{session}})=>{window._currentSession=session||null;});
+  </script>
+  <link rel="stylesheet" href="brand.css">
+<script src="lang.js"></script>
+</head>
+<body>
+<!-- NAV -->
+<nav style="position:sticky;top:0;z-index:200;background:rgba(250,247,242,0.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,0.4);height:58px;display:flex;align-items:center;padding:0 16px 0 12px;gap:4px;">
+  <a href="mahallem.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
+  <div class="nav-primary">
+    <a href="mahallem.html" id="np-mahallem">🏘️ Mahallem</a>
+    <a href="abibot.html" id="np-abibot">🤖 AbiBOT</a>
+    <a href="classifieds.html" id="np-ilanlar">🛍️ İlanlar</a>
+    <button class="nav-kesfet-btn" onclick="toggleKesfet(event)" id="np-kesfet">🔍 Keşfet</button>
+  </div>
+  <div class="kesfet-panel" id="kesfet-panel">
+    <div class="kesfet-grid">
+      <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
+      <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
+      <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
+      <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
+      <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
+      <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
+      <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
+      <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
+      <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
+      <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
+      <a class="kesfet-tile" href="videolar.html"><span class="e">🎬</span>Videothek</a>
+      <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
+    </div>
+  </div>
+  <div style="flex:1;"></div>
+  <div class="nav-right">
+    <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
+    <div class="nav-avatar" id="nav-avatar" onclick="toggleAvatarMenu()" title="Profilim" style="position:relative;">—</div>
+    <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
+      <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
+      <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
+      <button onclick="doLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+    </div>
+  </div>
+  <script>
+    function toggleAvatarMenu() { const menu = document.getElementById('avatar-menu'); menu.style.display = menu.style.display === 'none' ? 'block' : 'none'; }
+    document.addEventListener('click', function(e) { if (!e.target.closest('#nav-avatar') && !e.target.closest('#avatar-menu')) { const menu = document.getElementById('avatar-menu'); if (menu) menu.style.display = 'none'; } });
+    async function doLogout() { const { createClient } = await import('/supabase.js'); const sb = createClient('https://nsizpnhffjmockgeyqto.supabase.co', 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft'); await sb.auth.signOut(); Object.keys(localStorage).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); window.location.replace('/login.html'); }
+
+    // NOTE: window._authReady is created inside a deferred module script, which
+    // browsers DEFER until after all regular scripts run. Checking for it
+    // directly here would always find it undefined and silently skip — which is
+    // exactly the bug this replaces. Poll briefly for the session instead, so
+    // this doesn't depend on script execution order at all.
+    (function initNavAvatar() {
+      let waited = 0;
+      const timer = setInterval(async () => {
+        waited += 100;
+        const session = window._currentSession;
+        if (!session) {
+          if (waited >= 5000) clearInterval(timer); // give up quietly (e.g. logged out)
+          return;
+        }
+        clearInterval(timer);
+        const navAvatar = document.getElementById('nav-avatar');
+        if (!navAvatar) return;
+        try {
+          const r = await fetch(`https://nsizpnhffjmockgeyqto.supabase.co/rest/v1/profiles?id=eq.${session.user.id}&select=first_name,last_name,avatar_url`, {
+            headers: { apikey: 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft', Authorization: `Bearer ${session.access_token}` }
+          });
+          const rows = await r.json();
+          const p = rows[0] || {};
+          // Use ONLY the BizdenBize profile record — deliberately NOT the auth
+          // provider's metadata (e.g. a Google account picture/name), which can
+          // differ from the member's actual BizdenBize identity and would show
+          // a different avatar here than on mahallem/abibot/profile.
+          if (p.avatar_url) {
+            navAvatar.innerHTML = `<img src="${p.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+          } else {
+            const initials = ((p.first_name?.[0]||'') + (p.last_name?.[0]||'')).toUpperCase() || '?';
+            const colors = ['#D42B2B','#185FA5','#1E7B4B','#C9A84C','#534AB7'];
+            navAvatar.textContent = initials;
+            navAvatar.style.background = colors[initials.charCodeAt(0) % colors.length];
+          }
+        } catch(e) { console.error('Nav avatar load error:', e); }
+      }, 100);
+    })();
+  </script>
+</nav>
+
+<!-- KEŞFET SHEET (mobile) -->
+<div class="kesfet-sheet-overlay" id="kesfet-sheet-overlay" onclick="closeKesfetSheet()"></div>
+<div class="kesfet-sheet" id="kesfet-sheet" style="display:none;">
+  <div class="kesfet-sheet-header">
+    <div class="kesfet-sheet-title">Keşfet</div>
+    <button onclick="closeKesfetSheet()" style="background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;">×</button>
+  </div>
+  <div class="kesfet-sheet-grid">
+    <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
+    <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
+    <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
+    <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
+    <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
+    <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
+    <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
+    <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
+    <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
+    <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
+      <a class="kesfet-tile" href="videolar.html"><span class="e">🎬</span>Videothek</a>
+    <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
+    <a class="kesfet-tile" href="messages.html"><span class="e">💬</span>Mesajlar</a>
+  </div>
+</div>
+
+<!-- BOTTOM TAB BAR (mobile) -->
+<div class="bottom-tabbar" id="bottom-tabbar">
+  <a class="bt-item" href="mahallem.html" id="bt-mahallem"><span class="bt-icon">🏘️</span>Mahallem</a>
+  <a class="bt-item" href="abibot.html" id="bt-abibot"><span class="bt-icon">🤖</span>AbiBOT</a>
+  <a class="bt-item" href="classifieds.html" id="bt-ilanlar"><span class="bt-icon">🛍️</span>İlanlar</a>
+  <button class="bt-item" onclick="openKesfetSheet()" id="bt-kesfet"><span class="bt-icon">🔍</span>Keşfet</button>
+  <a class="bt-item" href="profile.html" id="bt-profil"><span class="bt-icon">👤</span>Profil</a>
+</div>
+
+<script>
+  function toggleKesfet(e) {
+    e.stopPropagation();
+    document.getElementById('kesfet-panel').classList.toggle('open');
+  }
+  document.addEventListener('click', function(e) {
+    const panel = document.getElementById('kesfet-panel');
+    if (panel && panel.classList.contains('open') && !panel.contains(e.target) && e.target.id !== 'np-kesfet') {
+      panel.classList.remove('open');
+    }
+  });
+  function openKesfetSheet() {
+    document.getElementById('kesfet-sheet-overlay').classList.add('open');
+    document.getElementById('kesfet-sheet').style.display = 'block';
+  }
+  function closeKesfetSheet() {
+    document.getElementById('kesfet-sheet-overlay').classList.remove('open');
+    document.getElementById('kesfet-sheet').style.display = 'none';
+  }
+  (function() {
+    const page = window.location.pathname.split('/').pop() || 'mahallem.html';
+    const map = { 'mahallem.html': 'mahallem', 'abibot.html': 'abibot', 'classifieds.html': 'ilanlar', 'profile.html': 'profil' };
+    const key = map[page];
+    if (key) {
+      const npEl = document.getElementById('np-' + key);
+      const btEl = document.getElementById('bt-' + key);
+      if (npEl) npEl.classList.add('active');
+      if (btEl) btEl.classList.add('active');
+    }
+  })();
+</script>
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">✦ Ücretsiz · Topluluk için derlendi</div>
+    <h1>Topluluk <em>Bilgileri</em></h1>
+    <p class="hero-sub">Almanya'daki Türkler için derlenmiş ücretsiz kaynaklar — formlar, rehberler, resmi bağlantılar ve daha fazlası.</p>
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="Kaynak ara... (örn: Kindergeld, Mietvertrag, Krankenkasse)" oninput="renderCards()">
+      <button class="search-btn" onclick="renderCards()">Ara</button>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar" id="stats-bar">
+  <div class="stat"><div class="stat-num" id="stat-total">—</div><div class="stat-label">Kaynak</div></div>
+  <div class="stat"><div class="stat-num" id="stat-cats">—</div><div class="stat-label">Kategori</div></div>
+  <div class="stat"><div class="stat-num" id="stat-verified">—</div><div class="stat-label">Doğrulanmış</div></div>
+  <div class="stat"><div class="stat-num" id="stat-lastcheck">—</div><div class="stat-label">Son kontrol</div></div>
+</div>
+
+<!-- DISCLAIMER -->
+<div style="background:var(--cream);padding:18px 24px 0;">
+  <div style="max-width:1100px;margin:0 auto;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.32);border-radius:12px;padding:16px 20px;display:flex;gap:14px;align-items:flex-start;">
+    <span style="font-size:18px;line-height:1.3;flex-shrink:0;">ℹ️</span>
+    <p style="margin:0;font-size:13px;line-height:1.6;color:var(--muted);font-family:'Instrument Sans',sans-serif;">
+      <strong style="color:var(--ink);">Bilgilendirme.</strong>
+      Buradaki kaynakları bilgimiz ve imkânlarımız ölçüsünde, topluluğa yardımcı olmak amacıyla derliyoruz.
+      Kanunlar, formlar ve resmi prosedürler zaman içinde değişebilir; bu nedenle içeriğin güncelliği,
+      doğruluğu veya eksiksizliği konusunda garanti veremez, hukuki sorumluluk kabul edemeyiz.
+      Buradaki hiçbir içerik hukuki, tıbbi veya mali danışmanlık yerine geçmez.
+      Önemli kararlar öncesinde ilgili resmi kurumdan teyit almanı veya bir uzmana danışmanı öneririz.
+    </p>
+  </div>
+</div>
+
+<!-- COUNTRY BAR -->
+<div id="country-bar" style="background:var(--deep, #002266);border-bottom:none;padding:12px 24px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:58px;z-index:100;">
+  <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-right:4px;">Ülke</span>
+  <button class="cbar-btn active" onclick="setCbarCountry('all',this)">Tümü</button>
+  <button class="cbar-btn" onclick="setCbarCountry('de',this)">🇩🇪 DE</button>
+</div>
+
+<div class="page-body">
+
+  <!-- EĞITIM PROMO -->
+  <a href="ogrenim.html" style="display:flex;align-items:center;gap:16px;background:var(--navy);border-radius:14px;padding:18px 22px;margin-bottom:24px;text-decoration:none;transition:opacity .2s;" onmouseover="this.style.opacity='.9'" onmouseout="this.style.opacity='1'">
+    <div style="font-size:32px;flex-shrink:0;">🎓</div>
+    <div style="flex:1;">
+      <div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:#fff;margin-bottom:3px;">Avrupa'da Öğrenim Rehberi</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.55);line-height:1.5;">Dil kursları, üniversite başvuruları, diploma denkliği ve Ausbildung için özel bir bölümümüz var.</div>
+    </div>
+    <div style="color:var(--gold);font-size:20px;flex-shrink:0;">→</div>
+  </a>
+
+  <!-- FILTERS -->
+  <div class="filters" id="filters">
+    <span class="filter-label">Kategori</span>
+    <button class="filter-btn active" data-filter="cat" data-value="all" onclick="setFilter('cat','all',this)">Tümü</button>
+    <button class="filter-btn" data-filter="cat" data-value="visa" onclick="setFilter('cat','visa',this)">🛂 Oturum & Göç</button>
+    <button class="filter-btn" data-filter="cat" data-value="citizenship" onclick="setFilter('cat','citizenship',this)">🇩🇪 Vatandaşlık</button>
+    <button class="filter-btn" data-filter="cat" data-value="employment" onclick="setFilter('cat','employment',this)">💼 İş & Çalışma</button>
+    <button class="filter-btn" data-filter="cat" data-value="recognition" onclick="setFilter('cat','recognition',this)">🎓 Diploma Denkliği</button>
+    <button class="filter-btn" data-filter="cat" data-value="family" onclick="setFilter('cat','family',this)">👶 Aile & Çocuk</button>
+    <button class="filter-btn" data-filter="cat" data-value="medical" onclick="setFilter('cat','medical',this)">🏥 Sağlık & Sigorta</button>
+    <button class="filter-btn" data-filter="cat" data-value="housing" onclick="setFilter('cat','housing',this)">🏠 Konut & Kira</button>
+    <button class="filter-btn" data-filter="cat" data-value="tax" onclick="setFilter('cat','tax',this)">💶 Vergi & Finans</button>
+    <button class="filter-btn" data-filter="cat" data-value="language" onclick="setFilter('cat','language',this)">🗣️ Dil & Entegrasyon</button>
+    <button class="filter-btn" data-filter="cat" data-value="driving" onclick="setFilter('cat','driving',this)">🚗 Ehliyet</button>
+    <button class="filter-btn" data-filter="cat" data-value="pension" onclick="setFilter('cat','pension',this)">👴 Emeklilik</button>
+    <button class="filter-btn" data-filter="cat" data-value="consulate" onclick="setFilter('cat','consulate',this)">🇹🇷 Konsolosluk</button>
+    <button class="filter-btn" data-filter="cat" data-value="rights" onclick="setFilter('cat','rights',this)">⚖️ Haklar & Hukuk</button>
+    <button class="filter-btn" data-filter="cat" data-value="emergency" onclick="setFilter('cat','emergency',this)">🚨 Acil Durum</button>
+
+    <div class="filter-divider"></div>
+
+    <span class="filter-label">Tür</span>
+    <button class="type-btn active" data-filter="type" data-value="all" onclick="setFilter('type','all',this)">Tümü</button>
+    <button class="type-btn" data-filter="type" data-value="doc" onclick="setFilter('type','doc',this)">📄 Form & Belge</button>
+    <button class="type-btn" data-filter="type" data-value="guide" onclick="setFilter('type','guide',this)">📖 Rehber</button>
+    <button class="type-btn" data-filter="type" data-value="link" onclick="setFilter('type','link',this)">🔗 Resmi Link</button>
+    <button class="type-btn" data-filter="type" data-value="video" onclick="setFilter('type','video',this)">▶️ Video</button>
+  </div>
+
+  <div class="results-header">
+    <div class="results-count" id="results-count"><strong>—</strong> kaynak bulundu</div>
+    <button onclick="openSuggestModal()" style="display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:20px;border:1.5px solid var(--sand);background:var(--white);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;" onmouseover="this.style.borderColor='var(--ink)';this.style.color='var(--ink)'" onmouseout="this.style.borderColor='var(--sand)';this.style.color='var(--muted)'">
+      💡 Kaynak Öner
+    </button>
+  </div>
+
+  <!-- GRID -->
+  <div class="resource-grid" id="resource-grid"></div>
+</div>
+
+<script>
+  // Maskiert HTML-Sonderzeichen. Eingefuegt beim Sicherheits-Audit 10.10.2026:
+  // Mitgliedertexte (Namen, Titel, Beschreibungen) gingen vorher unveraendert
+  // in die Seite und konnten dort eigenes HTML/JS mitbringen.
+  function escBB(v) {
+    return String(v ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  // ── RESOURCE DATA ──
+  // Admin-managed. Add new resources to this array.
+  let resources = [];
+
+  // Content now lives in the Supabase `resources` table so a dead link can be
+  // fixed without a redeploy. RLS allows anonymous SELECT on published rows,
+  // which is what makes this public page work logged-out.
+  async function loadResources() {
+    const grid = document.getElementById('resource-grid');
+    try {
+      const { createClient } = await import('/supabase.js');
+      const sb = createClient('https://nsizpnhffjmockgeyqto.supabase.co', 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft');
+      const { data, error } = await sb.from('resources')
+        .select('id,title,source,description,url,type,category,lang,last_verified,caution,is_official')
+        .eq('is_published', true)
+        .order('category').order('sort_order');
+      if (error) throw error;
+      resources = (data || []).map(r => ({
+        id: r.id, title: r.title, source: r.source, desc: r.description, url: r.url,
+        type: r.type, cat: r.category, lang: r.lang || ['DE'],
+        lastVerified: r.last_verified, caution: r.caution, official: r.is_official,
+      }));
+      applyFiltersFromUrl();
+      renderCards();
+    } catch (e) {
+      console.error('Kütüphane yüklenemedi:', e);
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+        <div style="font-size:40px;margin-bottom:12px;">⚠️</div>
+        <h3>Kaynaklar yüklenemedi</h3>
+        <p>Bağlantını kontrol edip sayfayı yenile.</p></div>`;
+    }
+  }
+
+
+  // ── STATE ──
+  let activeFilters = { cat: 'all', type: 'all' };
+
+  // ── FILTER LOGIC ──
+  function setFilter(filterKey, value, btn) {
+    activeFilters[filterKey] = value;
+    document.querySelectorAll(`[data-filter="${filterKey}"]`).forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderCards();
+  }
+
+  function getFiltered() {
+    const q = document.getElementById('search-input').value.toLowerCase().trim();
+    return resources.filter(r => {
+      if (activeFilters.cat !== 'all' && r.cat !== activeFilters.cat) return false;
+      if (activeFilters.type !== 'all' && r.type !== activeFilters.type) return false;
+      if (q && !r.title.toLowerCase().includes(q) && !r.desc.toLowerCase().includes(q) && !r.source.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  const typeData = {
+    doc:   { icon: '📄', label: 'Form & Belge' },
+    guide: { icon: '📖', label: 'Rehber' },
+    link:  { icon: '🔗', label: 'Resmi Link' },
+    video: { icon: '▶️', label: 'Video' },
+  };
+
+
+  function renderCards() {
+    const filtered = getFiltered();
+    const grid = document.getElementById('resource-grid');
+    document.getElementById('results-count').innerHTML = `<strong>${filtered.length}</strong> kaynak bulundu`;
+    document.getElementById('stat-total').textContent = resources.length;
+    document.getElementById('stat-cats').textContent = new Set(resources.map(r => r.cat)).size;
+    document.getElementById('stat-verified').textContent = resources.filter(r => r.lastVerified).length;
+    const dates = resources.map(r => r.lastVerified).filter(Boolean).sort();
+    const last = dates[dates.length - 1];
+    document.getElementById('stat-lastcheck').textContent = last ? fmtMonth(last) : '—';
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1">
+          <div style="font-size:40px;margin-bottom:12px;">🔍</div>
+          <h3>Sonuç bulunamadı</h3>
+          <p>Farklı filtreler veya arama terimleri deneyin.</p>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(r => {
+      const t = typeData[r.type];
+      return `
+        <a class="resource-card" href="${r.url}" target="_blank" rel="noopener">
+          <div class="card-top">
+            <div class="card-type-icon ${r.type}">${t.icon}</div>
+            <div class="card-meta">
+              <div class="card-title">${escBB(r.title)}</div>
+              <div class="card-source">${r.source}</div>
+            </div>
+          </div>
+          <div class="card-desc">${escBB(r.desc)}</div>
+          <div class="card-tags">
+            <span class="card-tag cat">${getCatName(r.cat)}</span>
+            ${r.lastVerified
+                ? `<span class="card-tag verified">✓ ${fmtDate(r.lastVerified)} tarihinde kontrol edildi</span>`
+                : '<span class="card-tag" style="background:rgba(201,168,76,.16);color:#7a5c00;">⚠️ Bağlantı doğrulanmadı</span>'}
+            ${r.official === false ? '<span class="card-tag" style="background:rgba(107,94,78,.10);">Sivil kuruluş</span>' : ''}
+            <span class="card-tag">${t.label}</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-lang">🌐 ${r.lang.join(' · ')}</span>
+            <span class="card-arrow">→</span>
+          </div>
+          ${r.caution ? `<div style="font-size:11px;color:#7a5c00;line-height:1.5;padding-top:8px;margin-top:4px;border-top:1px dashed var(--warm);">ℹ️ ${r.caution}</div>` : ''}
+          <div style="font-size:10px;color:var(--sand);line-height:1.4;padding-top:6px;border-top:1px dashed var(--warm);">⚠️ BizdenBize bu kaynağın içeriğinden hukuki olarak sorumlu değildir.</div>
+        </a>`;
+    }).join('');
+  }
+
+  const AYLAR = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  function fmtMonth(d) {
+    const [y, m] = String(d).split('-');
+    return `${AYLAR[parseInt(m, 10) - 1]} ${y}`;
+  }
+
+  function fmtDate(d) {
+    const [y, m, day] = String(d).split('-');
+    return `${day}.${m}.${y}`;
+  }
+
+  function getCatName(cat) {
+    const map = { visa:'🛂 Oturum & Göç', citizenship:'🇩🇪 Vatandaşlık', employment:'💼 İş & Çalışma',
+      recognition:'🎓 Diploma Denkliği', family:'👶 Aile & Çocuk', medical:'🏥 Sağlık & Sigorta',
+      housing:'🏠 Konut & Kira', tax:'💶 Vergi & Finans', language:'🗣️ Dil & Entegrasyon',
+      driving:'🚗 Ehliyet', pension:'👴 Emeklilik', consulate:'🇹🇷 Konsolosluk',
+      rights:'⚖️ Haklar & Hukuk', emergency:'🚨 Acil Durum' };
+    return map[cat] || cat;
+  }
+
+  // Init
+  // Deep-link support: other pages (e.g. saglik.html's guide cards) link here
+  // with ?cat=medical etc. Without this, the filter buttons existed but
+  // nothing ever read the URL, so every incoming link landed on the
+  // unfiltered "Tümü" view regardless of what it was supposed to show.
+  function applyFiltersFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    ['cat', 'country', 'type'].forEach(key => {
+      const val = params.get(key);
+      if (!val) return;
+      const btn = document.querySelector(`[data-filter="${key}"][data-value="${val}"]`);
+      if (!btn) return;
+      activeFilters[key] = val;
+      document.querySelectorAll(`[data-filter="${key}"]`).forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  }
+  loadResources();
+
+  function toggleMenu() {
+    const hb = document.getElementById('hamburger');
+    const menu = document.getElementById('mobile-menu');
+    hb.classList.toggle('open');
+    menu.classList.toggle('open');
+    document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+  }
+  // Auto-highlight active link
+  window.addEventListener('DOMContentLoaded', () => {
+    const page = window.location.pathname.split('/').pop() || 'mahallem.html';
+    document.querySelectorAll('.mm-link').forEach(link => {
+      const href = link.getAttribute('href');
+      if (href && (href === page || href.split('#')[0] === page)) {
+        link.classList.add('active');
+      }
+    });
+    // Close on outside click
+    document.getElementById('mobile-menu')?.addEventListener('click', e => {
+      if (e.target === e.currentTarget) toggleMenu();
+    });
+  });
+
+  
+
+</script>
+<!-- SUGGEST MODAL -->
+<div id="suggest-modal" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(26,18,8,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;" onclick="if(event.target===this)closeSuggestModal()">
+  <div style="background:var(--white);border-radius:20px;max-width:480px;width:90%;max-height:90vh;display:flex;flex-direction:column;animation:slideUp .3s ease;box-shadow:0 20px 60px rgba(0,0,0,.2);">
+
+    <!-- Header -->
+    <div style="padding:22px 24px 16px;border-bottom:1px solid var(--warm);flex-shrink:0;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--ink);">💡 Kaynak Öner</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">Ekip inceleyip onayladıktan sonra kütüphaneye eklenecek.</div>
+        </div>
+        <button onclick="closeSuggestModal()" style="background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;">×</button>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div style="overflow-y:auto;flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:14px;">
+
+      <div id="suggest-success" style="display:none;text-align:center;padding:32px 16px;">
+        <div style="font-size:48px;margin-bottom:12px;">🎉</div>
+        <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--ink);margin-bottom:6px;">Teşekkürler!</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.6;">Öneriniz ekibimize iletildi. İnceledikten sonra kütüphaneye ekleyeceğiz. Topluluğa katkın için teşekkürler! 💙</div>
+      </div>
+
+      <div id="suggest-form-body">
+        <!-- Title -->
+        <div>
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;">Kaynak Başlığı *</label>
+          <input id="sug-title" type="text" placeholder="örn: Kindergeld Başvuru Formu" style="width:100%;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .15s;" onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor='var(--sand)'">
+        </div>
+
+        <!-- URL -->
+        <div>
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;">Link / URL *</label>
+          <input id="sug-url" type="url" placeholder="https://..." style="width:100%;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .15s;" onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor='var(--sand)'">
+        </div>
+
+        <!-- Category + Country row -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;">Kategori</label>
+            <select id="sug-cat" style="width:100%;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--cream);outline:none;cursor:pointer;">
+              <option value="">Seç...</option>
+              <option value="legal">⚖️ Hukuki</option>
+              <option value="medical">🏥 Tıbbi</option>
+              <option value="tax">💶 Vergi & Finans</option>
+              <option value="visa">🛂 Vize & Oturma</option>
+              <option value="housing">🏠 Konut & Kira</option>
+              <option value="employment">💼 İş & Çalışma</option>
+              <option value="school">👶 Okul & Yardımlar</option>
+              <option value="insurance">🚗 Sigorta & Araç</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;">Ülke</label>
+            <select id="sug-country" style="width:100%;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--cream);outline:none;cursor:pointer;">
+              <option value="">Seç...</option>
+              <option value="de">🇩🇪 Almanya</option>
+              <option value="nl">🇳🇱 Hollanda</option>
+              <option value="be">🇧🇪 Belçika</option>
+              <option value="at">🇦🇹 Avusturya</option>
+              <option value="fr">🇫🇷 Fransa</option>
+              <option value="gb">🇬🇧 İngiltere</option>
+              <option value="eu">🇪🇺 Tüm AB</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Type -->
+        <div>
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;">Kaynak Türü</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="sug-type-btn" data-type="doc" onclick="selectSugType(this)">📄 Form & Belge</button>
+            <button class="sug-type-btn" data-type="guide" onclick="selectSugType(this)">📖 Rehber</button>
+            <button class="sug-type-btn" data-type="link" onclick="selectSugType(this)">🔗 Resmi Link</button>
+            <button class="sug-type-btn" data-type="video" onclick="selectSugType(this)">▶️ Video</button>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;">Bu kaynak neden faydalı? *</label>
+          <textarea id="sug-desc" rows="3" placeholder="Kısaca açıkla — topluluk için neden önemli?" style="width:100%;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--cream);outline:none;resize:none;line-height:1.5;transition:border-color .15s;" onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor='var(--sand)'"></textarea>
+        </div>
+
+        <!-- Error -->
+        <div id="sug-error" style="display:none;font-size:12px;color:var(--red);padding:8px 12px;background:rgba(212,43,43,.06);border-radius:8px;border-left:2px solid var(--red);"></div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div id="suggest-footer" style="padding:14px 24px 20px;border-top:1px solid var(--warm);flex-shrink:0;">
+      <button onclick="submitSuggestion()" style="width:100%;padding:12px;background:var(--red);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;" onmouseover="this.style.background='var(--red2)'" onmouseout="this.style.background='var(--red)'">Ekibe Gönder →</button>
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;">İnceleme sonrası kütüphaneye eklenir. Spam gönderilmez.</div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .sug-type-btn {
+    padding:6px 12px;border-radius:20px;font-size:12px;font-weight:500;
+    border:1.5px solid var(--sand);background:var(--white);color:var(--muted);
+    cursor:pointer;font-family:inherit;transition:all .15s;
+  }
+  .sug-type-btn.active { border-color:var(--red);background:rgba(212,43,43,.07);color:var(--red); }
+</style>
+
+<script>
+  let selectedSugType = '';
+
+  function openSuggestModal() {
+    document.getElementById('suggest-modal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSuggestModal() {
+    document.getElementById('suggest-modal').style.display = 'none';
+    document.body.style.overflow = '';
+    // Reset form
+    ['sug-title','sug-url','sug-desc'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('sug-cat').value = '';
+    document.getElementById('sug-country').value = '';
+    document.querySelectorAll('.sug-type-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('sug-error').style.display = 'none';
+    document.getElementById('suggest-success').style.display = 'none';
+    document.getElementById('suggest-form-body').style.display = 'flex';
+    document.getElementById('suggest-form-body').style.flexDirection = 'column';
+    document.getElementById('suggest-form-body').style.gap = '14px';
+    document.getElementById('suggest-footer').style.display = 'block';
+    selectedSugType = '';
+  }
+
+  function selectSugType(btn) {
+    document.querySelectorAll('.sug-type-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedSugType = btn.dataset.type;
+  }
+
+  // ── Supabase Integration ──
+  const _SB_URL = 'https://nsizpnhffjmockgeyqto.supabase.co';
+  const _SB_KEY = 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft';
+  const _SB_H = { 'apikey': _SB_KEY, 'Authorization': 'Bearer ' + _SB_KEY, 'Content-Type': 'application/json' };
+  async function sbPost(table, data) {
+    const r = await fetch(_SB_URL + '/rest/v1/' + table, { method:'POST', headers:{..._SB_H,'Prefer':'return=minimal'}, body:JSON.stringify(data) });
+    if (!r.ok) throw new Error('DB insert error ' + r.status + ': ' + await r.text());
+  }
+
+  // Wer hat den Vorschlag geschickt? Ohne diese Kennung kann niemand
+  // benachrichtigt werden, wenn sein Vorschlag in der Bibliothek landet.
+  //
+  // window._authReady entsteht in einem deferred Modul-Skript. Beim Klick
+  // auf "Ekibe Gönder" ist es laengst da, aber hier wird trotzdem kurz
+  // gewartet statt sich auf die Reihenfolge zu verlassen — genau daran ist
+  // die Nav-Anzeige schon einmal gescheitert.
+  async function aktuelleBenutzerId() {
+    try { if (window._authReady) await window._authReady; } catch (e) {}
+    for (let i = 0; i < 20 && !window._currentSession; i++) {
+      await new Promise(r => setTimeout(r, 100));
+    }
+    return (window._currentSession && window._currentSession.user && window._currentSession.user.id) || null;
+  }
+
+  async function submitSuggestion() {
+    const title = document.getElementById('sug-title').value.trim();
+    const url   = document.getElementById('sug-url').value.trim();
+    const desc  = document.getElementById('sug-desc').value.trim();
+    const err   = document.getElementById('sug-error');
+
+    if (!title || !url || !desc) {
+      err.textContent = 'Lütfen zorunlu alanları doldurun: Başlık, Link ve Açıklama.';
+      err.style.display = 'block';
+      return;
+    }
+    err.style.display = 'none';
+
+    // Die Feldnamen MÜSSEN den Spalten in public.suggestions
+    // entsprechen. Vorher hiessen sie hier cat / type / page, in der
+    // Tabelle aber category / resource_type / source_page. PostgREST
+    // lehnte den Datensatz deshalb ab (PGRST204) — kein einziger
+    // Vorschlag ist je angekommen.
+    const suggestion = {
+      title,
+      url,
+      description:   desc,
+      category:      document.getElementById('sug-cat').value || null,
+      country:       document.getElementById('sug-country').value || null,
+      resource_type: selectedSugType || null,
+      source_page:   'library',
+      submitted_by:  await aktuelleBenutzerId(),
+    };
+
+    try {
+      await sbPost('suggestions', suggestion);
+    } catch(e) {
+      console.error('Suggestion insert error:', e);
+      err.innerHTML = 'Öneriniz kaydedilemedi, lütfen tekrar deneyin.<br><span style="font-size:11px;opacity:.75;">' + (e.message || '') + '</span>';
+      err.style.display = 'block';
+      return;
+    }
+    showSuggestSuccess();
+  }
+
+  function showSuggestSuccess() {
+    document.getElementById('suggest-form-body').style.display = 'none';
+    document.getElementById('suggest-footer').style.display = 'none';
+    document.getElementById('suggest-success').style.display = 'block';
+    setTimeout(() => closeSuggestModal(), 3500);
+  }
+</script>
+
+<!-- SITE FOOTER -->
+<footer style="background:var(--deep, #002266);color:rgba(255,255,255,.55);font-family:'Instrument Sans',sans-serif;padding:56px 24px 32px;margin-top:auto;">
+  <div style="max-width:1100px;margin:0 auto;">
+
+    <!-- Top row -->
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.08);">
+
+      <!-- Brand -->
+      <div>
+        <div class="bb-logo bb-logo--plain">Bizden<span>Bize</span></div>
+        <p style="font-size:13px;line-height:1.7;max-width:280px;margin-bottom:16px;">Avrupa'daki Türk topluluğu için güvenilir dijital platform. Mahallenle bağlan, bilgine ulaş, işini bul.</p>
+        <!-- Social -->
+        <div style="display:flex;gap:10px;margin-top:4px;">
+          <a href="https://instagram.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="Instagram">📸</a>
+          <a href="https://tiktok.com/@bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="TikTok">🎵</a>
+          <a href="https://facebook.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="Facebook">👤</a>
+          <a href="https://wa.me/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="WhatsApp">💬</a>
+        </div>
+      </div>
+
+      <!-- Platform -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Platform</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="mahallem.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🏘️ Mahallem</a>
+          <a href="classifieds.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🛍️ İlanlar</a>
+          <a href="events.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🎉 Etkinlikler</a>
+          <a href="business.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🏢 İşletmeler</a>
+          <a href="is-guc.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">💼 İş Ver & Bul</a>
+          <a href="ogrenim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🎓 Öğrenim</a>
+          <a href="library.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">📚 Kütüphane</a>
+          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🤖 AbiBOT</a>
+        </div>
+      </div>
+
+      <!-- Destek -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Destek</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="hakkimizda.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Hakkımızda</a>
+          <a href="sss.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">SSS</a>
+          <a href="iletisim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">İletişim</a>
+          <a href="mailto:support@bizdenbize.com" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">support@bizdenbize.com</a>
+          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🤖 AbiBOT'a Sor</a>
+        </div>
+      </div>
+
+      <!-- Yasal -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Yasal</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="legal.html#privacy" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Gizlilik Politikası</a>
+          <a href="legal.html#terms" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Kullanım Koşulları</a>
+          <a href="legal.html#cookies" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Çerez Politikası</a>
+          <a href="legal.html#impressum" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Impressum</a>
+          <a href="legal.html#section-listings" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">İlan Kuralları</a>
+        </div>
+      </div>
+
+    </div>
+
+    
+
+    <!-- Bottom bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:20px;flex-wrap:wrap;gap:10px;">
+      <div style="font-size:12px;color:rgba(255,255,255,.25);">© 2025 BizdenBize. Tüm hakları saklıdır.</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.2);">BizdenBize bu platformdaki üçüncü taraf içerik ve ilanlardan sorumlu değildir.</div>
+    </div>
+
+  </div>
+
+  <style>
+    @media (max-width: 768px) {
+      footer > div > div:first-child { grid-template-columns: 1fr 1fr !important; gap: 28px !important; }
+      footer > div > div:first-child > div:first-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 480px) {
+      footer > div > div:first-child { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</footer>
+  <script type="module" src="nav-msg-badge.js"></script>
+  <script src="site-footer.js" defer></script>
+<div id="bb-sandbox-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#D42B2B;color:#fff;font:600 12px/1.2 system-ui,sans-serif;text-align:center;padding:6px 8px;pointer-events:none;letter-spacing:.02em">SANDBOX — test environment, no real data</div></body>
+</html>

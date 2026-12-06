@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta name="robots" content="noindex,nofollow">
+  <script src="auth-gate.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BizdenBize — AbiBOT</title>
+  <meta property="og:site_name" content="BizdenBize">
+  <meta property="og:title" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
+  <meta property="og:description" content="Almanya'daki Türk topluluğu için platform. Topluluk, ilan, etkinlik ve AbiBOT.">
+  <meta property="og:image" content="https://bizdenbize.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
+  <meta property="og:url" content="https://bizdenbize.com">
+  <link rel="canonical" href="https://bizdenbize.com">
+<style>
+    :root {
+      --red:#D42B2B; --red2:#E8393A; --cream:#FAF7F2; --warm:#F0EAE0;
+      --sand:#D4C5A9; --ink:#1A1208;--deep:#002266; --deep:#002266; --muted:#6B5E4E; --white:#FFFFFF;
+      --gold:#C9A84C; --green:#1E7B4B; --blue:#185FA5;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Instrument Sans', sans-serif; background: var(--cream); color: var(--ink); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+    /* ── NAV ── */
+    nav {
+      height: 58px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+      background: rgba(250,247,242,0.95); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(212,197,169,0.4);
+    }
+    .nav-left { display: flex; align-items: center; gap: 16px; }
+    .nav-tab { padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; border: none; background: none; font-family: 'Instrument Sans', sans-serif; transition: all .15s; text-decoration: none; }
+    .nav-tab:hover { background: var(--warm); color: var(--ink); }
+    .nav-tab.active { background: var(--red); color: var(--white); }
+    .nav-logo { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 900; color: var(--ink); text-decoration: none; }
+    .nav-logo span { color: var(--red); }
+    .nav-divider { width: 1px; height: 18px; background: var(--sand); }
+    .nav-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .nav-title span { color: var(--red); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .credit-pill {
+      display: flex; align-items: center; gap: 6px;
+      background:var(--deep, #002266); color: var(--white);
+      padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    }
+    .credit-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+    .nav-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    /* ── LAYOUT ── */
+    .shell { flex: 1; display: grid; grid-template-columns: 280px 1fr; overflow: hidden; }
+
+    /* ── LEFT PANEL ── */
+    .left-panel { border-right: 1px solid rgba(212,197,169,0.35); display: flex; flex-direction: column; overflow-y: auto; background: var(--white); }
+    .panel-section { padding: 20px; border-bottom: 1px solid rgba(212,197,169,0.25); }
+    .ps-label { font-size: 10px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+
+    /* Category selector */
+    .cat-list { display: flex; flex-direction: column; gap: 4px; }
+    .cat-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 9px; cursor: pointer;
+      border: 1.5px solid transparent; transition: all .15s;
+    }
+    .cat-item:hover { background: var(--warm); }
+    .cat-item.active { border-color: var(--red); background: rgba(192,57,43,.05); }
+    .cat-icon { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
+    .cat-info { flex: 1; }
+    .cat-name { font-size: 13px; font-weight: 500; color: var(--ink); }
+    .cat-price { font-size: 11px; color: var(--muted); }
+    .cat-badge {
+      font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px;
+      background: rgba(192,57,43,.1); color: var(--red);
+    }
+
+    /* Language selector */
+    .lang-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .lang-btn {
+      padding: 8px 4px; border-radius: 8px; text-align: center;
+      border: 1.5px solid var(--sand); background: var(--cream);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      font-family: 'Instrument Sans', sans-serif; transition: all .15s; color: var(--muted);
+    }
+    .lang-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .lang-btn.active { border-color: var(--red); background: var(--red); color: var(--white); }
+
+    /* Escalate box */
+    .escalate-box {
+      margin: 16px; border-radius: 12px;
+      background:var(--deep, #002266); padding: 16px;
+    }
+    .eb-tag { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+    .eb-title { font-size: 13px; font-weight: 600; color: var(--white); margin-bottom: 4px; }
+    .eb-desc { font-size: 11px; color: rgba(255,255,255,.45); line-height: 1.5; margin-bottom: 12px; }
+    .eb-btn {
+      width: 100%; padding: 9px; background: var(--red); color: var(--white);
+      border: none; border-radius: 7px; font-size: 12px; font-weight: 600;
+      cursor: pointer; font-family: 'Instrument Sans', sans-serif;
+      transition: background .2s;
+    }
+    .eb-btn:hover { background: var(--red2); }
+    .eb-btn:disabled { background: rgba(255,255,255,.15); color: rgba(255,255,255,.3); cursor: not-allowed; }
+
+    /* Starter questions */
+    .starter-list { display: flex; flex-direction: column; gap: 5px; }
+    .starter {
+      padding: 9px 12px; border-radius: 8px; border: 1px solid var(--sand);
+      background: var(--cream); font-size: 12px; color: var(--muted);
+      cursor: pointer; transition: all .15s; line-height: 1.4; text-align: left;
+    }
+    .starter:hover { border-color: var(--red); color: var(--ink); background: rgba(192,57,43,.03); }
+
+    /* ── CHAT AREA ── */
+    .chat-area { display: flex; flex-direction: column; height: calc(100vh - 58px); overflow: hidden; }
+    /* Override injected nav CSS that conflicts with abibot layout */
+    nav { position: sticky !important; }
+    .chat-header {
+      padding: 16px 28px; border-bottom: 1px solid rgba(212,197,169,.3);
+      display: flex; align-items: center; gap: 14px; flex-shrink: 0;
+      background: var(--white);
+    }
+    .abibot-avatar {
+      width: 44px; height: 44px; border-radius: 12px;
+      background:var(--deep, #002266); display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; position: relative;
+    }
+    .abibot-avatar-inner { font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 900; color: var(--white); }
+    .abibot-status { position: absolute; bottom: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--green); border: 2px solid var(--white); }
+    .abibot-info { flex: 1; }
+    .abibot-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .abibot-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+    /* AbiBOT-brand avatar treatment — split black/red echoing the "Abi"+"BOT" wordmark.
+       Scoped to body.abibot-brand so bizdenbize.com's version is untouched. */
+    body.abibot-brand .abibot-avatar,
+    body.abibot-brand .welcome-icon,
+    body.abibot-brand .msg-avatar.ai {
+      background: linear-gradient(135deg, var(--deep, #002266) 0%, var(--ink) 50%, var(--red) 50%, var(--red) 100%) !important;
+    }
+
+    /* Collapsed how-to bar (shown after first visit) */
+    .howto-collapsed {
+      display: none; align-items: center; gap: 8px; padding: 8px 20px;
+      background:var(--deep, #002266); cursor: pointer; flex-shrink: 0;
+    }
+    .howto-collapsed:hover { background: #2a1f10; }
+    .howto-collapsed span { font-size: 12px; color: rgba(255,255,255,.75); }
+
+    /* How-to bar */
+    .howto-bar {
+      display: flex !important; align-items: center; gap: 8px;
+      padding: 11px 20px; background:var(--deep, #002266) !important;
+      border-bottom: none; flex-wrap: wrap; flex-shrink: 0;
+    }
+    .howto-step { display: flex; align-items: center; gap: 8px; }
+    .howto-num {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: rgba(255,255,255,.25) !important;
+      color: #fff !important; font-size: 11px; font-weight: 700; display: flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,.4);
+    }
+    .howto-text { font-size: 12px; color: rgba(255,255,255,.85) !important; line-height: 1.4; }
+    .howto-text strong { color: #fff !important; font-weight: 700; }
+    .howto-divider { color: rgba(255,255,255,.4) !important; font-size: 18px; font-weight: 300; }
+    .active-cat-badge {
+      font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 20px;
+      background: rgba(192,57,43,.08); color: var(--red);
+      border: 1px solid rgba(192,57,43,.2);
+    }
+    .cost-badge {
+      font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 20px;
+      background: var(--warm); color: var(--muted);
+      border: 1px solid var(--sand);
+    }
+
+    /* Messages */
+    .messages { flex: 1; overflow-y: auto; padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; }
+    .messages::-webkit-scrollbar { width: 3px; }
+    .messages::-webkit-scrollbar-thumb { background: var(--sand); border-radius: 2px; }
+
+    /* Welcome state */
+    .welcome-state { text-align: center; margin: auto; max-width: 440px; padding: 40px 20px; }
+    .welcome-icon {
+      width: 72px; height: 72px; border-radius: 18px;
+      background:var(--deep, #002266); display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .welcome-icon-inner { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 900; color: var(--white); }
+    .welcome-title { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; margin-bottom: 10px; letter-spacing: -.4px; }
+    .welcome-title em { color: var(--red); font-style: normal; }
+    .welcome-sub { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 28px; }
+    .welcome-cats { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .welcome-cat {
+      padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500;
+      border: 1px solid var(--sand); background: var(--white); color: var(--muted);
+      cursor: pointer; transition: all .15s;
+    }
+    .welcome-cat:hover { border-color: var(--red); color: var(--red); }
+
+    /* Message bubbles */
+    .msg { display: flex; gap: 12px; align-items: flex-start; }
+    .msg.user { flex-direction: row-reverse; }
+    .msg-avatar {
+      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+    }
+    .msg-avatar.ai { background:var(--deep, #002266); color: var(--white); border-radius: 9px; font-family: 'Playfair Display', serif; }
+    .msg-avatar.user { background: var(--red); color: var(--white); }
+    .msg-body { max-width: 72%; }
+    .msg.user .msg-body { align-items: flex-end; display: flex; flex-direction: column; }
+    .bubble {
+      padding: 12px 16px; border-radius: 14px; font-size: 14px; line-height: 1.65;
+    }
+    .bubble.ai { background: var(--white); border: 1px solid var(--sand); color: var(--ink); border-radius: 4px 14px 14px 14px; }
+    .bubble.user { background:var(--deep, #002266); color: var(--white); border-radius: 14px 4px 14px 14px; }
+    .msg-time { font-size: 10px; color: var(--muted); margin-top: 4px; padding: 0 4px; }
+    .msg-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .msg-action {
+      font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 6px;
+      border: 1px solid var(--sand); background: var(--warm); color: var(--muted);
+      cursor: pointer; font-family: 'Instrument Sans', sans-serif; transition: all .15s;
+    }
+    .msg-action:hover { border-color: var(--red); color: var(--red); }
+    .msg-action.escalate-btn { background:var(--deep, #002266); color: var(--white); border-color: var(--ink); }
+    .msg-action.escalate-btn:hover { background: var(--red); border-color: var(--red); }
+    .msg-action.verify-btn { }
+    .verify-box { margin-top: 10px; padding: 12px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.55; border: 1px solid var(--sand); background: var(--cream, #FAF7F2); display: none; }
+    .verify-box.show { display: block; }
+    .verify-box .vb-head { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 4px; }
+    .verify-box .vb-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+    .verify-box.reliable  { border-color: rgba(30,123,75,.4);  background: rgba(30,123,75,.07); }
+    .verify-box.reliable  .vb-dot { background: #1E7B4B; } .verify-box.reliable  .vb-head { color: #1E7B4B; }
+    .verify-box.partial   { border-color: rgba(201,168,76,.5); background: rgba(201,168,76,.09); }
+    .verify-box.partial   .vb-dot { background: #C9A84C; } .verify-box.partial   .vb-head { color: #9A7D2E; }
+    .verify-box.doubtful  { border-color: rgba(212,43,43,.4);  background: rgba(212,43,43,.06); }
+    .verify-box.doubtful  .vb-dot { background: var(--red); } .verify-box.doubtful  .vb-head { color: var(--red); }
+    .verify-box .vb-reason { color: var(--ink); }
+    .verify-box .vb-foot { margin-top: 6px; font-size: 11px; color: var(--muted); }
+    .translate-wrap { position: relative; display: inline-block; }
+    .translate-dropdown {
+      display: none; position: absolute; bottom: calc(100% + 6px); left: 0;
+      background: var(--white); border: 1px solid var(--sand); border-radius: 10px;
+      padding: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.12); z-index: 50;
+      display: none; flex-direction: column; gap: 2px; min-width: 140px;
+    }
+    .translate-dropdown.open { display: flex; }
+    .translate-opt {
+      display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px;
+      font-size: 12px; font-weight: 500; color: var(--ink); cursor: pointer;
+      border: none; background: none; font-family: inherit; text-align: left; transition: background .12s;
+    }
+    .translate-opt:hover { background: var(--warm); }
+    .translation-box {
+      margin-top: 10px; padding: 14px 16px; background: rgba(27,58,140,.04);
+      border: 1px solid rgba(27,58,140,.15); border-radius: 10px; border-left: 3px solid var(--navy);
+    }
+    .translation-box-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .translation-lang-badge { font-size: 11px; font-weight: 700; color: var(--navy); letter-spacing: .05em; }
+    .translation-close { font-size: 14px; color: var(--muted); cursor: pointer; background: none; border: none; padding: 0; line-height: 1; }
+    .translation-close:hover { color: var(--red); }
+    .translation-text { font-size: 13px; color: var(--ink); line-height: 1.75; }
+    .translation-actions { display: flex; gap: 6px; margin-top: 10px; }
+
+    /* Disclaimer */
+    .ai-disclaimer {
+      font-size: 11px; color: var(--muted); margin-top: 8px; padding: 8px 12px;
+      background: rgba(201,168,76,.08); border-radius: 8px; border-left: 2px solid var(--gold);
+      line-height: 1.5;
+    }
+
+    /* Typing indicator */
+    .typing { display: flex; gap: 4px; align-items: center; padding: 14px 16px; }
+    .typing-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--sand);
+      animation: bounce .9s ease-in-out infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: .15s; }
+    .typing-dot:nth-child(3) { animation-delay: .3s; }
+    @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+
+    /* Cost indicator */
+    .cost-toast {
+      display: flex; align-items: center; gap: 8px; justify-content: center;
+      font-size: 12px; color: var(--muted);
+      padding: 6px 0; border-top: 1px solid rgba(212,197,169,.2);
+      flex-shrink: 0;
+    }
+    .cost-amount { font-weight: 600; color: var(--ink); }
+
+    /* ── INPUT BAR ── */
+    .input-bar {
+      padding: 16px 24px; border-top: 1px solid rgba(212,197,169,.35);
+      background: var(--white); flex-shrink: 0;
+    }
+    .input-wrap {
+      display: flex; gap: 10px; align-items: flex-end;
+      background: var(--cream); border: 1.5px solid var(--sand);
+      border-radius: 12px; padding: 10px 14px;
+      transition: border-color .2s;
+    }
+    .input-wrap:focus-within { border-color: var(--red); box-shadow: 0 0 0 3px rgba(192,57,43,.08); }
+    #chat-input {
+      flex: 1; border: none; background: none; outline: none; resize: none;
+      font-family: 'Instrument Sans', sans-serif; font-size: 14px; color: var(--ink);
+      min-height: 22px; max-height: 120px; line-height: 1.5;
+    }
+    #chat-input::placeholder { color: var(--sand); }
+    .send-btn {
+      width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+      background: var(--red); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s, transform .1s;
+    }
+    .send-btn:hover { background: var(--red2); }
+    .send-btn:active { transform: scale(.95); }
+    .send-btn:disabled { background: var(--sand); cursor: not-allowed; }
+    .attach-btn {
+      width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+      background: none; border: 1.5px solid var(--sand); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+      transition: background .2s;
+    }
+    .attach-btn:hover { background: var(--warm); }
+    .photo-preview-bar {
+      display: none; align-items: center; gap: 10px; margin-bottom: 10px;
+      padding: 8px 10px; background: var(--warm); border-radius: 10px;
+    }
+    .photo-preview-bar.show { display: flex; }
+    .photo-preview-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .photo-preview-name { flex: 1; font-size: 12px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .photo-preview-remove {
+      background: none; border: none; color: var(--muted); font-size: 20px; line-height: 1;
+      cursor: pointer; flex-shrink: 0; padding: 2px 6px;
+    }
+    .photo-preview-remove:hover { color: var(--red); }
+    .msg-image { max-width: 220px; border-radius: 10px; display: block; margin-bottom: 6px; }
+    .msg-pdf-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; background: rgba(255,255,255,.15); border-radius: 8px; font-size: 12.5px; margin-bottom: 6px; }
+    .bubble.user .msg-pdf-chip { background: rgba(255,255,255,.2); }
+    .bubble.ai .msg-pdf-chip { background: var(--warm); }
+    .input-hints {
+      display: flex; gap: 8px; margin-top: 10px; align-items: center;
+      font-size: 11px; color: var(--muted); flex-wrap: wrap;
+    }
+    @media (max-width: 768px) {
+      .input-hints {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .input-hints::-webkit-scrollbar { display: none; }
+      .hint-tag { white-space: nowrap; flex-shrink: 0; }
+    }
+    .hint-tag {
+      padding: 3px 10px; border-radius: 20px; border: 1px solid var(--sand);
+      background: var(--white); cursor: pointer; transition: all .15s;
+    }
+    .hint-tag:hover { border-color: var(--red); color: var(--red); }
+
+    /* Escalation modal */
+    .modal-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(26,18,8,.55); display: none; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--white); border-radius: 20px; padding: 36px; max-width: 480px; width: 90%; animation: slideUp .3s ease; overflow: hidden; }
+    .modal.modal-flex { padding: 0; display: flex; flex-direction: column; max-height: 92vh; overflow: visible; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .modal-close { float: right; background: none; border: none; font-size: 22px; color: var(--muted); cursor: pointer; margin: -8px -8px 0 0; }
+    .modal h3 { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+    .expert-option {
+      display: flex; align-items: center; gap: 12px; padding: 14px;
+      border: 1.5px solid var(--sand); border-radius: 12px; margin-bottom: 8px; cursor: pointer; transition: all .15s;
+    }
+    .expert-option:hover { border-color: var(--red); }
+    .expert-option.selected { border-color: var(--red); background: rgba(192,57,43,.04); }
+    .exp-avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: var(--white); flex-shrink: 0; }
+    .exp-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .exp-cred { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .exp-price { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .modal-submit { width: 100%; padding: 13px; background: var(--red); color: var(--white); border: none; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Instrument Sans', sans-serif; margin-top: 12px; transition: background .2s; }
+    .modal-submit:hover { background: var(--red2); }
+
+    @media (max-width: 768px) {
+      .shell { grid-template-columns: 1fr !important; width: 100vw !important; overflow: hidden !important; }
+      .left-panel { display: none !important; }
+      .chat-area { height: calc(100vh - 58px - 64px) !important; width: 100% !important; overflow-x: hidden !important; }
+      .messages { overflow-x: hidden !important; padding: 16px !important; }
+      .welcome-state { max-width: 100% !important; width: 100% !important; padding: 20px 16px !important; box-sizing: border-box !important; }
+      .welcome-title { font-size: 22px !important; }
+      .welcome-sub { font-size: 13px !important; }
+      nav { padding: 0 12px; }
+      .nav-divider { display: none; }
+      .nav-title { display: none; }
+      .credit-pill { padding: 5px 10px; font-size: 11px; }
+      .chat-header { padding: 10px 12px; gap: 8px; }
+      .abibot-name { font-size: 13px; }
+      .abibot-sub { font-size: 11px; }
+      .active-cat-badge { display: none; }
+      .cost-badge { font-size: 10px; padding: 3px 8px; flex-shrink: 0; }
+      .input-bar { padding: 10px 12px; }
+    }
+  
+    /* ── MOBILE NAV ── */
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      background: #D42B2B; border: none; cursor: pointer;
+      padding: 6px; border-radius: 8px; transition: background .15s;
+      flex-shrink: 0;
+    }
+    .hamburger:hover { background: #E8393A; }
+    .hamburger span {
+      display: block; width: 22px; height: 2.5px;
+      background: #ffffff; border-radius: 2px;
+      transition: transform .3s, opacity .3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none; position: fixed;
+      top: 58px; left: 0; right: 0; bottom: 0;
+      background: var(--white, #fff); z-index: 99;
+      flex-direction: column; overflow-y: auto;
+      border-top: 1px solid rgba(212,197,169,.4);
+      animation: slideDown .2s ease;
+    }
+    .mobile-menu.open { display: flex; }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .mm-user {
+      display: flex; align-items: center; gap: 14px;
+      padding: 20px 24px;
+      background: var(--navy, #003399);
+    }
+    .mm-avatar {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: var(--red, #D42B2B); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700; flex-shrink: 0;
+    }
+    .mm-name { font-size: 15px; font-weight: 600; color: #fff; }
+    .mm-status { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 2px; }
+    .mm-links { display: flex; flex-direction: column; padding: 12px 16px; gap: 2px; flex: 1; }
+    .mm-link {
+      display: flex; align-items: center; gap: 14px;
+      padding: 13px 12px; border-radius: 10px;
+      font-size: 15px; font-weight: 500;
+      color: var(--ink, #1A1208); text-decoration: none;
+      transition: background .15s; cursor: pointer;
+    }
+    .mm-link:hover { background: var(--warm, #F0EAE0); }
+    .mm-link.active { background: rgba(27,58,140,.07); color: var(--navy, #003399); font-weight: 600; }
+    .mm-link-icon { font-size: 20px; width: 28px; text-align: center; flex-shrink: 0; }
+    .mm-badge {
+      margin-left: auto; font-size: 10px; font-weight: 700;
+      padding: 2px 8px; border-radius: 20px;
+      background: var(--red, #D42B2B); color: #fff;
+    }
+    .mm-divider { height: 1px; background: rgba(212,197,169,.35); margin: 8px 16px; }
+    .mm-section-label {
+      font-size: 10px; font-weight: 600; letter-spacing: .09em;
+      text-transform: uppercase; color: var(--muted, #6B5E4E);
+      padding: 8px 24px 4px;
+    }
+    .mm-footer {
+      padding: 16px 24px 32px;
+      border-top: 1px solid rgba(212,197,169,.25);
+    }
+    .mm-logout {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; color: var(--red, #D42B2B);
+      background: none; border: none; cursor: pointer;
+      font-family: inherit; font-weight: 500; padding: 8px 0;
+    }
+
+    @media (max-width: 768px) {
+      .nav-tabs { display: none !important; }
+      .hamburger { display: flex !important; }
+      .nav-search { max-width: 160px !important; }
+    }
+    @media (max-width: 480px) {
+      .nav-search { display: none !important; }
+    }
+
+  
+
+
+  /* Cookie preferences modal */
+
+  #cookie-modal.open { display: flex; }
+
+  @keyframes popIn {
+    from { transform: scale(.95); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+
+  /* Toggle switch */
+
+
+  .cm-cat.open .cm-chevron { transform: rotate(180deg); }
+
+  .cm-cat.open .cm-cat-body { display: block; }
+
+
+    @media (max-width: 900px) { }
+
+    /* ── RATING WIDGET ── */
+    .rating-widget {
+      margin-top: 10px; padding: 14px 16px;
+      background: var(--white); border: 1px solid var(--sand);
+      border-radius: 10px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .rating-widget.rated {
+      background: rgba(30,123,75,.04); border-color: rgba(30,123,75,.2);
+    }
+    .rating-label { font-size: 12px; font-weight: 600; color: var(--ink); }
+    .star-row { display: flex; gap: 4px; }
+    .star-btn {
+      font-size: 24px; background: none; border: none; cursor: pointer;
+      line-height: 1; padding: 0 2px; transition: transform .1s, opacity .1s;
+      opacity: 0.35;
+    }
+    .star-btn.active { opacity: 1; }
+    .star-btn:hover { transform: scale(1.25); opacity: 1; }
+    .rating-comment {
+      width: 100%; border: 1px solid var(--sand); border-radius: 8px;
+      padding: 8px 12px; font-size: 13px; font-family: 'Instrument Sans', sans-serif;
+      color: var(--ink); resize: none; outline: none; background: var(--cream);
+      min-height: 58px; line-height: 1.5;
+    }
+    .rating-comment:focus { border-color: var(--green); }
+    .rating-submit {
+      padding: 8px 20px; background: var(--green); color: #fff;
+      border: none; border-radius: 7px; font-size: 12px; font-weight: 600;
+      cursor: pointer; font-family: 'Instrument Sans', sans-serif;
+      align-self: flex-start; transition: background .15s;
+    }
+    .rating-submit:hover { background: #176040; }
+    .rating-submit:disabled { background: var(--sand); cursor: not-allowed; }
+    .rating-thanks { font-size: 13px; color: var(--green); font-weight: 600; }
+
+    /* ── DROPDOWN NAV ── */
+    .nav-logo-link { display:flex;align-items:center;flex-shrink:0;margin-right:12px; }
+    .nav-menu { display:flex;gap:2px;flex:1;align-items:center; }
+    .nav-item { position:relative; }
+    .nav-cat-pill {
+      display:flex;align-items:center;gap:6px;flex-shrink:0;white-space:nowrap;
+      padding:8px 13px;border-radius:20px;border:1.5px solid var(--sand,#D4C5A9);
+      background:var(--white,#fff);font-size:12px;font-weight:600;color:var(--ink,#1A1208);
+      cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .15s;
+    }
+    .nav-cat-pill:hover { border-color:var(--ink,#1A1208); }
+    .nav-cat-pill.active { background:var(--ink,#1A1208); border-color:var(--ink,#1A1208); color:#fff; }
+    .nav-item-btn {
+      display:flex;align-items:center;gap:5px;
+      padding:8px 12px; border-radius:7px;
+      font-size:13px;font-weight:500;color:var(--muted,#6B5E4E);
+      cursor:pointer;border:none;background:none;
+      font-family:'Instrument Sans',sans-serif;
+      transition:all .15s; white-space:nowrap;
+    }
+    .nav-item-btn:hover,.nav-item-btn.open { background:var(--warm,#F0EAE0);color:var(--ink,#1A1208); }
+    .nav-item-btn.active { background:var(--red,#D42B2B);color:#fff; }
+    .nav-item-btn .chevron { font-size:9px;opacity:.5;transition:transform .2s; }
+    .nav-item-btn.open .chevron { transform:rotate(180deg); }
+    .nav-dropdown {
+      display:none;position:absolute;top:calc(100% + 8px);left:0;
+      background:var(--white,#fff);border:1px solid rgba(212,197,169,.5);
+      border-radius:12px;padding:8px;min-width:200px;
+      box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;
+    }
+    .nav-dropdown.open { display:block;animation:dropIn .15s ease; }
+    @keyframes dropIn { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+    .nav-dropdown a {
+      display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;
+      font-size:13px;font-weight:500;color:var(--ink,#1A1208);text-decoration:none;transition:background .12s;white-space:nowrap;
+    }
+    .nav-dropdown a:hover { background:var(--warm,#F0EAE0); }
+    .nav-dropdown a.active { color:var(--red,#D42B2B);font-weight:600; }
+    .nav-dropdown hr { border:none;border-top:1px solid var(--warm,#F0EAE0);margin:4px 0; }
+    .nav-right { display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto; }
+    .hamburger { display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:38px;height:38px;background:var(--red,#D42B2B);border:none;cursor:pointer;border-radius:8px;flex-shrink:0; }
+    .hamburger:hover { background:#E8393A; }
+    .hamburger span { display:block;width:20px;height:2.5px;background:#fff;border-radius:2px;transition:all .3s; }
+    .hamburger.open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity:0; }
+    .hamburger.open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+    .mobile-menu { display:none;position:fixed;inset:0;z-index:500;flex-direction:column;background:#fff;overflow-y:auto; }
+    .mobile-menu.open { display:flex; }
+    .mm-header { display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--warm,#F0EAE0);height:58px;flex-shrink:0; }
+    .mm-section { padding:12px 20px 4px; }
+    .mm-section-title { font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted,#6B5E4E);margin-bottom:6px; }
+    .mm-link { display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;text-decoration:none;color:var(--ink,#1A1208);font-size:14px;font-weight:500;transition:background .15s; }
+    .mm-link:hover { background:var(--warm,#F0EAE0); }
+    .mm-link.active { background:rgba(212,43,43,.07);color:#D42B2B;font-weight:600; }
+    .mm-link-icon { font-size:20px;width:28px;text-align:center;flex-shrink:0; }
+    .mm-footer { padding:16px 20px 32px;border-top:1px solid var(--warm,#F0EAE0);margin-top:auto; }
+        @media (max-width:900px) { .nav-primary { display:none!important; } .bottom-tabbar { display:flex!important; } body{ padding-bottom:64px; } .chat-area { height: calc(100vh - 58px - 64px) !important; } }
+
+    /* ── SIMPLIFIED PRIMARY NAV ── */
+    .nav-primary{display:flex;align-items:center;gap:2px;margin-left:10px;}
+    .nav-primary a,.nav-kesfet-btn{
+      display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:8px;
+      font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;
+      background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;
+    }
+    .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
+    .nav-primary a.active{background:var(--warm);color:var(--red);}
+
+    /* ── KEŞFET PANEL (desktop) ── */
+    .kesfet-panel{
+      display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);
+      background:#fff;border:1px solid var(--sand);border-radius:14px;
+      box-shadow:0 12px 32px rgba(26,18,8,.14);padding:18px;width:560px;z-index:250;
+    }
+    .kesfet-panel.open{display:block;}
+    .kesfet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+    .kesfet-tile{display:flex;flex-direction:column;align-items:center;gap:6px;
+      padding:14px 8px;border-radius:10px;text-decoration:none;color:var(--ink);
+      font-size:12.5px;font-weight:600;text-align:center;background:var(--cream);}
+    .kesfet-tile:hover{background:var(--warm);}
+    .kesfet-tile .e{font-size:22px;}
+
+    /* ── UTILITY: messages icon (matches existing notif-bell styling) ── */
+    .nav-msg{position:relative;background:none;border:none;font-size:19px;cursor:pointer;
+      padding:8px;border-radius:8px;text-decoration:none;display:inline-flex;color:var(--ink);}
+    .nav-msg:hover{background:var(--warm);}
+
+    /* ── BOTTOM TAB BAR (mobile only) ── */
+    .bottom-tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:300;
+      background:#fff;border-top:1px solid var(--sand);
+      padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
+    .bt-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+      font-size:10px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 0;
+      background:none;border:none;font-family:inherit;cursor:pointer;}
+    .bt-item.active{color:var(--red);}
+    .bt-icon{font-size:20px;}
+
+    /* ── KEŞFET SHEET (mobile) ── */
+    .kesfet-sheet-overlay{display:none;position:fixed;inset:0;background:rgba(26,18,8,.35);z-index:350;}
+    .kesfet-sheet-overlay.open{display:block;}
+    .kesfet-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;
+      border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));
+      z-index:351;max-height:75vh;overflow-y:auto;}
+    .kesfet-sheet-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+    .kesfet-sheet-title{font-size:15px;font-weight:700;color:var(--ink);}
+    .kesfet-sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+
+  </style>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BizdenBize">
+  <meta name="application-name" content="BizdenBize">
+  <meta name="theme-color" content="#003399">
+  <meta name="msapplication-TileColor" content="#003399">
+  <meta name="msapplication-TileImage" content="icons/icon-144.png">
+  <!-- Apple touch icons -->
+  <link rel="apple-touch-icon" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="72x72"  href="icons/icon-72.png">
+  <link rel="apple-touch-icon" sizes="96x96"  href="icons/icon-96.png">
+  <link rel="apple-touch-icon" sizes="128x128" href="icons/icon-128.png">
+  <link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-96.png">
+  <link rel="shortcut icon" href="icons/icon-96.png">
+  <script src="platform-config.js"></script>
+  <script src="sso.js"></script>
+  <script src="i18n.js"></script>
+<script>
+</script>
+  <link rel="stylesheet" href="brand.css">
+<script src="lang.js"></script>
+</head>
+<body>
+<!-- NAV -->
+<nav style="position:sticky;top:0;z-index:200;background:rgba(250,247,242,0.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,0.4);height:58px;display:flex;align-items:center;padding:0 16px 0 12px;gap:4px;">
+  <a href="mahallem.html" class="nav-logo-link" id="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
+  <div class="nav-primary" id="nav-menu">
+    <a href="mahallem.html" id="np-mahallem">🏘️ Mahallem</a>
+    <a href="abibot.html" id="np-abibot">🤖 AbiBOT</a>
+    <a href="classifieds.html" id="np-ilanlar">🛍️ İlanlar</a>
+    <button class="nav-kesfet-btn" onclick="toggleKesfet(event)" id="np-kesfet">🔍 Keşfet</button>
+  </div>
+  <div class="kesfet-panel" id="kesfet-panel">
+    <div class="kesfet-grid">
+      <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
+      <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
+      <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
+      <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
+      <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
+      <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
+      <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
+      <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
+      <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
+      <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
+      <a class="kesfet-tile" href="videolar.html"><span class="e">🎬</span>Videothek</a>
+      <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
+    </div>
+  </div>
+  <div style="flex:1;"></div>
+  <div class="nav-right">
+    <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
+    <div class="credit-pill" title="Kredi bakiyen"><div class="credit-dot"></div><span id="credit-display">— kredi</span></div>
+    <div class="nav-avatar" id="nav-avatar" onclick="toggleAvatarMenu()" title="Profilim" style="position:relative;">—</div>
+    <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
+      <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
+      <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
+      <button onclick="doLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+    </div>
+  </div>
+</nav>
+<script>
+  function toggleAvatarMenu() { const menu = document.getElementById('avatar-menu'); menu.style.display = menu.style.display === 'none' ? 'block' : 'none'; }
+  document.addEventListener('click', function(e) { if (!e.target.closest('#nav-avatar') && !e.target.closest('#avatar-menu')) { const menu = document.getElementById('avatar-menu'); if (menu) menu.style.display = 'none'; } });
+  async function doLogout() { const { createClient } = await import('/supabase.js'); const sb = createClient('https://nsizpnhffjmockgeyqto.supabase.co', 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft'); await sb.auth.signOut(); Object.keys(localStorage).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); window.location.replace('/login.html'); }
+</script>
+
+<!-- KEŞFET SHEET (mobile) -->
+<div class="kesfet-sheet-overlay" id="kesfet-sheet-overlay" onclick="closeKesfetSheet()"></div>
+<div class="kesfet-sheet" id="kesfet-sheet" style="display:none;">
+  <div class="kesfet-sheet-header">
+    <div class="kesfet-sheet-title">Keşfet</div>
+    <button onclick="closeKesfetSheet()" style="background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;">×</button>
+  </div>
+  <div class="kesfet-sheet-grid">
+    <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
+    <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
+    <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
+    <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
+    <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
+    <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
+    <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
+    <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
+    <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
+    <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
+      <a class="kesfet-tile" href="videolar.html"><span class="e">🎬</span>Videothek</a>
+    <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
+    <a class="kesfet-tile" href="messages.html"><span class="e">💬</span>Mesajlar</a>
+  </div>
+</div>
+
+<!-- BOTTOM TAB BAR (mobile) -->
+<div class="bottom-tabbar" id="bottom-tabbar">
+  <a class="bt-item" href="mahallem.html" id="bt-mahallem"><span class="bt-icon">🏘️</span>Mahallem</a>
+  <a class="bt-item" href="abibot.html" id="bt-abibot"><span class="bt-icon">🤖</span>AbiBOT</a>
+  <a class="bt-item" href="classifieds.html" id="bt-ilanlar"><span class="bt-icon">🛍️</span>İlanlar</a>
+  <button class="bt-item" onclick="openKesfetSheet()" id="bt-kesfet"><span class="bt-icon">🔍</span>Keşfet</button>
+  <a class="bt-item" href="profile.html" id="bt-profil"><span class="bt-icon">👤</span>Profil</a>
+</div>
+
+<script>
+  function toggleKesfet(e) {
+    e.stopPropagation();
+    document.getElementById('kesfet-panel').classList.toggle('open');
+  }
+  document.addEventListener('click', function(e) {
+    const panel = document.getElementById('kesfet-panel');
+    if (panel && panel.classList.contains('open') && !panel.contains(e.target) && e.target.id !== 'np-kesfet') {
+      panel.classList.remove('open');
+    }
+  });
+  function openKesfetSheet() {
+    document.getElementById('kesfet-sheet-overlay').classList.add('open');
+    document.getElementById('kesfet-sheet').style.display = 'block';
+  }
+  function closeKesfetSheet() {
+    document.getElementById('kesfet-sheet-overlay').classList.remove('open');
+    document.getElementById('kesfet-sheet').style.display = 'none';
+  }
+  (function() {
+    const page = window.location.pathname.split('/').pop() || 'mahallem.html';
+    const map = { 'mahallem.html': 'mahallem', 'abibot.html': 'abibot', 'classifieds.html': 'ilanlar', 'profile.html': 'profil' };
+    const key = map[page];
+    if (key) {
+      const npEl = document.getElementById('np-' + key);
+      const btEl = document.getElementById('bt-' + key);
+      if (npEl) npEl.classList.add('active');
+      if (btEl) btEl.classList.add('active');
+    }
+  })();
+</script>
+
+<div class="shell">
+
+  <!-- LEFT PANEL -->
+  <aside class="left-panel">
+
+    <div class="panel-section" id="sidebar-cat-section">
+      <div class="ps-label">Kategori seç</div>
+      <div class="cat-list" id="cat-list"></div>
+    </div>
+
+    <div class="panel-section">
+      <div class="ps-label">Cevap dili</div>
+      <div class="lang-grid">
+        <button class="lang-btn active" onclick="selectLang(this,'tr')">🇹🇷 TR</button>
+        <button class="lang-btn" onclick="selectLang(this,'de')">🇩🇪 DE</button>
+        <button class="lang-btn" onclick="selectLang(this,'en')">🇬🇧 EN</button>
+        <button class="lang-btn" onclick="selectLang(this,'fr')">🇫🇷 FR</button>
+        <button class="lang-btn" onclick="selectLang(this,'nl')">🇳🇱 NL</button>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="ps-label">Örnek sorular</div>
+      <div class="starter-list" id="starters">
+        <button class="starter" onclick="useStarter(this)">Almanya'da işten çıkarılırsam hangi haklarım var?</button>
+        <button class="starter" onclick="useStarter(this)">Niederlassungserlaubnis için ne gerekiyor?</button>
+        <button class="starter" onclick="useStarter(this)">Krankenkasse mektubunu anlayamıyorum, ne yapmalıyım?</button>
+        <button class="starter" onclick="useStarter(this)">Çocuğum için Kindergeld nasıl alırım?</button>
+      </div>
+    </div>
+
+    <div class="escalate-box">
+      <div class="eb-tag">💳 Ücretli Hizmet</div>
+      <div class="eb-title">AbiBOT cevabını bir uzmana onaylat</div>
+      <div class="eb-desc">Önemli kararlar için AbiBOT cevabını Türkçe konuşan gerçek bir uzman doğrulasın.</div>
+      <button class="eb-btn" id="escalate-sidebar-btn" disabled onclick="openEscalate()">Uzman İncelesin →</button>
+    </div>
+
+    <!-- Solid red: .eb-title/.eb-desc are white by design for the dark box
+         above, so a light background made them nearly unreadable. -->
+    <div class="escalate-box" style="background:var(--red);border:none;">
+      <div class="eb-tag" style="color:rgba(255,255,255,.85);">🎓 Uzman mısınız?</div>
+      <div class="eb-title" style="font-size:14px;font-weight:700;">Uzman olarak topluluğa katıl</div>
+      <div class="eb-desc" style="color:rgba(255,255,255,.85);">Hukuk, sağlık, finans veya vize alanında çalışıyorsanız, Türkçe konuşan topluluğa siz de destek olabilirsiniz.</div>
+      <a href="uzman-basvuru.html" class="eb-btn" style="display:block;text-align:center;text-decoration:none;background:#fff;color:var(--red);font-weight:700;border:none;opacity:1;">Uzman Olarak Kayıt Ol →</a>
+    </div>
+
+    <!-- ENTFERNT am 31.10.2026: der Knopf "AbiBOT'u abibot.eu'da aç".
+         AbiBOT wird nicht mehr als eigene Plattform angeboten und die
+         Domain abibot.eu wird nicht verlaengert.
+         Der Knopf war nicht nur ueberfluessig, sondern gefaehrlich:
+         BB_SSO.crossTo() holt bei jedem Klick ein frisches
+         Anmelde-Uebergabetoken und haengt es als ?sso=... an die
+         Zieladresse (sso.js, Zeile 29). Haette jemand anders die
+         Domain nach ihrem Ablauf registriert, waere bei jedem Klick
+         ein gueltiges Token an einen fremden Server gegangen — und
+         damit das Konto des Mitglieds.
+         Der Knopf in der Gegenrichtung (zurueck nach bizdenbize.com)
+         bleibt: der zeigt auf unsere eigene Adresse. -->
+
+    <!-- Impressumspflicht: legal pages must be reachable from every page.
+         In the sidebar rather than a page footer — the chat layout is
+         fixed-height, so a bottom footer would never be visible. -->
+    <div class="panel-section" style="padding-top:10px;padding-bottom:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;color:var(--muted);">
+      <a href="legal.html#impressum" style="color:var(--muted);text-decoration:none;">Impressum</a><span style="opacity:.4;">·</span>
+      <a href="legal.html#privacy" style="color:var(--muted);text-decoration:none;">Gizlilik</a><span style="opacity:.4;">·</span>
+      <a href="legal.html#terms" style="color:var(--muted);text-decoration:none;">Şartlar</a><span style="opacity:.4;">·</span>
+      <a href="legal.html#cookies" style="color:var(--muted);text-decoration:none;">Çerezler</a>
+    </div>
+
+  </aside>
+
+  <!-- CHAT AREA -->
+  <div class="chat-area">
+    <div class="chat-header">
+      <div class="abibot-avatar">
+        <div class="abibot-avatar-inner">AI</div>
+        <div class="abibot-status"></div>
+      </div>
+      <div class="abibot-info">
+        <div class="abibot-name">AbiBOT — Dijital Abiniz</div>
+        <div class="abibot-sub" id="abibot-sub">Hukuki kategorisinde yanıtlıyor · TR / DE / EN / FR / NL</div>
+      </div>
+      <button class="active-cat-badge" id="expert-answers-btn" onclick="openExpertAnswersModal()"
+        style="display:none;background:rgba(30,123,75,.1);border:1px solid rgba(30,123,75,.3);color:#1E7B4B;cursor:pointer;margin-right:8px;">
+        ✅ Uzman Yanıtları <span id="expert-answers-count"></span>
+      </button>
+      <span class="active-cat-badge" id="active-cat-badge">⚖️ Hukuki</span>
+    </div>
+
+    <!-- How-to steps -->
+    <div class="howto-bar" id="howto-bar-full" style="background:var(--deep, #002266);display:flex;align-items:center;gap:8px;padding:11px 20px;flex-wrap:wrap;flex-shrink:0;">
+      <div class="howto-step">
+        <span class="howto-num" style="background:rgba(255,255,255,.25);color:#fff;border:1px solid rgba(255,255,255,.4);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">1</span>
+        <span class="howto-text" style="color:rgba(255,255,255,.85);font-size:12px;">Soldaki menüden <strong style="color:#fff;font-weight:700;">kategori seç</strong></span>
+      </div>
+      <div class="howto-divider" style="color:rgba(255,255,255,.4);font-size:18px;">›</div>
+      <div class="howto-step">
+        <span class="howto-num" style="background:rgba(255,255,255,.25);color:#fff;border:1px solid rgba(255,255,255,.4);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">2</span>
+        <span class="howto-text" style="color:rgba(255,255,255,.85);font-size:12px;">Hazır sorudan seç veya <strong style="color:#fff;font-weight:700;">kendi sorunuzu yazın</strong></span>
+      </div>
+      <div class="howto-divider" style="color:rgba(255,255,255,.4);font-size:18px;">›</div>
+      <div class="howto-step">
+        <span class="howto-num" style="background:rgba(255,255,255,.25);color:#fff;border:1px solid rgba(255,255,255,.4);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">3</span>
+        <span class="howto-text" style="color:rgba(255,255,255,.85);font-size:12px;">Yanıtı <strong style="color:#fff;font-weight:700;">PDF indir</strong>, çevir veya uzmana gönder</span>
+      </div>
+      <button onclick="collapseHowto()" style="margin-left:auto;background:none;border:none;color:rgba(255,255,255,.5);font-size:16px;cursor:pointer;padding:2px 6px;flex-shrink:0;" title="Küçült">×</button>
+    </div>
+    <div class="howto-collapsed" id="howto-bar-collapsed" onclick="expandHowto()">
+      <span style="color:rgba(255,255,255,.6);">ℹ️</span>
+      <span>Nasıl kullanılır?</span>
+    </div>
+
+    <div class="messages" id="messages">
+      <!-- Welcome state -->
+      <div class="welcome-state" id="welcome-state">
+        <div class="welcome-icon"><div class="welcome-icon-inner">AI</div></div>
+        <h2 class="welcome-title">Merhaba, ben <em>AbiBOT.</em></h2>
+        <p class="welcome-sub">Avrupa'daki Türkler için hukuki, tıbbi, finansal ve vize sorularını Türkçe, Almanca, İngilizce, Hollandaca veya Fransızca cevaplayabilirim. Günde <strong>10 soru ücretsiz.</strong> <button onclick="openInfoModal()" style="background:none;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--sand);color:var(--muted);font-size:11px;font-weight:700;vertical-align:middle;margin-left:2px;transition:background .15s;" title="Daha fazla bilgi">ℹ</button></p>
+        <div class="welcome-cats">
+          <span class="welcome-cat" onclick="selectCatByName('legal')">⚖️ Hukuki</span>
+          <span class="welcome-cat" onclick="selectCatByName('medical')">🏥 Tıbbi</span>
+          <span class="welcome-cat" onclick="selectCatByName('visa')">🛂 Vize</span>
+          <span class="welcome-cat" onclick="selectCatByName('tax')">💶 Vergi</span>
+          <span class="welcome-cat" onclick="selectCatByName('housing')">🏠 Konut</span>
+          <span class="welcome-cat" onclick="selectCatByName('migration')" style="background:rgba(212,43,43,.08);border-color:rgba(212,43,43,.2);color:var(--red);">✈️ Avrupa'ya Göç</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cost-toast" id="cost-toast" style="display:none">
+      Bu soru için <span class="cost-amount" id="toast-amount">€5</span> kredi kullanıldı &nbsp;·&nbsp; Kalan: <span class="cost-amount" id="toast-remaining">€55</span>
+    </div>
+
+    <div class="input-bar">
+      <div class="photo-preview-bar" id="photo-preview-bar">
+        <img class="photo-preview-thumb" id="photo-preview-thumb" src="" alt="" style="display:none;">
+        <div class="photo-preview-thumb" id="photo-preview-pdf-icon" style="display:none;align-items:center;justify-content:center;font-size:20px;background:var(--sand);">📄</div>
+        <span class="photo-preview-name" id="photo-preview-name"></span>
+        <button class="photo-preview-remove" onclick="removeAttachedPhoto()" title="Kaldır">×</button>
+      </div>
+      <div class="input-wrap">
+        <input type="file" id="photo-input" accept="image/*,application/pdf" style="display:none;" onchange="handlePhotoSelect(this)">
+        <button class="attach-btn" onclick="document.getElementById('photo-input').click()" title="Belge veya fotoğraf ekle">📎</button>
+        <textarea id="chat-input" placeholder="Sorunuzu Türkçe, Almanca, İngilizce, Hollandaca veya Fransızca yazın..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()" title="Gönder">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="input-hints">
+        <span>Öneriler:</span>
+        <span class="hint-tag" onclick="insertHint(this)">Haklarım nelerdir?</span>
+        <span class="hint-tag" onclick="insertHint(this)">Bu belge ne anlama gelir?</span>
+        <span class="hint-tag" onclick="insertHint(this)">Nasıl başvurabilirim?</span>
+        <span class="hint-tag" onclick="insertHint(this)">Ne kadar sürer?</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ESCALATION MODAL -->
+<div class="modal-overlay" id="escalate-modal">
+  <div class="modal modal-flex" style="max-width:520px;">
+    <!-- Scrollable top section -->
+    <div style="padding:24px 24px 16px;overflow-y:auto;flex:1;min-height:0;overflow-y:auto;">
+      <button class="modal-close" onclick="closeEscalate()">×</button>
+      <h3>Uzman İncelesin</h3>
+      <p class="modal-sub">AbiBOT yanıtınızı aşağıdaki uzmanlardan biri doğrulasın. 24–48 saat içinde yanıt alırsınız.</p>
+
+      <!-- Question preview -->
+      <div style="background:var(--cream);border-left:3px solid var(--ink);border-radius:4px 8px 8px 4px;padding:10px 14px;font-size:13px;color:var(--ink);line-height:1.5;margin-bottom:14px;max-height:60px;overflow:hidden;" id="esc-question-preview"></div>
+
+      <!-- Expert list -->
+      <div id="esc-expert-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+        <div style="text-align:center;padding:16px;font-size:13px;color:var(--muted);">Uzmanlar yükleniyor...</div>
+      </div>
+
+      <!-- Credit info -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+        <div style="background:var(--warm);border-radius:9px;padding:10px 14px;">
+          <div style="font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;">Mevcut Krediniz</div>
+          <div style="font-size:15px;font-weight:700;" id="esc-balance-display">—</div>
+        </div>
+        <div style="background:var(--warm);border-radius:9px;padding:10px 14px;">
+          <div style="font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;">İnceleme Ücreti</div>
+          <div style="font-size:15px;font-weight:700;" id="esc-cost-display">5 Kredi</div>
+        </div>
+      </div>
+
+      <!-- Pro-bono (shown only if eligible) -->
+      <div id="esc-probono-bar" style="display:none;padding:12px 14px;background:rgba(30,123,75,.06);border:1px solid rgba(30,123,75,.2);border-radius:10px;">
+        <div style="font-size:12px;font-weight:600;color:#1E7B4B;margin-bottom:4px;">🤝 Ücretsiz Uzman Yardımı</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.5;">Gönüllü uzmanlarımızdan destek isteyebilirsiniz. Yanıt süresi daha uzun olabilir.</div>
+        <div style="font-size:11px;color:var(--muted);font-style:italic;margin-bottom:10px;">💛 Eğer imkânın varsa kredi satın alarak uzmanlarımızı destekleyebilirsin.</div>
+        <button onclick="submitEscalation('probono')" style="width:100%;padding:10px;background:#1E7B4B;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">Ücretsiz Yardım İste →</button>
+      </div>
+    </div>
+
+    <!-- Sticky bottom — always visible, never scrolls away -->
+    <div style="padding:16px 24px 28px;border-top:1px solid var(--warm);background:var(--white);border-radius:0 0 20px 20px;flex-shrink:0;position:relative;z-index:2;">
+      <!-- Primary: send button (has credits or free review) -->
+      <button class="modal-submit" id="esc-main-btn" onclick="submitEscalation(window._escType)" style="margin-top:0;">Uzmana Gönder →</button>
+      <!-- Secondary: buy credits (no credits) -->
+      <div id="esc-buy-bar" style="display:none;">
+        <div style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:10px;" id="esc-buy-msg"></div>
+        <div style="width:100%;padding:14px;background:var(--sand,#F0EAE0);color:var(--ink);border-radius:9px;font-size:13.5px;line-height:1.5;text-align:center;">
+          Kredi satın alma henüz açık değil. Şu anda platformdaki her şey ücretsiz; ücretli hizmetler başladığında burada duyuracağız.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Maskiert HTML-Sonderzeichen. Eingefuegt beim Sicherheits-Audit 10.10.2026:
+  // Mitgliedertexte (Namen, Titel, Beschreibungen) gingen vorher unveraendert
+  // in die Seite und konnten dort eigenes HTML/JS mitbringen.
+  function escBB(v) {
+    return String(v ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  // Global state variables
+  var lastQuestion = '';
+  var lastAnswer = '';
+
+
+  // Global Supabase client
+  const SUPABASE_URL  = 'https://nsizpnhffjmockgeyqto.supabase.co';
+  const SUPABASE_ANON = 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft';
+  let supabase = null;
+
+  // Initialize Supabase
+  (async function() {
+    const { createClient } = await import('/supabase.js');
+    supabase = createClient(SUPABASE_URL, SUPABASE_ANON);
+    window.supabase = supabase;
+
+    // Redeem an incoming cross-domain SSO handoff, if we arrived via one
+    if (window.BB_SSO) await window.BB_SSO.consumeIfPresent();
+
+    // Load current user's own profile to populate nav avatar (was hardcoded "AY" placeholder)
+    // and credit balance (was hardcoded "12 kredi" placeholder — see Backlog).
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('first_name, last_name, expert_credits')
+          .eq('id', user.id)
+          .single();
+        const initials = ((profile?.first_name?.[0] || '') + (profile?.last_name?.[0] || '')).toUpperCase() || 'K';
+        window.__bbUserInitials = initials;
+        document.querySelectorAll('#nav-avatar, #mm-avatar').forEach(el => el.textContent = initials);
+
+        window.__bbUserCredits = profile?.expert_credits || 0;
+        const creditDisplay = document.getElementById('credit-display');
+        if (creditDisplay) creditDisplay.textContent = window.__bbUserCredits + ' kredi';
+      }
+    } catch (e) { console.error('Could not load current user profile:', e); }
+
+    await loadExpertResponses();
+
+    // Deep link from the "Uzman yanıtınız hazır" email — open straight to the answer
+    const deepLinkReviewId = new URLSearchParams(window.location.search).get('review');
+    if (deepLinkReviewId) {
+      openExpertAnswersModal();
+      setTimeout(() => {
+        const target = document.getElementById(`review-${deepLinkReviewId}`);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.style.transition = 'background-color 0.3s';
+          target.style.backgroundColor = 'rgba(30,123,75,.08)';
+          setTimeout(() => { target.style.backgroundColor = ''; }, 2500);
+        }
+      }, 150); // brief delay so the modal's DOM is painted before scrolling
+    }
+  })();
+
+  // ── RATING WIDGET HELPERS ──
+  function buildRatingWidget(review) {
+    if (review.rating) {
+      // Already rated — show static filled stars
+      const filled = '⭐'.repeat(review.rating);
+      const empty = '☆'.repeat(5 - review.rating);
+      const commentHtml = review.rating_comment
+        ? `<div style="font-size:12px;color:var(--muted);margin-top:4px;font-style:italic;">"${review.rating_comment}"</div>`
+        : '';
+      return `
+        <div class="rating-widget rated" id="rw-${review.id}">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:20px;line-height:1;">${filled}${empty}</span>
+            <span class="rating-thanks">✅ Değerlendirdiniz</span>
+          </div>
+          ${commentHtml}
+        </div>`;
+    }
+    // Not yet rated — interactive widget
+    const stars = [1,2,3,4,5].map(n =>
+      `<button class="star-btn" data-val="${n}" onclick="hoverStar('${review.id}',${n})">☆</button>`
+    ).join('');
+    return `
+      <div class="rating-widget" id="rw-${review.id}">
+        <div class="rating-label">Bu uzman yanıtını değerlendirin</div>
+        <div class="star-row" id="stars-${review.id}">${stars}</div>
+        <textarea class="rating-comment" id="rc-${review.id}" placeholder="Yorum ekleyin (isteğe bağlı)..." rows="2"></textarea>
+        <button class="rating-submit" id="rsub-${review.id}" onclick="submitRating('${review.id}')" disabled>
+          Değerlendir →
+        </button>
+      </div>`;
+  }
+
+  function hoverStar(reviewId, val) {
+    const row = document.getElementById('stars-' + reviewId);
+    if (!row) return;
+    row.querySelectorAll('.star-btn').forEach((s, i) => {
+      s.textContent = i < val ? '⭐' : '☆';
+      s.classList.toggle('active', i < val);
+    });
+    row.dataset.selected = val;
+    const btn = document.getElementById('rsub-' + reviewId);
+    if (btn) btn.disabled = false;
+  }
+
+  async function submitRating(reviewId) {
+    const row = document.getElementById('stars-' + reviewId);
+    const rating = parseInt(row?.dataset.selected || '0');
+    if (!rating) return;
+    const comment = (document.getElementById('rc-' + reviewId)?.value || '').trim() || null;
+    const submitBtn = document.getElementById('rsub-' + reviewId);
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Gönderiliyor...'; }
+    try {
+      const sb = window.supabase;
+      const { error } = await sb.from('expert_reviews').update({
+        rating,
+        rating_comment: comment,
+        rated_at: new Date().toISOString()
+      }).eq('id', reviewId);
+      if (error) throw error;
+      // Replace widget with static thanks state
+      const widget = document.getElementById('rw-' + reviewId);
+      if (widget) {
+        const filled = '⭐'.repeat(rating);
+        const empty = '☆'.repeat(5 - rating);
+        const commentHtml = comment
+          ? `<div style="font-size:12px;color:var(--muted);margin-top:4px;font-style:italic;">"${comment}"</div>`
+          : '';
+        widget.classList.add('rated');
+        widget.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:20px;line-height:1;">${filled}${empty}</span>
+            <span class="rating-thanks">✅ Teşekkürler! Değerlendirmeniz kaydedildi.</span>
+          </div>
+          ${commentHtml}`;
+      }
+    } catch(e) {
+      console.error('Rating submit error:', e);
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Tekrar Dene'; }
+    }
+  }
+
+  // ── LOAD EXPERT RESPONSES ON STARTUP ──
+  async function loadExpertResponses() {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { data: reviews, error } = await supabase
+        .from('expert_reviews')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('status', 'answered')
+        .order('answered_at', { ascending: false });
+
+      if (error || !reviews || !reviews.length) return;
+
+      const btn = document.getElementById('expert-answers-btn');
+      const countEl = document.getElementById('expert-answers-count');
+      btn.style.display = 'inline-flex';
+      countEl.textContent = `(${reviews.length})`;
+
+      const list = document.getElementById('expert-answers-list');
+      list.innerHTML = reviews.map(review => {
+        const cat = catData[review.category] || { icon: '❓', name: review.category };
+        const date = new Date(review.answered_at || review.created_at).toLocaleDateString('tr-TR');
+        const formattedResponse = (review.expert_response || '')
+          .replace(/\n/g, '<br>')
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*(.*?)\*/g, '<em>$1</em>');
+        const formattedQuestion = (review.question || '')
+          .replace(/\n/g, '<br>');
+
+        return `
+          <div class="msg" style="margin:0;" data-review-id="${review.id}" id="review-${review.id}">
+            <div class="msg-body" style="max-width:100%">
+              <div style="font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:#1E7B4B;margin-bottom:6px;">
+                ${cat.icon} ${escBB(cat.name)} · Uzman Yanıtı · ${date}
+              </div>
+              <div style="background:rgba(30,123,75,.05);border:1px solid rgba(30,123,75,.25);border-left:3px solid #1E7B4B;border-radius:4px 14px 14px 14px;padding:14px 16px;font-size:14px;line-height:1.65;color:var(--ink);">
+                <div style="font-size:12px;color:var(--muted);border-bottom:1px solid rgba(30,123,75,.15);padding-bottom:10px;margin-bottom:12px;">
+                  <strong style="color:var(--ink);">Sorunuz:</strong> ${formattedQuestion}
+                </div>
+                ${formattedResponse}
+              </div>
+              ${buildRatingWidget(review)}
+            </div>
+          </div>`;
+      }).join('<hr style="border:none;border-top:1px solid var(--warm);margin:0;">');
+    } catch(e) {
+      console.error('Expert responses load error:', e);
+    }
+  }
+
+  window.openExpertAnswersModal = function() {
+    document.getElementById('expert-answers-modal').classList.add('open');
+  };
+
+  window.closeExpertAnswersModal = function() {
+    document.getElementById('expert-answers-modal').classList.remove('open');
+  };
+
+  // ── STATE ──
+  let selectedLang = 'tr';
+  let selectedCat = 'legal';
+  let selectedCatPrice = 5;
+  let selectedCatIcon = '⚖️';
+  let selectedExpertId = null;
+  let expertSelectionMade = false;
+  let credits = 60; // €60 starting credits
+  let messageHistory = [];
+  let hasAnswered = false;
+  let isLoading = false;
+
+  const catData = Object.fromEntries(
+    window.BB_CONFIG.categories.map(c => [c.id, { name: c.label, icon: c.icon, price: c.price }])
+  );
+
+  function renderCatList() {
+    const container = document.getElementById('cat-list');
+    container.innerHTML = window.BB_CONFIG.categories.map((c, i) => `
+      <div class="cat-item ${i === 0 ? 'active' : ''}" data-cat="${c.id}" data-price="${c.price}" data-icon="${c.icon}" onclick="selectCat(this)">
+        <span class="cat-icon">${c.icon}</span>
+        <div class="cat-info"><div class="cat-name">${c.label}</div>${c.badge ? `<span class="cat-badge" style="${c.badgeStyle || ''}">${c.badge}</span>` : ''}</div>
+      </div>`).join('');
+  }
+  // ── HOWTO BAR: full version only on first visit, collapsed after that ──
+  const HOWTO_SEEN_KEY = 'bb_abibot_howto_seen';
+  window.collapseHowto = function() {
+    document.getElementById('howto-bar-full').style.display = 'none';
+    document.getElementById('howto-bar-collapsed').style.display = 'flex';
+    try { localStorage.setItem(HOWTO_SEEN_KEY, '1'); } catch(e) {}
+  };
+  window.expandHowto = function() {
+    document.getElementById('howto-bar-full').style.display = 'flex';
+    document.getElementById('howto-bar-collapsed').style.display = 'none';
+  };
+  try {
+    if (localStorage.getItem(HOWTO_SEEN_KEY) === '1') {
+      document.getElementById('howto-bar-full').style.display = 'none';
+      document.getElementById('howto-bar-collapsed').style.display = 'flex';
+    }
+  } catch(e) {}
+
+  renderCatList();
+
+  // ── DOMAIN-BASED BRANDING ──
+  // abibot.eu aliases this same file (see vercel.json) but shouldn't show BizdenBize's
+  // community nav or logo — this is meant to read as AbiBOT's own product now.
+  const ABIBOT_HOSTS = ['abibot.eu', 'www.abibot.eu'];
+  const isAbibotDomain = ABIBOT_HOSTS.includes(window.location.hostname);
+
+  // On abibot.eu, AbiBOT shouldn't describe itself as "on the BizdenBize platform" —
+  // it's its own product now. Strips both phrasings used across the category prompts.
+  // stripBizdenBizeRef kaldirildi: marka bilgisi artik sunucuya
+  // { brand: 'abibot' | 'bizdenbize' } olarak gonderiliyor.
+
+  if (ABIBOT_HOSTS.includes(window.location.hostname)) {
+    // Browser tab title + PWA "add to home screen" name
+    document.title = 'AbiBOT — Dijital Abiniz';
+    const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (appleTitle) appleTitle.content = 'AbiBOT';
+    const appName = document.querySelector('meta[name="application-name"]');
+    if (appName) appName.content = 'AbiBOT';
+
+    // PWA install banner text
+    const pwaLabel = document.querySelector('#pwa-banner div');
+    if (pwaLabel && pwaLabel.textContent.includes('BizdenBize')) pwaLabel.textContent = "AbiBOT'u yükle";
+    const pwaLogo = document.querySelector('#pwa-banner img');
+    if (pwaLogo) pwaLogo.style.display = 'none'; // no AbiBOT icon asset exists yet to swap in
+
+    // NOTE: og:site_name / og:title (used for link-preview cards on WhatsApp, etc.) are NOT
+    // fixed here — those are static <meta> tags scraped server-side by crawlers that don't
+    // execute JavaScript, so a client-side swap like this wouldn't actually change what
+    // someone sees when this link is shared. Fixing that needs either a build-time template
+    // per domain or Vercel Edge Middleware rewriting the meta tags per-host — a bigger change,
+    // flagged here rather than silently left broken.
+
+    document.body.classList.add('abibot-brand');
+
+    const logoLink = document.getElementById('nav-logo-link');
+    logoLink.href = '/';
+    logoLink.innerHTML = `<span style="font-family:'Playfair Display',serif;font-size:20px;font-weight:900;"><span style="color:var(--ink)">Abi</span><span style="color:var(--red)">BOT</span></span>`;
+
+    // Cross-domain bridge back to BizdenBize — carries the session over via SSO
+    // if logged in, plain navigation if not (BB_SSO.crossTo handles both).
+    const navRight = document.querySelector('.nav-right');
+    if (navRight) {
+      const bbBtn = document.createElement('div');
+      bbBtn.innerHTML = `🏘️ BizdenBize`;
+      bbBtn.style.cssText = 'cursor:pointer;display:flex;align-items:center;gap:5px;padding:8px 14px;border-radius:20px;border:1.5px solid var(--sand);font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;';
+      bbBtn.onclick = () => window.BB_SSO.crossTo('https://bizdenbize.com', '/mahallem.html');
+      navRight.insertBefore(bbBtn, navRight.firstChild);
+    }
+
+    const mmLogo = document.getElementById('mm-logo');
+    if (mmLogo) mmLogo.innerHTML = `<span style="color:#1A1208">Abi</span><span style="color:#D42B2B">BOT</span>`;
+
+    const navMenu = document.getElementById('nav-menu');
+    if (navMenu) {
+      navMenu.style.cssText = 'display:flex;gap:6px;flex:1;align-items:center;overflow-x:auto;min-width:0;padding:2px 0;';
+      navMenu.innerHTML = window.BB_CONFIG.categories.map((c, i) =>
+        `<button type="button" class="nav-cat-pill ${i === 0 ? 'active' : ''}" data-cat="${c.id}" onclick="selectCatByName('${c.id}')">
+          <span>${c.icon}</span><span>${c.label}</span>
+        </button>`
+      ).join('');
+    }
+
+    const mmSections = document.getElementById('mm-bb-sections');
+    if (mmSections) mmSections.style.display = 'none';
+
+    // Nav pills now own category-switching — the sidebar list is redundant clutter here.
+    // Hidden, not removed: #cat-list still holds the data-cat/price/icon attributes
+    // selectCatByName() depends on.
+    const sidebarCatSection = document.getElementById('sidebar-cat-section');
+    if (sidebarCatSection) sidebarCatSection.style.display = 'none';
+  }
+
+  // ── SISTEM PROMPTLARI ARTIK SUNUCUDA ──
+  // BASE_RULES, systemPrompts ve langInstructions bu dosyadan kaldirildi.
+  // Hepsi abibot-chat Edge Function'inda yasiyor (Supabase dashboard).
+  // Sebep: tarayicida uretilen prompt, devtools ile degistirilebiliyordu.
+  // Prompt degisikligi = dashboard'da duzenle + Deploy. GitHub'a gerek yok.
+  //
+  // Landing page sozu ("AbiBOT bilmedigini uydurmaz...") oradaki
+  // BASE_RULES blogunda korunuyor — o copy'yi degistirirsen orayi da guncelle.
+
+  const startersByCat = {
+    legal: {
+      tr: [
+        'Almanya\'da kiracı olarak temel haklarım nelerdir?',
+        'İşten haksız çıkarıldım, dava açabilir miyim?',
+        'Avukat tutmadan hukuki yardım alabileceğim yerler var mı?',
+        'Türkiye\'deki noterden alınan belgeler Almanya\'da geçerli mi?',
+        'Almanya\'da boşanma davası açmak ne kadar sürer ve masrafı nedir?',
+      ],
+      de: [
+        'Was sind meine grundlegenden Rechte als Mieter in Deutschland?',
+        'Ich wurde ungerechtfertigt entlassen – kann ich klagen?',
+        'Wo bekomme ich Rechtshilfe ohne Anwalt?',
+        'Sind in der Türkei beglaubigte Dokumente in Deutschland gültig?',
+        'Wie lange dauert ein Scheidungsverfahren und was kostet es?',
+      ],
+      en: [
+        'What are my basic rights as a tenant in Germany?',
+        'I was unfairly dismissed – can I take legal action?',
+        'Where can I get legal help without a lawyer?',
+        'Are notarized documents from Turkey valid in Germany?',
+        'How long does a divorce case take in Germany and what does it cost?',
+      ],
+      fr: [
+        'Quels sont mes droits fondamentaux en tant que locataire en Allemagne ?',
+        'J\'ai été licencié injustement – puis-je porter plainte ?',
+        'Où obtenir une aide juridique sans avocat ?',
+        'Les documents notariés de Turquie sont-ils valables en Allemagne ?',
+        'Combien de temps dure une procédure de divorce en Allemagne ?',
+      ],
+      nl: [
+        'Wat zijn mijn basisrechten als huurder in Duitsland?',
+        'Ik ben onterecht ontslagen – kan ik een rechtszaak aanspannen?',
+        'Waar kan ik juridische hulp krijgen zonder advocaat?',
+        'Zijn in Turkije gelegaliseerde documenten geldig in Duitsland?',
+        'Hoe lang duurt een echtscheidingsprocedure in Duitsland?',
+      ],
+    },
+    medical: {
+      tr: [
+        'Almanya\'ya yeni geldim, hangi sağlık sigortasını seçmeliyim?',
+        'Türkçe konuşan doktor nasıl bulurum?',
+        'Acil durumda ne yapmalıyım, hangi numarayı aramalıyım?',
+        'Türkiye\'de aldığım ilaç reçetesi Almanya\'da geçerli mi?',
+        'Almanya\'da psikolog veya psikiyatrist randevusu nasıl alırım?',
+      ],
+      de: [
+        'Ich bin neu in Deutschland – welche Krankenversicherung soll ich wählen?',
+        'Wie finde ich einen türkischsprachigen Arzt?',
+        'Was mache ich im Notfall – welche Nummer soll ich anrufen?',
+        'Ist mein türkisches Rezept in Deutschland gültig?',
+        'Wie bekomme ich einen Termin bei einem Psychologen in Deutschland?',
+      ],
+      en: [
+        'I just arrived in Germany – which health insurance should I choose?',
+        'How do I find a Turkish-speaking doctor?',
+        'What should I do in an emergency – which number do I call?',
+        'Is my Turkish prescription valid in Germany?',
+        'How do I get an appointment with a psychologist in Germany?',
+      ],
+      fr: [
+        'Je viens d\'arriver en Allemagne – quelle assurance maladie choisir ?',
+        'Comment trouver un médecin parlant turc ?',
+        'Que faire en cas d\'urgence – quel numéro appeler ?',
+        'Mon ordonnance turque est-elle valable en Allemagne ?',
+        'Comment obtenir un rendez-vous chez un psychologue en Allemagne ?',
+      ],
+      nl: [
+        'Ik ben net in Duitsland aangekomen – welke zorgverzekering moet ik kiezen?',
+        'Hoe vind ik een Turks sprekende arts?',
+        'Wat doe ik bij een noodgeval – welk nummer bel ik?',
+        'Is mijn Turks recept geldig in Duitsland?',
+        'Hoe krijg ik een afspraak bij een psycholoog in Duitsland?',
+      ],
+    },
+    tax: {
+      tr: [
+        'Almanya\'ya yeni geldim, vergi numarası nasıl alırım?',
+        'Çocuğum için Kindergeld başvurusu nasıl yapılır?',
+        'Almanya\'da ilk vergi beyannamesimi nasıl veririm?',
+        'Türkiye\'deki gelirim veya hesabım Almanya\'da vergilendirilir mi?',
+        'Wohngeld nedir ve başvuru için hangi belgeler gerekli?',
+      ],
+      de: [
+        'Ich bin neu in Deutschland – wie bekomme ich eine Steuernummer?',
+        'Wie beantrage ich Kindergeld für mein Kind?',
+        'Wie gebe ich meine erste Steuererklärung in Deutschland ab?',
+        'Wird mein Einkommen oder Konto in der Türkei in Deutschland besteuert?',
+        'Was ist Wohngeld und welche Unterlagen brauche ich dafür?',
+      ],
+      en: [
+        'I just arrived in Germany – how do I get a tax number?',
+        'How do I apply for child benefit (Kindergeld)?',
+        'How do I file my first tax return in Germany?',
+        'Will my income or bank account in Turkey be taxed in Germany?',
+        'What is Wohngeld and what documents do I need to apply?',
+      ],
+      fr: [
+        'Je viens d\'arriver en Allemagne – comment obtenir un numéro fiscal ?',
+        'Comment faire une demande d\'allocations familiales (Kindergeld) ?',
+        'Comment déposer ma première déclaration d\'impôts en Allemagne ?',
+        'Mon revenu ou compte en Turquie sera-t-il imposé en Allemagne ?',
+        'Qu\'est-ce que le Wohngeld et quels documents faut-il pour en faire la demande ?',
+      ],
+      nl: [
+        'Ik ben net in Duitsland – hoe krijg ik een belastingnummer?',
+        'Hoe vraag ik kinderbijslag (Kindergeld) aan?',
+        'Hoe doe ik mijn eerste belastingaangifte in Duitsland?',
+        'Wordt mijn inkomen of bankrekening in Turkije belast in Duitsland?',
+        'Wat is Wohngeld en welke documenten heb ik nodig om het aan te vragen?',
+      ],
+    },
+    visa: {
+      tr: [
+        'Almanya\'ya yeni geldim, oturma izni için ne yapmalıyım?',
+        'Aile birleşimi vizesi başvurusu nasıl yapılır, ne kadar sürer?',
+        'Oturma iznim bitiyor, yenileme için hangi belgeler gerekli?',
+        'Niederlassungserlaubnis (kalıcı oturma izni) için şartlar nelerdir?',
+        'Almanya vatandaşlığına başvurabilmek için kaç yıl oturmalıyım?',
+      ],
+      de: [
+        'Ich bin neu in Deutschland – was muss ich für die Aufenthaltserlaubnis tun?',
+        'Wie beantrage ich ein Visum zur Familienzusammenführung?',
+        'Mein Aufenthaltstitel läuft ab – welche Dokumente brauche ich zur Verlängerung?',
+        'Was sind die Voraussetzungen für die Niederlassungserlaubnis?',
+        'Wie viele Jahre muss ich in Deutschland leben für die Staatsbürgerschaft?',
+      ],
+      en: [
+        'I just arrived in Germany – what do I need to do for a residence permit?',
+        'How do I apply for a family reunification visa?',
+        'My residence permit is expiring – what documents do I need to renew it?',
+        'What are the requirements for a permanent residence permit (Niederlassungserlaubnis)?',
+        'How many years do I need to live in Germany to apply for citizenship?',
+      ],
+      fr: [
+        'Je viens d\'arriver en Allemagne – que faire pour le titre de séjour ?',
+        'Comment faire une demande de visa de regroupement familial ?',
+        'Mon titre de séjour expire – quels documents pour le renouveler ?',
+        'Quelles sont les conditions pour le titre de séjour permanent ?',
+        'Combien d\'années dois-je vivre en Allemagne pour la nationalité ?',
+      ],
+      nl: [
+        'Ik ben net in Duitsland – wat moet ik doen voor een verblijfsvergunning?',
+        'Hoe vraag ik een visum voor gezinshereniging aan?',
+        'Mijn verblijfsvergunning verloopt – welke documenten heb ik nodig voor verlenging?',
+        'Wat zijn de vereisten voor een permanente verblijfsvergunning?',
+        'Hoeveel jaar moet ik in Duitsland wonen voor het staatsburgerschap?',
+      ],
+    },
+    housing: {
+      tr: [
+        'Almanya\'da ev kiralamak için hangi belgeler gereklidir?',
+        'Kira sözleşmesi imzalarken nelere dikkat etmeliyim?',
+        'Ev sahibim haksız yere depozitomu kesti, ne yapabilirim?',
+        'Nebenkosten (işletme masrafları) nedir, fatura çok yüksek geldi ne yapmalıyım?',
+        'Almanya\'da sosyal konut (Sozialwohnung) başvurusu nasıl yapılır?',
+      ],
+      de: [
+        'Welche Dokumente brauche ich, um in Deutschland eine Wohnung zu mieten?',
+        'Worauf muss ich beim Unterzeichnen eines Mietvertrags achten?',
+        'Mein Vermieter hat zu Unrecht die Kaution einbehalten – was kann ich tun?',
+        'Was sind Nebenkosten und was tun wenn die Abrechnung zu hoch ist?',
+        'Wie beantrage ich eine Sozialwohnung in Deutschland?',
+      ],
+      en: [
+        'What documents do I need to rent an apartment in Germany?',
+        'What should I watch out for when signing a rental contract?',
+        'My landlord unfairly withheld my deposit – what can I do?',
+        'What are Nebenkosten and what should I do if the bill is too high?',
+        'How do I apply for social housing (Sozialwohnung) in Germany?',
+      ],
+      fr: [
+        'Quels documents faut-il pour louer un appartement en Allemagne ?',
+        'À quoi faire attention en signant un contrat de location ?',
+        'Mon propriétaire a retenu ma caution injustement – que puis-je faire ?',
+        'Que sont les Nebenkosten et que faire si la facture est trop élevée ?',
+        'Comment faire une demande de logement social en Allemagne ?',
+      ],
+      nl: [
+        'Welke documenten heb ik nodig om een appartement te huren in Duitsland?',
+        'Waar moet ik op letten bij het ondertekenen van een huurcontract?',
+        'Mijn verhuurder heeft ten onrechte mijn borg ingehouden – wat kan ik doen?',
+        'Wat zijn Nebenkosten en wat doe ik als de rekening te hoog is?',
+        'Hoe vraag ik sociale huisvesting (Sozialwohnung) aan in Duitsland?',
+      ],
+    },
+    employment: {
+      tr: [
+        'Almanya\'da iş sözleşmesi imzalarken nelere dikkat etmeliyim?',
+        'Türkiye\'deki mesleki belge veya diplomam Almanya\'da tanınır mı?',
+        'Hasta olduğumda işverene nasıl bildirmeliyim, kaç gün ücret alırım?',
+        'Almanya\'da işsizlik yardımı (Arbeitslosengeld) nasıl alınır?',
+        'Deneme süresinde işten çıkarılırsam haklarım nelerdir?',
+      ],
+      de: [
+        'Worauf muss ich beim Unterzeichnen eines Arbeitsvertrags in Deutschland achten?',
+        'Wird mein Berufsabschluss oder Diplom aus der Türkei in Deutschland anerkannt?',
+        'Wie melde ich mich krank und wie lange bekomme ich Lohnfortzahlung?',
+        'Wie bekomme ich Arbeitslosengeld in Deutschland?',
+        'Was sind meine Rechte wenn ich in der Probezeit entlassen werde?',
+      ],
+      en: [
+        'What should I watch out for when signing an employment contract in Germany?',
+        'Will my professional certificate or diploma from Turkey be recognized in Germany?',
+        'How do I report sick and how long do I receive sick pay?',
+        'How do I receive unemployment benefits (Arbeitslosengeld) in Germany?',
+        'What are my rights if I am dismissed during the probationary period?',
+      ],
+      fr: [
+        'À quoi faire attention en signant un contrat de travail en Allemagne ?',
+        'Mon diplôme ou certificat professionnel turc sera-t-il reconnu en Allemagne ?',
+        'Comment déclarer un arrêt maladie et combien de temps suis-je payé ?',
+        'Comment obtenir l\'allocation chômage en Allemagne ?',
+        'Quels sont mes droits si je suis licencié pendant la période d\'essai ?',
+      ],
+      nl: [
+        'Waar moet ik op letten bij het ondertekenen van een arbeidscontract in Duitsland?',
+        'Wordt mijn beroepsdiploma of certificaat uit Turkije erkend in Duitsland?',
+        'Hoe meld ik me ziek en hoe lang krijg ik doorbetaald?',
+        'Hoe krijg ik een werkloosheidsuitkering in Duitsland?',
+        'Wat zijn mijn rechten als ik tijdens de proeftijd word ontslagen?',
+      ],
+    },
+    school: {
+      tr: [
+        'Çocuğumu Almanya\'daki okula nasıl kaydettiririm?',
+        'Elterngeld (ebeveyn parası) nedir ve nasıl başvurulur?',
+        'Almanya\'da ücretsiz Almanca dil kursu nereden bulabilirim?',
+        'Çocuğum için Kita (kreş) yeri nasıl bulunur, bekleme listesi nasıl işler?',
+        'BAföG öğrenci desteğine başvurabilir miyim, şartlar nelerdir?',
+      ],
+      de: [
+        'Wie melde ich mein Kind in einer deutschen Schule an?',
+        'Was ist Elterngeld und wie beantrage ich es?',
+        'Wo finde ich kostenlose Deutschkurse in Deutschland?',
+        'Wie finde ich einen Kita-Platz für mein Kind und wie funktioniert die Warteliste?',
+        'Kann ich BAföG beantragen und was sind die Voraussetzungen?',
+      ],
+      en: [
+        'How do I enroll my child in a German school?',
+        'What is Elterngeld (parental allowance) and how do I apply?',
+        'Where can I find free German language courses?',
+        'How do I find a Kita (nursery) place for my child?',
+        'Can I apply for BAföG student support and what are the requirements?',
+      ],
+      fr: [
+        'Comment inscrire mon enfant dans une école allemande ?',
+        'Qu\'est-ce que l\'Elterngeld et comment en faire la demande ?',
+        'Où trouver des cours d\'allemand gratuits en Allemagne ?',
+        'Comment trouver une place en crèche (Kita) pour mon enfant ?',
+        'Puis-je demander le BAföG et quelles sont les conditions ?',
+      ],
+      nl: [
+        'Hoe schrijf ik mijn kind in op een Duitse school?',
+        'Wat is Elterngeld en hoe vraag ik het aan?',
+        'Waar vind ik gratis Duits taalcursussen?',
+        'Hoe vind ik een Kita-plek voor mijn kind?',
+        'Kan ik BAföG aanvragen en wat zijn de vereisten?',
+      ],
+    },
+    migration: {
+      tr: [
+        'Almanya\'ya ilk geldiğimde önce ne yapmalıyım? (Anmeldung, sigorta, banka)',
+        'Anmeldung (adres kaydı) nedir, nasıl ve nerede yapılır?',
+        'Almanya\'da yaşamak için temel Almanca kelimeler ve bürokratik terimler nelerdir?',
+        'Bir göç danışmanı benden para istedi, bu dolandırıcılık mı?',
+        'Almanya\'da Türk topluluk dernekleri ve destek kurumları nerede bulunur?',
+      ],
+      de: [
+        'Was muss ich als erstes tun wenn ich nach Deutschland komme?',
+        'Was ist die Anmeldung, wie und wo mache ich sie?',
+        'Welche grundlegenden deutschen Wörter und Begriffe brauche ich im Alltag?',
+        'Ein Migrationsberater hat Geld von mir verlangt – ist das Betrug?',
+        'Wo finde ich türkische Gemeinschaftsvereine und Unterstützungsorganisationen in Deutschland?',
+      ],
+      en: [
+        'What should I do first when I arrive in Germany? (registration, insurance, bank)',
+        'What is Anmeldung (address registration), how and where do I do it?',
+        'What basic German words and bureaucratic terms do I need for daily life?',
+        'A migration consultant asked me for money – is this a scam?',
+        'Where can I find Turkish community associations and support organizations in Germany?',
+      ],
+      fr: [
+        'Que faire en premier quand j\'arrive en Allemagne ?',
+        'Qu\'est-ce que l\'Anmeldung, comment et où le faire ?',
+        'Quels mots allemands de base et termes bureaucratiques faut-il connaître ?',
+        'Un conseiller en migration m\'a demandé de l\'argent – est-ce une arnaque ?',
+        'Où trouver des associations turques et des organisations d\'aide en Allemagne ?',
+      ],
+      nl: [
+        'Wat moet ik als eerste doen als ik in Duitsland aankom?',
+        'Wat is Anmeldung, hoe en waar doe ik het?',
+        'Welke basiswoorden en bureaucratische termen heb ik nodig in het dagelijks leven?',
+        'Een migratieadviseur vroeg geld van me – is dit oplichterij?',
+        'Waar vind ik Turkse gemeenschapsverenigingen en ondersteuningsorganisaties in Duitsland?',
+      ],
+    },
+    vehicle: {
+      tr: [
+        'Türk ehliyetimle Almanya\'da ne kadar süre araç kullanabilirim?',
+        'Türk ehliyetimi Alman ehliyetiyle nasıl değiştiririm, sınav vermem gerekir mi?',
+        'Almanya\'da araç sigortası (Kfz-Versicherung) nasıl yapılır, ne kadar tutabilir?',
+        'Trafik kazası yaptım, polisi aramam gerekiyor mu, sigortaya nasıl bildiririm?',
+        'Almanya\'da ikinci el araç alırken nelere dikkat etmeliyim?',
+      ],
+      de: [
+        'Wie lange darf ich in Deutschland mit meinem türkischen Führerschein fahren?',
+        'Wie tausche ich meinen türkischen gegen einen deutschen Führerschein – muss ich eine Prüfung ablegen?',
+        'Wie schließe ich eine Kfz-Versicherung ab und was kann sie kosten?',
+        'Ich hatte einen Unfall – muss ich die Polizei rufen und wie melde ich es der Versicherung?',
+        'Worauf muss ich beim Kauf eines Gebrauchtwagens in Deutschland achten?',
+      ],
+      en: [
+        'How long can I drive in Germany with my Turkish driving licence?',
+        'How do I exchange my Turkish driving licence for a German one – do I need to take a test?',
+        'How do I get car insurance (Kfz-Versicherung) in Germany and what might it cost?',
+        'I had a car accident – do I need to call the police and how do I report it to insurance?',
+        'What should I watch out for when buying a used car in Germany?',
+      ],
+      fr: [
+        'Combien de temps puis-je conduire en Allemagne avec mon permis turc ?',
+        'Comment échanger mon permis turc contre un permis allemand – dois-je passer un examen ?',
+        'Comment souscrire une assurance auto en Allemagne et combien peut-elle coûter ?',
+        'J\'ai eu un accident – dois-je appeler la police et comment le déclarer à l\'assurance ?',
+        'À quoi faire attention lors de l\'achat d\'une voiture d\'occasion en Allemagne ?',
+      ],
+      nl: [
+        'Hoe lang mag ik in Duitsland rijden met mijn Turks rijbewijs?',
+        'Hoe wissel ik mijn Turks rijbewijs in voor een Duits – moet ik een examen doen?',
+        'Hoe sluit ik een autoverzekering af in Duitsland en wat kan het kosten?',
+        'Ik had een ongeluk – moet ik de politie bellen en hoe meld ik het bij de verzekering?',
+        'Waar moet ik op letten bij het kopen van een tweedehands auto in Duitsland?',
+      ],
+    },
+  };
+
+  // ── UI HELPERS ──
+  function selectCat(el) {
+    document.querySelectorAll('.cat-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.nav-cat-pill').forEach(p => p.classList.toggle('active', p.dataset.cat === el.dataset.cat));
+    selectedCat = el.dataset.cat;
+    selectedCatPrice = parseInt(el.dataset.price);
+    selectedCatIcon = el.dataset.icon;
+    const d = catData[selectedCat];
+    document.getElementById('active-cat-badge').textContent = d.icon + ' ' + d.name;
+    document.getElementById('abibot-sub').textContent = d.name + ' kategorisinde yanıtlıyor · TR / DE / EN / FR / NL';
+    updateStarters();
+  }
+
+  function selectCatByName(cat) {
+    const el = document.querySelector(`#cat-list [data-cat="${cat}"]`);
+    if (el) selectCat(el);
+    document.getElementById('chat-input').focus();
+  }
+
+  function selectLang(btn, lang) {
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedLang = lang;
+    updateStarters();
+  }
+
+  function updateStarters() {
+    const list = document.getElementById('starters');
+    const catStarters = startersByCat[selectedCat] || startersByCat['legal'];
+    const questions = catStarters[selectedLang] || catStarters['tr'];
+    list.innerHTML = questions.map(s =>
+      `<button class="starter" onclick="useStarter(this)">${s}</button>`
+    ).join('');
+  }
+
+  function useStarter(btn) {
+    document.getElementById('chat-input').value = btn.textContent;
+    autoResize(document.getElementById('chat-input'));
+    sendMessage();
+  }
+
+  function insertHint(el) {
+    const input = document.getElementById('chat-input');
+    input.value = el.textContent;
+    input.focus();
+    autoResize(input);
+  }
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  }
+
+  function scrollToBottom() {
+    const m = document.getElementById('messages');
+    m.scrollTop = m.scrollHeight;
+  }
+
+  function hideWelcome() {
+    const w = document.getElementById('welcome-state');
+    if (w) w.style.display = 'none';
+  }
+
+  function addMessage(role, content, showActions = false, imageDataUrl = null, fileName = null) {
+    hideWelcome();
+    const msgs = document.getElementById('messages');
+    const isUser = role === 'user';
+    const now = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+    const div = document.createElement('div');
+    div.className = 'msg' + (isUser ? ' user' : '');
+
+    const avatarHtml = isUser
+      ? `<div class="msg-avatar user">${window.__bbUserInitials || 'K'}</div>`
+      : `<div class="msg-avatar ai">AI</div>`;
+
+    const actionsHtml = (!isUser && showActions) ? `
+      <div class="msg-actions">
+        <button class="msg-action" onclick="copyAnswer(this)">📋 Kopyala</button>
+        <button class="msg-action" onclick="downloadAnswer(this)">⬇️ PDF indir</button>
+        <div class="translate-wrap">
+          <button class="msg-action" onclick="toggleTranslateMenu(this)">🌐 Çevir ▾</button>
+          <div class="translate-dropdown">
+            <button class="translate-opt" onclick="translateAnswer(this, 'de')">🇩🇪 Almanca</button>
+            <button class="translate-opt" onclick="translateAnswer(this, 'en')">🇬🇧 İngilizce</button>
+          </div>
+        </div>
+        <button class="msg-action verify-btn" onclick="verifyAnswer(this)">🔍 2. Kontrol</button>
+        <button class="msg-action escalate-btn" onclick="openEscalate()">👨‍⚕️ Uzmana gönder →</button>
+      </div>
+      <div class="ai-disclaimer">⚠️ Bu yanıt bilgi amaçlıdır ve profesyonel tavsiye yerine geçmez. Önemli kararlar için bir uzmana danışın.</div>
+    ` : '';
+
+    const formattedContent = content.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>');
+    const imageHtml = imageDataUrl ? `<img class="msg-image" src="${imageDataUrl}" alt="Eklenen görsel">` : '';
+    const pdfChipHtml = fileName ? `<div class="msg-pdf-chip">📄 ${fileName}</div>` : '';
+
+    div.innerHTML = avatarHtml + `
+      <div class="msg-body">
+        <div class="bubble ${isUser ? 'user' : 'ai'}">${imageHtml}${pdfChipHtml}${formattedContent}</div>
+        <div class="msg-time">${now}</div>
+        ${actionsHtml}
+      </div>`;
+
+    msgs.appendChild(div);
+    scrollToBottom();
+    return div;
+  }
+
+  // ── Level 2: independent cross-check via Gemini (abibot-verify) ──
+  async function verifyAnswer(btn) {
+    const msgBody = btn.closest('.msg-body');
+    const bubble = msgBody ? msgBody.querySelector('.bubble') : null;
+    if (!bubble) return;
+    const answer = bubble.innerText.trim();
+
+    // find the question = nearest preceding user message bubble
+    let question = '';
+    const thisMsg = btn.closest('.msg');
+    let prev = thisMsg ? thisMsg.previousElementSibling : null;
+    while (prev) {
+      if (prev.classList && prev.classList.contains('user')) {
+        const ub = prev.querySelector('.bubble');
+        if (ub) { question = ub.innerText.trim(); break; }
+      }
+      prev = prev.previousElementSibling;
+    }
+
+    // one result box per message (reuse if already there)
+    let box = msgBody.querySelector('.verify-box');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'verify-box';
+      const actionsEl = msgBody.querySelector('.msg-actions');
+      if (actionsEl) actionsEl.insertAdjacentElement('afterend', box);
+      else msgBody.appendChild(box);
+    }
+    box.className = 'verify-box show';
+    box.innerHTML = '<div class="vb-reason" style="color:var(--muted)">⏳ İkinci yapay zeka cevabı kontrol ediyor…</div>';
+    btn.disabled = true;
+
+    try {
+      let token = SUPABASE_ANON;
+      try {
+        const sbClient = window.supabase || (typeof supabase !== 'undefined' ? supabase : null);
+        if (sbClient) {
+          const { data: { session } } = await sbClient.auth.getSession();
+          if (session?.access_token) token = session.access_token;
+        }
+      } catch (e) {}
+
+      const res = await fetch(SUPABASE_URL + '/functions/v1/abibot-verify', {
+        method: 'POST',
+        headers: { 'Content-Type':'application/json', 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ question, answer }),
+      });
+      const d = await res.json();
+      if (!res.ok) {
+        box.className = 'verify-box show partial';
+        box.innerHTML = '<div class="vb-reason">Kontrol şu an yapılamadı. Lütfen birazdan tekrar deneyin.</div>';
+        return;
+      }
+      const labels = {
+        reliable: { t: 'Güvenilir görünüyor', },
+        partial:  { t: 'Kısmen güvenilir — dikkatli ol', },
+        doubtful: { t: 'Şüpheli — mutlaka teyit et', },
+      };
+      const v = labels[d.verdict] ? d.verdict : 'partial';
+      box.className = 'verify-box show ' + v;
+      box.innerHTML =
+        '<div class="vb-head"><span class="vb-dot"></span>' + labels[v].t + '</div>' +
+        '<div class="vb-reason">' + (d.reason ? d.reason.replace(/</g,'&lt;') : '') + '</div>' +
+        '<div class="vb-foot">Bu, ayrı bir yapay zeka (Gemini) tarafından yapılan ikinci bir görüştür — kesinlik garantisi değildir. Kesin güvence için uzman incelemesini kullan.</div>';
+    } catch (e) {
+      box.className = 'verify-box show partial';
+      box.innerHTML = '<div class="vb-reason">Bağlantı hatası. Lütfen tekrar deneyin.</div>';
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function addTyping() {
+    hideWelcome();
+    const msgs = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'msg';
+    div.id = 'typing-indicator';
+    div.innerHTML = `<div class="msg-avatar ai">AI</div>
+      <div class="msg-body">
+        <div class="bubble ai"><div class="typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>
+      </div>`;
+    msgs.appendChild(div);
+    scrollToBottom();
+  }
+
+  function removeTyping() {
+    const t = document.getElementById('typing-indicator');
+    if (t) t.remove();
+  }
+
+  function showCostToast(price) { return; // AbiBOT is now free
+  //disabled:
+    credits -= price;
+    const toast = document.getElementById('cost-toast');
+    document.getElementById('toast-amount').textContent = '€' + price;
+    document.getElementById('toast-remaining').textContent = '€' + credits;
+    document.getElementById('credit-display').textContent = credits + ' kredi';
+    toast.style.display = 'flex';
+    setTimeout(() => toast.style.display = 'none', 4000);
+  }
+
+  // ── SEND MESSAGE ──
+  // ── CATEGORY TOPICS FOR AI CHECK ──
+  // Sourced from shared config — this also fixes a prior gap where 'migration' had no
+  // topic string here and silently fell back to the raw category id in the classifier prompt.
+  // ── Tek giris noktasi: abibot-chat ──
+  // Her cagri GERCEK kullanici oturum token'i tasir. Anon anahtar
+  // kabul edilmiyor. systemPrompt sunucuda uretiliyor.
+  async function callAbibot(payload) {
+    let token = null;
+    try {
+      const c = window.supabase;
+      if (c) {
+        const { data: { session } } = await c.auth.getSession();
+        token = session?.access_token || null;
+      }
+    } catch (e) {}
+    if (!token) return { ok: false, status: 401, data: { error: 'no session' } };
+
+    const res = await fetch(SUPABASE_URL + '/functions/v1/abibot-chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_ANON,
+        'Authorization': 'Bearer ' + token,
+      },
+      body: JSON.stringify(payload),
+    });
+    let data = {};
+    try { data = await res.json(); } catch (e) {}
+    return { ok: res.ok, status: res.status, data };
+  }
+
+  // catTopics kaldirildi: konu siniflandirmasi sunucuda yapiliyor.
+
+  // ── PHOTO / PDF ATTACHMENT (for document/photo questions) ──
+  let attachedPhoto = null; // { file, dataUrl, isPdf }
+  const MAX_IMAGE_BYTES = 3.5 * 1024 * 1024; // 3.5MB raw (~4.7MB after base64) — stays safely under Anthropic's ~5MB per-image API limit
+  const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10MB raw — comfortably covers a multi-page scanned letter/contract without approaching Anthropic's 32MB/100-page ceiling
+
+  window.handlePhotoSelect = function(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const isImage = file.type.startsWith('image/');
+    const isPdf = file.type === 'application/pdf';
+    if (!isImage && !isPdf) {
+      alert('Lütfen bir görsel (fotoğraf) veya PDF dosyası seçin.');
+      input.value = '';
+      return;
+    }
+    const limit = isPdf ? MAX_PDF_BYTES : MAX_IMAGE_BYTES;
+    if (file.size > limit) {
+      const limitLabel = isPdf ? '10MB' : '3.5MB';
+      alert(`Dosya çok büyük. Lütfen ${limitLabel} altında bir ${isPdf ? 'PDF' : 'görsel'} seçin.`);
+      input.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      attachedPhoto = { file, dataUrl: reader.result, isPdf };
+      const imgEl = document.getElementById('photo-preview-thumb');
+      const pdfIconEl = document.getElementById('photo-preview-pdf-icon');
+      if (isPdf) {
+        imgEl.style.display = 'none';
+        pdfIconEl.style.display = 'flex';
+      } else {
+        imgEl.src = reader.result;
+        imgEl.style.display = 'block';
+        pdfIconEl.style.display = 'none';
+      }
+      document.getElementById('photo-preview-name').textContent = file.name;
+      document.getElementById('photo-preview-bar').classList.add('show');
+    };
+    reader.readAsDataURL(file);
+    input.value = ''; // allow re-selecting the same file later
+  };
+
+  window.removeAttachedPhoto = function() {
+    attachedPhoto = null;
+    document.getElementById('photo-preview-bar').classList.remove('show');
+    document.getElementById('photo-preview-thumb').src = '';
+    document.getElementById('photo-preview-thumb').style.display = 'none';
+    document.getElementById('photo-preview-pdf-icon').style.display = 'none';
+  };
+
+  async function sendMessage() {
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if ((!text && !attachedPhoto) || isLoading) return;
+    isLoading = true; // set immediately to block overlapping calls (was previously set much later, allowing rapid double-sends to race through)
+
+    // ── COOLDOWN CHECK (3s between messages) ──
+    const now = Date.now();
+    const lastSent = window._lastMessageTime || 0;
+    const COOLDOWN_MS = 3000;
+    if (now - lastSent < COOLDOWN_MS) {
+      isLoading = false;
+      const remaining = Math.ceil((COOLDOWN_MS - (now - lastSent)) / 1000);
+      const sendBtn = document.getElementById('send-btn');
+      const orig = sendBtn.innerHTML;
+      sendBtn.disabled = true;
+      sendBtn.textContent = `⏱ ${remaining}s`;
+      const interval = setInterval(() => {
+        const left = Math.ceil((COOLDOWN_MS - (Date.now() - lastSent)) / 1000);
+        if (left <= 0) { clearInterval(interval); sendBtn.disabled = false; sendBtn.innerHTML = orig; }
+        else sendBtn.textContent = `⏱ ${left}s`;
+      }, 500);
+      return;
+    }
+    window._lastMessageTime = now;
+
+    // Wait for supabase to be ready (max 3s)
+    let sb = window.supabase;
+    if (!sb) {
+      for (let i = 0; i < 30; i++) {
+        await new Promise(r => setTimeout(r, 100));
+        sb = window.supabase;
+        if (sb) break;
+      }
+    }
+
+    // ── DAILY LIMIT ──
+    // Limit artik SUNUCUDA uygulaniyor (abibot_consume_prompt RPC).
+    // Istemci sayaci yazmiyor; 429 yaniti geldiginde uyari gosteriliyor.
+
+    document.getElementById('send-btn').disabled = true;
+    input.value = '';
+    input.style.height = 'auto';
+
+    // If a photo or PDF is attached, the message sent to Claude carries both
+    // the attachment and the text as a multimodal content array (Anthropic's
+    // native format) instead of a plain string — messageHistory is sent
+    // to the Edge Function as-is, so no other change is needed downstream.
+    // Images use a 'image' content block; PDFs use Claude's native 'document'
+    // block (application/pdf) — both are base64-encoded the same way.
+    const sentPhoto = attachedPhoto;
+    let historyContent = text;
+    if (sentPhoto) {
+      if (sentPhoto.isPdf) {
+        const pdfMatch = /^data:application\/pdf;base64,(.*)$/.exec(sentPhoto.dataUrl);
+        if (pdfMatch) {
+          historyContent = [
+            { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: pdfMatch[1] } },
+            { type: 'text', text: text || 'Bu belgeyi açıklar mısın?' }
+          ];
+        }
+      } else {
+        const mimeMatch = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.*)$/.exec(sentPhoto.dataUrl);
+        if (mimeMatch) {
+          historyContent = [
+            { type: 'image', source: { type: 'base64', media_type: mimeMatch[1], data: mimeMatch[2] } },
+            { type: 'text', text: text || 'Bu belgeyi/görseli açıklar mısın?' }
+          ];
+        }
+      }
+    }
+
+    const displayText = text || (sentPhoto && sentPhoto.isPdf ? '📄 PDF gönderildi' : '📷 Fotoğraf gönderildi');
+    const displayImage = (sentPhoto && !sentPhoto.isPdf) ? sentPhoto.dataUrl : null;
+    const displayFileName = (sentPhoto && sentPhoto.isPdf) ? sentPhoto.file.name : null;
+    addMessage('user', displayText, false, displayImage, displayFileName);
+    messageHistory.push({ role: 'user', content: historyContent });
+    removeAttachedPhoto();
+    hideWelcome();
+    addTyping();
+
+    try {
+      // ── Tek istek: sunucu hem konu kontrolunu hem cevabi yapiyor ──
+      // systemPrompt ARTIK GONDERILMIYOR — sunucuda uretiliyor.
+      const r = await callAbibot({
+        mode: 'chat',
+        category: selectedCat,
+        brand: isAbibotDomain ? 'abibot' : 'bizdenbize',
+        messages: messageHistory,
+      });
+
+      // Oturum yok / gecersiz
+      if (r.status === 401) {
+        removeTyping();
+        messageHistory.pop();
+        addMessage('assistant', 'Oturumun sona ermiş görünüyor. Lütfen tekrar giriş yap.', false);
+        isLoading = false;
+        document.getElementById('send-btn').disabled = false;
+        return;
+      }
+
+      // Hesap henuz aktif degil (e-posta dogrulanmamis)
+      if (r.status === 403) {
+        removeTyping();
+        messageHistory.pop();
+        addMessage('assistant', 'Hesabın henüz aktif değil. E-posta adresine gönderdiğimiz doğrulama bağlantısına tıkladıktan sonra AbiBOT\'u kullanabilirsin.', false);
+        isLoading = false;
+        document.getElementById('send-btn').disabled = false;
+        return;
+      }
+
+      // Gunluk limit doldu
+      if (r.status === 429) {
+        removeTyping();
+        messageHistory.pop();
+        // İki ayrı 429 var ve aynı mesajı göstermek yanıltıcı olur:
+        //  daily_limit   -> cevaplanan soru hakkı doldu
+        //  request_limit -> kapsam dışı/çeviri dahil toplam istek tavanı
+        const isReqLimit = r.data.error === 'request_limit';
+        const lim = r.data.limit || (isReqLimit ? 15 : 2);
+        const limitTitle = isReqLimit ? 'Çok fazla istek gönderdin.' : 'Günlük limit doldu.';
+        const limitMsg = isReqLimit
+          ? `Bugün için toplam ${lim} istek sınırına ulaştın. Bu sınır kötüye kullanımı önlemek için var; yarın sıfırlanır.`
+          : `Günlük ${lim} soru limitine ulaştın. Yarın yeniden sorabilirsin.`;
+        const limitDiv = document.createElement('div');
+        limitDiv.className = 'msg';
+        limitDiv.innerHTML = `<div class="msg-avatar ai">AI</div>
+          <div class="msg-body">
+            <div class="bubble ai" style="border-color:var(--gold);background:rgba(201,168,76,.06);">
+              ⏳ <strong>${limitTitle}</strong><br><br>${limitMsg}
+            </div>
+          </div>`;
+        document.getElementById('messages').appendChild(limitDiv);
+        scrollToBottom();
+        isLoading = false;
+        document.getElementById('send-btn').disabled = false;
+        return;
+      }
+
+      if (!r.ok) throw new Error(r.data && r.data.error ? r.data.error : 'Edge Function error');
+
+      // Kapsam disi
+      if (r.data.offTopic) {
+        removeTyping();
+        messageHistory.pop();
+        addMessage('assistant',
+          `Bu soru bizim kapsama alanımız dışındadır.\n\nAbiBOT yalnızca platform kategorilerimiz dahilindeki konularda yardımcı olabilir. Lütfen soldaki menüden uygun bir kategori seçin.`,
+          false);
+        isLoading = false;
+        document.getElementById('send-btn').disabled = false;
+        input.focus();
+        return;
+      }
+
+      const reply = r.data.answer || '';
+      lastAnswer = reply;
+      lastQuestion = text;
+
+      removeTyping();
+      addMessage('assistant', reply, true);
+      messageHistory.push({ role: 'assistant', content: reply });
+
+      hasAnswered = true;
+      document.getElementById('escalate-sidebar-btn').disabled = false;
+
+    } catch (err) {
+      removeTyping();
+      addMessage('assistant', 'Bağlantı hatası oluştu. İnternet bağlantınızı kontrol edin ve tekrar deneyin.', false);
+    }
+
+    isLoading = false;
+    document.getElementById('send-btn').disabled = false;
+    input.focus();
+  }
+
+  // ── ESCALATION ──
+  window._escType = 'free'; // tracks what submit button will do
+
+  async function openEscalate() {
+    if (!hasAnswered) return;
+    const sb = window.supabase || supabase;
+    if (!sb) return;
+
+    // Check session
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) {
+      const go = confirm('Uzmana göndermek için giriş yapmanız gerekiyor. Giriş sayfasına gitmek ister misiniz?');
+      if (go) window.location.href = 'login.html';
+      return;
+    }
+
+    // Show modal immediately
+    selectedExpertId = null;
+    expertSelectionMade = false;
+    document.getElementById('escalate-modal').classList.add('open');
+    document.getElementById('esc-question-preview').textContent = lastQuestion;
+    document.getElementById('esc-expert-list').innerHTML =
+      '<div style="text-align:center;padding:20px;font-size:13px;color:var(--muted);">Uzmanlar yükleniyor...</div>';
+    document.getElementById('esc-buy-bar').style.display = 'none';
+    document.getElementById('esc-probono-bar').style.display = 'none';
+    document.getElementById('esc-main-btn').style.display = 'block';
+    document.getElementById('esc-main-btn').disabled = false;
+    document.getElementById('esc-main-btn').textContent = 'Uzmana Gönder →';
+    window._escType = 'free';
+
+    // Load profile and experts
+    const [{ data: profile }, { data: experts }] = await Promise.all([
+      sb.from('profiles').select('*').eq('id', session.user.id).single(),
+      sb.from('experts').select('*, profiles!profile_id(first_name, last_name)').eq('is_active', true)
+    ]);
+
+    const credits = profile?.expert_credits || 0;
+    const hasFreeReview = !profile?.free_review_used;
+    const hasCredits = credits >= 5;
+
+    // Determine submit type and cost label
+    if (hasFreeReview) {
+      window._escType = 'free';
+      document.getElementById('esc-cost-display').textContent = '🎁 Ücretsiz';
+      document.getElementById('esc-cost-display').style.color = 'var(--green)';
+      document.getElementById('esc-main-btn').textContent = 'Ücretsiz Gönder →';
+      document.getElementById('esc-main-btn').disabled = false;
+    } else if (hasCredits) {
+      window._escType = 'credits';
+      document.getElementById('esc-cost-display').textContent = '5 Kredi';
+      document.getElementById('esc-cost-display').style.color = 'var(--ink)';
+      document.getElementById('esc-main-btn').textContent = 'Kredi ile Gönder →';
+      document.getElementById('esc-main-btn').disabled = false;
+    } else {
+      window._escType = null;
+      document.getElementById('esc-cost-display').textContent = '5 Kredi';
+      document.getElementById('esc-cost-display').style.color = 'var(--muted)';
+      document.getElementById('esc-main-btn').style.display = 'none';
+      const buyBar = document.getElementById('esc-buy-bar');
+      buyBar.style.display = 'block';
+      document.getElementById('esc-buy-msg').textContent =
+        `Krediniz bulunmuyor (mevcut: ${credits} kredi). İnceleme için 5 kredi gerekiyor.`;
+      // Scroll buy button into view reliably
+      setTimeout(() => buyBar.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+    }
+
+    // Balance display
+    document.getElementById('esc-balance-display').textContent = hasFreeReview
+      ? '1 Ücretsiz Hak'
+      : `${credits} Kredi`;
+    document.getElementById('esc-balance-display').style.color = hasFreeReview
+      ? 'var(--green)' : credits >= 5 ? 'var(--ink)' : 'var(--red)';
+
+    // Render experts filtered by category
+    const categoryExperts = (experts || []).filter(e =>
+      !e.categories?.length || e.categories.includes(selectedCat)
+    );
+    const expertColors = ['#D42B2B','#003399','#1E7B4B','#C9A84C','#185FA5'];
+    if (!categoryExperts.length) {
+      document.getElementById('esc-expert-list').innerHTML =
+        '<div style="text-align:center;padding:16px;font-size:13px;color:var(--muted);">Bu kategori için henüz uzman atanmamış.</div>';
+    } else {
+      window._escCategoryExperts = categoryExperts;
+      window._escExpertColors = expertColors;
+      if (selectedExpertId === undefined) selectedExpertId = null;
+      if (!expertSelectionMade) { selectedExpertId = null; expertSelectionMade = true; } // default: send to team
+      renderExpertCards();
+    }
+
+
+    // Pro-bono check
+    const probono = checkProbonoEligibility(profile);
+    if (probono.eligible && !hasFreeReview && !hasCredits) {
+      const { data: slots } = await sb.from('experts')
+        .select('probono_slots_total, probono_slots_used')
+        .eq('offers_probono', true).eq('is_active', true);
+      const hasSlots = slots?.some(e => (e.probono_slots_used||0) < (e.probono_slots_total||5));
+      if (hasSlots) document.getElementById('esc-probono-bar').style.display = 'block';
+    }
+  }
+
+  function renderExpertCards() {
+    const categoryExperts = window._escCategoryExperts || [];
+    const expertColors = window._escExpertColors || ['#D42B2B','#003399','#1E7B4B','#C9A84C','#185FA5'];
+
+    const teamSelected = expertSelectionMade && selectedExpertId === null;
+    const teamCard = `<div class="expert-option" data-expert-id="" onclick="selectExpert(null)" style="cursor:pointer;${teamSelected ? 'border-color:var(--red);background:rgba(212,43,43,.05);' : ''}">
+      <div class="exp-avatar" style="background:var(--muted);">🧑‍🤝‍🧑</div>
+      <div style="flex:1;">
+        <div class="exp-name">Uzman Ekibimize Bırak</div>
+        <div class="exp-cred">İlk müsait uzman yanıtlasın</div>
+      </div>
+      <div style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;flex-shrink:0;${teamSelected ? 'background:var(--red);color:#fff;' : 'background:rgba(30,123,75,.1);color:#1E7B4B;'}">${teamSelected ? '✓ Seçildi' : 'Öneri'}</div>
+    </div>`;
+
+    const expertCards = categoryExperts.map((e, i) => {
+      const initials = ((e.profiles?.first_name?.[0]||'') + (e.profiles?.last_name?.[0]||'')).toUpperCase() || 'U';
+      const name = `${e.profiles?.first_name || ''} ${e.profiles?.last_name || ''}`.trim();
+      const avgRating = e.rating ? parseFloat(e.rating).toFixed(1) : null;
+      const ratingHtml = avgRating
+        ? `<span style="font-size:11px;color:var(--gold);font-weight:600;">⭐ ${avgRating}</span>`
+        : '';
+      const isSelected = expertSelectionMade && selectedExpertId === e.id;
+      return `<div class="expert-option" data-expert-id="${e.id}" onclick="selectExpert('${e.id}')" style="cursor:pointer;${isSelected ? 'border-color:var(--red);background:rgba(212,43,43,.05);' : ''}">
+        <div class="exp-avatar" style="background:${expertColors[i % expertColors.length]}">${initials}</div>
+        <div style="flex:1;">
+          <div class="exp-name">${name}</div>
+          <div class="exp-cred">${e.title || 'Uzman'}</div>
+          ${ratingHtml}
+        </div>
+        <a href="expert-profile.html?id=${e.id}" target="_blank" style="font-size:11px;font-weight:600;color:var(--navy);text-decoration:none;padding:4px 8px;border:1px solid rgba(27,58,140,.2);border-radius:6px;flex-shrink:0;" onclick="event.stopPropagation()">👤 Profil</a>
+        <div style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;flex-shrink:0;${isSelected ? 'background:var(--red);color:#fff;' : 'background:rgba(30,123,75,.1);color:#1E7B4B;'}">${isSelected ? '✓ Seçildi' : 'Müsait'}</div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('esc-expert-list').innerHTML = teamCard + expertCards;
+  }
+
+  function selectExpert(id) {
+    selectedExpertId = id;
+    expertSelectionMade = true;
+    renderExpertCards();
+  }
+
+  function checkProbonoEligibility(profile) {
+    const now = Date.now();
+    const daysSinceJoin = (now - new Date(profile?.created_at).getTime()) / 86400000;
+    if (daysSinceJoin < 30) return { eligible: false };
+    if ((profile?.total_credits_purchased || 0) > 0) return { eligible: false };
+    if (!profile?.free_review_used) return { eligible: false };
+    if (profile?.last_probono_at) {
+      const days = (now - new Date(profile.last_probono_at).getTime()) / 86400000;
+      if (days < 60) return { eligible: false };
+    }
+    if (!profile?.city || !profile?.country) return { eligible: false };
+    return { eligible: true };
+  }
+
+  function closeEscalate() {
+    document.getElementById('escalate-modal').classList.remove('open');
+  }
+
+  document.getElementById('escalate-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeEscalate();
+  });
+
+  async function submitEscalation(type) {
+    const mainBtn = document.getElementById('esc-main-btn');
+    if (mainBtn) { mainBtn.disabled = true; mainBtn.textContent = 'Gönderiliyor...'; }
+
+    try {
+      const sb = window.supabase || supabase;
+
+      // Require login for escalation
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        if (mainBtn) { mainBtn.disabled = false; mainBtn.textContent = 'Uzmana Gönder →'; }
+        const go = confirm('Uzmana göndermek için giriş yapmanız gerekiyor. Giriş sayfasına gitmek ister misiniz?');
+        if (go) window.location.href = 'login.html';
+        return;
+      }
+
+      const userId = session.user.id;
+      const userEmail = session.user.email;
+
+      if (!expertSelectionMade) {
+        if (mainBtn) { mainBtn.disabled = false; mainBtn.textContent = 'Uzmana Gönder →'; }
+        alert('Lütfen bir uzman seçin veya ekibimize bırakın.');
+        return;
+      }
+
+      const review = {
+        user_id: userId,
+        expert_id: selectedExpertId,
+        ...(selectedExpertId ? { assigned_at: new Date().toISOString() } : {}),
+        category: selectedCat || 'legal',
+        language: selectedLang || 'tr',
+        question: lastQuestion || '',
+        abibot_answer: lastAnswer || '',
+        status: 'pending',
+        credits_charged: (type === 'free' || type === 'probono') ? 0 : 5,
+      };
+
+      const { error } = await sb.from('expert_reviews').insert(review);
+      if (error) throw error;
+
+      if (type === 'free') {
+        await sb.from('profiles').update({ free_review_used: true }).eq('id', session.user.id);
+      } else if (type === 'credits') {
+        const { data: p } = await sb.from('profiles').select('expert_credits').eq('id', session.user.id).single();
+        await sb.from('profiles').update({ expert_credits: Math.max(0, (p?.expert_credits||0) - 5) }).eq('id', session.user.id);
+      } else if (type === 'probono') {
+        await sb.from('profiles').update({ last_probono_at: new Date().toISOString() }).eq('id', session.user.id);
+        const { data: experts } = await sb.from('experts')
+          .select('id, probono_slots_used, probono_slots_total')
+          .eq('offers_probono', true).eq('is_active', true);
+        const avail = experts?.find(e => (e.probono_slots_used||0) < (e.probono_slots_total||5));
+        if (avail) await sb.from('experts').update({ probono_slots_used: (avail.probono_slots_used||0) + 1 }).eq('id', avail.id);
+      }
+
+      try {
+        await sb.from('notifications').insert({
+          user_id: session.user.id,
+          type: 'expert_assigned',
+          title: 'Uzman inceleme talebiniz alındı ✅',
+          body: type === 'probono'
+            ? 'Gönüllü uzman talebiniz alındı. Bir uzman müsait olduğunda yanıtlanacak.'
+            : 'Talebiniz uzman ekibimize iletildi. 24-48 saat içinde yanıt alacaksınız.',
+          link: '/abibot.html'
+        });
+      } catch(e) { /* notification failure is non-critical */ }
+
+      closeEscalate();
+      addMessage('assistant', type === 'probono'
+        ? '🤝 Gönüllü uzman talebiniz alındı! Bir uzman müsait olduğunda yanıt alacaksınız.'
+        : '✅ Talebiniz uzman ekibimize iletildi! **24-48 saat içinde platform üzerinden** yanıt alacaksınız.', false);
+      scrollToBottom();
+
+    } catch(err) {
+      console.error('Escalation error:', err);
+      if (mainBtn) { mainBtn.disabled = false; mainBtn.textContent = 'Tekrar Dene'; }
+      addMessage('assistant', '⚠️ Bir hata oluştu. Lütfen tekrar deneyin.', false);
+      closeEscalate();
+    }
+  }
+
+  function copyAnswer(btn) {
+    const bubble = btn.closest('.msg-body').querySelector('.bubble');
+    navigator.clipboard.writeText(bubble.innerText).then(() => {
+      btn.textContent = '✓ Kopyalandı';
+      setTimeout(() => btn.textContent = '📋 Kopyala', 2000);
+    });
+  }
+
+  function downloadAnswer(btn) {
+    const msgBody = btn.closest('.msg-body');
+    const bubble = msgBody ? msgBody.querySelector('.bubble') : null;
+    const content = bubble ? bubble.innerText : '';
+    if (!content) return;
+    btn.textContent = '⏳ Hazırlanıyor...';
+    const category = document.querySelector('.cat-item.active')?.querySelector('.cat-name')?.textContent || 'AbiBOT';
+    const date = new Date().toLocaleDateString('tr-TR', { day:'2-digit', month:'long', year:'numeric' });
+    const printHTML = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>AbiBOT — ${category}</title>
+<style>body{font-family:Arial,sans-serif;max-width:700px;margin:40px auto;padding:0 24px;color:#1A1208;font-size:14px;line-height:1.7;}
+.header{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #D42B2B;padding-bottom:12px;margin-bottom:24px;}
+.logo{font-size:22px;font-weight:900;color:#D42B2B;}.logo span{color:#1A1208;}
+.meta{font-size:12px;color:#6B5E4E;text-align:right;}
+.category{display:inline-block;background:#F0EAE0;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:16px;color:#6B5E4E;}
+.disclaimer{margin-top:32px;padding:12px 16px;background:#FEF9EC;border-left:3px solid #C9A84C;font-size:12px;color:#6B5E4E;border-radius:0 8px 8px 0;}
+.footer{margin-top:32px;border-top:1px solid #D4C5A9;padding-top:12px;font-size:11px;color:#6B5E4E;text-align:center;}</style>
+</head><body>
+<div class="header"><div class="logo">Bizden<span>Bize</span></div><div class="meta">AbiBOT — Dijital Abiniz<br>${date}</div></div>
+<div class="category">📂 ${category}</div>
+${content.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}
+<div class="disclaimer">⚠️ Bu yanıt bilgi amaçlıdır ve profesyonel hukuki, tıbbi veya finansal tavsiye yerine geçmez.</div>
+<div class="footer">bizdenbize.com · Almanya'daki Türk topluluğu için dijital mahalle</div>
+</body></html>`;
+    const w = window.open('','_blank','width=800,height=700');
+    w.document.write(printHTML); w.document.close(); w.focus();
+    setTimeout(() => { w.print(); w.close(); }, 500);
+    btn.textContent = '✅ PDF indirildi';
+    setTimeout(() => btn.textContent = '⬇️ PDF indir', 3000);
+  }
+
+  function toggleTranslateMenu(btn) {
+    const dropdown = btn.nextElementSibling;
+    const isOpen = dropdown.classList.contains('open');
+    document.querySelectorAll('.translate-dropdown.open').forEach(d => d.classList.remove('open'));
+    if (!isOpen) dropdown.classList.add('open');
+  }
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.translate-wrap')) {
+      document.querySelectorAll('.translate-dropdown.open').forEach(d => d.classList.remove('open'));
+    }
+  });
+
+  const langNames = { de: '🇩🇪 Almanca', en: '🇬🇧 İngilizce', fr: '🇫🇷 Fransızca', nl: '🇳🇱 Hollandaca' };
+  // langInstructs kaldirildi: ceviri talimatlari sunucuda.
+
+  async function translateAnswer(btn, lang) {
+    btn.closest('.translate-dropdown').classList.remove('open');
+    const msgBody = btn.closest('.msg-body');
+    const bubble = msgBody?.querySelector('.bubble');
+    if (!bubble) return;
+    const originalText = bubble.innerText;
+    const existing = msgBody.querySelector('.translation-box');
+    if (existing) existing.remove();
+    const box = document.createElement('div');
+    box.className = 'translation-box';
+    box.innerHTML = `
+      <div class="translation-box-header">
+        <span class="translation-lang-badge">${langNames[lang]}</span>
+        <button class="translation-close" onclick="this.closest('.translation-box').remove()">✕</button>
+      </div>
+      <div class="translation-text" style="color:var(--muted)">⏳ Çeviriliyor...</div>`;
+    const actionsEl = msgBody.querySelector('.msg-actions');
+    actionsEl.insertAdjacentElement('afterend', box);
+    try {
+      const r = await callAbibot({ mode: 'translate', lang: lang, text: originalText });
+      if (r.status === 401) {
+        box.querySelector('.translation-text').textContent =
+          'Oturumun sona ermiş görünüyor. Lütfen tekrar giriş yap.';
+        return;
+      }
+      if (!r.ok) {
+        box.querySelector('.translation-text').textContent =
+          'Çeviri başarısız oldu. Lütfen tekrar deneyin.';
+        return;
+      }
+      const d = r.data;
+      const translated = d.answer || '';
+      box.querySelector('.translation-text').innerHTML = translated.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+      const transActions = document.createElement('div');
+      transActions.className = 'translation-actions';
+      transActions.innerHTML = `
+        <button class="msg-action" onclick="copyTranslation(this)">📋 Kopyala</button>
+        <button class="msg-action" onclick="downloadTranslation(this,'${lang}')">⬇️ PDF indir</button>`;
+      box.appendChild(transActions);
+    } catch(e) {
+      box.querySelector('.translation-text').textContent = 'Çeviri başarısız oldu. Lütfen tekrar deneyin.';
+    }
+  }
+
+  function copyTranslation(btn) {
+    const text = btn.closest('.translation-box').querySelector('.translation-text').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✅ Kopyalandı';
+      setTimeout(() => btn.textContent = '📋 Kopyala', 2000);
+    });
+  }
+
+  function downloadTranslation(btn, lang) {
+    const text = btn.closest('.translation-box').querySelector('.translation-text').innerText;
+    const langLabel = langNames[lang] || lang;
+    const date = new Date().toLocaleDateString('tr-TR', { day:'2-digit', month:'long', year:'numeric' });
+    const printHTML = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>AbiBOT — ${langLabel}</title>
+<style>body{font-family:Arial,sans-serif;max-width:700px;margin:40px auto;padding:0 24px;color:#1A1208;font-size:14px;line-height:1.7;}
+.header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--warm,#F0EAE0);padding-bottom:12px;margin-bottom:24px;}
+.logo{font-size:22px;font-weight:900;color:#D42B2B;}.logo span{color:#1A1208;}
+.meta{font-size:12px;color:#6B5E4E;text-align:right;}
+.badge{display:inline-block;background:#E8EEF8;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:16px;color:#003399;}
+.disclaimer{margin-top:32px;padding:12px 16px;background:#FEF9EC;border-left:3px solid #C9A84C;font-size:12px;color:#6B5E4E;border-radius:0 8px 8px 0;}
+.footer{margin-top:32px;border-top:1px solid #D4C5A9;padding-top:12px;font-size:11px;color:#6B5E4E;text-align:center;}</style>
+</head><body>
+<div class="header"><div class="logo">Bizden<span>Bize</span></div><div class="meta">AbiBOT — ${langLabel}<br>${date}</div></div>
+<div class="badge">${langLabel}</div>
+${text.replace(/\n/g,'<br>')}
+<div class="disclaimer">⚠️ This answer is for informational purposes only and does not replace professional advice.</div>
+<div class="footer">bizdenbize.com · Digital neighbourhood for the Turkish community in Europe</div>
+</body></html>`;
+    const w = window.open('','_blank','width=800,height=700');
+    w.document.write(printHTML); w.document.close(); w.focus();
+    setTimeout(() => { w.print(); w.close(); }, 500);
+    btn.textContent = '✅ PDF indirildi';
+    setTimeout(() => btn.textContent = '⬇️ PDF indir', 3000);
+  }
+</script>
+
+<!-- INFO MODAL -->
+<div class="modal-overlay" id="expert-answers-modal" onclick="if(event.target===this)closeExpertAnswersModal()">
+  <div class="modal modal-flex" style="max-width:560px;max-height:80vh;">
+    <div style="padding:24px 24px 16px;flex-shrink:0;border-bottom:1px solid var(--warm);">
+      <button class="modal-close" onclick="closeExpertAnswersModal()">×</button>
+      <div style="font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--ink);">✅ Uzman Yanıtlarınız</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px;">Uzmanlara sorduğunuz sorular ve yanıtları burada</div>
+    </div>
+    <div style="overflow-y:auto;flex:1;padding:16px 24px 24px;display:flex;flex-direction:column;gap:16px;" id="expert-answers-list">
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="info-modal" onclick="if(event.target===this)closeInfoModal()">
+  <div class="modal modal-flex" style="max-width:500px;">
+    <div style="padding:24px 24px 0;flex-shrink:0;border-bottom:1px solid var(--warm);">
+      <button class="modal-close" onclick="closeInfoModal()">×</button>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+        <div style="width:36px;height:36px;border-radius:9px;background:var(--deep, #002266);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <span style="font-family:'Playfair Display',serif;font-size:13px;font-weight:900;color:#fff;">AI</span>
+        </div>
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--ink);">AbiBOT Hakkında</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:1px;">Bilmeniz gerekenler</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="overflow-y:auto;flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:14px;">
+
+      <!-- 1. AI disclaimer -->
+      <div style="background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.25);border-radius:12px;padding:14px 16px;">
+        <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px;">🤖 AbiBOT bir yapay zeka asistanıdır</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;">Yanıtlar, internetteki doğrulanmamış bilgilerin istatistiksel analizi temel alınarak üretilmektedir. Bu nedenle verilen bilgiler kesin, doğru veya güncel olmayabilir. AbiBOT bir avukat, doktor veya finansal danışmanın yerini tutmaz. Önemli kararlar almadan önce mutlaka uzman görüşü alın.</div>
+      </div>
+
+      <!-- 2. Expert review -->
+      <div style="background:var(--white);border:1px solid var(--sand);border-radius:12px;padding:14px 16px;">
+        <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px;">👨‍⚕️ Uzman doğrulaması</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;">Kesin ve güvenilir bir yanıt için alanında uzman ekibimize danışabilirsiniz. Uzman incelemesi kredi gerektirir. Sol paneldeki <strong>"Uzman İncelesin →"</strong> butonunu kullanın.</div>
+      </div>
+
+      <!-- 3. Solidarity credit -->
+      <div style="background:rgba(30,123,75,.05);border:1px solid rgba(30,123,75,.2);border-radius:12px;padding:14px 16px;">
+        <div style="font-size:12px;font-weight:700;color:#1E7B4B;margin-bottom:6px;">💙 Dayanışma kredisi</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;">Maddi imkânınız yoksa bazı uzmanlarımız <strong>dayanışma kredisi</strong> sunmaktadır. Uzman seçimi sırasında bu seçeneği görebilirsiniz. Topluluğumuzun dürüst ve dayanışmacı bireylerden oluştuğuna inanıyoruz — bu sistemi birlikte koruyalım.</div>
+      </div>
+
+      <!-- 4. Off-topic policy -->
+      <div style="background:var(--white);border:1px solid var(--sand);border-radius:12px;padding:14px 16px;">
+        <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px;">🔒 Konu dışı sorular</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;">AbiBOT yalnızca hukuki, tıbbi, finansal, vize ve konut konularında yanıt verir. Konu dışı sorular yanıtlanmaz ve güvenlik amacıyla kayıt altına alınır.</div>
+      </div>
+
+      <!-- 5. Privacy -->
+      <div style="background:var(--white);border:1px solid var(--sand);border-radius:12px;padding:14px 16px;">
+        <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px;">🔐 Gizlilik</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;">Sorularınızın gizliliği güvence altındadır. Kişisel verileriniz üçüncü taraflarla paylaşılmaz.</div>
+      </div>
+
+      <!-- 6. Premium -->
+      <div style="background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.25);border-radius:12px;padding:14px 16px;">
+        <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px;">⭐ Premium üyelik</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;">Ücretsiz planda günde <strong>10 soru</strong> sorabilirsiniz. <strong>Premium üyeler</strong> sınırsız AbiBOT sorusu sorabilir ve her ay dayanışma kredisi kazanır.</div>
+      </div>
+
+    </div>
+
+    <div style="padding:16px 24px 24px;border-top:1px solid var(--warm);flex-shrink:0;">
+      <button onclick="closeInfoModal()" style="width:100%;padding:12px;background:var(--deep, #002266);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Anladım →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openInfoModal() {
+    document.getElementById('info-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeInfoModal() {
+    document.getElementById('info-modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+</script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' })
+          .then(reg => console.log('[BizdenBize] SW registered:', reg.scope))
+          .catch(err => console.warn('[BizdenBize] SW failed:', err));
+      });
+    }
+  </script>
+
+  <!-- PWA install banner -->
+  <div id="pwa-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;
+    background:#003399;color:#fff;padding:14px 20px;
+    display:none;align-items:center;gap:14px;
+    box-shadow:0 -4px 20px rgba(0,0,0,.2);">
+    <span class="bb-logo bb-logo--sm" style="flex-shrink:0;">Bizden<span>Bize</span></span>
+    <div style="flex:1;">
+      <div style="font-size:13px;font-weight:600;">BizdenBize'yi yükle</div>
+      <div style="font-size:11px;opacity:.6;margin-top:1px;">Ana ekrana ekle, uygulama gibi kullan</div>
+    </div>
+    <button id="pwa-install-btn" style="background:#D42B2B;color:#fff;border:none;border-radius:8px;
+      padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;
+      font-family:inherit;white-space:nowrap;">Yükle</button>
+    <button onclick="document.getElementById('pwa-banner').style.display='none'"
+      style="background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:6px;
+      padding:8px 10px;cursor:pointer;font-size:16px;flex-shrink:0;">✕</button>
+  </div>
+  <script>
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const banner = document.getElementById('pwa-banner');
+      if (banner) banner.style.display = 'flex';
+    });
+    const installBtn = document.getElementById('pwa-install-btn');
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        const banner = document.getElementById('pwa-banner');
+        if (banner) banner.style.display = 'none';
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        console.log('[BizdenBize] PWA install:', outcome);
+        deferredPrompt = null;
+      });
+    }
+    window.addEventListener('appinstalled', () => {
+      const banner = document.getElementById('pwa-banner');
+      if (banner) banner.style.display = 'none';
+      deferredPrompt = null;
+    });
+  </script>
+
+<div id="bb-sandbox-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#D42B2B;color:#fff;font:600 12px/1.2 system-ui,sans-serif;text-align:center;padding:6px 8px;pointer-events:none;letter-spacing:.02em">SANDBOX — test environment, no real data</div></body>
+</html>

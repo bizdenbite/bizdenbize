@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta name="robots" content="noindex,nofollow">
+  <script src="auth-gate.js"></script>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BizdenBize — İlanlar</title>
+  <meta property="og:site_name" content="BizdenBize">
+  <meta property="og:title" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
+  <meta property="og:description" content="Almanya'daki Türk topluluğu için platform. Topluluk, ilan, etkinlik ve AbiBOT.">
+  <meta property="og:image" content="https://bizdenbize.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
+  <meta property="og:url" content="https://bizdenbize.com">
+  <link rel="canonical" href="https://bizdenbize.com">
+<style>
+    :root{--red:#D42B2B;--red2:#E8393A;--cream:#FAF7F2;--warm:#F0EAE0;--sand:#D4C5A9;--ink:#1A1208;--deep:#002266; --deep:#002266;--muted:#6B5E4E;--white:#FFFFFF;--gold:#C9A84C;--green:#1E7B4B;--navy:#003399;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Instrument Sans',sans-serif;background:var(--cream);color:var(--ink);}
+
+    .page{padding:80px 40px 40px;max-width:1200px;margin:0 auto;}
+    .page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;}
+    .page-title{font-family:'Playfair Display',serif;font-size:36px;font-weight:900;letter-spacing:-0.8px;}
+    .page-title span{color:var(--red);}
+    .page-sub{font-size:14px;color:var(--muted);margin-top:4px;}
+    .post-btn{display:flex;align-items:center;gap:8px;background:var(--red);color:var(--white);padding:12px 24px;border-radius:8px;font-size:14px;font-weight:600;border:none;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:background .2s;}
+    .post-btn:hover{background:var(--red2);}
+
+    /* Filter bar */
+    .filter-bar{display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap;align-items:center;}
+    .filter-select{padding:9px 14px;border:1.5px solid var(--sand);border-radius:8px;background:var(--white);font-size:13px;font-family:'Instrument Sans',sans-serif;color:var(--ink);outline:none;cursor:pointer;}
+    .filter-select:focus{border-color:var(--red);}
+    .filter-cat{padding:8px 16px;border-radius:20px;border:1.5px solid var(--sand);background:var(--white);font-size:12px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;color:var(--muted);transition:all .15s;}
+    .filter-cat:hover{border-color:var(--red);color:var(--red);}
+    .filter-cat.active{border-color:var(--red);background:var(--red);color:var(--white);}
+    .result-count{margin-left:auto;font-size:13px;color:var(--muted);}
+
+    /* Grid */
+    .listings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
+    .listing{background:var(--white);border:1px solid var(--sand);border-radius:14px;overflow:hidden;cursor:pointer;transition:all .2s;}
+    .listing:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(26,18,8,0.1);}
+    .listing.featured{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);}
+    .listing-thumb{height:180px;background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:56px;position:relative;}
+    .listing-body{padding:14px 16px;}
+    .listing-price{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--ink);}
+    .listing-title{font-size:14px;font-weight:500;color:var(--ink);margin-top:4px;line-height:1.4;}
+    .listing-meta{font-size:11px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px;}
+
+    /* Modal */
+    .modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(26,18,8,.6);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+    .modal-overlay.open{display:flex;}
+    .modal{background:var(--white);border-radius:20px;padding:40px;max-width:520px;width:90%;max-height:90vh;overflow-y:auto;position:relative;animation:slideUp .3s ease;}
+    @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .modal-close{position:absolute;top:16px;right:16px;background:none;border:none;cursor:pointer;font-size:22px;color:var(--muted);}
+    .modal h3{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;margin-bottom:6px;}
+    .modal p{font-size:13px;color:var(--muted);margin-bottom:20px;}
+    .form-group{margin-bottom:16px;}
+    .form-group label{display:block;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+    .form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 14px;border:1.5px solid var(--sand);border-radius:8px;font-family:'Instrument Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .2s;}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--red);}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .form-group textarea{resize:vertical;min-height:80px;}
+    .submit-btn{width:100%;padding:14px;background:var(--red);color:var(--white);border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;margin-top:8px;}
+    .submit-btn:hover{background:var(--red2);}
+
+    .nav-logo-link{display:flex;align-items:center;flex-shrink:0;margin-right:12px;}
+    .nav-primary{display:flex;align-items:center;gap:2px;margin-left:10px;}
+    /* This page had the .nav-avatar markup but not the rule, so the avatar
+       rendered as an unstyled block. Matches nachhilfe/is-guc exactly. */
+    /* Also missing on this page: without it the message icon and avatar
+       stack vertically instead of sitting side by side. */
+    .nav-right{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto;}
+    .nav-avatar{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;}
+    .nav-primary a,.nav-kesfet-btn{display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;}
+    .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
+    .nav-primary a.active{background:var(--warm);color:var(--red);}
+
+    .kesfet-panel{display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--sand);border-radius:14px;box-shadow:0 12px 32px rgba(26,18,8,.14);padding:18px;width:560px;z-index:250;}
+    .kesfet-panel.open{display:block;}
+    .kesfet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+    .kesfet-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:12.5px;font-weight:600;text-align:center;background:var(--cream);}
+    .kesfet-tile:hover{background:var(--warm);}
+    .kesfet-tile .e{font-size:22px;}
+
+    .nav-msg{position:relative;background:none;border:none;font-size:19px;cursor:pointer;padding:8px;border-radius:8px;text-decoration:none;display:inline-flex;color:var(--ink);}
+    .nav-msg:hover{background:var(--warm);}
+
+    .bottom-tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:300;background:#fff;border-top:1px solid var(--sand);padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
+    .bt-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 0;background:none;border:none;font-family:inherit;cursor:pointer;}
+    .bt-item.active{color:var(--red);}
+    .bt-icon{font-size:20px;}
+
+    .kesfet-sheet-overlay{display:none;position:fixed;inset:0;background:rgba(26,18,8,.35);z-index:350;}
+    .kesfet-sheet-overlay.open{display:block;}
+    .kesfet-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));z-index:351;max-height:75vh;overflow-y:auto;}
+    .kesfet-sheet-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+    .kesfet-sheet-title{font-size:15px;font-weight:700;color:var(--ink);}
+    .kesfet-sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+
+    @media (max-width:900px) { .nav-primary { display:none!important; } .bottom-tabbar { display:flex!important; } body{ padding-bottom:64px; } }
+  </style>
+
+  <script src="i18n.js"></script>
+  <script type="module">
+    import { createClient } from '/supabase.js';
+    const _authSb = createClient('https://nsizpnhffjmockgeyqto.supabase.co','sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft');
+    window._authSb=_authSb;
+    window._authReady=_authSb.auth.getSession().then(({data:{session}})=>{window._currentSession=session||null;});
+  </script>
+  <link rel="stylesheet" href="brand.css">
+<script src="lang.js"></script>
+</head>
+<body>
+
+<nav style="position:sticky;top:0;z-index:200;background:rgba(250,247,242,0.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,0.4);height:58px;display:flex;align-items:center;padding:0 16px 0 12px;gap:4px;">
+  <a href="mahallem.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
+  <div class="nav-primary">
+    <a href="mahallem.html" id="np-mahallem">🏘️ Mahallem</a>
+    <a href="abibot.html" id="np-abibot">🤖 AbiBOT</a>
+    <a href="classifieds.html" id="np-ilanlar" class="active">🛍️ İlanlar</a>
+    <button class="nav-kesfet-btn" onclick="toggleKesfet(event)" id="np-kesfet">🔍 Keşfet</button>
+  </div>
+  <div class="kesfet-panel" id="kesfet-panel">
+    <div class="kesfet-grid">
+      <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
+      <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
+      <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
+      <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
+      <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
+      <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
+      <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
+      <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
+      <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
+      <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
+      <a class="kesfet-tile" href="videolar.html"><span class="e">🎬</span>Videothek</a>
+      <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
+    </div>
+  </div>
+  <div style="flex:1;"></div>
+  <div class="nav-right">
+    <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
+    <div class="nav-avatar" id="nav-avatar" onclick="toggleAvatarMenu()" title="Profilim" style="position:relative;">—</div>
+    <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
+      <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
+      <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
+      <button onclick="doLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+    </div>
+  </div>
+</nav>
+
+<!-- KEŞFET SHEET (mobile) -->
+<div class="kesfet-sheet-overlay" id="kesfet-sheet-overlay" onclick="closeKesfetSheet()"></div>
+<div class="kesfet-sheet" id="kesfet-sheet" style="display:none;">
+  <div class="kesfet-sheet-header">
+    <div class="kesfet-sheet-title">Keşfet</div>
+    <button onclick="closeKesfetSheet()" style="background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;">×</button>
+  </div>
+  <div class="kesfet-sheet-grid">
+    <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
+    <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
+    <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
+    <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
+    <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
+    <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
+    <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
+    <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
+    <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
+    <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
+    <a class="kesfet-tile" href="videolar.html"><span class="e">🎬</span>Videothek</a>
+    <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
+    <a class="kesfet-tile" href="messages.html"><span class="e">💬</span>Mesajlar</a>
+  </div>
+</div>
+
+<!-- BOTTOM TAB BAR (mobile) -->
+<div class="bottom-tabbar" id="bottom-tabbar">
+  <a class="bt-item" href="mahallem.html" id="bt-mahallem"><span class="bt-icon">🏘️</span>Mahallem</a>
+  <a class="bt-item" href="abibot.html" id="bt-abibot"><span class="bt-icon">🤖</span>AbiBOT</a>
+  <a class="bt-item active" href="classifieds.html" id="bt-ilanlar"><span class="bt-icon">🛍️</span>İlanlar</a>
+  <button class="bt-item" onclick="openKesfetSheet()" id="bt-kesfet"><span class="bt-icon">🔍</span>Keşfet</button>
+  <a class="bt-item" href="profile.html" id="bt-profil"><span class="bt-icon">👤</span>Profil</a>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">İlanlar <span>&</span> Alışveriş</h1>
+      <p class="page-sub">Güvenilir Türk komşularınla al, sat, takas yap.</p>
+    </div>
+    <button class="post-btn" onclick="openModal()">+ İlan Ver</button>
+  </div>
+
+  <div class="filter-bar">
+    <select class="filter-select" id="cl-loc-select" onchange="clFilterLoc(this.value)">
+      <option value="all">📍 Tüm Konumlar</option>
+      <option value="europe">🌍 Tüm Avrupa</option>
+      <option value="de">🇩🇪 Tüm Almanya</option>
+      <option value="Berlin">📍 Berlin</option>
+      <option value="Düsseldorf">📍 Düsseldorf</option>
+      <option value="Frankfurt">📍 Frankfurt</option>
+      <option value="Hamburg">📍 Hamburg</option>
+      <option value="Köln">📍 Köln</option>
+      <option value="München">📍 München (Münih)</option>
+      <option value="Stuttgart">📍 Stuttgart</option>
+    </select>
+    <select class="filter-select" id="cl-price-select" onchange="clFilterPrice(this.value)">
+      <option value="all">Fiyat: Hepsi</option>
+      <option value="0-100">€0 – €100</option>
+      <option value="100-500">€100 – €500</option>
+      <option value="500-2000">€500 – €2000</option>
+      <option value="2000+">€2000+</option>
+    </select>
+    <button class="filter-cat active" onclick="clFilter('all',this)">Tümü</button>
+    <button class="filter-cat" onclick="clFilter('arac',this)">🚗 Araç</button>
+    <button class="filter-cat" onclick="clFilter('elektronik',this)">📱 Elektronik</button>
+    <button class="filter-cat" onclick="clFilter('mobilya',this)">🛋️ Mobilya</button>
+    <button class="filter-cat" onclick="clFilter('giyim',this)">👗 Giyim</button>
+    <button class="filter-cat" onclick="clFilter('diger',this)">📦 Diğer</button>
+    <span class="result-count" id="cl-count"></span>
+  </div>
+
+  <div class="listings-grid" id="listings-grid">
+    <div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--muted);">İlanlar yükleniyor…</div>
+  </div>
+</div>
+
+<!-- Post Ad Modal -->
+<div class="modal-overlay" id="post-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <h3 id="cl-modal-title">İlan Ver</h3>
+    <p>Mahallenle güvenli alışveriş yap.</p>
+    <div class="form-group">
+      <label>Kategori *</label>
+      <select id="cl-category">
+        <option value="arac">🚗 Araç</option>
+        <option value="elektronik">📱 Elektronik</option>
+        <option value="mobilya">🛋️ Mobilya</option>
+        <option value="giyim">👗 Giyim</option>
+        <option value="diger">📦 Diğer</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Başlık *</label>
+      <input type="text" id="cl-title" placeholder="Ör: iPhone 14 Pro, 256GB, Siyah">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Fiyat (€)</label>
+        <input type="number" id="cl-price" min="0" step="1" placeholder="Boş = pazarlık">
+      </div>
+      <div class="form-group">
+        <label>Durum</label>
+        <select id="cl-condition"><option value="">—</option><option value="sifir">Sıfır gibi</option><option value="iyi">İyi</option><option value="orta">Kullanılmış</option></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Açıklama</label>
+      <textarea id="cl-desc" placeholder="İlanını detaylıca anlat..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Teslimat</label>
+      <select id="cl-delivery">
+        <option value="">—</option>
+        <option value="elden">🤝 Elden teslim</option>
+        <option value="kargo">📦 Kargo</option>
+        <option value="ikisi">🤝📦 Elden veya kargo</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Şehir / Konum *</label>
+        <select id="cl-city">
+          <option value="Tüm Avrupa">🌍 Tüm Avrupa (Genel / Dijital İlan)</option>
+          <option value="Tüm Almanya">🇩🇪 Tüm Almanya</option>
+          <option value="Berlin">Berlin</option>
+          <option value="Frankfurt">Frankfurt</option>
+          <option value="München">München (Münih)</option>
+          <option value="Köln">Köln</option>
+          <option value="Hamburg">Hamburg</option>
+          <option value="Stuttgart">Stuttgart</option>
+          <option value="Düsseldorf">Düsseldorf</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Semt / Detay Konum</label>
+        <input type="text" id="cl-location" placeholder="Opsiyonel (Ör: Mitte, Bockenheim)">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Fotoğraflar (en fazla 5)</label>
+      <input type="file" id="cl-photos" accept="image/*" multiple>
+      <div id="cl-photo-preview" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
+    </div>
+    <div id="cl-form-err" style="display:none;color:var(--red);font-size:13px;margin-bottom:10px;"></div>
+    <button class="submit-btn" id="cl-submit-btn" onclick="submitAd()">İlanı Yayınla →</button>
+  </div>
+</div>
+
+<footer style="background:var(--deep, #002266);color:rgba(255,255,255,.55);font-family:'Instrument Sans',sans-serif;padding:56px 24px 32px;margin-top:auto;">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.08);">
+      <div>
+        <div class="bb-logo bb-logo--plain">Bizden<span>Bize</span></div>
+        <p style="font-size:13px;line-height:1.7;max-width:280px;margin-bottom:16px;">Avrupa'daki Türk topluluğu için güvenilir dijital platform.</p>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:14px;">Platform</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="mahallem.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;">🏘️ Mahallem</a>
+          <a href="classifieds.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;">🛍️ İlanlar</a>
+          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;">🤖 AbiBOT</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:14px;">Destek</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="hakkimizda.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;">Hakkımızda</a>
+          <a href="iletisim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;">İletişim</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:14px;">Yasal</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="legal.html#privacy" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;">Gizlilik Politikası</a>
+          <a href="legal.html#terms" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;">Kullanım Koşulları</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function toggleKesfet(e) {
+    if (e) e.stopPropagation();
+    const panel = document.getElementById('kesfet-panel');
+    if (panel) panel.classList.toggle('open');
+  }
+  document.addEventListener('click', function(e) {
+    const panel = document.getElementById('kesfet-panel');
+    if (panel && panel.classList.contains('open') && !panel.contains(e.target) && e.target.id !== 'np-kesfet') {
+      panel.classList.remove('open');
+    }
+  });
+
+  const _CL_URL='https://nsizpnhffjmockgeyqto.supabase.co';
+  const _CL_KEY='sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft';
+  const _CL_H={'apikey':_CL_KEY,'Authorization':'Bearer '+_CL_KEY};
+  const CL_CATS={arac:{l:'Araç',e:'🚗'},elektronik:{l:'Elektronik',e:'📱'},mobilya:{l:'Mobilya',e:'🛋️'},giyim:{l:'Giyim',e:'👗'},diger:{l:'Diğer',e:'📦'}};
+
+  function clEsc(x){return String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function clPrice(e){ return e.price!=null ? '€'+Number(e.price).toLocaleString('de-DE') : 'Pazarlık'; }
+
+  function clCard(l){
+    const cat=CL_CATS[l.category]||{l:l.category||'',e:'📦'};
+    const photo=(l.photos&&l.photos.length)?l.photos[0]:null;
+    const isSold=l.status==='satildi';
+    const soldOverlay=isSold?'<div style="position:absolute;inset:0;background:rgba(26,18,8,.45);display:flex;align-items:center;justify-content:center;border-radius:inherit;"><span style="background:var(--red);color:#fff;font-size:13px;font-weight:700;padding:6px 16px;border-radius:20px;transform:rotate(-8deg);">SATILDI</span></div>':'';
+    const thumb=(photo
+      ? '<div class="listing-thumb" style="position:relative;background-image:url(\''+clEsc(photo)+'\');background-size:cover;background-position:center;">'
+      : '<div class="listing-thumb" style="position:relative;display:flex;align-items:center;justify-content:center;font-size:44px;">'+cat.e)
+      + soldOverlay + '</div>';
+    const loc=[l.location,l.city].filter(Boolean).join(', ');
+
+    let ownerBar='';
+    if(window.__clUserId && l.created_by===window.__clUserId){
+      const soldBtn = isSold
+        ? '<button onclick="event.stopPropagation();clSetSold(\''+l.id+'\',false)" style="flex:1;background:var(--warm);border:1px solid var(--sand);border-radius:7px;padding:6px;font-size:11px;font-weight:600;cursor:pointer;color:var(--ink);">↩ Tekrar aktif</button>'
+        : '<button onclick="event.stopPropagation();clSetSold(\''+l.id+'\',true)" style="flex:1;background:var(--green);border:none;border-radius:7px;padding:6px;font-size:11px;font-weight:600;cursor:pointer;color:#fff;">✓ Satıldı</button>';
+      ownerBar='<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">'
+        + soldBtn
+        + '<button onclick="event.stopPropagation();clEditListing(\''+l.id+'\')" style="flex:1;min-width:70px;background:rgba(27,58,140,.08);border:1px solid rgba(27,58,140,.25);border-radius:7px;padding:6px;font-size:11px;font-weight:600;cursor:pointer;color:var(--navy,#003399);">✏️ Düzenle</button>'
+        + '<button onclick="event.stopPropagation();clRemove(\''+l.id+'\')" style="flex:1;min-width:70px;background:rgba(212,43,43,.08);border:1px solid rgba(212,43,43,.25);border-radius:7px;padding:6px;font-size:11px;font-weight:600;cursor:pointer;color:var(--red);">🗑 Kaldır</button>'
+        + '</div>';
+    }
+
+    return '<div class="listing" data-category="'+clEsc(l.category||'')+'" style="'+(isSold?'opacity:.85;':'')+'" onclick="window.location=\'listing-detail.html?id='+l.id+'\'">'
+      + thumb
+      + '<div class="listing-body">'
+      +   '<div class="listing-price">'+clPrice(l)+(isSold?' <span style="font-size:11px;color:var(--red);font-weight:600;">· Satıldı</span>':'')+'</div>'
+      +   '<div class="listing-title">'+clEsc(l.title)+'</div>'
+      +   '<div class="listing-meta">'+cat.e+' '+clEsc(cat.l)+(loc?' · 📍 '+clEsc(loc):'')+'</div>'
+      +   ownerBar
+      + '</div></div>';
+  }
+
+  let clAll=[];
+  let currentCat = 'all';
+  let currentLoc = 'all';
+  let currentPrice = 'all';
+
+  async function loadListings(){
+    const box=document.getElementById('listings-grid');
+    try{
+      for(let i=0;i<150 && !window._authReady;i++){ await new Promise(r=>setTimeout(r,20)); }
+      await (window._authReady||Promise.resolve());
+      window.__clUserId = (window._currentSession && window._currentSession.user) ? window._currentSession.user.id : null;
+      // RLS artik gercek oturum istiyor. _CL_H yayin anahtarini Bearer olarak
+    // gonderiyordu -> PostgREST icin anonim istek -> sifir satir. Oturum
+    // yukarida (392-394) zaten bekleniyor, token'i burada kullan.
+    const _clTok = (window._currentSession && window._currentSession.access_token)
+                     ? window._currentSession.access_token : _CL_KEY;
+    const r=await fetch(_CL_URL+"/rest/v1/classified_listings?active=eq.true&order=created_at.desc&select=*",
+                        {headers:{'apikey':_CL_KEY,'Authorization':'Bearer '+_clTok}});
+      if(!r.ok) throw new Error('DB '+r.status);
+      clAll=await r.json();
+      renderListings();
+    }catch(e){
+      box.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--red);">İlanlar yüklenemedi. Sayfayı yenile.</div>';
+    }
+  }
+
+  function renderListings(){
+    const box=document.getElementById('listings-grid');
+    let rows = clAll;
+    
+    if (currentCat !== 'all') {
+      rows = rows.filter(l => l.category === currentCat);
+    }
+    
+    if (currentLoc !== 'all') {
+      // Strict match: "Berlin" shows only Berlin listings, never the
+      // Tüm Almanya / Tüm Avrupa ones. Product decision, deliberate.
+      const want = currentLoc === 'europe' ? 'tüm avrupa'
+                 : currentLoc === 'de'     ? 'tüm almanya'
+                 : currentLoc;
+      rows = rows.filter(l => (l.city || '').trim().toLowerCase() === want.toLowerCase());
+    }
+
+    if (currentPrice !== 'all') {
+      // price ist NULL, wenn der Anbieter "Pazarlık" gewaehlt hat. Solche
+      // Anzeigen haben keinen Preis und koennen in keiner Spanne liegen,
+      // deshalb fallen sie hier raus. Die Grenzen sind beidseitig
+      // einschliessend, genau wie die Beschriftung sie liest.
+      const [lo, hi] = currentPrice === '2000+'
+        ? [2000, Infinity]
+        : currentPrice.split('-').map(Number);
+      rows = rows.filter(l => l.price != null && l.price >= lo && l.price <= hi);
+    }
+
+    const countEl=document.getElementById('cl-count');
+    if(countEl) countEl.textContent = rows.length+' ilan';
+    if(!rows.length){
+      box.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--muted);">Bu filtrede henüz ilan yok. İlk ilanı sen ver! 👆</div>';
+      return;
+    }
+    box.innerHTML=rows.map(clCard).join('');
+  }
+
+  window.clFilterLoc = function(val) {
+    currentLoc = val;
+    renderListings();
+  };
+
+  window.clFilterPrice = function(val) {
+    currentPrice = val;
+    renderListings();
+  };
+
+  async function clOwnerPatch(id, body){
+    await (window._authReady||Promise.resolve());
+    const session=window._currentSession;
+    if(!session){ alert('Bu işlem için giriş yapmalısın.'); return false; }
+    // RLS engellerse PostgREST 200 + BOS DIZI doner ve r.ok true olur.
+    // return=minimal ile bunu ayirt etmek imkansiz; representation sart.
+    const r=await fetch(_CL_URL+'/rest/v1/classified_listings?id=eq.'+id,{
+      method:'PATCH',
+      headers:{ 'apikey':_CL_KEY, 'Authorization':'Bearer '+session.access_token, 'Content-Type':'application/json', 'Prefer':'return=representation' },
+      body: JSON.stringify(body)
+    });
+    if(!r.ok) return false;
+    const rows=await r.json().catch(()=>[]);
+    return Array.isArray(rows) && rows.length>0;
+  }
+
+  window.clSetSold=async function(id, sold){
+    const ok=await clOwnerPatch(id, { status: sold?'satildi':'aktif' });
+    if(ok){ await loadListings(); }
+    else { alert('Güncellenemedi.'); }
+  };
+
+  window.clRemove=async function(id){
+    if(!confirm('Bu ilanı kaldırmak istediğine emin misin? İlan listeden kalkacak.')) return;
+    const ok=await clOwnerPatch(id, { active: false });
+    if(ok){ await loadListings(); }
+    else { alert('Kaldırılamadı.'); }
+  };
+
+  window.clFilter=function(cat,btn){
+    document.querySelectorAll('.filter-cat').forEach(b=>b.classList.remove('active'));
+    if(btn) btn.classList.add('active');
+    currentCat = cat;
+    renderListings();
+  };
+
+  function openModal(){ clResetForm(); document.getElementById('post-modal').classList.add('open'); }
+  function closeModal(){document.getElementById('post-modal').classList.remove('open');}
+  document.getElementById('post-modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+  let clSelectedFiles=[];
+  let clExistingPhotos=[];
+  let clEditId=null;
+
+  function clRenderPreviews(){
+    const prev=document.getElementById('cl-photo-preview');
+    if(!prev) return;
+    prev.innerHTML='';
+    const mkThumb=(bg,onRemove)=>{
+      const wrap=document.createElement('div');
+      wrap.style.cssText='position:relative;width:60px;height:60px;';
+      const img=document.createElement('div');
+      img.style.cssText='width:60px;height:60px;border-radius:8px;background-image:url("'+bg+'");background-size:cover;background-position:center;border:1px solid var(--sand);';
+      const del=document.createElement('button');
+      del.type='button'; del.textContent='×'; del.title='Kaldır';
+      del.style.cssText='position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;border:none;font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.25);';
+      del.onclick=onRemove;
+      wrap.appendChild(img); wrap.appendChild(del);
+      prev.appendChild(wrap);
+    };
+    clExistingPhotos.forEach((url,idx)=>{ mkThumb(url, function(){ clExistingPhotos.splice(idx,1); clRenderPreviews(); }); });
+    clSelectedFiles.forEach((f,idx)=>{ mkThumb(URL.createObjectURL(f), function(){ clSelectedFiles.splice(idx,1); clRenderPreviews(); }); });
+  }
+
+  function clResetForm(){
+    clEditId=null; clExistingPhotos=[]; clSelectedFiles=[];
+    ['cl-title','cl-price','cl-desc','cl-location'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+    const cat=document.getElementById('cl-category'); if(cat) cat.value='arac';
+    const city=document.getElementById('cl-city'); if(city) city.value='Berlin';
+    const cond=document.getElementById('cl-condition'); if(cond) cond.value='';
+    const dlv=document.getElementById('cl-delivery'); if(dlv) dlv.value='';
+    const t=document.getElementById('cl-modal-title'); if(t) t.textContent='İlan Ver';
+    const b=document.getElementById('cl-submit-btn'); if(b) b.textContent='İlanı Yayınla →';
+    const e=document.getElementById('cl-form-err'); if(e) e.style.display='none';
+    const fileInput=document.getElementById('cl-photos'); if(fileInput) fileInput.value='';
+    clRenderPreviews();
+  }
+
+  window.clEditListing=function(id){
+    const l=(clAll||[]).find(x=>String(x.id)===String(id));
+    if(!l){ alert('İlan bulunamadı.'); return; }
+    if(!window.__clUserId || l.created_by!==window.__clUserId){ alert('Bu ilanı düzenleme yetkin yok.'); return; }
+    clEditId=id;
+    const set=(elid,val)=>{const el=document.getElementById(elid); if(el) el.value=val;};
+    set('cl-category', l.category||'diger');
+    set('cl-title', l.title||'');
+    set('cl-price', (l.price!=null? l.price : ''));
+    set('cl-condition', l.condition||'');
+    set('cl-desc', l.description||'');
+    set('cl-delivery', l.delivery||'');
+    set('cl-city', l.city||'Berlin');
+    set('cl-location', l.location||'');
+    clExistingPhotos=Array.isArray(l.photos)? l.photos.slice() : [];
+    clSelectedFiles=[];
+    clRenderPreviews();
+    const t=document.getElementById('cl-modal-title'); if(t) t.textContent='İlanı Düzenle';
+    const b=document.getElementById('cl-submit-btn'); if(b) b.textContent='Değişiklikleri Kaydet →';
+    const e=document.getElementById('cl-form-err'); if(e) e.style.display='none';
+    document.getElementById('post-modal').classList.add('open');
+  };
+
+  document.addEventListener('change', function(ev){
+    if(ev.target && ev.target.id==='cl-photos'){
+      const picked=Array.from(ev.target.files);
+      const room=Math.max(0, 5 - clExistingPhotos.length);
+      clSelectedFiles=clSelectedFiles.concat(picked).slice(0,room);
+      ev.target.value='';
+      clRenderPreviews();
+    }
+  });
+
+  window.submitAd=async function(){
+    const err=document.getElementById('cl-form-err');
+    const btn=document.getElementById('cl-submit-btn');
+    const show=m=>{ if(err){err.textContent=m;err.style.display='block';} };
+    if(err) err.style.display='none';
+
+    await (window._authReady||Promise.resolve());
+    const session=window._currentSession;
+    if(!session){ show('İlan vermek için giriş yapmalısın.'); return; }
+
+    const title=(document.getElementById('cl-title').value||'').trim();
+    const city=(document.getElementById('cl-city').value||'').trim();
+    if(!title){ show('Başlık gerekli.'); return; }
+    if(!city){ show('Şehir gerekli.'); return; }
+
+    if(btn){ btn.disabled=true; btn.textContent='Yükleniyor…'; }
+    try{
+      const photoUrls=[];
+      for(let i=0;i<clSelectedFiles.length;i++){
+        const f=clSelectedFiles[i];
+        const ext=(f.name.split('.').pop()||'jpg').toLowerCase();
+        const path=session.user.id+'/'+Date.now()+'_'+i+'.'+ext;
+        const up=await fetch(_CL_URL+'/storage/v1/object/listing-photos/'+encodeURIComponent(path),{
+          method:'POST',
+          headers:{ 'apikey':_CL_KEY, 'Authorization':'Bearer '+session.access_token, 'Content-Type':f.type||'image/jpeg' },
+          body:f
+        });
+        if(up.ok){
+          photoUrls.push(_CL_URL+'/storage/v1/object/public/listing-photos/'+path);
+        }
+      }
+
+      const priceVal=document.getElementById('cl-price').value;
+      const finalPhotos=clExistingPhotos.concat(photoUrls);
+      const fields={
+        title: title,
+        category: document.getElementById('cl-category').value,
+        price: priceVal!==''? parseFloat(priceVal): null,
+        condition: document.getElementById('cl-condition').value || null,
+        description: (document.getElementById('cl-desc').value||'').trim() || null,
+        city: city,
+        location: (document.getElementById('cl-location').value||'').trim() || null,
+        delivery: document.getElementById('cl-delivery').value || null,
+        photos: finalPhotos
+      };
+
+      if(clEditId){
+        const ok=await clOwnerPatch(clEditId, fields);
+        if(!ok) throw new Error('update failed');
+      } else {
+        const payload=Object.assign({ created_by: session.user.id, active: true, country: 'de' }, fields);
+        const r=await fetch(_CL_URL+'/rest/v1/classified_listings',{
+          method:'POST',
+          headers:{ 'apikey':_CL_KEY, 'Authorization':'Bearer '+session.access_token, 'Content-Type':'application/json', 'Prefer':'return=minimal' },
+          body: JSON.stringify(payload)
+        });
+        if(!r.ok){
+          // RLS ilan sayacını reddettiğinde ham hata yerine anlaşılır mesaj.
+          const t = await r.text();
+          if(r.status===403 || /row-level security|bb_can_create_listing/i.test(t)){
+            throw new Error('__LIMIT__');
+          }
+          throw new Error(t);
+        }
+      }
+
+      document.getElementById('post-modal').classList.remove('open');
+      clResetForm();
+      await loadListings();
+      alert(clEditId ? 'İlanın güncellendi! ✓' : 'İlanın yayınlandı! ✓');
+    }catch(e){
+      show(e && e.message==='__LIMIT__'
+        ? 'İlan sınırına ulaştın. Şu anda yayında 5 aktif ilanın var — düzenli ve yüksek sayıda ilan vermek artık kişisel değil ticari kullanım sayılıyor. Bir ilanını kaldırınca yeni ilan verebilirsin. İşletme olarak devam etmek istersen bize yaz: bizdenbize.com/iletisim.html'
+        : 'İlan kaydedilemedi. Lütfen tekrar dene.');
+    }finally{
+      if(btn){ btn.disabled=false; btn.textContent = clEditId ? 'Değişiklikleri Kaydet →' : 'İlanı Yayınla →'; }
+    }
+  };
+
+  loadListings();
+</script>
+<script type="module" src="nav-msg-badge.js"></script>
+<script src="smart-email.js"></script>
+<script>
+// --- nav avatar menu + logout (was missing on this page) ---
+    function toggleAvatarMenu() { const menu = document.getElementById('avatar-menu'); menu.style.display = menu.style.display === 'none' ? 'block' : 'none'; }
+    document.addEventListener('click', function(e) { if (!e.target.closest('#nav-avatar') && !e.target.closest('#avatar-menu')) { const menu = document.getElementById('avatar-menu'); if (menu) menu.style.display = 'none'; } });
+    async function doLogout() { const { createClient } = await import('/supabase.js'); const sb = createClient('https://nsizpnhffjmockgeyqto.supabase.co', 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft'); await sb.auth.signOut(); Object.keys(localStorage).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); window.location.replace('/login.html'); }
+
+    // Populate the nav avatar with the real logged-in user's initials/photo,
+    // reusing the existing session promise this page already sets up above
+    // (window._authReady / window._currentSession) — same visual logic as
+    // mahallem.html's avatar, for consistency.
+    // NOTE: window._authReady is created inside a deferred module script, which
+    // browsers DEFER until after all regular scripts run. Checking for it
+    // directly here would always find it undefined and silently skip — which is
+    // exactly the bug this replaces. Poll briefly for the session instead, so
+    // this doesn't depend on script execution order at all.
+    (function initNavAvatar() {
+      let waited = 0;
+      const timer = setInterval(async () => {
+        waited += 100;
+        const session = window._currentSession;
+        if (!session) {
+          if (waited >= 5000) clearInterval(timer); // give up quietly (e.g. logged out)
+          return;
+        }
+        clearInterval(timer);
+        const navAvatar = document.getElementById('nav-avatar');
+        if (!navAvatar) return;
+        try {
+          const r = await fetch(`https://nsizpnhffjmockgeyqto.supabase.co/rest/v1/profiles?id=eq.${session.user.id}&select=first_name,last_name,avatar_url`, {
+            headers: { apikey: 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft', Authorization: `Bearer ${session.access_token}` }
+          });
+          const rows = await r.json();
+          const p = rows[0] || {};
+          // Use ONLY the BizdenBize profile record — deliberately NOT the auth
+          // provider's metadata (e.g. a Google account picture/name), which can
+          // differ from the member's actual BizdenBize identity and would show
+          // a different avatar here than on mahallem/abibot/profile.
+          if (p.avatar_url) {
+            navAvatar.innerHTML = `<img src="${p.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+          } else {
+            const initials = ((p.first_name?.[0]||'') + (p.last_name?.[0]||'')).toUpperCase() || '?';
+            const colors = ['#D42B2B','#185FA5','#1E7B4B','#C9A84C','#534AB7'];
+            navAvatar.textContent = initials;
+            navAvatar.style.background = colors[initials.charCodeAt(0) % colors.length];
+          }
+        } catch(e) { console.error('Nav avatar load error:', e); }
+      }, 100);
+    })();
+</script>
+  <script src="site-footer.js" defer></script>
+<div id="bb-sandbox-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#D42B2B;color:#fff;font:600 12px/1.2 system-ui,sans-serif;text-align:center;padding:6px 8px;pointer-events:none;letter-spacing:.02em">SANDBOX — test environment, no real data</div></body>
+</html>

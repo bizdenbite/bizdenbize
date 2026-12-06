@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta name="robots" content="noindex,nofollow">
+  <script src="auth-gate.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BizdenBize — Admin Paneli</title>
+<style>
+    :root {
+      --red:#D42B2B; --cream:#FAF7F2; --warm:#F0EAE0; --sand:#D4C5A9;
+      --ink:#1A1208;--deep:#002266; --deep:#002266; --muted:#6B5E4E; --gold:#C9A84C; --green:#1E7B4B;
+      --navy:#003399; --white:#FFFFFF;
+      --sidebar-w: 220px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Instrument Sans', sans-serif; background: var(--cream); color: var(--ink); display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w); background:var(--deep, #002266); position: fixed;
+      top: 0; left: 0; bottom: 0; display: flex; flex-direction: column;
+      z-index: 50; overflow-y: auto;
+    }
+    .sidebar-logo {
+      padding: 20px 20px 16px; border-bottom: 1px solid rgba(255,255,255,.08);
+      font-family: Georgia, 'Times New Roman', serif; font-size: 18px; font-weight: 700;
+      color: var(--white); text-decoration: none; display: block;
+    }
+    .sidebar-logo span { color: var(--red); }
+    .sidebar-tag {
+      font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      color: rgba(255,255,255,.3); display: block; margin-top: 2px;
+    }
+    .nav-section { padding: 16px 12px 8px; }
+    .nav-label {
+      font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      color: rgba(255,255,255,.3); padding: 0 8px; margin-bottom: 4px; display: block;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+      border-radius: 8px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.55);
+      cursor: pointer; transition: all .15s; border: none; background: none;
+      width: 100%; text-align: left;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.06); color: rgba(255,255,255,.9); }
+    .nav-item.active { background: rgba(255,255,255,.1); color: var(--white); font-weight: 600; }
+    .nav-item .nav-badge {
+      margin-left: auto; background: var(--red); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px;
+    }
+    .sidebar-footer {
+      margin-top: auto; padding: 16px; border-top: 1px solid rgba(255,255,255,.08);
+    }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; }
+    .sidebar-avatar {
+      width: 32px; height: 32px; border-radius: 50%; background: var(--red);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .sidebar-user-name { font-size: 12px; font-weight: 600; color: var(--white); }
+    .sidebar-user-role { font-size: 10px; color: rgba(255,255,255,.4); }
+    .sidebar-back {
+      display: flex; align-items: center; gap: 6px; margin-top: 10px;
+      font-size: 12px; color: rgba(255,255,255,.4); text-decoration: none; transition: color .15s;
+    }
+    .sidebar-back:hover { color: rgba(255,255,255,.7); }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; }
+    .topbar {
+      background: var(--white); border-bottom: 1px solid var(--sand);
+      padding: 0 28px; height: 56px; display: flex; align-items: center;
+      justify-content: space-between; position: sticky; top: 0; z-index: 40;
+    }
+    .topbar-title {
+      font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--ink);
+    }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .topbar-time { font-size: 12px; color: var(--muted); }
+    .content { padding: 28px; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--white); border: 1px solid var(--sand); border-radius: 14px;
+      padding: 20px 18px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .stat-card.red { border-color: rgba(212,43,43,.25); background: rgba(212,43,43,.03); }
+    .stat-card.green { border-color: rgba(30,123,75,.25); background: rgba(30,123,75,.03); }
+    .stat-card.gold { border-color: rgba(201,168,76,.3); background: rgba(201,168,76,.04); }
+    .stat-card.navy { border-color: rgba(27,58,140,.2); background: rgba(27,58,140,.03); }
+    .stat-num {
+      font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 900;
+      line-height: 1; color: var(--ink);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-sub { font-size: 11px; color: var(--sand); margin-top: 2px; }
+
+    .card {
+      background: var(--white); border: 1px solid var(--sand); border-radius: 14px;
+      overflow: hidden; margin-bottom: 20px;
+    }
+    .card-head {
+      padding: 16px 20px; border-bottom: 1px solid var(--warm);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .search-input {
+      padding: 7px 14px; border: 1.5px solid var(--sand); border-radius: 8px;
+      font-family: 'Instrument Sans', sans-serif; font-size: 13px; color: var(--ink);
+      background: var(--cream); outline: none; transition: border-color .2s; min-width: 200px;
+    }
+    .search-input:focus { border-color: var(--ink); }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left; font-size: 10px; font-weight: 700; letter-spacing: .07em;
+      text-transform: uppercase; color: var(--muted); padding: 10px 16px;
+      background: var(--cream); border-bottom: 1px solid var(--warm);
+    }
+    td { padding: 12px 16px; font-size: 13px; color: var(--ink); border-bottom: 1px solid var(--warm); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(240,234,224,.4); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 10px;
+    }
+    .badge-green { background: rgba(30,123,75,.1); color: var(--green); }
+    .badge-red { background: rgba(212,43,43,.1); color: var(--red); }
+    .badge-gold { background: rgba(201,168,76,.15); color: #8B6914; }
+    .badge-navy { background: rgba(27,58,140,.1); color: var(--navy); }
+    .badge-muted { background: var(--warm); color: var(--muted); }
+
+    .btn {
+      padding: 6px 14px; border-radius: 7px; font-size: 12px; font-weight: 600;
+      cursor: pointer; border: none; font-family: 'Instrument Sans', sans-serif;
+      transition: all .15s; white-space: nowrap;
+    }
+    .btn-sm { padding: 4px 10px; font-size: 11px; }
+    .btn-primary { background:var(--deep, #002266); color: #fff; }
+    .btn-primary:hover { background: var(--red); }
+    .btn-green { background: rgba(30,123,75,.1); color: var(--green); border: 1px solid rgba(30,123,75,.2); }
+    .btn-green:hover { background: var(--green); color: #fff; }
+    .btn-red { background: rgba(212,43,43,.08); color: var(--red); border: 1px solid rgba(212,43,43,.2); }
+    .btn-red:hover { background: var(--red); color: #fff; }
+    .btn-gold { background: rgba(201,168,76,.1); color: #8B6914; border: 1px solid rgba(201,168,76,.25); }
+    .btn-gold:hover { background: var(--gold); color: #fff; }
+    .btn-muted { background: var(--warm); color: var(--muted); border: 1px solid var(--sand); }
+    .btn-navy { background: rgba(27,58,140,.1); color: var(--navy); border: 1px solid rgba(27,58,140,.2); }
+    .btn-navy:hover { background: var(--navy); color: #fff; }
+    .actions { display: flex; gap: 4px; flex-wrap: wrap; }
+
+    .mini-avatar {
+      width: 30px; height: 30px; border-radius: 50%; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+      color: #fff; flex-shrink: 0;
+    }
+    .user-cell { display: flex; align-items: center; gap: 10px; }
+
+    .tab-bar { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--sand); padding-bottom: 0; }
+    .tab-btn {
+      padding: 8px 16px; font-size: 13px; font-weight: 600; color: var(--muted);
+      border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent;
+      font-family: 'Instrument Sans', sans-serif; transition: all .15s; margin-bottom: -1px;
+    }
+    .tab-btn.active { color: var(--ink); border-bottom-color: var(--ink); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-label { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+    .form-input {
+      width: 100%; padding: 10px 14px; border: 1.5px solid var(--sand); border-radius: 9px;
+      font-family: 'Instrument Sans', sans-serif; font-size: 14px; color: var(--ink);
+      background: var(--white); outline: none; transition: border-color .2s;
+    }
+    .form-input:focus { border-color: var(--ink); }
+    .form-textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+    .msg-card {
+      background: var(--white); border: 1px solid var(--sand); border-radius: 12px;
+      padding: 16px 18px; margin-bottom: 10px; transition: box-shadow .15s;
+    }
+    .msg-card:hover { box-shadow: 0 2px 12px rgba(26,18,8,.07); }
+    .msg-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; gap: 12px; }
+    .msg-from { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .msg-email { font-size: 11px; color: var(--muted); }
+    .msg-subject { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+    .msg-body-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .msg-date { font-size: 11px; color: var(--sand); margin-top: 8px; }
+
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
+    .empty-icon { font-size: 36px; margin-bottom: 10px; }
+    .empty-text { font-size: 14px; }
+    .loading-row td { text-align: center; color: var(--muted); font-size: 13px; padding: 32px; }
+
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; background:var(--deep, #002266); color: #fff;
+      padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      z-index: 999; opacity: 0; transform: translateY(8px);
+      transition: all .25s; pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    @media(max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .sidebar { display: none !important; }
+      .main { margin-left: 0 !important; }
+      .admin-menu-btn { display: none !important; }
+      .sidebar-backdrop { display: none !important; }
+      .topbar-title { display: none !important; }
+      .mobile-nav-select { display: block !important; }
+    }
+    .mobile-nav-select { display: none; font-size: 15px; padding: 8px 12px; border-radius: 8px; border: 1px solid #d0c4a8; background: #fff; color: #1A1208; font-weight: 600; font-family: inherit; max-width: 62%; }
+    .admin-menu-btn { display: none; align-items: center; background: none; border: none; font-size: 24px; line-height: 1; cursor: pointer; color: #1A1208; margin-right: 6px; padding: 2px 6px; }
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 399; }
+    .sidebar-backdrop.show { display: block; }
+  </style>
+  <link rel="stylesheet" href="brand.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="mahallem.html" class="sidebar-logo">
+    <span class="bb-logo bb-logo--plain">Bizden<span>Bize</span></span>
+    <span class="sidebar-tag">⚙️ Admin Paneli</span>
+  </a>
+
+  <nav class="nav-section">
+    <span class="nav-label">Genel Bakış</span>
+    <button class="nav-item active" onclick="showSection('dashboard', this)">
+      📊 Dashboard
+    </button>
+  </nav>
+
+  <nav class="nav-section">
+    <span class="nav-label">Yönetim</span>
+    <button class="nav-item" onclick="showSection('users', this)">
+      👥 Kullanıcılar <span class="nav-badge" id="badge-users">—</span>
+    </button>
+    <button class="nav-item" onclick="showSection('experts', this)">
+      🛡️ Uzmanlar <span class="nav-badge" id="badge-experts">—</span> <span class="nav-badge" id="badge-expert-apps" style="background:var(--red);">—</span>
+    </button>
+    <button class="nav-item" onclick="showSection('events', this)">
+      📅 Etkinlikler <span class="nav-badge" id="badge-events" style="background:var(--red);">—</span>
+    </button>
+    <button class="nav-item" onclick="showSection('videos', this)">
+      🎬 Videothek (taşındı)
+    </button>
+    <button class="nav-item" onclick="showSection('resources', this)">
+      📚 Kütüphane <span class="nav-badge" id="badge-resources" style="background:var(--red);">—</span>
+    </button>
+    <button class="nav-item" onclick="showSection('businesses', this)">
+      🏪 İşletmeler <span class="nav-badge" id="badge-businesses">—</span>
+    </button>
+    <button class="nav-item" onclick="showSection('jobs', this)">
+      💼 İş İlanları <span class="nav-badge" id="badge-jobs">—</span>
+    </button>
+    <button class="nav-item" onclick="showSection('webinars', this)">
+      🎥 Webinarlar <span class="nav-badge" id="badge-webinars">—</span>
+    </button>
+    <button class="nav-item" onclick="showSection('content', this)">
+      📋 İçerik <span class="nav-badge" id="nav-badge-suggestions" style="background:var(--red);display:none;"></span>
+    </button>
+    <button class="nav-item" onclick="showSection('messages', this)">
+      📬 Mesajlar <span class="nav-badge" id="badge-messages" style="background:var(--green);">—</span>
+    </button>
+    <button class="nav-item" onclick="showSection('notifications', this)">
+      🔔 Bildirimler
+    </button>
+    <button class="nav-item" onclick="showSection('reports', this)">
+      🚩 Şikayetler <span class="nav-badge" id="badge-reports" style="background:var(--red);">—</span>
+    </button>
+    <button class="nav-item" onclick="showSection('deletions', this)">
+      🗑️ Silme Talepleri <span class="nav-badge" id="badge-deletions" style="background:var(--red);">—</span>
+    </button>
+    <button class="nav-item" onclick="showSection('modlog', this)">
+      📋 Moderasyon Kayıtları
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="admin-avatar">AY</div>
+      <div>
+        <div class="sidebar-user-name" id="admin-name">Admin</div>
+        <div class="sidebar-user-role">Platform Yöneticisi</div>
+      </div>
+    </div>
+    <a href="mahallem.html" class="sidebar-back">← Mahallem'e Dön</a>
+  </div>
+</aside>
+<div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleAdminSidebar()"></div>
+
+<div class="main">
+  <div class="topbar">
+    <button class="admin-menu-btn" onclick="toggleAdminSidebar()" aria-label="Menü">☰</button>
+    <select class="mobile-nav-select" id="mobile-nav-select" onchange="showSection(this.value, null)">
+      <option value="dashboard">📊 Dashboard</option>
+      <option value="users">👥 Kullanıcılar</option>
+      <option value="experts">🛡️ Uzmanlar</option>
+      <option value="content">📋 İçerik</option>
+      <option value="events">📅 Etkinlikler</option>
+      <option value="videos">🎬 Videothek (taşındı)</option>
+      <option value="resources">📚 Kütüphane</option>
+      <option value="businesses">🏪 İşletmeler</option>
+      <option value="jobs">💼 İş İlanları</option>
+      <option value="webinars">🎥 Webinarlar</option>
+      <option value="messages">💬 Mesajlar</option>
+      <option value="notifications">🔔 Bildirimler</option>
+      <option value="reports">🚩 Şikayetler</option>
+      <option value="deletions">🗑️ Silme Talepleri</option>
+      <option value="modlog">📋 Moderasyon Kayıtları</option>
+    </select>
+    <div class="topbar-title" id="topbar-title">📊 Dashboard</div>
+    <div class="topbar-right">
+      <span class="topbar-time" id="topbar-time"></span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="section active" id="section-dashboard">
+      <div class="stats-grid" id="dashboard-stats">
+        <div class="stat-card navy">
+          <div class="stat-num" id="stat-users">—</div>
+          <div class="stat-label">👥 Toplam Kullanıcı</div>
+          <div class="stat-sub" id="stat-users-sub">yükleniyor...</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-num" id="stat-experts-count">—</div>
+          <div class="stat-label">🛡️ Aktif Uzman</div>
+          <div class="stat-sub" id="stat-experts-sub">yükleniyor...</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-num" id="stat-pending">—</div>
+          <div class="stat-label">⏳ Bekleyen Soru</div>
+          <div class="stat-sub" id="stat-pending-sub">yükleniyor...</div>
+        </div>
+        <div class="stat-card gold">
+          <div class="stat-num" id="stat-premium">—</div>
+          <div class="stat-label">⭐ Premium Üye</div>
+          <div class="stat-sub" id="stat-premium-sub">yükleniyor...</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-listings">—</div>
+          <div class="stat-label">📋 Toplam İlan</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-reviews">—</div>
+          <div class="stat-label">✅ Yanıtlanan Soru</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-messages-count">—</div>
+          <div class="stat-label">📬 İletişim Mesajı</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-num" id="stat-avg-rating">—</div>
+          <div class="stat-label">⭐ Platform Puanı</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🆕 Son Kayıt Olan Kullanıcılar</div>
+        </div>
+        <table>
+          <thead><tr><th>Kullanıcı</th><th>Şehir</th><th>Kayıt Tarihi</th><th>Durum</th></tr></thead>
+          <tbody id="recent-users-tbody">
+            <tr class="loading-row"><td colspan="4">Yükleniyor...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="section" id="section-users">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">👥 Kullanıcı Yönetimi</div>
+          <input class="search-input" type="text" placeholder="🔍 İsim veya şehir ara..." oninput="filterUsers(this.value)">
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Kullanıcı</th>
+              <th>E-posta</th>
+              <th>Şehir</th>
+              <th>Kredi</th>
+              <th>Durum</th>
+              <th>Kayıt</th>
+              <th>İşlemler</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody">
+            <tr class="loading-row"><td colspan="7">Yükleniyor...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EXPERTS -->
+    <div class="section" id="section-experts">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-head">
+          <div class="card-title">🆕 Bekleyen Uzman Başvuruları</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Aday</th>
+              <th>Unvan</th>
+              <th>Kategoriler</th>
+              <th>Hakkında</th>
+              <th>Tarih</th>
+              <th>İşlemler</th>
+            </tr>
+          </thead>
+          <tbody id="expert-apps-tbody">
+            <tr class="loading-row"><td colspan="6">Yükleniyor...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🛡️ Uzman Yönetimi</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Uzman</th>
+              <th>Kategoriler</th>
+              <th>Puan</th>
+              <th>Yanıt</th>
+              <th>Durum</th>
+              <th>İşlemler</th>
+            </tr>
+          </thead>
+          <tbody id="experts-tbody">
+            <tr class="loading-row"><td colspan="6">Yükleniyor...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="section" id="section-content">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="showTab('listings', this)">📋 İlanlar</button>
+        <button class="tab-btn" onclick="showTab('swaps', this)">🏠 Tatil Takası</button>
+        <button class="tab-btn" onclick="showTab('reviews', this)">⭐ Değerlendirmeler</button>
+        <button class="tab-btn" onclick="showTab('doctors', this)">🏥 Doktorlar</button>
+        <button class="tab-btn" onclick="showTab('tutors', this)">📚 Öğretmenler</button>
+        <button class="tab-btn" onclick="showTab('seekers', this)">🔍 Ders Arayanlar</button>
+        <button class="tab-btn" onclick="showTab('suggestions', this)">💡 Öneriler</button>
+      </div>
+      <div class="tab-pane active" id="tab-listings">
+        <div class="card">
+          <table>
+            <thead><tr><th>Başlık</th><th>Kategori</th><th>Şehir</th><th>Tarih</th><th>İşlem</th></tr></thead>
+            <tbody id="listings-tbody"><tr class="loading-row"><td colspan="5">Yükleniyor...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tab-pane" id="tab-swaps">
+        <div class="card">
+          <table>
+            <thead><tr><th>Başlık</th><th>Durum</th><th>Oda</th><th>Tarih</th><th>İşlem</th></tr></thead>
+            <tbody id="swaps-tbody"><tr class="loading-row"><td colspan="5">Yükleniyor...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tab-pane" id="tab-reviews">
+        <div class="card">
+          <table>
+            <thead><tr><th>Değerlendiren</th><th>Değerlendirilen</th><th>Puan</th><th>Yorum</th><th>Tarih</th><th>İşlem</th></tr></thead>
+            <tbody id="reviews-tbody"><tr class="loading-row"><td colspan="6">Yükleniyor...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tab-pane" id="tab-doctors">
+        <div class="card">
+          <table>
+            <thead><tr><th>Ad</th><th>Uzmanlık</th><th>Şehir</th><th>Dil</th><th>İşlem</th></tr></thead>
+            <tbody id="doctors-tbody"><tr class="loading-row"><td colspan="5">Yükleniyor...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tab-pane" id="tab-tutors">
+        <div class="card">
+          <table>
+            <thead><tr><th>Öğretmen / İletişim</th><th>Ders</th><th>Şehir</th><th>Fiyat</th><th>Durum</th><th>İşlem</th></tr></thead>
+            <tbody id="tutors-tbody"><tr class="loading-row"><td colspan="6">Yükleniyor...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tab-pane" id="tab-seekers">
+        <div class="card">
+          <table>
+            <thead><tr><th>Veli / İletişim</th><th>Ders</th><th>Seviye</th><th>Şehir</th><th>Bütçe</th><th>Durum</th><th>İşlem</th></tr></thead>
+            <tbody id="seekers-tbody"><tr class="loading-row"><td colspan="7">Yükleniyor...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tab-pane" id="tab-suggestions">
+        <!-- Erledigte bleiben als Beleg erhalten, decken aber die neuen
+             nicht mehr zu. Voreinstellung: nur die offenen. -->
+        <div class="tab-bar" id="sug-filter-bar" style="margin-bottom:14px;">
+          <button class="tab-btn active" onclick="sugFilter('new',this)">⏳ Yeni<span id="sug-count-new"></span></button>
+          <button class="tab-btn" onclick="sugFilter('done',this)">✓ İşlenmiş<span id="sug-count-done"></span></button>
+          <button class="tab-btn" onclick="sugFilter('all',this)">Tümü<span id="sug-count-all"></span></button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Başlık / Link</th><th>Sayfa</th><th>Konu</th><th>Durum</th><th>Tarih</th><th>İşlem</th></tr></thead>
+            <tbody id="suggestions-tbody"><tr class="loading-row"><td colspan="6">Yükleniyor...</td></tr></tbody>
+          </table>
+        </div>
+
+        <!-- Öneriyi düzenleyip kütüphaneye aktarma penceresi.
+             Kütüphane iki alan daha ister: kaynak kurum ve diller.
+             Öneri formu bunları sormuyor, bu yüzden tek tıkla kopyalama
+             mümkün değil — burada tamamlıyorsun. -->
+        <div id="sg-editor-backdrop" style="display:none;position:fixed;inset:0;background:rgba(26,18,8,.45);z-index:900;"></div>
+        <div id="sg-editor" style="display:none;position:fixed;z-index:901;top:50%;left:50%;transform:translate(-50%,-50%);width:min(620px,92vw);max-height:88vh;overflow:auto;background:#fff;border:1px solid #e0d8cc;border-radius:14px;padding:22px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:4px;">
+            <h3 style="font-family:'Playfair Display',serif;font-size:18px;">Öneriyi Kütüphaneye Aktar</h3>
+            <button onclick="closeSuggestionEditor()" style="background:none;border:none;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;">×</button>
+          </div>
+          <p style="color:var(--muted);font-size:13px;margin-bottom:14px;" id="sg-origin">—</p>
+
+          <div style="display:grid;gap:10px;">
+            <input id="sg-title" placeholder="Başlık *" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #e0d8cc;border-radius:8px;font-family:inherit;font-size:14px;">
+            <input id="sg-source" placeholder="Kaynak kurum * — örn. Bundesamt für Migration" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #e0d8cc;border-radius:8px;font-family:inherit;font-size:14px;">
+            <input id="sg-url" placeholder="Bağlantı * — https://…" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #e0d8cc;border-radius:8px;font-family:inherit;font-size:14px;">
+            <textarea id="sg-desc" placeholder="Türkçe açıklama *" rows="3" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #e0d8cc;border-radius:8px;font-family:inherit;font-size:14px;resize:vertical;"></textarea>
+            <textarea id="sg-caution" placeholder="Uyarı notu (isteğe bağlı)" rows="2" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #e0d8cc;border-radius:8px;font-family:inherit;font-size:14px;resize:vertical;"></textarea>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <select id="sg-cat" style="flex:1;min-width:150px;padding:10px 12px;border:1px solid #e0d8cc;border-radius:8px;font-family:inherit;font-size:14px;"></select>
+              <select id="sg-type" style="flex:1;min-width:120px;padding:10px 12px;border:1px solid #e0d8cc;border-radius:8px;font-family:inherit;font-size:14px;">
+                <option value="link">Bağlantı</option><option value="guide">Rehber</option><option value="doc">Belge / PDF</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sg-tr"> Türkçe var</label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sg-de" checked> Almanca</label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sg-en"> İngilizce</label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sg-official" checked> Resmî kurum</label>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;"><input type="checkbox" id="sg-verified" checked> Bağlantıyı şimdi açıp kontrol ettim</label>
+            <div id="sg-notify-note" style="font-size:12px;color:var(--muted);line-height:1.5;">—</div>
+            <div id="sg-error" style="display:none;font-size:13px;color:var(--red);line-height:1.5;"></div>
+            <button id="sg-save" onclick="saveSuggestionToLibrary()" style="background:var(--red);color:#fff;border:none;border-radius:8px;padding:12px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">📚 Kütüphaneye Ekle</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="section" id="section-messages">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h2 style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;">📬 İletişim Mesajları</h2>
+      </div>
+      <div id="messages-list">
+        <div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-text">Yükleniyor...</div></div>
+      </div>
+    </div>
+
+    <!-- KÜTÜPHANE -->
+    <div class="section" id="section-resources">
+      <div style="background:#fff;border:1px solid #e0d8cc;border-radius:12px;padding:14px 16px;margin-bottom:18px;">
+        <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;">
+          <div><div style="font-size:20px;font-weight:700;font-family:'Playfair Display',serif;" id="lib-stat-total">—</div><div style="font-size:11px;color:var(--muted);">Kaynak</div></div>
+          <div><div style="font-size:20px;font-weight:700;font-family:'Playfair Display',serif;color:#1E7B4B;" id="lib-stat-ok">—</div><div style="font-size:11px;color:var(--muted);">Doğrulanmış</div></div>
+          <div><div style="font-size:20px;font-weight:700;font-family:'Playfair Display',serif;color:#B8860B;" id="lib-stat-todo">—</div><div style="font-size:11px;color:var(--muted);">Kontrol bekliyor</div></div>
+          <div style="flex:1;min-width:180px;text-align:right;">
+            <input id="lib-search" oninput="renderLibrary()" placeholder="Ara…" style="width:100%;max-width:220px;box-sizing:border-box;padding:8px 12px;border:1px solid #e0d8cc;border-radius:8px;font-family:inherit;font-size:13px;">
+          </div>
+        </div>
+        <p style="color:var(--muted);font-size:12px;margin:12px 0 0;line-height:1.6;">
+          En eski kontrol edilenler en üstte. Bağlantıyı aç, çalışıyorsa <strong>Kontrol ettim</strong>, çalışmıyorsa <strong>Bozuk</strong> de — bozuk olanlar yayından kalkar.
+        </p>
+      </div>
+
+      <div id="lib-list"><div style="color:var(--muted);">Yükleniyor…</div></div>
+
+      <div style="max-width:640px;margin-top:28px;">
+        <h3 style="font-family:'Playfair Display',serif;margin-bottom:4px;">Yeni Kaynak Ekle</h3>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:16px;">Yalnızca resmî ve doğrulanmış kaynak ekle.</p>
+        <div style="display:grid;gap:10px;background:#fff;border:1px solid #e0d8cc;border-radius:12px;padding:18px;">
+          <input id="res-title" placeholder="Başlık *" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #e0d8cc;border-radius:8px;font-family:inherit;font-size:14px;">
+          <input id="res-source" placeholder="Kaynak kurum * — örn. Bundesagentur für Arbeit" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #e0d8cc;border-radius:8px;font-family:inherit;font-size:14px;">
+          <input id="res-url" placeholder="Bağlantı * — https://…" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #e0d8cc;border-radius:8px;font-family:inherit;font-size:14px;">
+          <textarea id="res-desc" placeholder="Türkçe açıklama * — ne işe yarar, ne zaman lazım olur" rows="3" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #e0d8cc;border-radius:8px;font-family:inherit;font-size:14px;resize:vertical;"></textarea>
+          <textarea id="res-caution" placeholder="Uyarı notu (isteğe bağlı) — ücret, değişen kural, sivil kuruluş vb." rows="2" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #e0d8cc;border-radius:8px;font-family:inherit;font-size:14px;resize:vertical;"></textarea>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <select id="res-cat" style="flex:1;min-width:150px;padding:10px 12px;border:1px solid #e0d8cc;border-radius:8px;font-family:inherit;font-size:14px;"></select>
+            <select id="res-type" style="flex:1;min-width:120px;padding:10px 12px;border:1px solid #e0d8cc;border-radius:8px;font-family:inherit;font-size:14px;">
+              <option value="link">Bağlantı</option><option value="guide">Rehber</option><option value="doc">Belge / PDF</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink);">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="res-tr"> Türkçe var</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="res-de" checked> Almanca</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="res-en"> İngilizce</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="res-official" checked> Resmî kurum</label>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);cursor:pointer;"><input type="checkbox" id="res-verified" checked> Bağlantıyı şimdi açıp kontrol ettim</label>
+          <button onclick="addResource()" style="background:var(--red);color:#fff;border:none;border-radius:8px;padding:12px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">Kaynağı Ekle</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIDEOS & NOTIFICATIONS -->
+    <div class="section" id="section-videos">
+      <div style="max-width:640px;">
+        <div style="background:#FFF8E6;border:1px solid #E8D9A8;border-radius:12px;padding:20px;">
+          <h3 style="font-family:'Playfair Display',serif;margin-bottom:8px;">Videothek artık Görüşler'de</h3>
+          <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:14px;">
+            Videolar, yazılar ve podcast'ler tek bölümde toplandı. Buradaki eski form
+            <code>videos</code> tablosuna yazıyordu; o tablo artık siteye bağlı değil,
+            yani buradan eklenen bir video hiçbir yerde görünmez. Bu yüzden form kaldırıldı.
+          </p>
+          <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:16px;">
+            Video eklemek, düzenlemek ya da yayından kaldırmak için Görüşler Yönetimi'ni kullan.
+            Yorum denetimi de orada.
+          </p>
+          <a href="blog-admin.html" style="display:inline-block;background:var(--red);color:#fff;
+             text-decoration:none;border-radius:8px;padding:11px 20px;font-size:14px;font-weight:600;">
+            ✍️ Görüşler Yönetimi'ne git →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="section-notifications">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;">
+        <div class="card" style="padding:24px;">
+          <div class="card-title" style="margin-bottom:20px;">🔔 Bildirim Gönder</div>
+          <div class="form-group">
+            <label class="form-label">Alıcı</label>
+            <select class="form-input form-select" id="notif-target">
+              <option value="all">📢 Tüm Kullanıcılar</option>
+              <option value="premium">⭐ Sadece Premium</option>
+              <option value="specific">👤 Belirli Kullanıcı</option>
+            </select>
+          </div>
+          <div class="form-group" id="notif-user-group" style="display:none;">
+            <label class="form-label">Kullanıcı ID</label>
+            <input class="form-input" type="text" id="notif-user-id" placeholder="UUID...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Başlık</label>
+            <input class="form-input" type="text" id="notif-title" placeholder="Bildirim başlığı...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mesaj</label>
+            <textarea class="form-input form-textarea" id="notif-body" placeholder="Bildirim içeriği..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Link (isteğe bağlı)</label>
+            <input class="form-input" type="text" id="notif-link" placeholder="/abibot.html">
+          </div>
+          <button class="btn btn-primary" style="width:100%;padding:12px;" onclick="sendNotification()">
+            🔔 Bildirimi Gönder
+          </button>
+        </div>
+
+        <div class="card" style="padding:24px;">
+          <div class="card-title" style="margin-bottom:16px;">📋 Son Gönderilen Bildirimler</div>
+          <div id="notif-history">
+            <div class="empty-state"><div class="empty-icon">🔔</div><div class="empty-text">Yükleniyor...</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EVENTS -->
+    <div class="section" id="section-events">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="evAdminTab('pending',this)">⏳ Onay Bekleyen <span id="ev-pending-count"></span></button>
+        <button class="tab-btn" onclick="evAdminTab('approved',this)">✓ Yayında</button>
+        <button class="tab-btn" onclick="evAdminTab('all',this)">Tümü</button>
+      </div>
+      <div id="events-admin-list"><p style="color:var(--muted);padding:20px;">Yükleniyor…</p></div>
+    </div>
+
+    <!-- BUSINESSES -->
+    <div class="section" id="section-businesses">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="bizAdminTab('pending',this)">⏳ Onay Bekleyen <span id="biz-pending-count"></span></button>
+        <button class="tab-btn" onclick="bizAdminTab('claims',this)">🏷️ Sahiplik Talepleri</button>
+        <button class="tab-btn" onclick="bizAdminTab('approved',this)">✓ Yayında</button>
+      </div>
+      <div id="biz-admin-list"><p style="color:var(--muted);padding:20px;">Yükleniyor…</p></div>
+    </div>
+
+    <!-- JOBS -->
+    <div class="section" id="section-jobs">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="jobsAdminTab('pending',this)">⏳ Onay Bekleyen <span id="job-pending-count"></span></button>
+        <button class="tab-btn" onclick="jobsAdminTab('approved',this)">✓ Yayında</button>
+      </div>
+      <div id="jobs-admin-list"><p style="color:var(--muted);padding:20px;">Yükleniyor…</p></div>
+    </div>
+
+    <!-- WEBINARS -->
+    <div class="section" id="section-webinars">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="webAdminTab('pending',this)">⏳ Onay Bekleyen <span id="web-pending-count"></span></button>
+        <button class="tab-btn" onclick="webAdminTab('approved',this)">✓ Yayında</button>
+      </div>
+      <div id="web-admin-list"><p style="color:var(--muted);padding:20px;">Yükleniyor…</p></div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="section" id="section-reports">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🚩 Şikayet Yönetimi</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-muted" onclick="filterReports('pending')" id="filter-pending" style="border-color:var(--ink);">⏳ Bekleyen</button>
+            <button class="btn btn-sm btn-muted" onclick="filterReports('reviewed')">✅ İncelenen</button>
+            <button class="btn btn-sm btn-muted" onclick="filterReports('all')">Tümü</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Şikayetçi</th>
+              <th>Hedef</th>
+              <th>Tür</th>
+              <th>Sebep</th>
+              <th>Detay</th>
+              <th>Tarih</th>
+              <th>Durum</th>
+              <th>İşlemler</th>
+            </tr>
+          </thead>
+          <tbody id="reports-tbody">
+            <tr class="loading-row"><td colspan="8">Yükleniyor...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DELETIONS -->
+    <div class="section" id="section-deletions">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🗑️ Hesap Silme Talepleri</div>
+          <div style="font-size:12px;color:var(--muted);">Talepleri inceleyip uygulayın veya reddedin. Uyguladığınızda hesap ve içerikleri kalıcı olarak silinir; talep satırı da onunla birlikte kaybolur.</div>
+        </div>
+
+        <!-- Nach dem Löschen gibt es die E-Mail-Adresse nicht mehr.
+             Sie wird vorher geholt und bleibt HIER stehen, bis Naz
+             die Benachrichtigung verschickt hat. Ein Toast waere
+             nach dem ersten Klick weg. -->
+        <div id="deletion-notify-box" style="display:none;margin:0 0 14px;"></div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Kullanıcı</th>
+              <th>E-posta</th>
+              <th>Sebep</th>
+              <th>Talep Tarihi</th>
+              <th>Durum</th>
+              <th>İşlemler</th>
+            </tr>
+          </thead>
+          <tbody id="deletions-tbody">
+            <tr class="loading-row"><td colspan="6">Yükleniyor...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MODERASYON KAYITLARI
+         Der DSA verlangt nicht nur, dass die betroffene Person die
+         Begruendung erfaehrt, sondern auch, dass die Entscheidung
+         dokumentiert ist. Geschrieben wurde sie schon seit dem
+         01.11.2026 — nur ansehen konnte man sie hier nicht. -->
+    <div class="section" id="section-modlog">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📋 Moderasyon Kayıtları</div>
+          <div style="font-size:12px;color:var(--muted);">Her engelleme ve kaldırma burada kayıtlıdır. &laquo;Gösterilen&raquo; sütunu, ilgili kişinin giriş ekranında gördüğü metindir; iç not ona gösterilmez.</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Tarih</th>
+              <th>Kullanıcı</th>
+              <th>İşlem</th>
+              <th>Sebep</th>
+              <th>Dayanak</th>
+              <th>Gösterilen açıklama</th>
+              <th>Otomatik?</th>
+              <th>İç not</th>
+            </tr>
+          </thead>
+          <tbody id="modlog-tbody">
+            <tr class="loading-row"><td colspan="8">Yükleniyor...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const SB_URL  = 'https://nsizpnhffjmockgeyqto.supabase.co';
+  const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind4anVkb2psd2tzaXZoempubWltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgzNzM1MDUsImV4cCI6MjA5Mzk0OTUwNX0.sRvZXS389i9MwCtLoDgfqJKyRsZLMXLNAJbsMZN9wOY';
+
+  let token = null;
+  let currentUser = null;
+  let currentUserId = null;
+  let allUsers = [];
+  const COLORS = ['#D42B2B','#003399','#1E7B4B','#C9A84C','#185FA5'];
+
+  function hdrs(tok) {
+    return {
+      'apikey': SB_ANON,
+      'Authorization': `Bearer ${tok || SB_ANON}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    };
+  }
+
+  async function sb(path, opts = {}) {
+    const res = await fetch(`${SB_URL}/rest/v1/${path}`, { headers: hdrs(token), ...opts });
+    if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+    const text = await res.text();
+    const data = text ? JSON.parse(text) : [];
+
+    // SESSIZ BASARISIZLIK KORUMASI
+    // PostgREST, RLS bir satiri engelledigimde 200 + BOS DIZI donuyor.
+    // Eski hali bunu basari sayiyordu: panel "onaylandi ✓" diyor, veritabaninda
+    // hicbir sey degismiyordu (Fatma'nin engelinin kalkmamasi bu yuzdendi).
+    // hdrs() zaten Prefer: return=representation gonderdigi icin basarili bir
+    // yazma her zaman en az bir satir dondurur. Bos dizi = yazma gerceklesmedi.
+    const method = (opts.method || 'GET').toUpperCase();
+    if ((method === 'PATCH' || method === 'DELETE') && Array.isArray(data) && data.length === 0) {
+      throw new Error('Islem veritabaninda uygulanmadi (yetki veya kayit bulunamadi). Degisiklik KAYDEDILMEDI.');
+    }
+
+    return data;
+  }
+
+  function toast(msg, ok = true) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = ok ? '#1A1208' : '#D42B2B';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function avatar(first, last, size = 30) {
+    const ini = ((first?.[0]||'')+(last?.[0]||'')).toUpperCase() || '?';
+    const col = COLORS[ini.charCodeAt(0) % COLORS.length];
+    return `<div class="mini-avatar" style="width:${size}px;height:${size}px;background:${col};font-size:${size*0.38}px;">${escH(ini)}</div>`;
+  }
+
+  function fmtDate(d) {
+    if (!d) return '—';
+    return new Date(d).toLocaleDateString('tr-TR', { day:'2-digit', month:'short', year:'numeric' });
+  }
+
+  const sectionTitles = {
+    dashboard: '📊 Dashboard', users: '👥 Kullanıcı Yönetimi',
+    experts: '🛡️ Uzman Yönetimi', content: '📋 İçerik Yönetimi', events: '📅 Etkinlik Yönetimi',
+    messages: '📬 İletişim Mesajları', notifications: '🔔 Bildirim Gönder',
+    reports: '🚩 Şikayet Yönetimi', deletions: '🗑️ Silme Talepleri', modlog: '📋 Moderasyon Kayıtları', videos: '🎬 Videothek → Görüşler', resources: '📚 Kütüphane', businesses: '🏪 İşletme Yönetimi', jobs: '💼 İş İlanları', webinars: '🎥 Webinarlar'
+  };
+
+  window.toggleAdminSidebar = function() {
+    const sb = document.querySelector('.sidebar');
+    const bd = document.getElementById('sidebar-backdrop');
+    const open = sb.classList.toggle('open');
+    if (bd) bd.classList.toggle('show', open);
+  };
+
+  function showSection(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    document.getElementById('section-' + id).classList.add('active');
+    if (btn) btn.classList.add('active');
+    const _ms = document.getElementById('mobile-nav-select'); if (_ms && _ms.value !== id) _ms.value = id;
+    document.querySelector('.sidebar')?.classList.remove('open');
+    document.getElementById('sidebar-backdrop')?.classList.remove('show');
+    document.getElementById('topbar-title').textContent = sectionTitles[id];
+    if (id === 'users') loadUsers();
+    // Videothek → Görüşler: Abschnitt ist nur noch ein Hinweis, nichts zu laden.
+    if (id === 'resources') loadLibrary();
+    if (id === 'experts') { loadExperts(); loadExpertApplications(); }
+    if (id === 'content') loadContent();
+    if (id === 'events') loadEvents();
+    if (id === 'businesses') loadBusinesses();
+    if (id === 'jobs') loadJobs();
+    if (id === 'webinars') loadWebinarsAdmin();
+    if (id === 'messages') loadMessages();
+    if (id === 'notifications') loadNotifHistory();
+    if (id === 'reports') loadReports();
+    if (id === 'deletions') loadDeletions();
+    if (id === 'modlog') loadModLog();
+  }
+
+  function showTab(id, btn) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  async function init() {
+    setInterval(() => {
+      document.getElementById('topbar-time').textContent =
+        new Date().toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' });
+    }, 1000);
+
+    const { supabase } = await import('./bizdenbize-client.js');
+    const { data: { session } } = await supabase.auth.getSession();
+    token = session?.access_token || null;
+    if (!token) { window.location.replace('login.html'); return; }
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { window.location.replace('login.html'); return; }
+    currentUser = user;
+    currentUserId = user.id;
+
+    const profiles = await sb(`profiles?select=*&id=eq.${currentUser.id}`);
+    const profile = profiles?.[0];
+    if (!profile?.is_admin) {
+      alert('Bu sayfaya erişim yetkiniz yok.');
+      window.location.replace('mahallem.html');
+      return;
+    }
+
+    const firstName = profile.first_name || 'Admin';
+    const lastName  = profile.last_name  || '';
+    document.getElementById('admin-name').textContent = `${firstName} ${lastName}`.trim();
+    document.getElementById('admin-avatar').textContent =
+      ((firstName[0]||'')+(lastName[0]||'')).toUpperCase();
+
+    loadDashboard();
+  }
+
+  async function loadDashboard() {
+    try {
+      const [users, experts, reviews, listings, messages, ratings] = await Promise.all([
+        sb('profiles?select=id,first_name,last_name,city,country,status,is_premium,is_admin,created_at&order=created_at.desc'),
+        sb('experts?select=id&is_active=eq.true'),
+        sb('expert_reviews?select=id,status'),
+        sb('listings?select=id'),
+        sb('contact_messages?select=id'),
+        sb('expert_reviews?select=rating&status=eq.answered')
+      ]);
+
+      const premium = users.filter(u => u.is_premium).length;
+      const pending = reviews.filter(r => r.status === 'pending').length;
+      const answered = reviews.filter(r => r.status === 'answered').length;
+      const rated = ratings.filter(r => r.rating != null);
+      const avgRating = rated.length ? (rated.reduce((s,r) => s + r.rating, 0) / rated.length).toFixed(1) : '—';
+
+      document.getElementById('stat-users').textContent = users.length;
+      document.getElementById('stat-users-sub').textContent = `+${users.filter(u => {
+        const d = new Date(u.created_at);
+        return d > new Date(Date.now() - 7*24*60*60*1000);
+      }).length} bu hafta`;
+      document.getElementById('stat-experts-count').textContent = experts.length;
+      document.getElementById('stat-experts-sub').textContent = 'aktif uzman';
+      document.getElementById('stat-pending').textContent = pending;
+      document.getElementById('stat-pending-sub').textContent = `${answered} yanıtlandı`;
+      document.getElementById('stat-premium').textContent = premium;
+      document.getElementById('stat-premium-sub').textContent = `${users.length - premium} standart`;
+      document.getElementById('stat-listings').textContent = listings.length;
+      document.getElementById('stat-reviews').textContent = answered;
+      document.getElementById('stat-messages-count').textContent = messages.length;
+      document.getElementById('stat-avg-rating').textContent = avgRating !== '—' ? avgRating + ' ★' : '—';
+
+      document.getElementById('badge-users').textContent = users.length;
+      document.getElementById('badge-experts').textContent = experts.length;
+      document.getElementById('badge-messages').textContent = messages.length;
+
+      const recent = users.slice(0, 8);
+      document.getElementById('recent-users-tbody').innerHTML = recent.map(u => `
+        <tr>
+          <td><div class="user-cell">${avatar(u.first_name, u.last_name)}
+            <div><div style="font-weight:600;">${escH(u.first_name||'')} ${escH(u.last_name||'')}</div></div>
+          </div></td>
+          <td>${escH(u.city || '—')}</td>
+          <td>${fmtDate(u.created_at)}</td>
+          <td>
+            ${u.is_admin ? '<span class="badge badge-red">Admin</span>' : ''}
+            ${u.is_premium ? '<span class="badge badge-gold">Premium</span>' : '<span class="badge badge-muted">Standart</span>'}
+          </td>
+        </tr>`).join('');
+
+      allUsers = users;
+    } catch(e) { console.error('Dashboard error:', e); }
+  }
+
+  let allUsersLoaded = false;
+  async function loadUsers() {
+    if (!allUsersLoaded) {
+      document.getElementById('users-tbody').innerHTML = `<tr class="loading-row"><td colspan="7">Yükleniyor...</td></tr>`;
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/rpc/get_admin_user_list`, {
+          method: 'POST',
+          headers: { 'apikey': SB_ANON, 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: '{}'
+        });
+        if (!res.ok) throw new Error(`RPC failed: ${res.status}`);
+        const users = await res.json();
+        allUsers = Array.isArray(users) ? users.sort((a,b) => new Date(b.created_at) - new Date(a.created_at)) : [];
+        allUsersLoaded = true;
+      } catch(e) {
+        document.getElementById('users-tbody').innerHTML = `<tr class="loading-row"><td colspan="7">Yüklenemedi: ${escH(e.message)}</td></tr>`;
+        return;
+      }
+    }
+    renderUsers(allUsers);
+  }
+
+  function filterUsers(q) {
+    const filtered = q ? allUsers.filter(u => `${escH(u.first_name||'')} ${escH(u.last_name||'')} ${u.city||''} ${u.username||''} ${escH(u.email||'')}`.toLowerCase().includes(q.toLowerCase())) : allUsers;
+    renderUsers(filtered);
+  }
+
+  function copyText(text) { navigator.clipboard.writeText(text).then(() => toast('📋 Kopyalandı!')); }
+
+  function renderUsers(users) {
+    document.getElementById('users-tbody').innerHTML = users.length ? users.map(u => `
+      <tr>
+        <td><div class="user-cell">${avatar(u.first_name, u.last_name)}
+          <div>
+            <div style="font-weight:600;">${escH(u.first_name||'')} ${escH(u.last_name||'')}</div>
+            <div style="font-size:11px;color:var(--muted);">@${escH(u.username||'—')}</div>
+          </div>
+        </div></td>
+        <td>${escH(u.email||'—')} <button onclick="copyText('${escH(u.email||'')}')" style="background:none;border:none;cursor:pointer;font-size:10px;color:var(--muted);" title="Kopyala">📋</button></td>
+        <td style="font-size:12px;color:var(--muted);">${escH(u.city||'—')}</td>
+        <td style="font-weight:600;">${u.abibot_credits||0}</td>
+        <td>
+          ${u.status === 'approved'  ? '<span class="badge badge-green">✓ Onaylı</span> '
+            : u.status === 'banned'    ? '<span class="badge badge-red">🚫 Engelli</span> '
+            : u.status === 'deactivated' ? '<span class="badge badge-muted">💤 Kendi kapattı</span> '
+            : u.status === 'rejected'  ? '<span class="badge badge-red">✕ Reddedildi</span> '
+            : '<span class="badge badge-gold">⏳ Onay Bekliyor</span> '}
+          ${!(u.first_name||'').trim() || !(u.last_name||'').trim()
+              ? '<span class="badge badge-red" title="Ad veya soyad eksik">⚠ İsim eksik</span> ' : ''}
+          ${u.is_admin ? '<span class="badge badge-red">Admin</span> ' : ''}
+          ${u.is_premium ? '<span class="badge badge-gold">Premium</span>' : '<span class="badge badge-muted">Standart</span>'}
+        </td>
+        <td style="font-size:11px;color:var(--muted);">${fmtDate(u.created_at)}</td>
+        <td>
+          <div class="actions">
+            ${u.status === 'deactivated'
+                ? ''
+                : u.status === 'banned'
+                  ? `<button class="btn btn-sm btn-green" onclick="unbanMember('${u.id}')">↩ Engeli Kaldır</button>`
+                  : u.status !== 'approved'
+                    ? `<button class="btn btn-sm btn-green" onclick="approveMember('${u.id}')">✅ Onayla</button>`
+                    : `<button class="btn btn-sm btn-muted" onclick="suspendMember('${u.id}')">⏸ Onayı Kaldır</button>`}
+            ${(u.status === 'approved' || u.status === 'pending')
+                ? `<button class="btn btn-sm btn-red" onclick="banMember('${u.id}')">🚫 Engelle</button>` : ''}
+            <button class="btn btn-sm ${u.is_premium ? 'btn-muted' : 'btn-gold'}" onclick="togglePremium('${u.id}', ${u.is_premium})">${u.is_premium ? 'Premium Kaldır' : '⭐ Premium'}</button>
+            <button class="btn btn-sm btn-red" onclick="confirmDirectDelete('${u.id}')">🗑️ Sil</button>
+          </div>
+        </td>
+      </tr>`).join('') : `<tr class="loading-row"><td colspan="7">Kullanıcı bulunamadı.</td></tr>`;
+  }
+
+  // Membership approval. profiles.status is what gates the whole app —
+  // mahallem.html bounces anyone who isn't 'approved' back to login.
+  async function approveMember(id) {
+    const u = (allUsers || []).find(x => x.id === id);
+    const first = (u && u.first_name || '').trim();
+    const last  = (u && u.last_name  || '').trim();
+
+    // Rule: nobody is approved without a real first AND last name.
+    // Enforced here rather than left to memory — the signup form validates
+    // in the browser only, and older accounts predate the requirement.
+    if (!first || !last) {
+      toast('Ad ve soyad eksik — bu üye onaylanamaz.', false);
+      return;
+    }
+    if (!confirm(first + ' ' + last + ' onaylansın mı?\n\nOnaylandıktan sonra platforma giriş yapabilecek.')) return;
+    try {
+      await sb('profiles?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) });
+      toast('Üye onaylandı ✓');
+      allUsersLoaded = false; loadUsers();
+    } catch(e) { toast('Hata: ' + e.message, false); }
+  }
+
+  async function suspendMember(id) {
+    if (!confirm('Bu üyenin onayı kaldırılsın mı?\n\nArtık platforma giriş yapamayacak.')) return;
+    try {
+      await sb('profiles?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'pending' }) });
+      toast('Onay kaldırıldı.');
+      allUsersLoaded = false; loadUsers();
+    } catch(e) { toast('Hata: ' + e.message, false); }
+  }
+
+  // Blocking, not deleting. Deletion cascades and takes abuse reports with
+  // it, so the record of who reported whom disappears along with the member.
+  // ═══ SPERREN MIT BEGRUENDUNG (DSA) ═════════════════════════
+  // Vorher setzte banMember() nur status='banned'. Der Gesperrte las
+  // beim naechsten Anmelden einen festen Satz und erfuhr nicht, was
+  // ihm vorgeworfen wird oder wie er widersprechen kann.
+  //
+  // Der Digital Services Act verlangt drei Dinge: den GRUND, die
+  // GRUNDLAGE (Hausregeln oder Gesetz) und den WIDERSPRUCHSWEG. Die
+  // ersten beiden werden hier erfasst, der dritte steht in login.html.
+  //
+  // Die Begruendung geht in moderation_actions — nicht in profiles.
+  // Dort waere sie ungeschuetzt, und eine Sperre kann mehrfach
+  // vorkommen; zwei Spalten koennten nur die letzte halten.
+  const BAN_REASONS = [
+    ['harassment',      'Taciz / rahatsız etme'],
+    ['spam',            'Spam / toplu mesaj'],
+    ['scam',            'Dolandırıcılık'],
+    ['fake_account',    'Sahte hesap'],
+    ['hate_speech',     'Nefret söylemi'],
+    ['illegal_content', 'Yasa dışı içerik'],
+    ['rules_violation', 'Topluluk kurallarının ihlali'],
+    ['other',           'Diğer']
+  ];
+
+  // Eintrag in die Moderationsakte. Schlaegt das fehl, darf die
+  // Sperre NICHT stattfinden: eine Sperre ohne Begruendung ist
+  // genau das, was behoben werden sollte.
+  async function logModerationAction(userId, action, reasonCode, reasonText, legalBasis, adminNotes) {
+    const rows = await sb('moderation_actions', {
+      method: 'POST',
+      body: JSON.stringify({
+        user_id: userId,
+        action: action,
+        reason_code: reasonCode,
+        reason_text: reasonText || null,
+        legal_basis: legalBasis || 'terms',
+        admin_notes: adminNotes || null,
+        created_by: currentUserId
+      })
+    });
+    if (!Array.isArray(rows) || rows.length === 0) {
+      throw new Error('Moderasyon kaydı oluşturulamadı.');
+    }
+    return rows[0];
+  }
+
+  async function banMember(id) {
+    const u = (allUsers || []).find(x => x.id === id);
+    const name = ((u && u.first_name || '') + ' ' + (u && u.last_name || '')).trim() || 'Bu üye';
+    if (id === currentUserId) { toast('Kendi hesabınızı engelleyemezsiniz.', false); return; }
+
+    const menu = BAN_REASONS.map((r, i) => `${i + 1}. ${r[1]}`).join('\n');
+    const pick = prompt(name + ' engellenecek.\n\nSebep (numara girin) — bu kişiye GÖSTERİLİR:\n' + menu);
+    if (pick === null) return;
+    const idx = parseInt(pick, 10) - 1;
+    if (!(idx >= 0 && idx < BAN_REASONS.length)) { toast('Geçersiz sebep seçildi.', false); return; }
+    const reasonCode = BAN_REASONS[idx][0];
+
+    const reasonText = (prompt('Kısa açıklama (isteğe bağlı) — bu metin KİŞİYE GÖSTERİLİR.\nOlgusal tutun, üçüncü kişilerin adını yazmayın:') || '').trim();
+
+    // Hausregeln oder Gesetz. Der DSA verlangt die Unterscheidung.
+    const basisPick = prompt('Dayanak:\n1. Topluluk kuralları\n2. Yasal yükümlülük\n\n(Varsayılan: 1)') || '1';
+    const legalBasis = basisPick.trim() === '2' ? 'law' : 'terms';
+
+    const adminNotes = (prompt('İç not (isteğe bağlı) — bu KİŞİYE GÖSTERİLMEZ:') || '').trim();
+
+    if (!confirm(
+      name + ' engellenecek.\n\n' +
+      'Sebep: ' + BAN_REASONS[idx][1] + '\n' +
+      'Dayanak: ' + (legalBasis === 'law' ? 'Yasal yükümlülük' : 'Topluluk kuralları') + '\n' +
+      (reasonText ? 'Açıklama: ' + reasonText + '\n' : '') +
+      '\nGiriş yapamayacak, ancak içerikleri ve şikayet geçmişi korunacak.\n' +
+      'Sebep ve dayanak kendisine gösterilecek. Bu işlem geri alınabilir.\n\nDevam edilsin mi?')) return;
+
+    try {
+      // 1. ZUERST die Begruendung. Scheitert sie, wird nicht gesperrt.
+      await logModerationAction(id, 'ban', reasonCode, reasonText, legalBasis, adminNotes);
+      // 2. Dann die Sperre.
+      await sb('profiles?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'banned' }) });
+      toast('Üye engellendi. Sebep kaydedildi.');
+      allUsersLoaded = false; loadUsers();
+    } catch(e) {
+      console.error('Engelleme hatası:', e);
+      toast('Hata: ' + e.message, false);
+    }
+  }
+
+  async function unbanMember(id) {
+    if (!confirm('Engel kaldırılsın mı?\n\nÜye tekrar giriş yapabilecek. Bu işlem de kayda geçer.')) return;
+    try {
+      // Erst die Sperre loesen. Scheitert danach der Eintrag, ist der
+      // Mensch wieder drin — das ist die harmlosere Richtung.
+      await sb('profiles?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) });
+      try {
+        await logModerationAction(id, 'unban', 'other', 'Engel kaldırıldı.', 'terms', null);
+      } catch (e2) {
+        console.error('Aufhebung nicht protokolliert:', e2);
+        toast('Engel kaldırıldı, ancak kayda geçirilemedi.', false);
+        allUsersLoaded = false; loadUsers();
+        return;
+      }
+      toast('Engel kaldırıldı ✓');
+      allUsersLoaded = false; loadUsers();
+    } catch(e) { toast('Hata: ' + e.message, false); }
+  }
+
+  async function togglePremium(id, current) {
+    try {
+      await sb(`profiles?id=eq.${id}`, { method:'PATCH', body: JSON.stringify({ is_premium: !current }) });
+      const u = allUsers.find(u => u.id === id); if (u) u.is_premium = !current;
+      renderUsers(allUsers); toast(current ? 'Premium kaldırıldı.' : '⭐ Premium yapıldı!');
+    } catch(e) { toast('Hata: ' + e.message, false); }
+  }
+
+  // Deleting a member CASCADEs their abuse reports away with them, so the
+  // reason is snapshotted into moderation_records first. Order matters:
+  // once the profile is gone the reports no longer exist to summarise.
+  const DELETE_REASONS = [
+    ['abuse',        'Kötüye kullanım'],
+    ['harassment',   'Taciz / rahatsız etme'],
+    ['spam',         'Spam'],
+    ['fake_account', 'Sahte hesap'],
+    ['scam',         'Dolandırıcılık'],
+    ['user_request', 'Kullanıcının kendi talebi (GDPR)'],
+    ['other',        'Diğer']
+  ];
+
+  // Der Name stand frueher als zweites Argument IM onclick-Attribut:
+  //   onclick="confirmDirectDelete('…', 'Vorname Nachname')"
+  // Ein selbst gewaehlter Name mit einem Apostroph darin haette die
+  // JS-Zeichenkette beendet und eigenen Code angehaengt. Maskieren haette
+  // NICHT geholfen: Der Browser loest HTML-Maskierung im Attribut auf,
+  // BEVOR der JS-Parser es sieht — aus &#39; wird wieder '. Deshalb geht
+  // nur die Kennung in den Knopf, und der Name wird hier nachgeschlagen.
+  function confirmDirectDelete(id) {
+    if (id === currentUserId) { toast('Kendi hesabınızı silemezsiniz.', false); return; }
+    const u = (Array.isArray(allUsers) ? allUsers : []).find(x => String(x.id) === String(id));
+    const name = u ? `${u.first_name || ''} ${u.last_name || ''}`.trim() || '—' : '—';
+
+    const menu = DELETE_REASONS.map((r, i) => `${i + 1}. ${r[1]}`).join('\n');
+    const pick = prompt(`"${name}" siliniyor.\n\nSilme nedeni (numara girin):\n${menu}`);
+    if (pick === null) return;
+    const idx = parseInt(pick, 10) - 1;
+    if (!(idx >= 0 && idx < DELETE_REASONS.length)) { toast('Geçersiz neden seçildi.', false); return; }
+    const reasonCode = DELETE_REASONS[idx][0];
+
+    const notes = prompt('Kısa not (isteğe bağlı) — olgusal tutun, üçüncü kişilerin adını yazmayın:') || '';
+
+    const kind = reasonCode === 'user_request' ? 'user_request' : 'admin_removal';
+    if (!confirm(`"${name}" kalıcı olarak silinecek.\n\nNeden: ${DELETE_REASONS[idx][1]}\n\nŞikayet geçmişi özeti saklanacak (24 ay), hesap ve içerikleri silinecek. Geri alınamaz.`)) return;
+
+    executeDirectDelete(id, kind, reasonCode, notes);
+  }
+
+  async function executeDirectDelete(userId, deletionType, reasonCode, notes) {
+    try {
+      // 1. Snapshot first — this is the only moment the reports still exist.
+      const rec = await fetch(`${SB_URL}/rest/v1/rpc/record_user_deletion`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, 'apikey': SB_ANON },
+        body: JSON.stringify({
+          p_user_id: userId,
+          p_deletion_type: deletionType || 'admin_removal',
+          p_reason_code: reasonCode || 'other',
+          p_notes: notes || null
+        })
+      });
+      if (!rec.ok) {
+        // Don't delete blind: without the record the reason is lost forever.
+        throw new Error('Silme kaydı oluşturulamadı, silme iptal edildi: ' + await rec.text());
+      }
+
+      // 2. Then remove the account.
+      const res = await fetch(`${SB_URL}/rest/v1/rpc/admin_delete_user`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, 'apikey': SB_ANON },
+        body: JSON.stringify({ p_user_id: userId })
+      });
+      if (!res.ok) throw new Error(await res.text());
+      allUsers = allUsers.filter(u => u.id !== userId);
+      renderUsers(allUsers); toast('🗑️ Kullanıcı kalıcı olarak silindi.');
+    } catch(e) { toast('Silme hatası: ' + e.message, false); }
+  }
+
+  async function loadExperts() {
+    try {
+      const experts = await sb('expert_rating_summary?select=*');
+      document.getElementById('experts-tbody').innerHTML = experts.length ? experts.map(e => `
+        <tr>
+          <td><div class="user-cell">${avatar(e.first_name, e.last_name)}<div><div style="font-weight:600;">${escH(e.first_name||'')} ${escH(e.last_name||'')}</div><div style="font-size:11px;color:var(--muted);">${escH(e.title||'')}</div></div></div></td>
+          <td style="font-size:12px;color:var(--muted);">${escH((e.categories||[]).slice(0,2).join(', ')||'—')}</td>
+          <td style="color:var(--gold);font-weight:700;">${e.avg_rating ? parseFloat(e.avg_rating).toFixed(1) + ' ★' : '—'}</td>
+          <td>${e.total_responses||0}</td>
+          <td>${e.is_active ? '<span class="badge badge-green">Aktif</span>' : '<span class="badge badge-red">Pasif</span>'}</td>
+          <td><button class="btn btn-sm ${e.is_active ? 'btn-red' : 'btn-green'}" onclick="toggleExpert('${e.expert_id}', ${e.is_active}, 'is_active')">${e.is_active ? 'Deaktif Et' : '✓ Aktif Et'}</button></td>
+        </tr>`).join('') : `<tr class="loading-row"><td colspan="6">Uzman bulunamadı.</td></tr>`;
+    } catch(e) { console.error(e); }
+  }
+
+  async function toggleExpert(id, current, field) {
+    try { await sb(`experts?id=eq.${id}`, { method:'PATCH', body: JSON.stringify({ [field]: !current }) }); loadExperts(); toast('Uzman güncellendi.'); }
+    catch(e) { toast('Hata oluştu.', false); }
+  }
+
+  async function loadExpertApplications() {
+    try {
+      const apps = await sb('experts?select=id,profile_id,title,bio,categories,created_at,profiles!profile_id(first_name,last_name)&status=eq.pending&order=created_at.asc');
+      document.getElementById('badge-expert-apps').textContent = apps.length || '0';
+      document.getElementById('expert-apps-tbody').innerHTML = apps.length ? apps.map(a => `
+        <tr>
+          <td><div class="user-cell">${avatar(a.profiles?.first_name, a.profiles?.last_name)}<div style="font-weight:600;">${escH(a.profiles?.first_name||'')} ${escH(a.profiles?.last_name||'')}</div></div></td>
+          <td>${escH(a.title||'—')}</td>
+          <td style="font-size:12px;color:var(--muted);">${escH((a.categories||[]).join(', ')||'—')}</td>
+          <td style="font-size:12px;color:var(--muted);">${escH(a.bio ? a.bio.substring(0,60)+'…' : '—')}</td>
+          <td style="font-size:12px;color:var(--muted);">${fmtDate(a.created_at)}</td>
+          <td>
+            <button class="btn btn-sm btn-green" onclick="reviewExpertApplication('${a.id}', '${a.profile_id}', 'approved')">✓ Onayla</button>
+            <button class="btn btn-sm btn-red" onclick="reviewExpertApplication('${a.id}', '${a.profile_id}', 'rejected')">✗ Reddet</button>
+          </td>
+        </tr>`).join('') : `<tr class="loading-row"><td colspan="6">Bekleyen başvuru yok.</td></tr>`;
+    } catch(e) { console.error(e); }
+  }
+
+  async function reviewExpertApplication(id, profileId, decision) {
+    try {
+      await sb(`experts?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(decision === 'approved' ? { status: 'approved', is_active: true } : { status: 'rejected' }) });
+      loadExpertApplications(); loadExperts(); toast(decision === 'approved' ? '✓ Başvuru onaylandı.' : '✗ Başvuru reddedildi.');
+    } catch(e) { toast('Hata oluştu.', false); }
+  }
+
+  async function loadContent() {
+    try {
+      const [listings, swaps, reviews, doctors, tutors, seekers, suggestions] = await Promise.all([
+        // Der Reiter İlanlar las bis zum 7.10. die Tabelle "listings".
+        // Die echten Kleinanzeigen stehen aber in "classified_listings" —
+        // das ist die Tabelle, in die classifieds.html schreibt. Dadurch
+        // war KEINE einzige echte Anzeige im Panel zu sehen, geschweige
+        // denn zu verstecken oder zu loeschen. "listings" ist ein Rest,
+        // in den nur is-guc.html gelegentlich schreibt.
+        sb('classified_listings?select=*&order=created_at.desc').catch(e => ({ __error: e.message })),
+        sb('swap_offers?select=*&order=created_at.desc'),
+        sb('swap_reviews?select=*&order=created_at.desc'),
+        sb('doctors?select=*'),
+        sb('tutors?select=*'),
+        // Diese beiden einzeln abfangen: laeuft admin_oneriler_arayanlar.sql
+        // noch nicht, wuerde Promise.all abbrechen und die ganze Seite
+        // bliebe leer — auch Ilanlar, Takas, Doktoren und Oegretmenler.
+        sb('seeker_requests?select=*&order=created_at.desc').catch(e => ({ __error: e.message })),
+        sb('suggestions?select=*&order=created_at.desc').catch(e => ({ __error: e.message }))
+      ]);
+
+      document.getElementById('listings-tbody').innerHTML = listings.__error
+        ? `<tr class="loading-row"><td colspan="5" style="color:var(--red);">İlanlar okunamadı: ${String(listings.__error).replace(/</g,'&lt;')}</td></tr>`
+        : (listings.length ? listings.map(l => `
+        <tr>
+          <td style="font-weight:600;">${escH(l.title||'—')}${l.active === false ? ' <span class="badge badge-muted">🙈 Gizli</span>' : ''}</td>
+          <td><span class="badge badge-navy">${escH(l.category||'—')}</span></td>
+          <td>${escH(l.city || l.location || '—')}${l.price != null ? ` · <strong>${escH(l.price)} €</strong>` : ''}</td>
+          <td style="font-size:11px;color:var(--muted);">${fmtDate(l.created_at)}</td>
+          <td>${l.active === false
+                ? `<button class="btn btn-sm btn-green" onclick="toggleListing('${l.id}', true)">↩︎ Geri getir</button>`
+                : `<button class="btn btn-sm btn-muted" onclick="toggleListing('${l.id}', false)">🙈 Gizle</button>`}
+              <button class="btn btn-sm btn-red" onclick="deleteContent('classified_listings','${l.id}')">🗑 Sil</button></td>
+        </tr>`).join('') : `<tr class="loading-row"><td colspan="5">İlan bulunamadı.</td></tr>`);
+
+      document.getElementById('swaps-tbody').innerHTML = swaps.length ? swaps.map(s => `
+        <tr><td>${escH(s.city||'—')} → ${escH(s.destination||'—')}</td><td>${s.status === 'approved' ? '<span class="badge badge-green">✓ Yayında</span>' : s.status === 'rejected' ? '<span class="badge badge-red">✕ Reddedildi</span>' : '<span class="badge badge-gold">⏳ Onay Bekliyor</span>'}${s.active === false ? ' <span class="badge badge-muted">🙈 Sahibi gizledi</span>' : ''}</td><td>${escH(s.rooms||'—')}</td><td style="font-size:11px;color:var(--muted);">${fmtDate(s.created_at)}</td><td>${s.status !== 'approved' ? `<button class="btn btn-sm btn-green" onclick="approveSwap('${s.id}')">✅ Onayla</button>` : `<button class="btn btn-sm btn-muted" onclick="unapproveSwap('${s.id}')">🙈 Gizle</button>`} <button class="btn btn-sm btn-red" onclick="deleteContent('swap_offers','${s.id}')">🗑 Sil</button></td></tr>`).join('') : `<tr class="loading-row"><td colspan="5">Kayıt bulunamadı.</td></tr>`;
+
+      document.getElementById('reviews-tbody').innerHTML = reviews.length ? reviews.map(r => `
+        <tr><td>${r.reviewer_id ? r.reviewer_id.slice(0,8)+'…' : '—'}</td><td>${r.reviewee_id ? r.reviewee_id.slice(0,8)+'…' : '—'}</td><td style="color:var(--gold);">${'★'.repeat(r.rating)}</td><td>${escH(r.comment||'—')}</td><td style="font-size:11px;color:var(--muted);">${fmtDate(r.created_at)}</td><td><button class="btn btn-sm btn-red" onclick="deleteContent('swap_reviews','${r.id}')">🗑 Sil</button></td></tr>`).join('') : `<tr class="loading-row"><td colspan="6">Değerlendirme bulunamadı.</td></tr>`;
+
+      document.getElementById('doctors-tbody').innerHTML = doctors.length ? doctors.map(d => `
+        <tr><td style="font-weight:600;">${escH(d.name||'—')}${d.active === false ? ' <span class="badge badge-gold">⏳ Onay bekliyor</span>' : ' <span class="badge badge-green">✓ Yayında</span>'}</td><td>${escH(d.specialty||'—')}</td><td>${escH(d.city||'—')}</td><td>${escH((d.languages||[]).join(', ')||'—')}</td><td>${d.active === false
+            ? `<button class="btn btn-sm btn-green" onclick="toggleDoctor('${d.id}', true)">✅ Onayla</button>`
+            : `<button class="btn btn-sm btn-muted" onclick="toggleDoctor('${d.id}', false)">🙈 Gizle</button>`} <button class="btn btn-sm btn-red" onclick="deleteContent('doctors','${d.id}')">🗑 Sil</button></td></tr>`).join('') : `<tr class="loading-row"><td colspan="5">Kayıt bulunamadı.</td></tr>`;
+
+      document.getElementById('tutors-tbody').innerHTML = tutors.length ? tutors.map(t => {
+        const isApproved = t.status === 'approved' || (t.active === true && t.status !== 'pending');
+        const statusBadge = isApproved 
+          ? '<span class="badge badge-green">✓ Yayında</span>' 
+          : '<span class="badge badge-gold">⏳ Onay Bekliyor</span>';
+        
+        return `
+        <tr>
+          <td>
+            <div style="font-weight:600;">${escH(t.name||'—')}</div>
+            <div style="font-size:11px;color:var(--muted);">${escH(t.contact||'')}</div>
+          </td>
+          <td style="font-size:12px;">${escH(t.subject||'—')}</td>
+          <td>${escH(t.city||'—')}</td>
+          <td>${escH(t.price_label||'—')}</td>
+          <td>${statusBadge}</td>
+          <td>
+            <div class="actions">
+              ${!isApproved 
+                ? `<button class="btn btn-sm btn-green" onclick="approveTutor('${t.id}')">✅ Onayla</button>` 
+                : `<button class="btn btn-sm btn-muted" onclick="unapproveTutor('${t.id}')">🙈 Gizle</button>`}
+              <button class="btn btn-sm btn-red" onclick="deleteContent('tutors','${t.id}')">🗑 Sil</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('') : `<tr class="loading-row"><td colspan="6">Kayıt bulunamadı.</td></tr>`;
+
+      // Ders Arayanlar — Anzeigen von Eltern. Gehen ungeprueft live,
+      // deshalb muss man sie wenigstens zurueckziehen koennen.
+      const seekRow = document.getElementById('seekers-tbody');
+      if (seekers && seekers.__error) {
+        seekRow.innerHTML = `<tr class="loading-row"><td colspan="7" style="color:var(--red);">Liste okunamadı: ${escH(seekers.__error)}<br><span style="font-size:11px;">admin_oneriler_arayanlar.sql çalıştırıldı mı?</span></td></tr>`;
+      } else {
+        const sk = Array.isArray(seekers) ? seekers : [];
+        seekRow.innerHTML = sk.length ? sk.map(r => {
+          const live = r.active !== false;
+          return `
+        <tr>
+          <td><div style="font-weight:600;">${escH(r.parent_name || '—')}</div><div style="font-size:11px;color:var(--muted);">${escH(r.contact || '')}</div></td>
+          <td style="font-size:12px;">${escH(r.subject || '—')}</td>
+          <td style="font-size:12px;">${escH(r.level || '—')}</td>
+          <td>${escH(r.city || '—')}</td>
+          <td style="font-size:12px;">${escH(r.budget || '—')}</td>
+          <td>${live ? '<span class="badge badge-green">✓ Yayında</span>' : '<span class="badge badge-gold">🙈 Gizli</span>'}</td>
+          <td>
+            <div class="actions">
+              <button class="btn btn-sm btn-muted" onclick="toggleSeeker('${r.id}', ${live ? 'false' : 'true'})">${live ? '🙈 Gizle' : '✅ Yayınla'}</button>
+              <button class="btn btn-sm btn-red" onclick="deleteContent('seeker_requests','${r.id}')">🗑 Sil</button>
+            </div>
+          </td>
+        </tr>`;
+        }).join('') : `<tr class="loading-row"><td colspan="7">Kayıt bulunamadı.</td></tr>`;
+      }
+
+      // Öneriler — Nutzer bekommen "sayfaya ekleyeceğiz" zu lesen.
+      // Hier ist der Ort, an dem dieses Versprechen eingeloest wird.
+      const sugRow = document.getElementById('suggestions-tbody');
+      if (suggestions && suggestions.__error) {
+        sugRow.innerHTML = `<tr class="loading-row"><td colspan="6" style="color:var(--red);">Liste okunamadı: ${escH(suggestions.__error)}<br><span style="font-size:11px;">admin_oneriler_arayanlar.sql çalıştırıldı mı?</span></td></tr>`;
+      } else {
+        const sg = Array.isArray(suggestions) ? suggestions : [];
+        SUGS = sg;   // das Bearbeitungsfenster liest die Zeile von hier
+        renderSuggestions();
+      }
+
+    } catch(e) { console.error('Content load error:', e); }
+  }
+
+  // Erledigte Vorschlaege bleiben als Beleg stehen — man soll spaeter noch
+  // sehen koennen, was vorgeschlagen wurde und von wem. Sie sollen aber
+  // nicht die neuen zudecken. Deshalb dieselbe Aufteilung wie bei
+  // Etkinlikler: standardmaessig nur die offenen.
+  let SUG_FILTER = 'new';
+
+  window.sugFilter = function(f, btn) {
+    SUG_FILTER = f;
+    document.querySelectorAll('#sug-filter-bar .tab-btn')
+            .forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderSuggestions();
+  };
+
+  function renderSuggestions() {
+    const sugRow = document.getElementById('suggestions-tbody');
+    if (!sugRow) return;
+    const sg = Array.isArray(SUGS) ? SUGS : [];
+
+    const offen    = sg.filter(x => x.status !== 'done').length;
+    const erledigt = sg.length - offen;
+
+    const badge = document.getElementById('nav-badge-suggestions');
+    if (badge) { badge.textContent = offen; badge.style.display = offen ? '' : 'none'; }
+
+    const cNeu = document.getElementById('sug-count-new');
+    const cAlt = document.getElementById('sug-count-done');
+    const cAll = document.getElementById('sug-count-all');
+    if (cNeu) cNeu.textContent = offen    ? ` (${offen})`    : '';
+    if (cAlt) cAlt.textContent = erledigt ? ` (${erledigt})` : '';
+    if (cAll) cAll.textContent = sg.length ? ` (${sg.length})` : '';
+
+    const liste = SUG_FILTER === 'all'  ? sg
+                : SUG_FILTER === 'done' ? sg.filter(x => x.status === 'done')
+                :                         sg.filter(x => x.status !== 'done');
+
+    const leerText = SUG_FILTER === 'done' ? 'Henüz işlenmiş öneri yok.'
+                   : SUG_FILTER === 'all'  ? 'Henüz öneri yok.'
+                   :                         'Bekleyen öneri yok. 🎉';
+
+    sugRow.innerHTML = liste.length ? liste.map(x => {
+          const done = x.status === 'done';
+          return `
+        <tr${done ? ' style="opacity:.55;"' : ''}>
+          <td>
+            <div style="font-weight:600;">${escH(x.title || '—')}</div>
+            ${x.url ? `<a href="${escH(x.url)}" target="_blank" rel="noopener" style="font-size:11px;color:var(--indigo,#4338CA);word-break:break-all;">${escH(x.url)}</a>` : ''}
+            ${x.description ? `<div style="font-size:11px;color:var(--muted);margin-top:3px;">${escH(x.description)}</div>` : ''}
+          </td>
+          <td style="font-size:12px;">${escH(x.source_page || '—')}</td>
+          <td style="font-size:12px;">${escH(x.category || '—')}${x.resource_type ? ` · ${escH(x.resource_type)}` : ''}</td>
+          <td>${done ? '<span class="badge badge-green">✓ İşlendi</span>' : '<span class="badge badge-gold">⏳ Yeni</span>'}</td>
+          <td style="font-size:11px;color:var(--muted);">${fmtDate(x.created_at)}</td>
+          <td>
+            <div class="actions">
+              ${done ? '' : `<button class="btn btn-sm btn-green" onclick="openSuggestionEditor('${x.id}')">✎ Düzenle &amp; Ekle</button>`}
+              <button class="btn btn-sm btn-muted" onclick="markSuggestion('${x.id}', ${done ? 'false' : 'true'})">${done ? '↩︎ Geri al' : '✓ İşlendi'}</button>
+              <button class="btn btn-sm btn-red" onclick="deleteContent('suggestions','${x.id}')">🗑 Sil</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('') : `<tr class="loading-row"><td colspan="6">${leerText}</td></tr>`;
+  }
+
+  async function deleteContent(table, id) {
+    if (!confirm('Bu kaydı silmek istediğinizden emin misiniz?')) return;
+    try { await sb(`${table}?id=eq.${id}`, { method:'DELETE' }); loadContent(); toast('Kayıt silindi.'); }
+    catch(e) { toast('Silme hatası.', false); }
+  }
+
+  // Üyelerin önerdiği doktorlar active=false olarak kaydediliyor ve
+  // saglik.html yalnızca active=true olanları gösteriyor. Panelde ise
+  // SADECE silme vardı — yani öneriyi yayına almanın hiçbir yolu yoktu.
+  // "Onaylandıktan sonra dizine eklenecek" sözü karşılıksızdı.
+  // Eine Anzeige vom Markt nehmen, ohne sie zu loeschen. Wichtig bei
+  // Streitfaellen: der Inhalt bleibt nachvollziehbar, ist aber nicht
+  // mehr oeffentlich.
+  window.toggleListing = async function(id, makeActive) {
+    try {
+      await sb(`classified_listings?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ active: makeActive }) });
+      toast(makeActive ? 'İlan yeniden yayında ✓' : 'İlan gizlendi.');
+      loadContent();
+    } catch(e) { toast('Hata: ' + e.message, false); }
+  };
+
+  window.toggleDoctor = async function(id, makeActive) {
+    try {
+      await sb(`doctors?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ active: makeActive }) });
+      toast(makeActive ? 'Doktor yayına alındı ✓' : 'Doktor listeden gizlendi.');
+      loadContent();
+    } catch(e) { toast('Hata: ' + e.message, false); }
+  };
+
+  window.toggleSeeker = async function(id, makeActive) {
+    try {
+      await sb(`seeker_requests?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ active: makeActive }) });
+      toast(makeActive ? 'İlan yeniden yayında ✓' : 'İlan gizlendi.');
+      loadContent();
+    } catch(e) { toast('Hata: ' + e.message, false); }
+  };
+
+  window.markSuggestion = async function(id, done) {
+    try {
+      await sb(`suggestions?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ status: done ? 'done' : 'new' }) });
+      toast(done ? 'Öneri işlendi olarak işaretlendi ✓' : 'Yeniden "yeni" olarak işaretlendi.');
+      loadContent();
+    } catch(e) { toast('Hata: ' + e.message, false); }
+  };
+
+  // ── ÖNERİ → KÜTÜPHANE ───────────────────────────────────────────────
+  // Die Vorschlagsformulare und die Bibliothek benutzen verschiedene
+  // Kategorien. Hier wird vorbelegt, nicht festgelegt — im Fenster laesst
+  // sich jede Zuordnung aendern. Unbekanntes bleibt leer, statt still in
+  // einer falschen Rubrik zu landen.
+  let SUGS = [];
+  let SG_CURRENT = null;
+
+  const SUG_CAT_MAP = {
+    legal:'rights', rights:'rights', medical:'medical', insurance:'medical',
+    tax:'tax', visa:'visa', housing:'housing', employment:'employment',
+    ausbildung:'employment', school:'family', family:'family',
+    language:'language', university:'recognition', diploma:'recognition'
+  };
+  // Die Bibliothek kennt kein "video" — solche Vorschlaege landen als
+  // Bağlantı und koennen im Fenster umgestellt werden.
+  const SUG_TYPE_MAP = { doc:'doc', guide:'guide', link:'link', video:'link' };
+
+  // ── KAYNAK KURUM AUS DER ADRESSE ────────────────────────────────────
+  // Die Bibliothek verlangt zwei Angaben, die das Vorschlagsformular nicht
+  // abfragt: Einrichtung und Sprachen. Deshalb war jede Uebernahme
+  // Tipparbeit. Diese Zuordnung stammt aus den Eintraegen, die am 9.10.
+  // schon in resources standen — also aus Naz' eigener Schreibweise, nicht
+  // aus meiner. Wo eine Adresse mehrfach vorkam, steht hier die haeufigere
+  // Fassung; die andere ist im Fenster mit zwei Klicks gesetzt.
+  //
+  // Es bleibt eine VORBELEGUNG. Die Bibliothek verspricht "tek tek kontrol
+  // edilmiş" — das Bestaetigen ist diese Kontrolle und faellt nicht weg.
+  const KURUM_MAP = {
+    'bamf.de':                         'Bundesamt für Migration und Flüchtlinge (BAMF)',
+    'anerkennung-in-deutschland.de':   'Anerkennung in Deutschland (BIBB)',
+    'arbeitsagentur.de':               'Bundesagentur für Arbeit',
+    'bmas.de':                         'Bundesministerium für Arbeit und Soziales (BMAS)',
+    'deutsche-rentenversicherung.de':  'Deutsche Rentenversicherung',
+    'familienportal.de':               'Familienportal (BMBFSFJ)',
+    'mieterbund.de':                   'Deutscher Mieterbund',
+    'nvi.gov.tr':                      'T.C. Nüfus ve Vatandaşlık İşleri Genel Müdürlüğü (NVİ)',
+    'antidiskriminierungsstelle.de':   'Antidiskriminierungsstelle des Bundes',
+    'bundesgesundheitsministerium.de': 'Bundesgesundheitsministerium',
+    'elster.de':                       'Finanzverwaltung (ELSTER)',
+    'gkv-spitzenverband.de':           'GKV-Spitzenverband',
+    'hilfetelefon.de':                 'Hilfetelefon "Gewalt gegen Frauen" (BMBFSFJ)',
+    'justiz.nrw':                      'Justiz (eyalet adalet bakanlıkları)',
+    'konsolosluk.gov.tr':              'T.C. Dışişleri Bakanlığı',
+    'meineschufa.de':                  'SCHUFA (Art. 15 GDPR hakkı)',
+    'msb.gov.tr':                      'T.C. Millî Savunma Bakanlığı (MSB)',
+    'rundfunkbeitrag.de':              'Rundfunkbeitrag (ARD/ZDF/Deutschlandradio)',
+    'verwaltung.bund.de':              'Bund.de — Verwaltungsportal',
+    // einbürgerung.de — die Adresse steht in Punycode in der Datenbank
+    // (xn--einbrgerung-whb.de), deshalb beide Schreibweisen. Herausgeberin
+    // laut Impressum: die Integrationsbeauftragte der Bundesregierung,
+    // Wilhelmstraße 49, Berlin. Also amtlich, trotz der ungewoehnlichen
+    // Adresse — danach sieht man es ihr naemlich nicht an.
+    'xn--einbrgerung-whb.de':          'Beauftragte der Bundesregierung für Migration, Flüchtlinge und Integration (Integrationsbeauftragte)',
+    'einbürgerung.de':                 'Beauftragte der Bundesregierung für Migration, Flüchtlinge und Integration (Integrationsbeauftragte)'
+  };
+
+  // Dreizehn Konsulatsadressen (munih-bk, koln-bk, berlin-be …) gehoeren
+  // alle zu derselben Stelle. Eine Endungsregel deckt sie ab — auch die,
+  // die noch dazukommen.
+  const KURUM_ENDUNGEN = [
+    ['.mfa.gov.tr', 'T.C. Dışişleri Bakanlığı']
+  ];
+
+  function hostAus(url) {
+    const s = String(url || '').trim();
+    if (!s) return '';
+    try {
+      return new URL(s).hostname.toLowerCase().replace(/^www\./, '');
+    } catch (e) {
+      // Ohne https:// davor wirft URL() — dann von Hand schneiden.
+      return s.split('://').pop().split('/')[0].toLowerCase().replace(/^www\./, '');
+    }
+  }
+
+  function kurumAus(url) {
+    const h = hostAus(url);
+    if (!h) return '';
+    if (KURUM_MAP[h]) return KURUM_MAP[h];
+    for (const [endung, name] of KURUM_ENDUNGEN) {
+      if (h === endung.slice(1) || h.endsWith(endung)) return name;
+    }
+    return '';
+  }
+
+  // Türkçe nur anhaken, wenn die Adresse wirklich auf eine tuerkische
+  // Fassung zeigt — eine .tr-Adresse oder ein /tr/-Pfad. Raten waere hier
+  // schaedlich: ein falsch gesetztes "Türkçe var" schickt jemanden auf eine
+  // Seite, die er nicht lesen kann.
+  function hatTuerkischeFassung(url) {
+    const s = String(url || '').toLowerCase();
+    const h = hostAus(s);
+    if (h.endsWith('.tr')) return true;
+    return /(\/tr\/|\/tr$|[?&](lang|sprache|dil)=tr\b|turkce|türkçe|tuerkisch|turkisch)/.test(s);
+  }
+
+  window.openSuggestionEditor = function(id) {
+    const s = SUGS.find(x => String(x.id) === String(id));
+    if (!s) return toast('Öneri bulunamadı, listeyi yenile.', false);
+    SG_CURRENT = s;
+
+    const sel = document.getElementById('sg-cat');
+    sel.innerHTML = '<option value="">— kategori seç —</option>' +
+      Object.entries(LIB_CATS).map(([v, l]) => `<option value="${v}">${escH(l)}</option>`).join('');
+
+    const kurum = kurumAus(s.url);
+
+    document.getElementById('sg-title').value   = s.title || '';
+    document.getElementById('sg-source').value  = kurum;
+    document.getElementById('sg-url').value     = s.url || '';
+    document.getElementById('sg-desc').value    = s.description || '';
+    document.getElementById('sg-caution').value = '';
+    sel.value = SUG_CAT_MAP[s.category] || '';
+    document.getElementById('sg-type').value = SUG_TYPE_MAP[s.resource_type] || 'link';
+    document.getElementById('sg-tr').checked = hatTuerkischeFassung(s.url);
+    document.getElementById('sg-de').checked = true;
+    document.getElementById('sg-en').checked = false;
+    document.getElementById('sg-official').checked = true;
+    document.getElementById('sg-verified').checked = true;
+    document.getElementById('sg-error').style.display = 'none';
+
+    // Dass die Einrichtung geraten wurde, muss sichtbar sein. Ein still
+    // vorausgefuelltes Feld wird uebersehen, und ein falscher Name steht
+    // danach dauerhaft in der Bibliothek.
+    document.getElementById('sg-origin').textContent =
+      `Öneren sayfa: ${s.source_page || '—'} · Önerilen konu: ${s.category || '—'}` +
+      (s.resource_type ? ` · ${s.resource_type}` : '') +
+      (kurum ? `  ·  Kurum bağlantıdan dolduruldu (${hostAus(s.url)}) — kontrol et.` : '');
+
+    // Ehrlich sagen, ob jemand benachrichtigt werden kann. Vorschlaege von
+    // vor dem 8.10. haben keinen Absender gespeichert.
+    document.getElementById('sg-notify-note').textContent = s.submitted_by
+      ? 'Eklendikten sonra öneren üyeye bildirim gönderilecek.'
+      : 'Bu öneride gönderen kaydedilmemiş — bildirim gönderilemez.';
+
+    document.getElementById('sg-editor-backdrop').style.display = 'block';
+    document.getElementById('sg-editor').style.display = 'block';
+  };
+
+  window.closeSuggestionEditor = function() {
+    document.getElementById('sg-editor-backdrop').style.display = 'none';
+    document.getElementById('sg-editor').style.display = 'none';
+    SG_CURRENT = null;
+  };
+
+  window.saveSuggestionToLibrary = async function() {
+    if (!SG_CURRENT) return;
+    const v = id => document.getElementById(id).value.trim();
+    const err = document.getElementById('sg-error');
+    const btn = document.getElementById('sg-save');
+    const zeige = m => { err.textContent = m; err.style.display = 'block'; };
+    err.style.display = 'none';
+
+    const title = v('sg-title'), source = v('sg-source'), url = v('sg-url'), desc = v('sg-desc');
+    if (!title || !source || !url || !desc) return zeige('Başlık, kurum, bağlantı ve açıklama zorunlu.');
+    if (!/^https:\/\//i.test(url))          return zeige('Bağlantı https:// ile başlamalı.');
+    if (!document.getElementById('sg-cat').value) return zeige('Kategori seç.');
+
+    const lang = [];
+    if (document.getElementById('sg-tr').checked) lang.push('TR');
+    if (document.getElementById('sg-de').checked) lang.push('DE');
+    if (document.getElementById('sg-en').checked) lang.push('EN');
+    if (!lang.length) return zeige('En az bir dil seç.');
+
+    const checked = document.getElementById('sg-verified').checked;
+    const caution = v('sg-caution');
+
+    btn.disabled = true; btn.textContent = 'Ekleniyor…';
+    try {
+      // 1) In die Bibliothek eintragen. Schlaegt das fehl, bleibt der
+      //    Vorschlag offen — lieber zweimal ansehen als still verlieren.
+      const neu = await sb('resources', {
+        method: 'POST',
+        body: JSON.stringify({
+          title, source, url, description: desc,
+          category: document.getElementById('sg-cat').value,
+          type: document.getElementById('sg-type').value,
+          lang,
+          is_official: document.getElementById('sg-official').checked,
+          last_verified: checked ? new Date().toISOString().slice(0, 10) : null,
+          caution: caution || (checked ? null : UNTESTED_NOTE),
+          // Siehe addResource(): ohne is_published steht die Quelle in der
+          // Tabelle, aber auf keiner Seite.
+          is_published: true
+        })
+      });
+      if (!Array.isArray(neu) || !neu.length) {
+        throw new Error('Kaynak eklenmedi (yetki ya da kural engeli). Öneri açık bırakıldı.');
+      }
+
+      // 2) Erst jetzt den Vorschlag abhaken.
+      await sb(`suggestions?id=eq.${SG_CURRENT.id}`, {
+        method: 'PATCH', body: JSON.stringify({ status: 'done' })
+      });
+
+      // 3) Und dem Absender Bescheid geben. Schlaegt nur das fehl, ist die
+      //    Quelle trotzdem drin — deshalb eigener Hinweis statt Abbruch.
+      //    Den Absender hier festhalten: closeSuggestionEditor() setzt
+      //    SG_CURRENT auf null, und die Meldung unten braucht ihn noch.
+      const absender = SG_CURRENT.submitted_by || null;
+      let gemeldet = false;
+      if (absender) {
+        try {
+          await sb('notifications', {
+            method: 'POST',
+            body: JSON.stringify({
+              user_id: absender,
+              type: 'suggestion_published',
+              title: '💡 Önerin kütüphaneye eklendi',
+              body: `"${title}" artık Kütüphane'de. Paylaştığın için teşekkürler!`,
+              link: '/library.html'
+            })
+          });
+          gemeldet = true;
+        } catch (e) { console.error('Bildirim gönderilemedi:', e); }
+      }
+
+      closeSuggestionEditor();
+      toast(gemeldet
+        ? '📚 Kaynak eklendi, öneren üyeye haber verildi ✓'
+        : (absender
+            ? '📚 Kaynak eklendi — ama bildirim gönderilemedi.'
+            : '📚 Kaynak eklendi. (Bu öneride gönderen kayıtlı değil.)'));
+      loadContent();
+      if (typeof loadLibrary === 'function') loadLibrary();
+    } catch (e) {
+      zeige(e.message || 'Eklenemedi.');
+    } finally {
+      btn.disabled = false; btn.textContent = '📚 Kütüphaneye Ekle';
+    }
+  };
+
+  window.approveSwap = async function(id) {
+    try {
+      await sb(`swap_offers?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) });
+      toast('Takas ilanı onaylandı ve yayına alındı! ✓');
+      loadContent();
+    } catch(e) { toast('Hata: ' + e.message, false); }
+  };
+
+  window.unapproveSwap = async function(id) {
+    if (!confirm('Bu takas ilanını yayından kaldırmak istediğinizden emin misiniz?')) return;
+    try {
+      await sb(`swap_offers?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ status: 'pending' }) });
+      toast('İlan yayından kaldırıldı.');
+      loadContent();
+    } catch(e) { toast('Hata: ' + e.message, false); }
+  };
+
+  window.approveTutor = async function(id) {
+    try {
+      await sb(`tutors?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ active: true, status: 'approved' }) });
+      toast('Öğretmen ilanı onaylandı ve yayına alındı! ✓');
+      loadContent();
+    } catch(e) { toast('Hata: ' + e.message, false); }
+  };
+
+  window.unapproveTutor = async function(id) {
+    if (!confirm('Bu ders ilanını yayından kaldırmak istediğinizden emin misiniz?')) return;
+    try {
+      await sb(`tutors?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ active: false, status: 'pending' }) });
+      toast('İlan yayından kaldırıldı.');
+      loadContent();
+    } catch(e) { toast('Hata: ' + e.message, false); }
+  };
+
+  async function loadMessages() {
+    try {
+      const messages = await sb('contact_messages?select=*&order=created_at.desc');
+      const el = document.getElementById('messages-list');
+      if (!messages.length) { el.innerHTML = `<div class="empty-state"><div class="empty-icon">📬</div><div class="empty-text">Henüz mesaj yok.</div></div>`; return; }
+      el.innerHTML = messages.map(m => `
+        <div class="msg-card">
+          <div class="msg-head"><div><div class="msg-from">${escH(m.name||'—')}</div><div class="msg-email">${escH(m.email||'—')}</div></div><span class="badge badge-navy">${escH(m.subject||'Genel')}</span></div>
+          <div class="msg-body-text">${escH(m.message||'—')}</div><div class="msg-date">${fmtDate(m.created_at)}</div>
+        </div>`).join('');
+    } catch(e) { console.error(e); }
+  }
+
+  async function sendNotification() {
+    const target = document.getElementById('notif-target').value;
+    const title  = document.getElementById('notif-title').value.trim();
+    const body   = document.getElementById('notif-body').value.trim();
+    const link   = document.getElementById('notif-link').value.trim() || null;
+    const userId = document.getElementById('notif-user-id').value.trim();
+
+    if (!title || !body) { toast('Başlık ve mesaj zorunlu.', false); return; }
+
+    try {
+      if (target === 'specific') {
+        if (!userId) { toast('Kullanıcı ID giriniz.', false); return; }
+        await sb('notifications', { method: 'POST', body: JSON.stringify({ user_id: userId, type: 'admin', title, body, link }) });
+        toast(`✅ Bildirim gönderildi.`);
+      } else {
+        const filter = target === 'premium' ? '&is_premium=eq.true' : '';
+        const users = await sb(`profiles?select=id${filter}`);
+        for (const u of users) {
+          await sb('notifications', { method: 'POST', body: JSON.stringify({ user_id: u.id, type: 'admin', title, body, link }) });
+        }
+        toast(`✅ ${users.length} kullanıcıya gönderildi.`);
+      }
+      document.getElementById('notif-title').value = ''; document.getElementById('notif-body').value = '';
+      loadNotifHistory();
+    } catch(e) { toast('Gönderme hatası.', false); }
+  }
+
+  async function loadNotifHistory() {
+    try {
+      const notifs = await sb('notifications?select=*&type=eq.admin&order=created_at.desc&limit=8');
+      const el = document.getElementById('notif-history');
+      if (!notifs.length) { el.innerHTML = `<div class="empty-state"><div class="empty-icon">🔔</div><div class="empty-text">Henüz bildirim gönderilmedi.</div></div>`; return; }
+      el.innerHTML = notifs.map(n => `<div style="padding:12px 0;border-bottom:1px solid var(--warm);"><div style="font-size:13px;font-weight:600;color:var(--ink);">${escH(n.title)}</div><div style="font-size:12px;color:var(--muted);">${escH(n.body)}</div><div style="font-size:11px;color:var(--sand);">${fmtDate(n.created_at)}</div></div>`).join('');
+    } catch(e) {}
+  }
+
+  // ── KÜTÜPHANE ──────────────────────────────────────────────
+  // Resources live in the `resources` table. The point of this panel is the
+  // quarterly link audit: oldest-checked float to the top, one click stamps
+  // today's date, one click takes a dead link out of circulation.
+  const LIB_CATS = {
+    visa:'🛂 Oturum & Göç', citizenship:'🇩🇪 Vatandaşlık', employment:'💼 İş & Çalışma',
+    recognition:'🎓 Diploma Denkliği', family:'👶 Aile & Çocuk', medical:'🏥 Sağlık & Sigorta',
+    housing:'🏠 Konut & Kira', tax:'💶 Vergi & Finans', language:'🗣️ Dil & Entegrasyon',
+    driving:'🚗 Ehliyet', pension:'👴 Emeklilik', consulate:'🇹🇷 Konsolosluk',
+    rights:'⚖️ Haklar & Hukuk', emergency:'🚨 Acil Durum'
+  };
+  const UNTESTED_NOTE = 'Bağlantı henüz test edilmedi.';
+  let LIB = [];
+  let LIB_EDITING = null;   // id of the row whose edit panel is open
+
+  function escR(v) {
+    return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  async function loadLibrary() {
+    const list = document.getElementById('lib-list');
+    const sel = document.getElementById('res-cat');
+    if (sel && !sel.options.length) {
+      sel.innerHTML = Object.entries(LIB_CATS)
+        .map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+    }
+    try {
+      // nullsfirst: never-checked links are the ones most likely to be rotten
+      LIB = await sb('resources?select=*&order=last_verified.asc.nullsfirst,category.asc');
+      renderLibrary();
+    } catch (e) {
+      list.innerHTML = '<p style="color:var(--red);">Kütüphane yüklenemedi.</p>';
+    }
+  }
+
+  function renderLibrary() {
+    const list = document.getElementById('lib-list');
+    const q = (document.getElementById('lib-search')?.value || '').toLowerCase().trim();
+    const todo = LIB.filter(r => !r.last_verified).length;
+
+    document.getElementById('lib-stat-total').textContent = LIB.length;
+    document.getElementById('lib-stat-ok').textContent = LIB.length - todo;
+    document.getElementById('lib-stat-todo').textContent = todo;
+    const badge = document.getElementById('badge-resources');
+    if (badge) { badge.textContent = todo; badge.style.display = todo ? '' : 'none'; }
+
+    const rows = q
+      ? LIB.filter(r => (r.title + ' ' + r.source + ' ' + r.url + ' ' + (LIB_CATS[r.category]||'')).toLowerCase().includes(q))
+      : LIB;
+
+    if (!rows.length) { list.innerHTML = '<p style="color:var(--muted);">Sonuç yok.</p>'; return; }
+
+    list.innerHTML = rows.map(r => {
+      const ok = !!r.last_verified;
+      const stamp = ok
+        ? `<span style="color:#1E7B4B;font-size:12px;white-space:nowrap;">✓ ${fmtDate(r.last_verified)}</span>`
+        : `<span style="color:#B8860B;font-size:12px;white-space:nowrap;">⚠️ Kontrol edilmedi</span>`;
+      // NICHT "=== false" pruefen. library.html holt .eq('is_published', true),
+      // also ist auch NULL unsichtbar — und genau dabei schwieg dieses Feld
+      // frueher. Alles, was nicht ausdruecklich true ist, wird jetzt als
+      // "nicht veroeffentlicht" angezeigt.
+      const off = r.is_published !== true
+        ? '<span style="background:rgba(212,43,43,.1);color:var(--red);font-size:11px;padding:2px 7px;border-radius:5px;">Yayında değil</span>' : '';
+      return `<div style="background:#fff;border:1px solid #e0d8cc;border-left:3px solid ${ok ? '#1E7B4B' : '#B8860B'};border-radius:10px;padding:12px 14px;margin-bottom:8px;">
+        <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;">
+          <div style="flex:1;min-width:220px;">
+            <div style="font-weight:600;font-size:14px;margin-bottom:2px;">${escR(r.title)} ${off}</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:5px;">${LIB_CATS[r.category] || escR(r.category)} · ${escR(r.source)}</div>
+            <a href="${escR(r.url)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:var(--navy,#1B3A8C);word-break:break-all;">${escR(r.url)} ↗</a>
+            ${r.caution ? `<div style="font-size:11px;color:#7a5c00;margin-top:6px;line-height:1.5;">ℹ️ ${escR(r.caution)}</div>` : ''}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+            ${stamp}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+              <button onclick="verifyResource(${r.id})" style="background:#1E7B4B;color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:12px;font-family:inherit;">✓ Kontrol ettim</button>
+              <button onclick="editResource(${r.id})" style="background:none;border:1px solid var(--navy,#1B3A8C);color:var(--navy,#1B3A8C);border-radius:6px;padding:6px 10px;cursor:pointer;font-size:12px;font-family:inherit;">✎ Düzenle</button>
+              <button onclick="breakResource(${r.id})" style="background:none;border:1px solid #B8860B;color:#B8860B;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:12px;font-family:inherit;">Bozuk</button>
+              <button onclick="deleteResource(${r.id})" style="background:none;border:1px solid var(--red);color:var(--red);border-radius:6px;padding:6px 10px;cursor:pointer;font-size:12px;font-family:inherit;">Sil</button>
+            </div>
+          </div>
+        </div>
+        ${LIB_EDITING === r.id ? editForm(r) : ''}
+      </div>`;
+    }).join('');
+  }
+
+  // Agency sites reorganise constantly: the page has not died, it MOVED.
+  // Neither "Kontrol ettim" nor "Bozuk" fits that — this does.
+  function editForm(r) {
+    const fld = 'width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #e0d8cc;border-radius:8px;font-family:inherit;font-size:13px;';
+    const cats = Object.entries(LIB_CATS)
+      .map(([v, l]) => `<option value="${v}"${v === r.category ? ' selected' : ''}>${l}</option>`).join('');
+    return `<div style="margin-top:12px;padding-top:12px;border-top:1px dashed #e0d8cc;display:grid;gap:8px;">
+      <input id="ed-url" value="${escR(r.url)}" placeholder="Bağlantı — https://…" style="${fld}">
+      <input id="ed-title" value="${escR(r.title)}" placeholder="Başlık" style="${fld}">
+      <input id="ed-source" value="${escR(r.source)}" placeholder="Kaynak kurum" style="${fld}">
+      <textarea id="ed-desc" rows="3" placeholder="Türkçe açıklama" style="${fld}resize:vertical;">${escR(r.description)}</textarea>
+      <textarea id="ed-caution" rows="2" placeholder="Uyarı notu (boş bırakılabilir)" style="${fld}resize:vertical;">${escR(r.caution || '')}</textarea>
+      <select id="ed-cat" style="${fld}">${cats}</select>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+        <input type="checkbox" id="ed-verified" checked> Yeni bağlantıyı açıp kontrol ettim
+      </label>
+      <div style="display:flex;gap:8px;">
+        <button onclick="saveResource(${r.id})" style="background:var(--red);color:#fff;border:none;border-radius:7px;padding:9px 16px;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;">Kaydet</button>
+        <button onclick="cancelEdit()" style="background:none;border:1px solid #e0d8cc;color:var(--muted);border-radius:7px;padding:9px 16px;cursor:pointer;font-size:13px;font-family:inherit;">Vazgeç</button>
+      </div>
+    </div>`;
+  }
+
+  function editResource(id) { LIB_EDITING = (LIB_EDITING === id ? null : id); renderLibrary(); }
+  function cancelEdit() { LIB_EDITING = null; renderLibrary(); }
+
+  async function saveResource(id) {
+    const v = i => document.getElementById(i).value.trim();
+    const url = v('ed-url'), title = v('ed-title'), source = v('ed-source'), desc = v('ed-desc');
+    if (!url || !title || !source || !desc) return toast('Bağlantı, başlık, kurum ve açıklama zorunlu.', false);
+    if (!/^https:\/\//i.test(url)) return toast('Bağlantı https:// ile başlamalı.', false);
+    const caution = v('ed-caution');
+    const checked = document.getElementById('ed-verified').checked;
+    try {
+      await sb('resources?id=eq.' + id, {
+        method: 'PATCH',
+        headers: { ...hdrs(token), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({
+          url, title, source, description: desc,
+          category: document.getElementById('ed-cat').value,
+          caution: caution || null,
+          // A corrected URL is republished; if you have not checked it, it
+          // stays honestly marked unverified instead of silently going live.
+          last_verified: checked ? new Date().toISOString().slice(0, 10) : null,
+          is_published: true
+        })
+      });
+      LIB_EDITING = null;
+      toast('✓ Kaynak güncellendi.');
+      loadLibrary();
+    } catch (e) { toast('Kaydedilemedi.', false); }
+  }
+
+  async function verifyResource(id) {
+    const r = LIB.find(x => x.id === id);
+    const body = { last_verified: new Date().toISOString().slice(0, 10), is_published: true };
+    // Only clear the placeholder note — real warnings (fees, changing rules) stay.
+    if (r && r.caution === UNTESTED_NOTE) body.caution = null;
+    try {
+      await sb('resources?id=eq.' + id, {
+        method: 'PATCH',
+        headers: { ...hdrs(token), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify(body)
+      });
+      toast('✓ Kontrol tarihi güncellendi.');
+      loadLibrary();
+    } catch (e) { toast('Güncellenemedi.', false); }
+  }
+
+  async function breakResource(id) {
+    if (!confirm('Bağlantı bozuksa kaynak yayından kaldırılacak. Devam edilsin mi?')) return;
+    try {
+      await sb('resources?id=eq.' + id, {
+        method: 'PATCH',
+        headers: { ...hdrs(token), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ is_published: false, last_verified: null, caution: 'Bağlantı çalışmıyor — yenisi bulunmalı.' })
+      });
+      toast('Kaynak yayından kaldırıldı.');
+      loadLibrary();
+    } catch (e) { toast('İşlem başarısız.', false); }
+  }
+
+  async function deleteResource(id) {
+    if (!confirm('Kaynak tamamen silinsin mi?')) return;
+    try { await sb('resources?id=eq.' + id, { method: 'DELETE' }); toast('🗑️ Silindi.'); loadLibrary(); }
+    catch (e) { toast('Silme hatası.', false); }
+  }
+
+  async function addResource() {
+    const val = id => document.getElementById(id).value.trim();
+    const title = val('res-title'), source = val('res-source'), url = val('res-url'), desc = val('res-desc');
+    if (!title || !source || !url || !desc) return toast('Başlık, kurum, bağlantı ve açıklama zorunlu.', false);
+    if (!/^https:\/\//i.test(url)) return toast('Bağlantı https:// ile başlamalı.', false);
+
+    const lang = [];
+    if (document.getElementById('res-tr').checked) lang.push('TR');
+    if (document.getElementById('res-de').checked) lang.push('DE');
+    if (document.getElementById('res-en').checked) lang.push('EN');
+    if (!lang.length) return toast('En az bir dil seç.', false);
+
+    const checked = document.getElementById('res-verified').checked;
+    const caution = val('res-caution');
+    try {
+      await sb('resources', {
+        method: 'POST',
+        headers: { ...hdrs(token), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({
+          title, source, url, description: desc,
+          category: document.getElementById('res-cat').value,
+          type: document.getElementById('res-type').value,
+          lang,
+          is_official: document.getElementById('res-official').checked,
+          last_verified: checked ? new Date().toISOString().slice(0, 10) : null,
+          caution: caution || (checked ? null : UNTESTED_NOTE),
+          // OHNE DIES BLEIBT DIE QUELLE UNSICHTBAR. library.html holt nur
+          // Zeilen mit is_published = true. Das Feld wurde hier nie gesetzt,
+          // also landete jede ueber "Yeni Kaynak Ekle" eingetragene Quelle
+          // in der Tabelle und auf keiner Seite. Gemerkt hat es niemand,
+          // weil das Panel "Yayında değil" nur bei ausdruecklich false
+          // anzeigt — bei NULL schweigt es.
+          is_published: true
+        })
+      });
+      toast('📚 Kaynak eklendi ve yayına alındı.');
+      ['res-title','res-source','res-url','res-desc','res-caution'].forEach(i => document.getElementById(i).value = '');
+      loadLibrary();
+    } catch (e) { toast('Eklenemedi: ' + e.message, false); }
+  }
+
+  // Videothek → Görüşler taşındı. loadVideos / addVideo / deleteVideo
+  // buradan kaldırıldı: yazdıkları `videos` tablosu artık siteye bağlı
+  // değil. Video yönetimi blog-admin.html içinde.
+
+  let evAdminFilter = 'pending';
+  // Uye tarafindan girilen metin admin panelinde HAM basiliyordu.
+  // Etkinlik basligina HTML yazan biri bunu kendi panelinde calistirabilirdi.
+  function escH(v){
+    return String(v ?? '')
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  function evAdminTab(f, btn){ evAdminFilter=f; document.querySelectorAll('#section-events .tab-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); loadEvents(); }
+  async function loadEvents(){
+    const box=document.getElementById('events-admin-list');
+    box.innerHTML='<p style="color:var(--muted);padding:20px;">Yükleniyor…</p>';
+    try{
+      let q='events?select=*&order=created_at.desc';
+      if(evAdminFilter==='pending') q='events?status=eq.pending&select=*&order=created_at.desc';
+      else if(evAdminFilter==='approved') q='events?status=eq.approved&select=*&order=event_date.asc';
+      const rows=await sb(q);
+      if(!rows.length){ box.innerHTML='<p style="color:var(--muted);padding:20px;">Etkinlik yok.</p>'; return; }
+      box.innerHTML='<table><thead><tr><th>Etkinlik</th><th>Tarih</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>' + rows.map(e=>`<tr><td><strong>${escH(e.title)}</strong><br><span style="font-size:12px;color:var(--muted);">${escH(e.city||'')}</span></td><td>${escH(e.event_date||'—')}</td><td>${escH(e.status)}</td><td>${e.status==='pending'?`<button class="btn btn-sm btn-green" onclick="evApprove('${escH(e.id)}')">✓ Onayla</button> `:''}${e.status==='approved'?`<button class="btn btn-sm" onclick="evUnpublish('${escH(e.id)}')">↩ Yayından kaldır</button> `:''}<button class="btn btn-sm" onclick="evEditLink('${escH(e.id)}')">✏️ Düzenle</button> <button class="btn btn-sm btn-red" onclick="evDelete('${escH(e.id)}')">🗑️ Sil</button></td></tr>`).join('') + '</tbody></table>';
+    }catch(e){ box.innerHTML='<p style="color:var(--red);padding:20px;">Yüklenemedi.</p>'; }
+  }
+  // Duzenleme formu events.html'de yasiyor (20+ alan). Ikinci bir form
+  // yazmak yerine oraya derin baglanti veriyoruz; admin RLS'te zaten
+  // events_update_admin ile her etkinligi duzenleyebiliyor.
+  function evEditLink(id){ window.open('events.html?edit='+encodeURIComponent(id), '_blank'); }
+  async function evApprove(id){ await sb('events?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:'approved'})}); toast('Etkinlik onaylandı ✓'); loadEvents(); }
+  async function evUnpublish(id){ if(confirm('Yayından kaldırılsın mı? Etkinlik tekrar onay bekleyene döner.')){ await sb('events?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:'pending'})}); toast('Yayından kaldırıldı'); loadEvents(); } }
+  async function evDelete(id){ if(confirm('Silinsin mi?')){ await sb('events?id=eq.'+id,{method:'DELETE'}); loadEvents(); toast('Etkinlik silindi'); } }
+
+  let bizAdminFilter = 'pending';
+  function bizAdminTab(fl, btn){ bizAdminFilter=fl; document.querySelectorAll('#section-businesses .tab-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); loadBusinesses(); }
+  async function loadBusinesses(){
+    const list = document.getElementById('biz-admin-list');
+    list.innerHTML = '<p style="color:var(--muted);padding:20px;">Yükleniyor…</p>';
+    try {
+      const rows = await sb('businesses?status=eq.'+(bizAdminFilter==='approved'?'approved':'pending')+'&select=*&order=created_at.desc');
+      if(!rows.length){ list.innerHTML='<p style="color:var(--muted);padding:20px;">İşletme yok.</p>'; return; }
+      list.innerHTML = rows.map(b => `<div class="card" style="margin-bottom:10px;padding:12px;"><div style="font-weight:700;">${escH(b.name)}</div><div style="font-size:12px;color:var(--muted);">${escH(b.city||'')}</div><button class="btn btn-sm btn-green" onclick="bizApprove('${b.id}')">✅ Onayla</button></div>`).join('');
+    } catch(e) { list.innerHTML = '<p style="color:var(--red);padding:20px;">Yüklenemedi.</p>'; }
+  }
+  async function bizApprove(id){ await sb('businesses?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:'approved'})}); toast('Onaylandı ✓'); loadBusinesses(); }
+
+  let jobsAdminFilter = 'pending';
+  function jobsAdminTab(fl, btn){ jobsAdminFilter=fl; document.querySelectorAll('#section-jobs .tab-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); loadJobs(); }
+  async function loadJobs(){
+    const list = document.getElementById('jobs-admin-list');
+    list.innerHTML = '<p style="color:var(--muted);padding:20px;">Yükleniyor…</p>';
+    try {
+      const rows = await sb('jobs?status=eq.'+(jobsAdminFilter==='approved'?'approved':'pending')+'&select=*&order=created_at.desc');
+      if(!rows.length){ list.innerHTML='<p style="color:var(--muted);padding:20px;">İlan yok.</p>'; return; }
+      list.innerHTML = rows.map(r => `<div class="card" style="margin-bottom:10px;padding:12px;"><div style="font-weight:700;">${escH(r.title)}</div><button class="btn btn-sm btn-green" onclick="jobApprove('${r.id}')">✅ Onayla</button></div>`).join('');
+    } catch(e) { list.innerHTML = '<p style="color:var(--red);padding:20px;">Yüklenemedi.</p>'; }
+  }
+  async function jobApprove(id){ await sb('jobs?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:'approved'})}); toast('İlan onaylandı ✓'); loadJobs(); }
+
+  let webAdminFilter = 'pending';
+  function webAdminTab(fl, btn){ webAdminFilter=fl; document.querySelectorAll('#section-webinars .tab-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); loadWebinarsAdmin(); }
+  async function loadWebinarsAdmin(){
+    const list = document.getElementById('web-admin-list');
+    list.innerHTML = '<p style="color:var(--muted);padding:20px;">Yükleniyor…</p>';
+    try {
+      const rows = await sb('webinars?status=eq.'+(webAdminFilter==='approved'?'approved':'pending')+'&select=*&order=created_at.desc');
+      if(!rows.length){ list.innerHTML='<p style="color:var(--muted);padding:20px;">Webinar yok.</p>'; return; }
+      list.innerHTML = rows.map(r => `<div class="card" style="margin-bottom:10px;padding:12px;">
+        <div style="font-weight:700;">${escH(r.title)}</div>
+        <div style="font-size:12px;color:var(--muted);margin:4px 0 10px;">${escH(r.event_date||'—')} · ${escH(r.status)}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${r.status==='pending'?`<button class="btn btn-sm btn-green" onclick="webApprove('${escH(r.id)}')">✅ Onayla</button>`:''}
+          ${r.status==='approved'?`<button class="btn btn-sm" onclick="webUnpublish('${escH(r.id)}')">↩ Yayından kaldır</button>`:''}
+          <button class="btn btn-sm" onclick="webEditLink('${escH(r.id)}')">✏️ Düzenle</button>
+          <button class="btn btn-sm btn-red" onclick="webRemove('${escH(r.id)}')">🗑️ Sil</button>
+        </div></div>`).join('');
+    } catch(e) { list.innerHTML = '<p style="color:var(--red);padding:20px;">Yüklenemedi.</p>'; }
+  }
+  // Duzenleme formu webinar.html'de. Ikinci form yazmak yerine derin baglanti.
+  function webEditLink(id){ window.open('webinar.html?edit='+encodeURIComponent(id), '_blank'); }
+  // Silme SOFT delete: cancelWebinar ile ayni mekanizma (status='removed'),
+  // boylece kayitlar ve olasi sikayet izleri korunur.
+  async function webRemove(id){
+    if(!confirm('Webinar silinsin mi? (Yayindan kaldirilir, kayit gecmisi korunur)')) return;
+    await sb('webinars?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:'removed'})});
+    toast('Webinar kaldırıldı'); loadWebinarsAdmin();
+  }
+  async function webUnpublish(id){
+    if(!confirm('Yayından kaldırılsın mı? Tekrar onay bekleyene döner.')) return;
+    await sb('webinars?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:'pending'})});
+    toast('Yayından kaldırıldı'); loadWebinarsAdmin();
+  }
+  async function webApprove(id){ await sb('webinars?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:'approved'})}); toast('Webinar onaylandı ✓'); loadWebinarsAdmin(); }
+
+  let allReports = []; let _reportFilter = 'pending';
+  async function loadReports() {
+    try {
+      const data = await sb('reports?select=*&order=created_at.desc'); allReports = data; filterReports(_reportFilter);
+    } catch(e) {}
+  }
+  function filterReports(filter) {
+    _reportFilter = filter; const filtered = filter === 'all' ? allReports : allReports.filter(r => r.status === filter);
+    document.getElementById('reports-tbody').innerHTML = filtered.length ? filtered.map(r => `<tr><td>${r.reporter_id ? r.reporter_id.slice(0,8)+'…' : '—'}</td><td>${escH(r.type)}</td><td>${escH(r.reason)}</td><td>${escH(r.details||'—')}</td><td>${fmtDate(r.created_at)}</td><td>${escH(r.status)}</td><td><button class="btn btn-sm btn-green" onclick="updateReport('${r.id}','reviewed')">✓ İncele</button></td></tr>`).join('') : `<tr class="loading-row"><td colspan="7">Şikayet bulunamadı.</td></tr>`;
+  }
+  async function updateReport(id, status) {
+    try { await sb(`reports?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ status, reviewed_at: new Date().toISOString() }) }); loadReports(); toast('İncelendi.'); }
+    catch(e) { toast('Hata.', false); }
+  }
+
+  // ═══ HESAP SİLME TALEPLERİ ═════════════════════════════════
+  // Drei Dinge waren hier kaputt oder fehlten (30.10.2026):
+  //
+  // 1. Die Tabelle hat SECHS Spaltenkoepfe, die Zeilen hatten FUENF
+  //    Zellen. Die E-posta-Spalte war nie gefuellt, alles rechts
+  //    davon stand unter der falschen Ueberschrift.
+  // 2. Es gab nur "Reddet". Die Beschreibung versprach "onaylayın
+  //    veya reddedin" — den Onay-Weg gab es nicht.
+  // 3. catch(e) {} verschluckte jeden Fehler. Schlug die Abfrage
+  //    fehl, blieb "Yükleniyor..." stehen, ohne jeden Hinweis.
+  //
+  // WICHTIG — die Reihenfolge beim Ausfuehren:
+  // deletion_requests.user_id haengt mit ON DELETE CASCADE an
+  // auth.users. Sobald das Konto weg ist, ist die Antragszeile
+  // MIT weg — und die E-Mail-Adresse auch. Deshalb wird alles,
+  // was nachher gebraucht wird, VORHER geholt.
+  // ═══ MODERASYON KAYITLARI ══════════════════════════════════
+  // Liest moderation_actions und stellt daneben, was die Person
+  // auf der Anmeldeseite sieht. Wer eine Sperre begruenden muss,
+  // soll nachlesen koennen, was er gesagt hat.
+  const MODLOG_ACTIONS = {
+    ban:             '🚫 Engelleme',
+    unban:           '↩ Engel kaldırma',
+    warning:         '⚠ Uyarı',
+    content_removed: '🗑 İçerik kaldırma'
+  };
+  const MODLOG_REASONS = {
+    harassment:      'Taciz / rahatsız etme',
+    spam:            'Spam / toplu mesaj',
+    scam:            'Dolandırıcılık',
+    fake_account:    'Sahte hesap',
+    hate_speech:     'Nefret söylemi',
+    illegal_content: 'Yasa dışı içerik',
+    rules_violation: 'Topluluk kurallarının ihlali',
+    other:           'Diğer'
+  };
+
+  async function loadModLog() {
+    const tb = document.getElementById('modlog-tbody');
+    if (!tb) return;
+    try {
+      const rows = await sb('moderation_actions?select=*&order=created_at.desc&limit=200');
+      const liste = rows || [];
+
+      // Namen in EINEM Nachschlag. Wie bei den Loeschantraegen zeigt
+      // der Fremdschluessel auf auth.users, nicht auf profiles —
+      // PostgREST kann das nicht selbst verbinden.
+      const namen = {};
+      const ids = [...new Set(liste.map(r => r.user_id).filter(Boolean))];
+      if (ids.length) {
+        try {
+          const ps = await sb(`profiles?select=id,first_name,last_name&id=in.(${ids.join(',')})`);
+          (ps || []).forEach(p => { namen[p.id] = p; });
+        } catch (e) { console.error('Moderasyon kayıtları: isimler okunamadı', e); }
+      }
+
+      if (!liste.length) {
+        tb.innerHTML = `<tr class="loading-row"><td colspan="8">Henüz kayıt yok.</td></tr>`;
+        return;
+      }
+
+      tb.innerHTML = liste.map(r => {
+        const p = namen[r.user_id] || {};
+        const name = `${p.first_name || ''} ${p.last_name || ''}`.trim();
+        const dayanak = r.legal_basis === 'law' ? 'Yasal yükümlülük' : 'Topluluk kuralları';
+        return `<tr>
+          <td style="font-size:12px;white-space:nowrap;">${fmtDate(r.created_at)}</td>
+          <td>${name ? escH(name) : `<span style="font-size:12px;color:var(--muted);">${escH((r.user_id || '').slice(0, 8))}…</span>`}</td>
+          <td style="font-size:12px;white-space:nowrap;">${escH(MODLOG_ACTIONS[r.action] || r.action || '—')}</td>
+          <td style="font-size:12px;">${escH(MODLOG_REASONS[r.reason_code] || r.reason_code || '—')}</td>
+          <td style="font-size:12px;color:var(--muted);">${escH(dayanak)}</td>
+          <td style="font-size:12px;">${r.reason_text ? escH(r.reason_text) : '<span style="color:var(--muted);">—</span>'}</td>
+          <td style="font-size:12px;">${r.automated ? '<span class="badge badge-gold">evet</span>' : '<span style="color:var(--muted);">hayır</span>'}</td>
+          <td style="font-size:12px;color:var(--muted);">${r.admin_notes ? escH(r.admin_notes) : '—'}</td>
+        </tr>`;
+      }).join('');
+    } catch (e) {
+      console.error('Moderasyon kayıtları yüklenemedi:', e);
+      tb.innerHTML = `<tr class="loading-row"><td colspan="8" style="color:var(--red);">Kayıtlar yüklenemedi: ${escH(e.message || 'bilinmeyen hata')}</td></tr>`;
+    }
+  }
+
+  let allDeletions = [];
+  let deletionProfiles = {};   // user_id -> { email, first_name, last_name }
+
+  function deletionAge(iso) {
+    if (!iso) return '—';
+    const t = new Date(iso);
+    if (isNaN(t)) return '—';
+    const tage = Math.floor((Date.now() - t.getTime()) / 86400000);
+    if (tage <= 0) return 'bugün';
+    if (tage === 1) return 'dün';
+    return tage + ' gün önce';
+  }
+
+  async function loadDeletions() {
+    const tb = document.getElementById('deletions-tbody');
+    if (!tb) return;
+    try {
+      const data = await sb('deletion_requests?select=*&order=created_at.desc');
+      allDeletions = data || [];
+
+      // Namen und Adressen in EINEM Nachschlag. Der Fremdschluessel
+      // zeigt auf auth.users, nicht auf profiles — PostgREST kann das
+      // nicht selbst verbinden, also zwei Abfragen.
+      deletionProfiles = {};
+      const ids = [...new Set(allDeletions.map(d => d.user_id).filter(Boolean))];
+      if (ids.length) {
+        try {
+          const ps = await sb(`profiles?select=id,email,first_name,last_name&id=in.(${ids.join(',')})`);
+          (ps || []).forEach(p => { deletionProfiles[p.id] = p; });
+        } catch (e) { console.error('Silme talepleri: profiller okunamadı', e); }
+      }
+
+      // profiles.email ist nicht bei jedem gefuellt — im ersten Test
+      // stand in der E-posta-Spalte ein Strich. Die verlaessliche
+      // Adresse steht in auth.users, und dorthin kommt das Panel nur
+      // ueber admin_user_email() (Skript 44). Ohne die Adresse gibt
+      // es nach dem Loeschen keinen Weg mehr, die Person zu
+      // benachrichtigen.
+      // Gibt es die Funktion noch nicht, bleibt der Strich stehen und
+      // die Liste arbeitet weiter — kein Grund, alles anzuhalten.
+      const fehlt = [...new Set(allDeletions
+        .map(d => d.user_id)
+        .filter(uid => uid && !(deletionProfiles[uid] || {}).email))];
+      for (const uid of fehlt) {
+        try {
+          const r = await fetch(`${SB_URL}/rest/v1/rpc/admin_user_email`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, 'apikey': SB_ANON },
+            body: JSON.stringify({ p_user_id: uid })
+          });
+          if (!r.ok) { console.warn('admin_user_email:', r.status, await r.text()); continue; }
+          const adresse = await r.json();
+          if (adresse) deletionProfiles[uid] = { ...(deletionProfiles[uid] || {}), email: adresse };
+        } catch (e) { console.warn('admin_user_email:', e && e.message); }
+      }
+
+      const b = document.getElementById('badge-deletions');
+      if (b) b.textContent = allDeletions.filter(d => d.status === 'pending').length || '0';
+
+      if (!allDeletions.length) {
+        tb.innerHTML = `<tr class="loading-row"><td colspan="6">Talep bulunamadı.</td></tr>`;
+        return;
+      }
+
+      tb.innerHTML = allDeletions.map(d => {
+        const p    = deletionProfiles[d.user_id] || {};
+        const name = `${p.first_name || ''} ${p.last_name || ''}`.trim();
+        const offen = d.status === 'pending';
+        const durum = offen
+          ? '<span class="badge badge-red">Bekliyor</span>'
+          : `<span class="badge">${escH(d.status)}</span>`;
+        // Nur die Kennung geht in den Knopf. Namen und Gruende werden
+        // nachgeschlagen — ein Apostroph im Namen wuerde sonst die
+        // JS-Zeichenkette im Attribut beenden.
+        const knoepfe = offen
+          ? `<button class="btn btn-sm btn-red" onclick="approveDeletion('${d.id}')">🗑️ Uygula</button>
+             <button class="btn btn-sm btn-muted" onclick="rejectDeletion('${d.id}')">✗ Reddet</button>`
+          : '<span style="font-size:12px;color:var(--muted);">—</span>';
+        return `<tr>
+          <td>${name ? escH(name) : `<span style="font-size:12px;color:var(--muted);">${escH((d.user_id || '').slice(0, 8))}…</span>`}</td>
+          <td style="font-size:12px;">${p.email ? escH(p.email) : '<span style="color:var(--muted);">—</span>'}</td>
+          <td style="font-size:12px;color:var(--muted);">${escH(d.reason || '—')}</td>
+          <td style="font-size:12px;">${fmtDate(d.created_at)}<div style="color:var(--muted);font-size:11px;">${escH(deletionAge(d.created_at))}</div></td>
+          <td>${durum}</td>
+          <td>${knoepfe}</td>
+        </tr>`;
+      }).join('');
+    } catch (e) {
+      // Vorher: catch(e) {} — "Yükleniyor..." blieb stehen.
+      console.error('Silme talepleri yüklenemedi:', e);
+      tb.innerHTML = `<tr class="loading-row"><td colspan="6" style="color:var(--red);">Talepler yüklenemedi: ${escH(e.message || 'bilinmeyen hata')}</td></tr>`;
+    }
+  }
+
+  async function rejectDeletion(id) {
+    const d = allDeletions.find(x => String(x.id) === String(id));
+    const p = d ? (deletionProfiles[d.user_id] || {}) : {};
+    const name = `${p.first_name || ''} ${p.last_name || ''}`.trim() || 'Bu kullanıcı';
+    if (!confirm(`${name} adlı kişinin silme talebi reddedilecek.\n\nHesap silinmeyecek. Kişi profilinde bunu görecek ve yeniden talep edebilecek.\n\nDevam edilsin mi?`)) return;
+    try {
+      await sb(`deletion_requests?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ status: 'rejected', reviewed_at: new Date().toISOString() }) });
+      loadDeletions();
+      toast('Talep reddedildi.');
+    } catch (e) {
+      console.error('Reddetme hatası:', e);
+      toast('Reddedilemedi: ' + (e.message || 'bilinmeyen hata'), false);
+    }
+  }
+
+  // Antrag ausfuehren. Erst sichern, dann loeschen, dann
+  // benachrichtigen — und die Adresse vorher festhalten, weil sie
+  // nach dem Loeschen nicht mehr existiert.
+  async function approveDeletion(id) {
+    const d = allDeletions.find(x => String(x.id) === String(id));
+    if (!d) { toast('Talep bulunamadı, listeyi yenileyin.', false); return; }
+    if (d.status !== 'pending') { toast('Bu talep zaten işlenmiş.', false); return; }
+    if (!d.user_id) { toast('Bu talepte kullanıcı kimliği yok, silinemez.', false); return; }
+    if (d.user_id === currentUserId) { toast('Kendi hesabınızı buradan silemezsiniz.', false); return; }
+
+    const p     = deletionProfiles[d.user_id] || {};
+    const name  = `${p.first_name || ''} ${p.last_name || ''}`.trim() || '—';
+    const email = p.email || '';
+
+    if (!email && !confirm('Bu kişinin e-posta adresi bulunamadı.\n\nSilersen ona haber veremezsin. Yine de devam edilsin mi?')) return;
+
+    if (!confirm(
+      `${name} (${email || 'e-posta yok'}) kalıcı olarak silinecek.\n\n` +
+      `Talep tarihi: ${fmtDate(d.created_at)}\n` +
+      `Sebep: ${d.reason || '—'}\n\n` +
+      `Verilerini YEDEKLEDİĞİNDEN emin ol — bu işlem geri alınamaz.\n` +
+      `Şikayet geçmişi özeti saklanacak (24 ay), hesap ve içerikleri silinecek.\n\n` +
+      `Devam edilsin mi?`)) return;
+
+    try {
+      // 1. Schnappschuss. Danach existieren die Meldungen nicht mehr.
+      const rec = await fetch(`${SB_URL}/rest/v1/rpc/record_user_deletion`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, 'apikey': SB_ANON },
+        body: JSON.stringify({
+          p_user_id: d.user_id,
+          p_deletion_type: 'user_request',
+          p_reason_code: 'user_request',
+          p_notes: d.reason ? ('Kullanıcı talebi: ' + d.reason) : 'Kullanıcı talebi'
+        })
+      });
+      if (!rec.ok) throw new Error('Silme kaydı oluşturulamadı, silme iptal edildi: ' + await rec.text());
+
+      // 2. Loeschen. Die Antragszeile verschwindet mit (CASCADE).
+      const res = await fetch(`${SB_URL}/rest/v1/rpc/admin_delete_user`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, 'apikey': SB_ANON },
+        body: JSON.stringify({ p_user_id: d.user_id })
+      });
+      if (!res.ok) throw new Error(await res.text());
+
+      // 3. ZUERST die Benachrichtigung anzeigen. Das Konto ist ab
+      //    hier weg; die Adresse steht nirgendwo sonst mehr. Alles,
+      //    was danach kommt, ist Kosmetik und darf das nicht
+      //    verhindern — deshalb jede Nacharbeit in eigenem try.
+      showDeletionNotice(name, email);
+      toast('🗑️ Hesap silindi. Şimdi kişiye haber ver.');
+      try {
+        if (Array.isArray(allUsers)) { allUsers = allUsers.filter(u => u.id !== d.user_id); renderUsers(allUsers); }
+      } catch (e2) { console.error('Kullanıcı listesi tazelenemedi:', e2); }
+      try { loadDeletions(); } catch (e2) { console.error('Talep listesi tazelenemedi:', e2); }
+    } catch (e) {
+      console.error('Silme hatası:', e);
+      toast('Silme hatası: ' + (e.message || 'bilinmeyen hata'), false);
+    }
+  }
+
+  // Der Kasten bleibt stehen, bis sie ihn selbst schliesst. Die
+  // Adresse ist nach dem Loeschen nirgendwo sonst mehr zu holen.
+  function showDeletionNotice(name, email) {
+    const box = document.getElementById('deletion-notify-box');
+    if (!box) return;
+    const betreff = 'BizdenBize hesabınız silindi';
+    const text =
+      'Merhaba' + (name && name !== '—' ? ' ' + name : '') + ',\n\n' +
+      'Talebin üzerine BizdenBize hesabın ve içeriklerin kalıcı olarak silindi.\n\n' +
+      'Hakkında bir şikayet kaydı varsa, yasal zorunluluk gereği adın olmadan özeti 24 ay saklanır. Bunun dışında hiçbir verin sistemimizde kalmadı.\n\n' +
+      'Bize zaman ayırdığın için teşekkür ederiz. Dilersen her zaman yeniden katılabilirsin.\n\n' +
+      'BizdenBize\nsupport@bizdenbize.com';
+    const link = email
+      ? `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}`
+      : '';
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div style="background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.4);border-radius:11px;padding:13px 15px;">
+        <div style="font-size:13px;font-weight:700;color:#8a6d1f;margin-bottom:6px;">📧 Bu kişiye haber vermen gerekiyor</div>
+        <div style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:10px;">
+          <strong>${escH(name)}</strong> silindi. E-posta adresi artık veritabanında yok —
+          bu kutuyu kapatırsan adresi kaybedersin.<br>
+          Adres: <strong style="user-select:all;">${email ? escH(email) : 'bulunamadı'}</strong>
+        </div>
+        ${link ? `<a href="${escH(link)}" class="btn btn-sm btn-red" style="text-decoration:none;display:inline-block;">✉️ Bilgilendirme e-postasını aç</a>` : ''}
+        <button class="btn btn-sm btn-muted" onclick="hideDeletionNotice()" style="margin-left:6px;">Haber verdim, kapat</button>
+      </div>`;
+  }
+
+  function hideDeletionNotice() {
+    const box = document.getElementById('deletion-notify-box');
+    if (!box) return;
+    if (!confirm('Kutuyu kapatıyorsun. E-posta adresi bir daha gösterilemez.\n\nKişiye haber verdin mi?')) return;
+    box.style.display = 'none';
+    box.innerHTML = '';
+  }
+
+  init();
+</script>
+  <script src="legal-footer.js" defer></script>
+<div id="bb-sandbox-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#D42B2B;color:#fff;font:600 12px/1.2 system-ui,sans-serif;text-align:center;padding:6px 8px;pointer-events:none;letter-spacing:.02em">SANDBOX — test environment, no real data</div></body>
+</html>

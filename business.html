@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta name="robots" content="noindex,nofollow">
+  <script src="auth-gate.js"></script>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BizdenBize — Türk İşletmeleri</title>
+  <meta property="og:site_name" content="BizdenBize">
+  <meta property="og:title" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
+  <meta property="og:description" content="Avrupa'daki Türk topluluğu için platform. Topluluk, ilan, etkinlik ve AbiBOT.">
+  <meta property="og:image" content="https://bizdenbize.com/logo.png">
+  <meta property="og:url" content="https://bizdenbize.com">
+  <link rel="canonical" href="https://bizdenbize.com">
+<style>
+    :root{--red:#D42B2B;--red2:#E8393A;--cream:#FAF7F2;--warm:#F0EAE0;--sand:#D4C5A9;--ink:#1A1208;--muted:#6B5E4E;--white:#FFFFFF;--gold:#C9A84C;--green:#1E7B4B;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Instrument Sans',sans-serif;background:var(--cream);color:var(--ink);}
+    .topnav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(250,247,242,0.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,0.4);display:flex;align-items:center;height:58px;}
+    .nav-logo{font-family:'Playfair Display',serif;font-size:18px;font-weight:900;color:var(--ink);padding:0 24px;}
+    .nav-logo span{color:var(--red);}
+    .nav-tabs{display:flex;gap:2px;margin-left:8px;flex:1;}
+    .nav-tab{padding:8px 16px;border-radius:6px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:none;font-family:'Instrument Sans',sans-serif;transition:all .15s;text-decoration:none;}
+    .nav-tab:hover{background:var(--warm);color:var(--ink);}
+    .nav-tab.active{background:var(--red);color:var(--white);}
+    .nav-right{display:flex;align-items:center;gap:10px;padding:0 20px;}
+    .nav-avatar{width:36px;height:36px;border-radius:50%;background:var(--red);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;cursor:pointer;}
+
+    /* Hero */
+    .hero{background:var(--ink);padding:100px 40px 48px;text-align:center;position:relative;overflow:hidden;}
+    .hero::before{content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(192,57,43,.3) 0%,transparent 65%);}
+    .hero-tag{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;display:block;position:relative;z-index:1;}
+    .hero h1{font-family:'Playfair Display',serif;font-size:42px;font-weight:900;color:var(--white);margin-bottom:10px;position:relative;z-index:1;letter-spacing:-.8px;}
+    .hero h1 span{color:var(--red2);}
+    .hero p{font-size:15px;color:rgba(255,255,255,.5);margin-bottom:28px;position:relative;z-index:1;}
+    .hero-search{display:flex;max-width:520px;margin:0 auto;position:relative;z-index:1;}
+    .hero-search input{flex:1;padding:14px 20px;border:none;border-radius:10px 0 0 10px;font-size:14px;font-family:'Instrument Sans',sans-serif;outline:none;background:var(--white);}
+    .hero-search button{padding:14px 24px;background:var(--red);color:var(--white);border:none;border-radius:0 10px 10px 0;font-size:14px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:background .2s;}
+    .hero-search button:hover{background:var(--red2);}
+
+    .page{padding:32px 40px 40px;max-width:1100px;margin:0 auto;}
+
+    /* Cats */
+    .cat-row{display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap;justify-content:center;}
+    .cat-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 16px;border-radius:12px;border:1.5px solid var(--sand);background:var(--white);cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .15s;min-width:80px;}
+    .cat-btn:hover,.cat-btn.active{border-color:var(--red);background:rgba(192,57,43,.05);}
+    .cat-icon{font-size:24px;}
+    .cat-label{font-size:11px;font-weight:600;color:var(--muted);}
+    .cat-btn.active .cat-label{color:var(--red);}
+
+    /* Filter */
+    .filter-bar{display:flex;align-items:center;gap:10px;margin-bottom:24px;}
+    .filter-select{padding:9px 14px;border:1.5px solid var(--sand);border-radius:8px;background:var(--white);font-size:13px;font-family:'Instrument Sans',sans-serif;color:var(--ink);outline:none;cursor:pointer;}
+    .result-count{margin-left:auto;font-size:13px;color:var(--muted);}
+    .add-btn{display:flex;align-items:center;gap:6px;background:var(--red);color:var(--white);padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;border:none;cursor:pointer;font-family:'Instrument Sans',sans-serif;}
+    .add-btn:hover{background:var(--red2);}
+
+    /* Business cards */
+    .biz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
+    .biz-card{background:var(--white);border:1px solid var(--sand);border-radius:16px;overflow:hidden;cursor:pointer;transition:all .2s;}
+    .biz-card:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(26,18,8,.1);}
+    .biz-card.featured{border-color:var(--gold);}
+    .biz-cover{height:120px;display:flex;align-items:center;justify-content:center;font-size:48px;position:relative;}
+    .biz-featured-badge{position:absolute;top:10px;left:10px;background:var(--gold);color:var(--white);font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;}
+    .biz-logo{position:absolute;bottom:-20px;left:16px;width:44px;height:44px;border-radius:10px;background:var(--white);border:2px solid var(--warm);display:flex;align-items:center;justify-content:center;font-size:22px;}
+    .biz-body{padding:28px 16px 16px;}
+    .biz-name{font-size:15px;font-weight:700;color:var(--ink);}
+    .biz-cat{font-size:11px;color:var(--muted);margin-top:2px;}
+    .biz-rating{display:flex;align-items:center;gap:4px;margin-top:8px;}
+    .stars{color:var(--gold);font-size:13px;}
+    .rating-val{font-size:12px;font-weight:600;color:var(--ink);}
+    .review-count{font-size:11px;color:var(--muted);}
+    .biz-meta{font-size:12px;color:var(--muted);margin-top:8px;display:flex;flex-direction:column;gap:3px;}
+    .biz-footer{display:flex;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--warm);}
+    .biz-btn{flex:1;padding:8px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .15s;border:1.5px solid var(--sand);background:var(--warm);color:var(--ink);}
+    .biz-btn:hover{border-color:var(--red);color:var(--red);}
+    .biz-btn.primary{background:var(--red);color:var(--white);border-color:var(--red);}
+    .biz-btn.primary:hover{background:var(--red2);}
+
+    /* Cover colors */
+    .c1{background:linear-gradient(135deg,#1a1208,#2d1e0f);}
+    .c2{background:linear-gradient(135deg,#0C447C,#185FA5);}
+    .c3{background:linear-gradient(135deg,#0F6E56,#1E7B4B);}
+    .c4{background:linear-gradient(135deg,#633806,#854F0B);}
+    .c5{background:linear-gradient(135deg,#6B0C20,#D42B2B);}
+    .c6{background:linear-gradient(135deg,#26215C,#534AB7);}
+  
+    /* ── MOBILE NAV ── */
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      background: #D42B2B; border: none; cursor: pointer;
+      padding: 6px; border-radius: 8px; transition: background .15s;
+      flex-shrink: 0;
+    }
+    .hamburger:hover { background: #E8393A; }
+    .hamburger span {
+      display: block; width: 22px; height: 2.5px;
+      background: #ffffff; border-radius: 2px;
+      transition: transform .3s, opacity .3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none; position: fixed;
+      top: 58px; left: 0; right: 0; bottom: 0;
+      background: var(--white, #fff); z-index: 99;
+      flex-direction: column; overflow-y: auto;
+      border-top: 1px solid rgba(212,197,169,.4);
+      animation: slideDown .2s ease;
+    }
+    .mobile-menu.open { display: flex; }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .mm-user {
+      display: flex; align-items: center; gap: 14px;
+      padding: 20px 24px;
+      background: var(--navy, #1B3A8C);
+    }
+    .mm-avatar {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: var(--red, #D42B2B); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700; flex-shrink: 0;
+    }
+    .mm-name { font-size: 15px; font-weight: 600; color: #fff; }
+    .mm-status { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 2px; }
+    .mm-links { display: flex; flex-direction: column; padding: 12px 16px; gap: 2px; flex: 1; }
+    .mm-link {
+      display: flex; align-items: center; gap: 14px;
+      padding: 13px 12px; border-radius: 10px;
+      font-size: 15px; font-weight: 500;
+      color: var(--ink, #1A1208); text-decoration: none;
+      transition: background .15s; cursor: pointer;
+    }
+    .mm-link:hover { background: var(--warm, #F0EAE0); }
+    .mm-link.active { background: rgba(27,58,140,.07); color: var(--navy, #1B3A8C); font-weight: 600; }
+    .mm-link-icon { font-size: 20px; width: 28px; text-align: center; flex-shrink: 0; }
+    .mm-badge {
+      margin-left: auto; font-size: 10px; font-weight: 700;
+      padding: 2px 8px; border-radius: 20px;
+      background: var(--red, #D42B2B); color: #fff;
+    }
+    .mm-divider { height: 1px; background: rgba(212,197,169,.35); margin: 8px 16px; }
+    .mm-section-label {
+      font-size: 10px; font-weight: 600; letter-spacing: .09em;
+      text-transform: uppercase; color: var(--muted, #6B5E4E);
+      padding: 8px 24px 4px;
+    }
+    .mm-footer {
+      padding: 16px 24px 32px;
+      border-top: 1px solid rgba(212,197,169,.25);
+    }
+    .mm-logout {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; color: var(--red, #D42B2B);
+      background: none; border: none; cursor: pointer;
+      font-family: inherit; font-weight: 500; padding: 8px 0;
+    }
+
+    @media (max-width: 768px) {
+      .nav-tabs { display: none !important; }
+      .hamburger { display: flex !important; }
+      .nav-search { max-width: 160px !important; }
+    }
+    @media (max-width: 480px) {
+      .nav-search { display: none !important; }
+    }
+
+
+  @keyframes popIn {
+    from { transform: scale(.95); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+
+  /* Toggle switch */
+
+
+  .cm-cat.open .cm-chevron { transform: rotate(180deg); }
+
+  .cm-cat.open .cm-cat-body { display: block; }
+
+
+    @media (max-width: 900px) { }
+  
+    /* ── DROPDOWN NAV ── */
+    .nav-logo-link { display:flex;align-items:center;flex-shrink:0;margin-right:12px; }
+    .nav-menu { display:flex;gap:2px;flex:1;align-items:center; }
+    .nav-item { position:relative; }
+    .nav-item-btn {
+      display:flex;align-items:center;gap:5px;
+      padding:8px 12px; border-radius:7px;
+      font-size:13px;font-weight:500;color:var(--muted,#6B5E4E);
+      cursor:pointer;border:none;background:none;
+      font-family:'Instrument Sans',sans-serif;
+      transition:all .15s; white-space:nowrap;
+    }
+    .nav-item-btn:hover,.nav-item-btn.open { background:var(--warm,#F0EAE0);color:var(--ink,#1A1208); }
+    .nav-item-btn.active { background:var(--red,#D42B2B);color:#fff; }
+    .nav-item-btn .chevron { font-size:9px;opacity:.5;transition:transform .2s; }
+    .nav-item-btn.open .chevron { transform:rotate(180deg); }
+    .nav-dropdown {
+      display:none;position:absolute;top:calc(100% + 8px);left:0;
+      background:var(--white,#fff);border:1px solid rgba(212,197,169,.5);
+      border-radius:12px;padding:8px;min-width:200px;
+      box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;
+    }
+    .nav-dropdown.open { display:block;animation:dropIn .15s ease; }
+    @keyframes dropIn { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+    .nav-dropdown a {
+      display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;
+      font-size:13px;font-weight:500;color:var(--ink,#1A1208);text-decoration:none;transition:background .12s;white-space:nowrap;
+    }
+    .nav-dropdown a:hover { background:var(--warm,#F0EAE0); }
+    .nav-dropdown a.active { color:var(--red,#D42B2B);font-weight:600; }
+    .nav-dropdown hr { border:none;border-top:1px solid var(--warm,#F0EAE0);margin:4px 0; }
+    .nav-right { display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto; }
+    .hamburger { display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:38px;height:38px;background:var(--red,#D42B2B);border:none;cursor:pointer;border-radius:8px;flex-shrink:0; }
+    .hamburger:hover { background:#E8393A; }
+    .hamburger span { display:block;width:20px;height:2.5px;background:#fff;border-radius:2px;transition:all .3s; }
+    .hamburger.open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity:0; }
+    .hamburger.open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+    .mobile-menu { display:none;position:fixed;inset:0;z-index:500;flex-direction:column;background:#fff;overflow-y:auto; }
+    .mobile-menu.open { display:flex; }
+    .mm-header { display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--warm,#F0EAE0);height:58px;flex-shrink:0; }
+    .mm-section { padding:12px 20px 4px; }
+    .mm-section-title { font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted,#6B5E4E);margin-bottom:6px; }
+    .mm-link { display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;text-decoration:none;color:var(--ink,#1A1208);font-size:14px;font-weight:500;transition:background .15s; }
+    .mm-link:hover { background:var(--warm,#F0EAE0); }
+    .mm-link.active { background:rgba(212,43,43,.07);color:#D42B2B;font-weight:600; }
+    .mm-link-icon { font-size:20px;width:28px;text-align:center;flex-shrink:0; }
+    .mm-footer { padding:16px 20px 32px;border-top:1px solid var(--warm,#F0EAE0);margin-top:auto; }
+        @media (max-width:900px) { .nav-primary { display:none!important; } .bottom-tabbar { display:flex!important; } body{ padding-bottom:64px; } }
+
+    /* ── SIMPLIFIED PRIMARY NAV ── */
+    .nav-primary{display:flex;align-items:center;gap:2px;margin-left:10px;}
+    .nav-primary a,.nav-kesfet-btn{
+      display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:8px;
+      font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;
+      background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;
+    }
+    .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
+    .nav-primary a.active{background:var(--warm);color:var(--red);}
+
+    /* ── KEŞFET PANEL (desktop) ── */
+    .kesfet-panel{
+      display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);
+      background:#fff;border:1px solid var(--sand);border-radius:14px;
+      box-shadow:0 12px 32px rgba(26,18,8,.14);padding:18px;width:560px;z-index:250;
+    }
+    .kesfet-panel.open{display:block;}
+    .kesfet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+    .kesfet-tile{display:flex;flex-direction:column;align-items:center;gap:6px;
+      padding:14px 8px;border-radius:10px;text-decoration:none;color:var(--ink);
+      font-size:12.5px;font-weight:600;text-align:center;background:var(--cream);}
+    .kesfet-tile:hover{background:var(--warm);}
+    .kesfet-tile .e{font-size:22px;}
+
+    /* ── UTILITY: messages icon (matches existing notif-bell styling) ── */
+    .nav-msg{position:relative;background:none;border:none;font-size:19px;cursor:pointer;
+      padding:8px;border-radius:8px;text-decoration:none;display:inline-flex;color:var(--ink);}
+    .nav-msg:hover{background:var(--warm);}
+
+    /* ── BOTTOM TAB BAR (mobile only) ── */
+    .bottom-tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:300;
+      background:#fff;border-top:1px solid var(--sand);
+      padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
+    .bt-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+      font-size:10px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 0;
+      background:none;border:none;font-family:inherit;cursor:pointer;}
+    .bt-item.active{color:var(--red);}
+    .bt-icon{font-size:20px;}
+
+    /* ── KEŞFET SHEET (mobile) ── */
+    .kesfet-sheet-overlay{display:none;position:fixed;inset:0;background:rgba(26,18,8,.35);z-index:350;}
+    .kesfet-sheet-overlay.open{display:block;}
+    .kesfet-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;
+      border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));
+      z-index:351;max-height:75vh;overflow-y:auto;}
+    .kesfet-sheet-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+    .kesfet-sheet-title{font-size:15px;font-weight:700;color:var(--ink);}
+    .kesfet-sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+
+  </style>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BizdenBize">
+  <meta name="application-name" content="BizdenBize">
+  <meta name="theme-color" content="#1B3A8C">
+  <meta name="msapplication-TileColor" content="#1B3A8C">
+  <meta name="msapplication-TileImage" content="icons/icon-144.png">
+  <!-- Apple touch icons -->
+  <link rel="apple-touch-icon" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="72x72"  href="icons/icon-72.png">
+  <link rel="apple-touch-icon" sizes="96x96"  href="icons/icon-96.png">
+  <link rel="apple-touch-icon" sizes="128x128" href="icons/icon-128.png">
+  <link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-96.png">
+  <link rel="shortcut icon" href="icons/icon-96.png">
+  <script src="i18n.js"></script>
+<script>
+  function toggleDropdown(id, btn) {
+    const dropdown = document.getElementById(id);
+    const isOpen = dropdown.classList.contains('open');
+    document.querySelectorAll('.nav-dropdown').forEach(d => d.classList.remove('open'));
+    document.querySelectorAll('.nav-item-btn').forEach(b => b.classList.remove('open'));
+    if (!isOpen) { dropdown.classList.add('open'); btn.classList.add('open'); }
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.nav-item')) {
+      document.querySelectorAll('.nav-dropdown').forEach(d => d.classList.remove('open'));
+      document.querySelectorAll('.nav-item-btn').forEach(b => b.classList.remove('open'));
+    }
+  });
+  function toggleMenu() {
+    const hb = document.getElementById('hamburger');
+    const menu = document.getElementById('mobile-menu');
+    hb.classList.toggle('open');
+    menu.classList.toggle('open');
+    document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+  }
+  (function() {
+    const page = window.location.pathname.split('/').pop() || 'mahallem.html';
+    document.querySelectorAll('.nav-dropdown a, .mm-link').forEach(a => {
+      if ((a.getAttribute('href')||'').split('?')[0] === page) a.classList.add('active');
+    });
+    document.querySelectorAll('.nav-item').forEach(item => {
+      if (item.querySelector('a.active')) item.querySelector('.nav-item-btn').classList.add('active');
+    });
+  })();
+</script>
+  <script type="module">
+    import { createClient } from '/supabase.js';
+    const _authSb = createClient('https://nsizpnhffjmockgeyqto.supabase.co','sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft');
+    window._authSb=_authSb;
+    window._authReady=_authSb.auth.getSession().then(({data:{session}})=>{window._currentSession=session||null;});
+  </script>
+  <link rel="stylesheet" href="brand.css">
+<script src="lang.js"></script>
+<script src="charta.js"></script>
+</head>
+<body>
+<!-- NAV -->
+<nav style="position:sticky;top:0;z-index:200;background:rgba(250,247,242,0.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,0.4);height:58px;display:flex;align-items:center;padding:0 16px 0 12px;gap:4px;">
+  <a href="mahallem.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
+  <div class="nav-primary">
+    <a href="mahallem.html" id="np-mahallem">🏘️ Mahallem</a>
+    <a href="abibot.html" id="np-abibot">🤖 AbiBOT</a>
+    <a href="classifieds.html" id="np-ilanlar">🛍️ İlanlar</a>
+    <button class="nav-kesfet-btn" onclick="toggleKesfet(event)" id="np-kesfet">🔍 Keşfet</button>
+  </div>
+  <div class="kesfet-panel" id="kesfet-panel">
+    <div class="kesfet-grid">
+      <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
+      <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
+      <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
+      <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
+      <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
+      <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
+      <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
+      <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
+      <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
+      <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
+      <a class="kesfet-tile" href="videolar.html"><span class="e">🎬</span>Videothek</a>
+      <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
+    </div>
+  </div>
+  <div style="flex:1;"></div>
+  <div class="nav-right">
+    <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
+    <div class="nav-avatar" id="nav-avatar" onclick="toggleAvatarMenu()" title="Profilim" style="position:relative;">—</div>
+    <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
+      <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
+      <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
+      <button onclick="doLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+    </div>
+  </div>
+  <script>
+    function toggleAvatarMenu() { const menu = document.getElementById('avatar-menu'); menu.style.display = menu.style.display === 'none' ? 'block' : 'none'; }
+    document.addEventListener('click', function(e) { if (!e.target.closest('#nav-avatar') && !e.target.closest('#avatar-menu')) { const menu = document.getElementById('avatar-menu'); if (menu) menu.style.display = 'none'; } });
+    async function doLogout() { const { createClient } = await import('/supabase.js'); const sb = createClient('https://nsizpnhffjmockgeyqto.supabase.co', 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft'); await sb.auth.signOut(); Object.keys(localStorage).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); window.location.replace('/login.html'); }
+
+    // NOTE: window._authReady is created inside a deferred module script, which
+    // browsers DEFER until after all regular scripts run. Checking for it
+    // directly here would always find it undefined and silently skip — which is
+    // exactly the bug this replaces. Poll briefly for the session instead, so
+    // this doesn't depend on script execution order at all.
+    (function initNavAvatar() {
+      let waited = 0;
+      const timer = setInterval(async () => {
+        waited += 100;
+        const session = window._currentSession;
+        if (!session) {
+          if (waited >= 5000) clearInterval(timer); // give up quietly (e.g. logged out)
+          return;
+        }
+        clearInterval(timer);
+        const navAvatar = document.getElementById('nav-avatar');
+        if (!navAvatar) return;
+        try {
+          const r = await fetch(`https://nsizpnhffjmockgeyqto.supabase.co/rest/v1/profiles?id=eq.${session.user.id}&select=first_name,last_name,avatar_url`, {
+            headers: { apikey: 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft', Authorization: `Bearer ${session.access_token}` }
+          });
+          const rows = await r.json();
+          const p = rows[0] || {};
+          // Use ONLY the BizdenBize profile record — deliberately NOT the auth
+          // provider's metadata (e.g. a Google account picture/name), which can
+          // differ from the member's actual BizdenBize identity and would show
+          // a different avatar here than on mahallem/abibot/profile.
+          if (p.avatar_url) {
+            navAvatar.innerHTML = `<img src="${p.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+          } else {
+            const initials = ((p.first_name?.[0]||'') + (p.last_name?.[0]||'')).toUpperCase() || '?';
+            const colors = ['#D42B2B','#185FA5','#1E7B4B','#C9A84C','#534AB7'];
+            navAvatar.textContent = initials;
+            navAvatar.style.background = colors[initials.charCodeAt(0) % colors.length];
+          }
+        } catch(e) { console.error('Nav avatar load error:', e); }
+      }, 100);
+    })();
+  </script>
+</nav>
+
+<!-- KEŞFET SHEET (mobile) -->
+<div class="kesfet-sheet-overlay" id="kesfet-sheet-overlay" onclick="closeKesfetSheet()"></div>
+<div class="kesfet-sheet" id="kesfet-sheet" style="display:none;">
+  <div class="kesfet-sheet-header">
+    <div class="kesfet-sheet-title">Keşfet</div>
+    <button onclick="closeKesfetSheet()" style="background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;">×</button>
+  </div>
+  <div class="kesfet-sheet-grid">
+    <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
+    <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
+    <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
+    <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
+    <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
+    <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
+    <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
+    <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
+    <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
+    <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
+      <a class="kesfet-tile" href="videolar.html"><span class="e">🎬</span>Videothek</a>
+    <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
+    <a class="kesfet-tile" href="messages.html"><span class="e">💬</span>Mesajlar</a>
+  </div>
+</div>
+
+<!-- BOTTOM TAB BAR (mobile) -->
+<div class="bottom-tabbar" id="bottom-tabbar">
+  <a class="bt-item" href="mahallem.html" id="bt-mahallem"><span class="bt-icon">🏘️</span>Mahallem</a>
+  <a class="bt-item" href="abibot.html" id="bt-abibot"><span class="bt-icon">🤖</span>AbiBOT</a>
+  <a class="bt-item" href="classifieds.html" id="bt-ilanlar"><span class="bt-icon">🛍️</span>İlanlar</a>
+  <button class="bt-item" onclick="openKesfetSheet()" id="bt-kesfet"><span class="bt-icon">🔍</span>Keşfet</button>
+  <a class="bt-item" href="profile.html" id="bt-profil"><span class="bt-icon">👤</span>Profil</a>
+</div>
+
+<script>
+  function toggleKesfet(e) {
+    e.stopPropagation();
+    document.getElementById('kesfet-panel').classList.toggle('open');
+  }
+  document.addEventListener('click', function(e) {
+    const panel = document.getElementById('kesfet-panel');
+    if (panel && panel.classList.contains('open') && !panel.contains(e.target) && e.target.id !== 'np-kesfet') {
+      panel.classList.remove('open');
+    }
+  });
+  function openKesfetSheet() {
+    document.getElementById('kesfet-sheet-overlay').classList.add('open');
+    document.getElementById('kesfet-sheet').style.display = 'block';
+  }
+  function closeKesfetSheet() {
+    document.getElementById('kesfet-sheet-overlay').classList.remove('open');
+    document.getElementById('kesfet-sheet').style.display = 'none';
+  }
+  (function() {
+    const page = window.location.pathname.split('/').pop() || 'mahallem.html';
+    const map = { 'mahallem.html': 'mahallem', 'abibot.html': 'abibot', 'classifieds.html': 'ilanlar', 'profile.html': 'profil' };
+    const key = map[page];
+    if (key) {
+      const npEl = document.getElementById('np-' + key);
+      const btEl = document.getElementById('bt-' + key);
+      if (npEl) npEl.classList.add('active');
+      if (btEl) btEl.classList.add('active');
+    }
+  })();
+</script>
+</div>
+
+<div class="hero">
+  <span class="hero-tag">Avrupa'daki Türk İşletmeleri</span>
+  <h1>Güvenilir Türk<br><span>işletmelerini</span> bul.</h1>
+  <p>Komşularının tavsiye ettiği restoranlar, avukatlar, doktorlar ve daha fazlası.</p>
+  <div class="hero-search">
+    <input placeholder="Berber, avukat, restoran...">
+    <button>🔍 Ara</button>
+  </div>
+</div>
+
+<div class="page">
+  <div class="cat-row">
+    <div class="cat-btn active" onclick="setCat('all',this)"><div class="cat-icon">🌍</div><div class="cat-label">Tümü</div></div>
+    <div class="cat-btn" onclick="setCat('restoran',this)"><div class="cat-icon">🍽️</div><div class="cat-label">Restoran</div></div>
+    <div class="cat-btn" onclick="setCat('hukuk',this)"><div class="cat-icon">⚖️</div><div class="cat-label">Avukat</div></div>
+    <div class="cat-btn" onclick="setCat('saglik',this)"><div class="cat-icon">🏥</div><div class="cat-label">Doktor</div></div>
+    <div class="cat-btn" onclick="setCat('berber',this)"><div class="cat-icon">✂️</div><div class="cat-label">Berber</div></div>
+    <div class="cat-btn" onclick="setCat('market',this)"><div class="cat-icon">🛒</div><div class="cat-label">Market</div></div>
+    <div class="cat-btn" onclick="setCat('usta',this)"><div class="cat-icon">🏗️</div><div class="cat-label">Usta</div></div>
+    <div class="cat-btn" onclick="setCat('nakliyat',this)"><div class="cat-icon">📦</div><div class="cat-label">Nakliyat</div></div>
+    <div class="cat-btn" onclick="setCat('egitim',this)"><div class="cat-icon">📚</div><div class="cat-label">Eğitim</div></div>
+  </div>
+
+  <div class="filter-bar">
+    <select class="filter-select" id="sort-select" onchange="setSort(this.value)">
+      <option value="new">Sıralama: En yeni</option>
+      <option value="rating">En yüksek puan</option>
+      <option value="name">İsme göre (A-Z)</option>
+    </select>
+    <span class="result-count" id="result-count">Yükleniyor…</span>
+    <button class="add-btn" id="add-biz-btn" onclick="openAddBiz()">+ İşletme Ekle</button>
+  </div>
+
+  <div class="biz-grid" id="biz-grid"></div>
+  <div class="biz-empty" id="biz-empty" style="display:none;"></div>
+
+</div>
+
+
+<script>
+  // Mobile menu
+  function toggleMenu() {
+    const hb = document.getElementById('hamburger');
+    const menu = document.getElementById('mobile-menu');
+    hb.classList.toggle('open');
+    menu.classList.toggle('open');
+    document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+  }
+  // Close on outside click
+  document.addEventListener('click', function(e) {
+    const menu = document.getElementById('mobile-menu');
+    const hb = document.getElementById('hamburger');
+    if (menu && menu.classList.contains('open') &&
+        !menu.contains(e.target) && !hb.contains(e.target)) {
+      hb.classList.remove('open');
+      menu.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  });
+  // Close on nav link click
+  document.querySelectorAll('.mm-link').forEach(link => {
+    link.addEventListener('click', () => {
+      document.getElementById('hamburger').classList.remove('open');
+      document.getElementById('mobile-menu').classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+  // Mark active link
+  (function() {
+    const page = window.location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('.mm-link').forEach(link => {
+      const href = link.getAttribute('href');
+      if (href && (href === page || href.split('#')[0] === page)) {
+        link.classList.add('active');
+      }
+    });
+  })();
+
+</script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' })
+          .then(reg => console.log('[BizdenBize] SW registered:', reg.scope))
+          .catch(err => console.warn('[BizdenBize] SW failed:', err));
+      });
+    }
+  </script>
+
+  <!-- PWA install banner -->
+  <div id="pwa-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;
+    background:#1B3A8C;color:#fff;padding:14px 20px;
+    display:none;align-items:center;gap:14px;
+    box-shadow:0 -4px 20px rgba(0,0,0,.2);">
+    <span class="bb-logo bb-logo--sm" style="flex-shrink:0;">Bizden<span>Bize</span></span>
+    <div style="flex:1;">
+      <div style="font-size:13px;font-weight:600;">BizdenBize'yi yükle</div>
+      <div style="font-size:11px;opacity:.6;margin-top:1px;">Ana ekrana ekle, uygulama gibi kullan</div>
+    </div>
+    <button id="pwa-install-btn" style="background:#D42B2B;color:#fff;border:none;border-radius:8px;
+      padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;
+      font-family:inherit;white-space:nowrap;">Yükle</button>
+    <button onclick="localStorage.setItem('bb_pwa_dismissed','1');document.getElementById('pwa-banner').style.display='none'"
+      style="background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:6px;
+      padding:8px 10px;cursor:pointer;font-size:16px;flex-shrink:0;">✕</button>
+  </div>
+  <script>
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (localStorage.getItem('bb_pwa_dismissed')) return;
+      const banner = document.getElementById('pwa-banner');
+      if (banner) banner.style.display = 'flex';
+    });
+    const installBtn = document.getElementById('pwa-install-btn');
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        const banner = document.getElementById('pwa-banner');
+        if (banner) banner.style.display = 'none';
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        console.log('[BizdenBize] PWA install:', outcome);
+        deferredPrompt = null;
+      });
+    }
+    window.addEventListener('appinstalled', () => {
+      localStorage.setItem('bb_pwa_dismissed','1');
+      const banner = document.getElementById('pwa-banner');
+      if (banner) banner.style.display = 'none';
+      deferredPrompt = null;
+    });
+  </script>
+<!-- SITE FOOTER -->
+<footer style="background:var(--ink);color:rgba(255,255,255,.55);font-family:'Instrument Sans',sans-serif;padding:56px 24px 32px;margin-top:auto;">
+  <div style="max-width:1100px;margin:0 auto;">
+
+    <!-- Top row -->
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.08);">
+
+      <!-- Brand -->
+      <div>
+        <div class="bb-logo bb-logo--plain">Bizden<span>Bize</span></div>
+        <p style="font-size:13px;line-height:1.7;max-width:280px;margin-bottom:16px;">Avrupa'daki Türk topluluğu için güvenilir dijital platform. Mahallenle bağlan, bilgine ulaş, işini bul.</p>
+        <!-- Social -->
+        <div style="display:flex;gap:10px;margin-top:4px;">
+          <a href="https://instagram.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="Instagram">📸</a>
+          <a href="https://tiktok.com/@bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="TikTok">🎵</a>
+          <a href="https://facebook.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="Facebook">👤</a>
+          <a href="https://wa.me/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="WhatsApp">💬</a>
+        </div>
+      </div>
+
+      <!-- Platform -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Platform</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="mahallem.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🏘️ Mahallem</a>
+          <a href="classifieds.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🛍️ İlanlar</a>
+          <a href="events.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🎉 Etkinlikler</a>
+          <a href="business.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🏢 İşletmeler</a>
+          <a href="is-guc.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">💼 İş Ver & Bul</a>
+          <a href="ogrenim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🎓 Öğrenim</a>
+          <a href="library.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">📚 Kütüphane</a>
+          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🤖 AbiBOT</a>
+        </div>
+      </div>
+
+      <!-- Destek -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Destek</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="hakkimizda.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Hakkımızda</a>
+          <a href="sss.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">SSS</a>
+          <a href="iletisim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">İletişim</a>
+          <a href="mailto:support@bizdenbize.com" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">support@bizdenbize.com</a>
+          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🤖 AbiBOT'a Sor</a>
+        </div>
+      </div>
+
+      <!-- Yasal -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Yasal</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="legal.html#privacy" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Gizlilik Politikası</a>
+          <a href="legal.html#terms" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Kullanım Koşulları</a>
+          <a href="legal.html#cookies" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Çerez Politikası</a>
+          <a href="legal.html#impressum" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Impressum</a>
+          <a href="legal.html#section-listings" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">İlan Kuralları</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Language bar -->
+    <div style="display:flex;gap:6px;flex-wrap:wrap;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.08);">
+      <span style="font-size:11px;color:rgba(255,255,255,.25);margin-right:4px;align-self:center;">Dil:</span>
+      <a href="?lang=tr" style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.55);text-decoration:none;transition:all .15s;" onmouseover="this.style.color='#fff';this.style.borderColor='rgba(255,255,255,.4)'" onmouseout="this.style.color='rgba(255,255,255,.55)';this.style.borderColor='rgba(255,255,255,.15)'">🇹🇷 Türkçe</a>
+      <a href="?lang=de" style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.55);text-decoration:none;transition:all .15s;" onmouseover="this.style.color='#fff';this.style.borderColor='rgba(255,255,255,.4)'" onmouseout="this.style.color='rgba(255,255,255,.55)';this.style.borderColor='rgba(255,255,255,.15)'">🇩🇪 Deutsch</a>
+      <a href="?lang=en" style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.55);text-decoration:none;transition:all .15s;" onmouseover="this.style.color='#fff';this.style.borderColor='rgba(255,255,255,.4)'" onmouseout="this.style.color='rgba(255,255,255,.55)';this.style.borderColor='rgba(255,255,255,.15)'">🇬🇧 English</a>
+      <a href="?lang=nl" style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.55);text-decoration:none;transition:all .15s;" onmouseover="this.style.color='#fff';this.style.borderColor='rgba(255,255,255,.4)'" onmouseout="this.style.color='rgba(255,255,255,.55)';this.style.borderColor='rgba(255,255,255,.15)'">🇳🇱 Nederlands</a>
+      <a href="?lang=fr" style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.55);text-decoration:none;transition:all .15s;" onmouseover="this.style.color='#fff';this.style.borderColor='rgba(255,255,255,.4)'" onmouseout="this.style.color='rgba(255,255,255,.55)';this.style.borderColor='rgba(255,255,255,.15)'">🇫🇷 Français</a>
+    </div>
+
+    <!-- Bottom bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:20px;flex-wrap:wrap;gap:10px;">
+      <div style="font-size:12px;color:rgba(255,255,255,.25);">© 2025 BizdenBize. Tüm hakları saklıdır.</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.2);">BizdenBize bu platformdaki üçüncü taraf içerik ve ilanlardan sorumlu değildir.</div>
+    </div>
+
+  </div>
+
+  <style>
+    @media (max-width: 768px) {
+      footer > div > div:first-child { grid-template-columns: 1fr 1fr !important; gap: 28px !important; }
+      footer > div > div:first-child > div:first-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 480px) {
+      footer > div > div:first-child { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</footer>
+  <script type="module" src="nav-msg-badge.js"></script>
+
+<style>
+  .biz-card{cursor:pointer;}
+  .biz-offer{font-size:12.5px;color:var(--muted);margin:2px 0 6px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .biz-cover{position:relative;}
+  .biz-rating.none{font-size:12px;color:var(--muted);font-style:italic;}
+  .biz-badge{position:absolute;top:10px;left:10px;font-size:11px;font-weight:600;padding:4px 9px;border-radius:6px;z-index:2;}
+  .biz-badge.verified{background:rgba(30,123,75,.94);color:#fff;}
+  .biz-badge.unverified{background:rgba(0,0,0,.55);color:#fff;cursor:help;}
+  .biz-src{font-size:11px;color:var(--muted);margin-top:6px;}
+  .biz-src a{color:var(--muted);text-decoration:underline;}
+  .biz-empty{text-align:center;padding:60px 20px;color:var(--muted);}
+  .be-emoji{font-size:42px;} .be-title{font-size:16px;font-weight:700;color:var(--ink);margin:10px 0 4px;} .be-sub{font-size:13px;margin-bottom:16px;line-height:1.5;}
+  .abz-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:600;display:none;align-items:center;justify-content:center;padding:18px;}
+  .abz-overlay.open{display:flex;}
+  .abz-modal{background:var(--white);border-radius:14px;max-width:440px;width:100%;max-height:88vh;overflow:auto;padding:24px;}
+  .abz-modal h3{font-family:'Playfair Display',serif;font-size:20px;margin:0 0 6px;color:var(--ink);}
+  .abz-note{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.5;}
+  .abz-field{margin-bottom:12px;}
+  .abz-field label{display:block;font-size:12px;font-weight:600;color:var(--ink);margin-bottom:5px;}
+  .abz-field input,.abz-field select,.abz-field textarea{width:100%;padding:10px 12px;border:1.5px solid var(--sand);border-radius:8px;font-size:14px;font-family:inherit;box-sizing:border-box;background:var(--white);color:var(--ink);}
+  .abz-field textarea{resize:vertical;min-height:64px;}
+  .abz-actions{display:flex;gap:10px;margin-top:18px;}
+  .abz-actions button{flex:1;padding:11px;border-radius:8px;font-weight:600;font-size:14px;border:none;cursor:pointer;font-family:inherit;}
+  .abz-cancel{background:var(--warm,#F0EAE0);color:var(--ink);}
+  .abz-submit{background:var(--red);color:#fff;}
+  .abz-msg{font-size:13px;margin-top:12px;padding:10px 12px;border-radius:8px;display:none;}
+  .abz-msg.ok{display:block;background:rgba(30,123,75,.1);color:#1E7B4B;}
+  .abz-msg.err{display:block;background:rgba(212,43,43,.1);color:var(--red);}
+</style>
+<div class="abz-overlay" id="abz-overlay">
+  <div class="abz-modal">
+    <h3>İşletme Ekle</h3>
+    <div class="abz-note">Bildiğin bir Türk işletmesini toplulukla paylaş. Eklenen işletmeler <strong>ekip onayından sonra</strong> yayınlanır. Puanlar yalnızca gerçek üye yorumlarından oluşur — kendin puan veremezsin.</div>
+    <div class="abz-field"><label>İşletme adı *</label><input id="ab-name" type="text" maxlength="120" placeholder="Örn: Anadolu Market"></div>
+    <div class="abz-field"><label>Kategori</label>
+      <select id="ab-cat">
+        <option value="restoran">🍽️ Restoran</option>
+        <option value="hukuk">⚖️ Avukat</option>
+        <option value="saglik">🏥 Doktor / Sağlık</option>
+        <option value="berber">✂️ Berber / Kuaför</option>
+        <option value="market">🛒 Market</option>
+        <option value="usta">🏗️ Usta / Tamir</option>
+        <option value="nakliyat">📦 Nakliyat</option>
+        <option value="egitim">📚 Eğitim</option>
+        <option value="diger">🏢 Diğer</option>
+      </select>
+    </div>
+    <div class="abz-field"><label>Şehir</label><input id="ab-city" type="text" maxlength="60" placeholder="Frankfurt"></div>
+    <div class="abz-field"><label>Adres</label><input id="ab-address" type="text" maxlength="160" placeholder="Cadde, no"></div>
+    <div class="abz-field"><label>Telefon</label><input id="ab-phone" type="tel" maxlength="40" placeholder="+49 …"></div>
+    <div class="abz-field"><label>Web sitesi</label><input id="ab-website" type="url" maxlength="160" placeholder="https://…"></div>
+    <div class="abz-field"><label>Fotoğraf (opsiyonel)</label><input id="ab-photo" type="file" accept="image/*"><div style="font-size:11px;color:var(--muted);margin-top:4px;">Yalnızca işletmeye ait gerçek bir fotoğraf yükle. İnternetten alınan görseller kullanılmaz.</div></div>
+    <div class="abz-field"><label>Ne sunuyor?</label><textarea id="ab-desc" maxlength="400" placeholder="Örn: Shop-Cafe, Çiçekçi, Dekorasyon, Aksesuar"></textarea></div>
+    <div id="charta-mount-biz"></div>
+    <div class="abz-msg" id="abz-msg"></div>
+    <div class="abz-actions">
+      <button class="abz-cancel" onclick="closeAddBiz()">Vazgeç</button>
+      <button class="abz-submit" id="abz-submit-btn" onclick="submitBiz()">Gönder</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var SB_URL='https://nsizpnhffjmockgeyqto.supabase.co';
+  var SB_KEY='sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft';
+  var sb=null, ALL=[], CUR='all', SORT='new', ME=null;
+  var CATS={
+    restoran:{icon:'🍽️',label:'Restoran',c:'c5'},
+    hukuk:{icon:'⚖️',label:'Avukat',c:'c2'},
+    saglik:{icon:'🏥',label:'Doktor',c:'c6'},
+    berber:{icon:'✂️',label:'Berber',c:'c3'},
+    market:{icon:'🛒',label:'Market',c:'c4'},
+    usta:{icon:'🏗️',label:'Usta',c:'c1'},
+    nakliyat:{icon:'📦',label:'Nakliyat',c:'c1'},
+    egitim:{icon:'📚',label:'Eğitim',c:'c2'},
+    diger:{icon:'🏢',label:'Diğer',c:'c1'}
+  };
+  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+  function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+
+  function cardHTML(b){
+    var c=CATS[b.category]||CATS.diger, r=b._r, rate;
+    if(r&&r.review_count>0){
+      var full=Math.round(r.avg_rating);
+      rate='<div class="biz-rating"><span class="stars">'+'★'.repeat(full)+'☆'.repeat(5-full)+'</span><span class="rating-val">'+r.avg_rating+'</span><span class="review-count">('+r.review_count+' yorum)</span></div>';
+    } else {
+      rate='<div class="biz-rating none">Henüz değerlendirilmedi</div>';
+    }
+    var badge='';
+    if(b.is_verified) badge='<span class="biz-badge verified">✓ Doğrulandı</span>';
+    else if(b.source==='public'||b.source==='official') badge='<span class="biz-badge unverified" title="'+esc(b.source_name?('Kaynak: '+b.source_name):'Herkese açık kaynaktan alındı, işletme henüz doğrulamadı')+'">ⓘ Doğrulanmadı</span>';
+    var catline=c.icon+' '+c.label+(b.city?(' · '+esc(b.city)):'');
+    var offer=b.description?('<div class="biz-offer">'+esc(b.description)+'</div>'):'';
+    var meta=[b.address?'<span>📍 '+esc(b.address)+'</span>':'', b.hours?'<span>🕗 '+esc(b.hours)+'</span>':''].filter(Boolean).join('');
+    var src='';
+    if(!b.is_verified&&(b.source==='public'||b.source==='official')&&b.source_url) src='<div class="biz-src">Kaynak: <a href="'+esc(b.source_url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(b.source_name||'bağlantı')+'</a></div>';
+    var cover=b.image_url?('<img src="'+esc(b.image_url)+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">'):'';
+    var showLogo=(b.logo_url||!b.image_url);
+    var logo=showLogo?('<div class="biz-logo">'+(b.logo_url?('<img src="'+esc(b.logo_url)+'" style="width:100%;height:100%;object-fit:cover;">'):c.icon)+'</div>'):'';
+    return '<div class="biz-card" onclick="openBiz(\''+b.id+'\')">'
+      +'<div class="biz-cover '+c.c+'">'+cover+badge+logo+'</div>'
+      +'<div class="biz-body"><div class="biz-name">'+esc(b.name)+'</div><div class="biz-cat">'+catline+'</div>'+offer+rate+'<div class="biz-meta">'+meta+'</div>'+src+'</div>'
+      +'<div class="biz-footer">'
+      +'<button class="biz-btn" onclick="event.stopPropagation();openBiz(\''+b.id+'\')">💬 Yorum</button>'
+      +(b.address?'<button class="biz-btn" onclick="event.stopPropagation();mapOpen(\''+esc((b.address+' '+(b.city||'')).replace(/\'/g,""))+'\')">📍 Harita</button>':'')
+      +(b.phone?'<button class="biz-btn primary" onclick="event.stopPropagation();window.location.href=\'tel:'+esc(b.phone)+'\'">📞 Ara</button>':'')
+      +'</div></div>';
+  }
+
+  function render(){
+    var list=ALL.filter(function(b){return CUR==='all'||(b.category||'diger')===CUR;});
+    if(SORT==='rating') list.sort(function(a,b){return ((b._r?b._r.avg_rating:0)-(a._r?a._r.avg_rating:0));});
+    else if(SORT==='name') list.sort(function(a,b){return (a.name||'').localeCompare(b.name||'','tr');});
+    else list.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
+    var grid=document.getElementById('biz-grid'), empty=document.getElementById('biz-empty'), count=document.getElementById('result-count');
+    count.textContent=list.length+' işletme';
+    if(!list.length){
+      grid.innerHTML=''; empty.style.display='block';
+      empty.innerHTML = ALL.length
+        ? '<div class="be-emoji">🔍</div><div class="be-title">Bu kategoride işletme yok</div><div class="be-sub">Başka bir kategori dene ya da ilk işletmeyi sen ekle.</div><button class="add-btn" onclick="openAddBiz()">+ İşletme Ekle</button>'
+        : '<div class="be-emoji">🏪</div><div class="be-title">Henüz işletme eklenmedi</div><div class="be-sub">Topluluğun güvendiği ilk işletmeyi sen ekle.<br>Puanlar zamanla gerçek üye yorumlarıyla oluşur.</div><button class="add-btn" onclick="openAddBiz()">+ İşletme Ekle</button>';
+      return;
+    }
+    empty.style.display='none';
+    grid.innerHTML=list.map(cardHTML).join('');
+  }
+
+  async function loadBiz(){
+    try{
+      var u=await sb.auth.getUser(); ME=(u&&u.data&&u.data.user)?u.data.user.id:null;
+      var res=await sb.from('businesses')
+        .select('id,name,category,description,address,city,phone,website,logo_url,image_url,hours,source,source_name,source_url,is_verified,claim_status,status,created_at')
+        .eq('status','approved').order('created_at',{ascending:false});
+      if(res.error){throw res.error;}
+      var sums=await sb.from('business_rating_summary').select('business_id,avg_rating,review_count');
+      var smap={}; (sums.data||[]).forEach(function(x){smap[x.business_id]=x;});
+      ALL=(res.data||[]).map(function(b){b._r=smap[b.id]||null;return b;});
+      render();
+    }catch(e){
+      console.error('İşletmeler yüklenemedi',e);
+      var empty=document.getElementById('biz-empty'); document.getElementById('biz-grid').innerHTML='';
+      document.getElementById('result-count').textContent='';
+      empty.style.display='block';
+      empty.innerHTML='<div class="be-emoji">⚠️</div><div class="be-title">İşletmeler yüklenemedi</div><div class="be-sub">Lütfen sayfayı yenile.</div>';
+    }
+  }
+
+  function setCat(slug,btn){CUR=slug;document.querySelectorAll('.cat-btn').forEach(function(b){b.classList.remove('active');});if(btn)btn.classList.add('active');render();}
+  function setSort(v){SORT=v;render();}
+  function openBiz(id){window.location.href='business-detail.html?id='+encodeURIComponent(id);}
+  function mapOpen(q){window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q),'_blank');}
+  function openAddBiz(){if(!ME){window.location.href='login.html';return;}if(window.BBCharta&&!window.__bbcMounted){window.__bbcMounted=true;BBCharta.mountBusiness(document.getElementById('charta-mount-biz'),{role:'business',button:document.getElementById('abz-submit-btn')});}var m=document.getElementById('abz-msg');m.className='abz-msg';m.textContent='';document.getElementById('abz-overlay').classList.add('open');}
+  function closeAddBiz(){document.getElementById('abz-overlay').classList.remove('open');}
+  async function submitBiz(){
+    var m=document.getElementById('abz-msg'), btn=document.getElementById('abz-submit-btn');
+    var name=val('ab-name');
+    if(!name){m.className='abz-msg err';m.textContent='İşletme adı gerekli.';return;}
+    if(!ME){window.location.href='login.html';return;}
+    if(window.BBCharta&&!BBCharta.isComplete()){BBCharta.showNeed();return;}
+    btn.disabled=true;btn.textContent='Gönderiliyor…';
+    try{
+      if(window.BBCharta){var cr=await BBCharta.start(sb,'business');if(cr.error){console.error(cr.error);m.className='abz-msg err';m.textContent=BBCharta.errorText();return;}}
+      var payload={owner_id:ME,name:name,category:val('ab-cat')||'diger',city:val('ab-city')||null,address:val('ab-address')||null,phone:val('ab-phone')||null,website:val('ab-website')||null,description:val('ab-desc')||null,source:'member',status:'pending'};
+      var res=await sb.from('businesses').insert(payload).select('id').single();
+      if(res.error){throw res.error;}
+      var newId=res.data&&res.data.id;
+      var pf=document.getElementById('ab-photo');
+      if(newId&&pf&&pf.files&&pf.files[0]){
+        try{
+          var file=pf.files[0], ext=(file.name.split('.').pop()||'jpg').toLowerCase();
+          var path=newId+'.'+ext;
+          var up=await sb.storage.from('business-photos').upload(path,file,{upsert:true,contentType:file.type});
+          if(!up.error){
+            var pub=sb.storage.from('business-photos').getPublicUrl(path);
+            var url=pub&&pub.data&&pub.data.publicUrl;
+            if(url){ await sb.from('businesses').update({image_url:url}).eq('id',newId); }
+          }
+        }catch(pe){ console.warn('foto yüklenemedi',pe); }
+      }
+      m.className='abz-msg ok';m.textContent='Teşekkürler! Başvurun alındı. Belgelerini 7 gün içinde “Belge Yükle” sayfasından yükle; ekip onayından sonra yayında olacak.';
+      ['ab-name','ab-city','ab-address','ab-phone','ab-website','ab-desc','ab-photo'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
+      setTimeout(closeAddBiz,2200);
+    }catch(e){
+      console.error(e);m.className='abz-msg err';m.textContent='Bir hata oluştu. Lütfen tekrar dene.';
+    }finally{btn.disabled=false;btn.textContent='Gönder';if(window.BBCharta)BBCharta.refreshButton();}
+  }
+
+  window.setCat=setCat;window.setSort=setSort;window.openBiz=openBiz;window.mapOpen=mapOpen;
+  window.openAddBiz=openAddBiz;window.closeAddBiz=closeAddBiz;window.submitBiz=submitBiz;
+
+  async function init(){
+    var mod=await import('/supabase.js');
+    sb=mod.createClient(SB_URL,SB_KEY);
+    await loadBiz();
+  }
+  if(document.readyState!=='loading') init(); else document.addEventListener('DOMContentLoaded',init);
+})();
+</script>
+  <script src="site-footer.js" defer></script>
+<div id="bb-sandbox-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#D42B2B;color:#fff;font:600 12px/1.2 system-ui,sans-serif;text-align:center;padding:6px 8px;pointer-events:none;letter-spacing:.02em">SANDBOX — test environment, no real data</div></body>
+</html>

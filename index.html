@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta name="robots" content="noindex,nofollow">
+  <script>
+    // Smart routing: logged-in users go straight to dashboard
+    (function() {
+      try {
+        const token = localStorage.getItem('bb_auth_token');
+        const user  = localStorage.getItem('bb_user');
+        if (token && user) {
+          window.location.replace('/mahallem.html');
+        }
+      } catch(e) {}
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BizdenBize — Almanya’daki güvenilir Türklerin dijital mahallesi</title>
+  <meta property="og:site_name" content="BizdenBize">
+  <!-- og:type, og:locale und die twitter-Angaben ergaenzt am 18.10.2026.
+       og:locale sagt der Vorschau, dass der Text tuerkisch ist; ohne
+       og:type nehmen manche Dienste gar keine Vorschau. -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:title" content="BizdenBize — Almanya’daki güvenilir Türklerin dijital mahallesi">
+  <meta property="og:description" content="Doğrulanmış deneyim, gerçek uzmanlık ve nitelikli bir diaspora kültürü: topluluk, uzman rehberi, Almanya rehberleri ve AbiBOT — tek yerde.">
+  <meta property="og:image" content="https://bizdenbize.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BizdenBize — Almanya’daki güvenilir Türklerin dijital mahallesi">
+  <meta property="og:url" content="https://bizdenbize.com">
+  <link rel="canonical" href="https://bizdenbize.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BizdenBize — Almanya’daki güvenilir Türklerin dijital mahallesi">
+  <meta name="twitter:description" content="Doğrulanmış deneyim, gerçek uzmanlık ve nitelikli bir diaspora kültürü: topluluk, uzman rehberi, Almanya rehberleri ve AbiBOT — tek yerde.">
+  <meta name="twitter:image" content="https://bizdenbize.com/og-image.png">
+  <meta name="description" content="Almanya’daki güvenilir Türklerin dijital mahallesi — doğrulanmış deneyim, gerçek uzmanlık, iyi komşuluk. bizdenbize.com">
+<style>
+    :root {
+      --red:    #D42B2B;
+      --red2:   #E8393A;
+      --cream:  #FAF7F2;
+      --warm:   #F0EAE0;
+      --sand:   #D4C5A9;
+      --ink:    #1A1208; --deep:#002266;
+      --muted:  #6B5E4E;
+      --white:  #FFFFFF;
+      --gold:   #C9A84C;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Instrument Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 48px;
+      background: rgba(250,247,242,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(212,197,169,0.3);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 900;
+      color: var(--ink); letter-spacing: -0.5px;
+    }
+    .nav-logo span { color: var(--red); }
+    .nav-links { display: flex; gap: 32px; align-items: center; }
+    .nav-links a {
+      font-size: 14px; color: var(--muted); text-decoration: none;
+      letter-spacing: 0.02em; transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta {
+      background: var(--red); color: var(--white) !important;
+      padding: 9px 22px; border-radius: 6px;
+      font-weight: 600; font-size: 13px !important;
+      transition: background .2s !important;
+    }
+    .nav-login { color:var(--red,#D42B2B);font-weight:700;text-decoration:none;padding:9px 18px;border-radius:8px;border:1.5px solid var(--red,#D42B2B);transition:all .12s;white-space:nowrap; }
+    .nav-login:hover { background:var(--red,#D42B2B);color:#fff; }
+    .nav-cta:hover { background: var(--red2) !important; color: var(--white) !important; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-top: 80px;
+    }
+    .hero-left {
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 80px 48px 80px 80px;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--red);
+      margin-bottom: 28px;
+    }
+    .hero-tag::before {
+      content: ''; width: 24px; height: 2px; background: var(--red);
+    }
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(42px, 5vw, 68px);
+      font-weight: 900; line-height: 1.05;
+      letter-spacing: -1.5px;
+      color: var(--ink);
+      margin-bottom: 24px;
+    }
+    h1 em { color: var(--red); font-style: normal; }
+    .cta-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+
+    .hero-sub em { font-style: normal; font-weight: 600; color: var(--ink); }
+    .hero-sub {
+      font-size: 17px; color: var(--muted); line-height: 1.65;
+      max-width: 420px; margin-bottom: 44px;
+    }
+    .hero-actions { display: flex; flex-direction: column; gap: 14px; }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--red); color: var(--white);
+      padding: 16px 32px; border-radius: 8px;
+      font-size: 15px; font-weight: 600;
+      border: none; cursor: pointer;
+      transition: background .2s, transform .15s;
+      text-decoration: none; width: fit-content;
+    }
+    .btn-primary:hover { background: var(--red2); transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--muted); font-size: 14px; cursor: pointer;
+      background: none; border: none; padding: 4px 0;
+      transition: color .2s; text-decoration: none; width: fit-content;
+    }
+    .btn-secondary:hover { color: var(--ink); }
+    .btn-secondary svg { transition: transform .2s; }
+    .btn-secondary:hover svg { transform: translateX(3px); }
+
+    /* ── Manifesto ─────────────────────────────────────────────────────
+       A story, not a list of claims. It opens on a concrete moment the
+       reader has lived, turns on the stranger who helped, and only then
+       states the principle — the principle means little before the memory.
+       The technical proof sits at the END: in the middle it stopped the
+       reader dead between two statements. */
+    .manifesto {
+      padding: 96px 80px 72px;
+      background: var(--warm);
+      border-top: 1px solid var(--sand);
+      border-bottom: 1px solid var(--sand);
+    }
+    /* Metin solda, vizyon sağda: vizyon bloğu manifestonun altında değil
+       yanında dursun ki iki fikir birbirini desteklesin. */
+    .mf-inner {
+      max-width: 1140px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 56px; align-items: start;
+    }
+    .mf-text { max-width: 520px; }
+    @media (max-width: 900px) {
+      .mf-inner { grid-template-columns: 1fr; gap: 34px; }
+      .mf-text { max-width: none; }
+    }
+    .mf-open {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 3.4vw, 42px);
+      font-weight: 700; line-height: 1.15; letter-spacing: -0.6px;
+      color: var(--ink); margin: 0 0 34px;
+    }
+    .mf-story {
+      font-size: 18px; line-height: 1.75; color: var(--ink);
+      margin: 0 0 22px;
+    }
+    .mf-story em { font-style: normal; color: var(--red); }
+    /* NOT: .trust-ai-section arka planı var(--cream) — açık renk.
+       Bu blok önce koyu zemin için yazılmıştı ve beyaz metin görünmüyordu. */
+    .ai-receipt {
+      font-size: 14px; line-height: 1.65; color: var(--muted);
+      max-width: 620px; margin: 0 auto 34px; padding-left: 16px;
+      text-align: left;
+      border-left: 2px solid var(--sand);
+    }
+    .ai-receipt a { color: var(--red); text-decoration: underline; text-underline-offset: 2px; }
+    @media (max-width: 768px) {
+      .manifesto { padding: 60px 24px 44px; }
+    }
+
+    /* The three questions a visitor arrives with, answered before the fold.
+       A definition list, because that is literally what this is — the
+       question is the term and the answer is the definition. */
+    /* ── Vizyon ────────────────────────────────────────────────────────
+       Eski tavsiye üstü çizili ve soluk, yenisi büyük ve vurgulu:
+       cümlenin değişimi görsel olarak da görünsün diye. */
+    .vision {
+      margin: 34px 0 0; padding: 26px 28px;
+      background: #fff; border-radius: 14px;
+      border-left: 3px solid var(--red);
+    }
+    .vi-label {
+      font-size: 11px; font-weight: 700; letter-spacing: .09em;
+      text-transform: uppercase; color: var(--muted); margin: 0 0 16px;
+    }
+    .vi-note {
+      font-size: 15px; line-height: 1.7; color: var(--ink);
+      margin: 18px 0 0; padding-top: 16px;
+      border-top: 1px solid var(--sand);
+    }
+    .vi-old {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px; line-height: 1.35; margin: 0 0 8px;
+      color: var(--muted); opacity: .75;
+    }
+    .vi-old s { text-decoration-thickness: 2px; }
+    .vi-new {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px; font-weight: 700; line-height: 1.3;
+      color: var(--red); margin: 0;
+    }
+    @media (max-width: 768px) {
+      .vision { padding: 22px 20px; }
+      .vi-old { font-size: 17px; }
+      .vi-new { font-size: 24px; }
+    }
+    /* İki soru kendi bölümünde ve kart olarak: kayıt bölümünün altında
+       kalınca kimse görmüyordu. Açık zemin üzerinde beyaz kart. */
+
+    /* Yüzler bir cümleden daha ikna edici: gerçek kurucular, gerçek
+       fotoğraflar. Dosya yoksa img kendini baş harflerle değiştirir. */
+    .team-teaser { display: flex; gap: 18px; margin: 4px 0 16px; }
+    .team-teaser figure { margin: 0; text-align: center; }
+    .team-teaser img, .tt-fallback {
+      width: 60px; height: 60px; border-radius: 50%;
+      object-fit: cover; display: block; margin: 0 auto 6px;
+      border: 2px solid #fff; box-shadow: 0 1px 6px rgba(0,0,0,.10);
+      background: var(--warm);
+    }
+    .tt-fallback {
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700;
+      color: var(--navy, #1B3A8C);
+    }
+    .team-teaser figcaption { font-size: 12px; color: var(--muted); }
+    @media (max-width: 820px) { .team-teaser { gap: 14px; } }
+
+    .qa-section { padding: 72px 80px; background: var(--cream); }
+    .qa-grid {
+      max-width: 1000px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+    }
+    .qa-card {
+      background: #fff; border: 1px solid var(--sand);
+      border-radius: 16px; padding: 30px 32px;
+    }
+    .qa-wide { grid-column: 1 / -1; }
+    .qa-wide p { max-width: 780px; }
+    .qa-note {
+      margin-top: 12px !important; font-weight: 600; color: var(--ink) !important;
+    }
+    @media (max-width: 820px) { .qa-wide { grid-column: auto; } }
+
+    .qa-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 700; color: var(--ink);
+      margin: 0 0 12px;
+    }
+    .qa-card p { font-size: 15px; line-height: 1.7; color: var(--muted); margin: 0; }
+    @media (max-width: 820px) {
+      .qa-section { padding: 52px 24px; }
+      .qa-grid { grid-template-columns: 1fr; gap: 16px; }
+      .qa-card { padding: 24px 22px; }
+    }
+    /* Ekip sayfasına giden bağlantı cümle içinde kayboluyordu — ayrı bir
+       satırda ve düğme görünümünde daha görünür. */
+    .faq-cta {
+      display: inline-block; margin-top: 10px;
+      padding: 8px 16px; border-radius: 999px;
+      background: var(--red); color: #fff !important;
+      font-size: 13px; font-weight: 600; text-decoration: none !important;
+    }
+    .faq-cta:hover { background: var(--ink); }
+
+    .hero-principle {
+      margin-top: 52px; padding-top: 36px;
+      border-top: 1px solid var(--sand);
+    }
+    .hp-label {
+      display: block; font-size: 12px; color: var(--muted);
+      margin-bottom: 14px;
+    }
+    /* The phrase is a mirror — you give, you receive — so the two halves are
+       set as an offset couplet rather than two stacked lines. The indent and
+       the colour shift carry the "return"; without them this reads as a
+       smaller, weaker echo of the h1 directly above it. */
+    .hp-text {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 3.6vw, 46px);
+      font-weight: 700; line-height: 1.04;
+      letter-spacing: -0.8px;
+      color: var(--ink); margin: 0;
+    }
+    .hp-give, .hp-get { display: block; }
+    .hp-get { margin-left: 1.15em; color: var(--red); }
+    @media (max-width: 480px) {
+      .hp-get { margin-left: .7em; }
+    }
+
+    .hero-right {
+      background:var(--deep, #002266);
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-map-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 60% 40%, rgba(192,57,43,0.25) 0%, transparent 60%);
+    }
+    .hero-cards {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; gap: 12px;
+      padding: 40px;
+    }
+    .preview-card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 16px 20px;
+      backdrop-filter: blur(8px);
+      min-width: 280px;
+      animation: float 3s ease-in-out infinite;
+    }
+    .preview-card:nth-child(2) { animation-delay: 1s; margin-left: 32px; }
+    .preview-card:nth-child(3) { animation-delay: 2s; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600; flex-shrink: 0;
+    }
+    .card-meta { flex: 1; }
+    .card-name { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.9); }
+    .card-city { font-size: 11px; color: rgba(255,255,255,0.45); }
+    .card-body { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+    .card-tag {
+      display: inline-block; margin-top: 8px;
+      font-size: 10px; font-weight: 600; letter-spacing: 0.05em;
+      padding: 3px 8px; border-radius: 20px;
+    }
+
+    /* ── SECTION: HOW IT WORKS ── */
+    .section { padding: 72px 80px; }
+    .section-tag {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--red);
+      margin-bottom: 16px; display: block;
+    }
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 700; line-height: 1.15;
+      letter-spacing: -0.8px; margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 16px; color: var(--muted); line-height: 1.6;
+      max-width: 520px; margin-bottom: 60px;
+    }
+
+    /* "Güven ile başlar" bilerek sıkı tutuldu: üç kısa adım, sayfanın en çok
+       yer kaplayan bölümü olmamalı. Numara başlıkla aynı satırda. */
+    #nasil-calisir { padding: 54px 80px; }
+    #nasil-calisir h2 { font-size: clamp(26px, 3vw, 34px); }
+    #nasil-calisir .section-sub { margin-bottom: 28px; max-width: 640px; }
+    #nasil-calisir .steps { gap: 18px; }
+    .step-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+    .step-head .step-num { margin-bottom: 0; font-size: 16px; }
+    .step-head h3 { margin-bottom: 0; font-size: 16px; }
+    @media (max-width: 768px) { #nasil-calisir { padding: 42px 24px; } }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .step {
+      padding: 0 24px 0 22px;
+      border-left: 2px solid var(--warm);
+    }
+    .step-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px; font-weight: 900;
+      color: var(--red); line-height: 1;
+      margin-bottom: 8px;
+    }
+    .step h3 { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+    .step p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    /* ── SECTION: MODULES ── */
+    .modules-section { background:var(--deep, #002266); padding: 100px 80px; }
+    .modules-section .section-tag { color: var(--gold); }
+    .modules-section h2 { color: var(--white); }
+    .modules-section .section-sub { color: rgba(255,255,255,0.5); }
+    .modules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; }
+    .module-tile {
+      background: rgba(255,255,255,0.04);
+      padding: 40px;
+      transition: background .2s;
+    }
+    .module-tile:hover { background: rgba(255,255,255,0.08); }
+    .module-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; margin-bottom: 20px;
+    }
+    .module-tile h3 { font-size: 20px; font-weight: 600; color: var(--white); margin-bottom: 8px; }
+    .module-tile p { font-size: 14px; color: rgba(255,255,255,0.45); line-height: 1.6; }
+    .module-tile .coming {
+      display: inline-block; margin-top: 12px;
+      font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px; border-radius: 20px;
+      background: rgba(201,168,76,0.15); color: var(--gold);
+    }
+
+    /* Daha az kutucuk: dört ana özellik büyük, geri kalanı tek satırda. */
+    .more-row { margin-top: 28px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .more-label { font-size: 13px; color: rgba(255,255,255,0.55); margin: 0 0 14px; }
+    .more-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .more-chip { font-size: 14px; color: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 8px 16px; background: rgba(255,255,255,0.04); }
+    .more-chip small { font-size: 10px; color: var(--gold); margin-left: 6px; font-weight: 700; letter-spacing: .06em; }
+
+    /* ── WAITLIST FORM ── */
+    .waitlist-section {
+      padding: 64px 80px 96px;
+      background: var(--warm);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+      align-items: start;
+    }
+    .waitlist-left { padding-top: 8px; }
+    .waitlist-left h2 { margin-bottom: 16px; }
+    .waitlist-left p { font-size: 16px; color: var(--muted); line-height: 1.65; margin-bottom: 32px; }
+    .trust-items { display: flex; flex-direction: column; gap: 16px; }
+    .trust-item { display: flex; align-items: flex-start; gap: 14px; }
+    .trust-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--red); flex-shrink: 0; margin-top: 6px;
+    }
+    .trust-text { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+    .waitlist-form {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 40px;
+      border: 1px solid var(--sand);
+    }
+    .form-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .form-sub { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+    .form-group { margin-bottom: 18px; }
+    label {
+      display: block; font-size: 12px; font-weight: 600;
+      letter-spacing: 0.04em; color: var(--muted);
+      text-transform: uppercase; margin-bottom: 7px;
+    }
+    input, select, textarea {
+      width: 100%; padding: 12px 16px;
+      border: 1.5px solid var(--sand);
+      border-radius: 8px;
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 14px; color: var(--ink);
+      background: var(--cream);
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(192,57,43,0.1);
+    }
+    select { cursor: pointer; }
+    textarea { resize: vertical; min-height: 90px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .invite-field {
+      background: rgba(201,168,76,0.08);
+      border-color: rgba(201,168,76,0.4);
+    }
+    .invite-field:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+    }
+    .invite-hint {
+      font-size: 11px; color: var(--muted); margin-top: 5px;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .submit-btn {
+      width: 100%; padding: 15px;
+      background: var(--red); color: var(--white);
+      border: none; border-radius: 8px;
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: background .2s, transform .15s;
+      margin-top: 8px;
+    }
+    .submit-btn:hover { background: var(--red2); transform: translateY(-1px); }
+    .submit-btn:active { transform: scale(0.98); }
+    .form-footer {
+      text-align: center; font-size: 12px; color: var(--muted);
+      margin-top: 16px; line-height: 1.5;
+    }
+
+    /* ── SUCCESS STATE ── */
+    .success-state {
+      display: none; text-align: center; padding: 20px 0;
+    }
+    .success-icon {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: rgba(192,57,43,0.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; margin: 0 auto 20px;
+    }
+    .success-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px; font-weight: 700; margin-bottom: 10px;
+    }
+    .success-sub { font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .position-badge {
+      display: inline-block; margin-top: 20px;
+      background: var(--red); color: var(--white);
+      font-size: 13px; font-weight: 600;
+      padding: 10px 24px; border-radius: 30px;
+    }
+
+    /* ── INVITE MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(26,18,8,0.7);
+      display: none; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--white);
+      border-radius: 20px; padding: 48px;
+      max-width: 480px; width: 90%;
+      position: relative;
+      animation: slideUp .3s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+    .modal-close {
+      position: absolute; top: 20px; right: 20px;
+      background: none; border: none; cursor: pointer;
+      font-size: 22px; color: var(--muted); line-height: 1;
+    }
+    .modal h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px; font-weight: 700; margin-bottom: 8px;
+    }
+    .modal p { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 24px; }
+    .invite-code-display {
+      background: var(--cream); border: 2px dashed var(--sand);
+      border-radius: 12px; padding: 20px;
+      text-align: center; margin-bottom: 20px;
+    }
+    .invite-code {
+      font-family: 'Playfair Display', serif;
+      font-size: 34px; font-weight: 900;
+      letter-spacing: 6px; color: var(--ink);
+    }
+    .copy-btn {
+      width: 100%; padding: 13px;
+      background:var(--deep, #002266); color: var(--white);
+      border: none; border-radius: 8px;
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: background .2s;
+    }
+    .copy-btn:hover { background: #2d2010; }
+
+    /* ── FOOTER ── */
+    footer {
+      background:var(--deep, #002266);
+      padding: 48px 80px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px; font-weight: 900; color: var(--white);
+    }
+    .footer-logo span { color: var(--red); }
+    .footer-text { font-size: 13px; color: rgba(255,255,255,0.35); }
+    .lang-switcher { display: flex; gap: 12px; }
+    .lang-btn {
+      background: none; border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.5); font-size: 12px; font-weight: 600;
+      padding: 6px 12px; border-radius: 6px; cursor: pointer;
+      transition: all .2s; font-family: 'Instrument Sans', sans-serif;
+    }
+    .lang-btn.active, .lang-btn:hover {
+      border-color: var(--red); color: var(--white); background: var(--red);
+    }
+
+    /* ── ANIMATIONS ── */
+    .fade-up {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; }
+      /* Keep Giriş + Kaydol reachable on mobile; hide only the section anchors */
+      .nav-links { display: flex; gap: 8px; align-items: center; }
+      .nav-links > a:not(.nav-login):not(.nav-cta) { display: none; }
+      .nav-login { padding: 8px 12px; font-size: 14px; }
+      .nav-cta { padding: 8px 14px; font-size: 14px; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-left { padding: 60px 24px 40px; }
+      .hero-right { min-height: 340px; }
+      .section { padding: 60px 24px; }
+      .steps { grid-template-columns: 1fr; }
+      .modules-section { padding: 60px 24px; }
+      .modules-grid { grid-template-columns: 1fr; }
+    .module-tile { padding: 26px 22px; }
+    .module-tile h3 { margin-bottom: 6px; }
+      .waitlist-section { grid-template-columns: 1fr; padding: 44px 24px 64px; gap: 40px; }
+      footer { flex-direction: column; gap: 20px; text-align: center; padding: 40px 24px; }
+      .library-section-grid { grid-template-columns: 1fr !important; padding: 60px 24px !important; gap: 40px !important; }
+    }
+  
+    /* ── MOBILE NAV ── */
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      background: none; border: none; cursor: pointer;
+      padding: 6px; border-radius: 8px; transition: background .15s;
+      flex-shrink: 0;
+    }
+    .hamburger:hover { background: var(--warm, #F0EAE0); }
+    .hamburger span {
+      display: block; width: 22px; height: 2px;
+      background: var(--ink, #1A1208); border-radius: 2px;
+      transition: transform .3s, opacity .3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none; position: fixed;
+      top: 58px; left: 0; right: 0; bottom: 0;
+      background: var(--white, #fff); z-index: 99;
+      flex-direction: column; overflow-y: auto;
+      border-top: 1px solid rgba(212,197,169,.4);
+      animation: slideDown .2s ease;
+    }
+    .mobile-menu.open { display: flex; }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .mm-user {
+      display: flex; align-items: center; gap: 14px;
+      padding: 20px 24px;
+      background: var(--navy, #003399);
+    }
+    .mm-avatar {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: var(--red, #D42B2B); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700; flex-shrink: 0;
+    }
+    .mm-name { font-size: 15px; font-weight: 600; color: #fff; }
+    .mm-status { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 2px; }
+    .mm-links { display: flex; flex-direction: column; padding: 12px 16px; gap: 2px; flex: 1; }
+    .mm-link {
+      display: flex; align-items: center; gap: 14px;
+      padding: 13px 12px; border-radius: 10px;
+      font-size: 15px; font-weight: 500;
+      color: var(--ink, #1A1208); text-decoration: none;
+      transition: background .15s; cursor: pointer;
+    }
+    .mm-link:hover { background: var(--warm, #F0EAE0); }
+    .mm-link.active { background: rgba(27,58,140,.07); color: var(--navy, #003399); font-weight: 600; }
+    .mm-link-icon { font-size: 20px; width: 28px; text-align: center; flex-shrink: 0; }
+    .mm-badge {
+      margin-left: auto; font-size: 10px; font-weight: 700;
+      padding: 2px 8px; border-radius: 20px;
+      background: var(--red, #D42B2B); color: #fff;
+    }
+    .mm-divider { height: 1px; background: rgba(212,197,169,.35); margin: 8px 16px; }
+    .mm-section-label {
+      font-size: 10px; font-weight: 600; letter-spacing: .09em;
+      text-transform: uppercase; color: var(--muted, #6B5E4E);
+      padding: 8px 24px 4px;
+    }
+    .mm-footer {
+      padding: 16px 24px 32px;
+      border-top: 1px solid rgba(212,197,169,.25);
+    }
+    .mm-logout {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; color: var(--red, #D42B2B);
+      background: none; border: none; cursor: pointer;
+      font-family: inherit; font-weight: 500; padding: 8px 0;
+    }
+
+    @media (max-width: 768px) {
+      .nav-tabs { display: none !important; }
+      .hamburger { display: flex !important; }
+      .nav-search { max-width: 160px !important; }
+    }
+    @media (max-width: 480px) {
+      .nav-search { display: none !important; }
+    }
+
+
+  @keyframes popIn {
+    from { transform: scale(.95); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+
+  /* Toggle switch */
+
+  .cm-toggle.on { background: #003399; }
+
+
+  .cm-toggle.on::after, .cm-toggle.locked::after { transform: translateX(18px); }
+
+  .cm-cat.open .cm-chevron { transform: rotate(180deg); }
+
+  .cm-cat.open .cm-cat-body { display: block; }
+
+
+    @media (max-width: 900px) { }
+  
+    /* ── TRUST + AI SECTION ── */
+    .trust-ai-section { padding: 100px 80px; background: var(--cream); }
+    .trust-ai-inner { max-width: 900px; margin: 0 auto; }
+    .trust-ai-section h2 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin-bottom: 20px; color: var(--ink); }
+    .trust-ai-section h2 em { color: var(--red); font-style: normal; }
+    .trust-ai-lead { font-size: 17px; line-height: 1.7; color: var(--muted); max-width: 720px; margin-bottom: 48px; }
+    .trust-ai-lead strong { color: var(--ink); font-weight: 600; }
+
+    .ladder { display: flex; flex-direction: column; gap: 0; margin-bottom: 40px; }
+    .rung { display: flex; gap: 22px; padding: 24px 0; position: relative; }
+    .rung + .rung { border-top: 1px solid var(--sand); }
+    .rung-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 52px; }
+    .rung-num { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 20px; }
+    .rung-live   .rung-num { background: rgba(212,43,43,.1);  color: var(--red); }
+    .rung-soon   .rung-num { background: rgba(138,120,105,.14); color: var(--muted); }
+    .rung-expert .rung-num { background: rgba(201,168,76,.18); color: #9A7D2E; }
+    .meter { display: flex; flex-direction: column; gap: 4px; }
+    .meter i { width: 7px; height: 7px; border-radius: 50%; background: var(--sand); }
+    .rung-live   .meter i.on { background: var(--red); }
+    .rung-soon   .meter i.on { background: var(--muted); }
+    .rung-expert .meter i.on { background: var(--gold, #C9A84C); }
+    .rung-body { flex: 1; }
+    .rung-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+    .rung-icon { font-size: 22px; }
+    .rung-head h3 { font-size: 18px; color: var(--ink); margin: 0; }
+    .rung-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+    .badge-free { background: rgba(212,43,43,.1); color: var(--red); }
+    .badge-soon { background: rgba(138,120,105,.15); color: var(--muted); }
+    .badge-gold { background: rgba(201,168,76,.18); color: #9A7D2E; }
+    .rung-soon { opacity: .82; }
+    .rung-body p { font-size: 14px; line-height: 1.65; color: var(--muted); margin: 0; }
+
+    .trust-fineprint { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px; background: rgba(255,255,255,.6); border: 1px solid var(--sand); border-radius: 14px; margin-bottom: 32px; }
+    .trust-fineprint span { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    .ai-ctas { display: flex; gap: 14px; flex-wrap: wrap; }
+    .ai-cta { display: inline-flex; align-items: center; font-weight: 700; font-size: 15px; text-decoration: none; padding: 12px 22px; border-radius: 12px; transition: transform .12s; }
+    .ai-cta:hover { transform: translateY(-1px); }
+    .ai-cta-red { background: var(--red); color: #fff; }
+    .ai-cta-gold { background: var(--gold, #C9A84C); color: var(--ink); }
+    @media (max-width: 860px) {
+      .trust-ai-section { padding: 64px 24px; }
+      .rung { gap: 16px; }
+      .ai-ctas { flex-direction: column; }
+      .ai-cta { justify-content: center; }
+    }
+
+    /* Sprachschalter TR | DE (nur Startseite, eigener Speicher bb_home_lang) */
+    .hl-switch { display:inline-flex; background:rgba(0,0,0,.06); border-radius:999px; padding:3px; gap:2px; }
+    .hl-btn { border:0; background:transparent; display:inline-flex; align-items:center; padding:8px 12px; border-radius:999px; cursor:pointer; opacity:.5; }
+    .hl-btn .bb-flag { display:block; border-radius:2px; }
+    .hl-btn:hover { opacity:.85; }
+    .hl-btn.on { background:#fff; opacity:1; box-shadow:0 1px 3px rgba(0,0,0,.15); }
+    .hl-btn:focus-visible { outline:2px solid var(--red,#D42B2B); outline-offset:1px; }
+
+    /* ── Spezifikation 30.11.: Hero-Eyebrow, Problem, Grundpfeiler, Trust ── */
+    .hero-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); margin-bottom: 14px; display: block; }
+    .sp { padding: 84px 80px; }
+    .sp-inner { max-width: 1140px; margin: 0 auto; }
+    .sp h2 { max-width: 760px; }
+    .sp-intro { font-size: 17px; line-height: 1.7; color: var(--muted); max-width: 760px; margin-bottom: 36px; }
+    .sp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .sp-card { background: var(--white); border: 1px solid var(--sand); border-radius: 18px; padding: 26px 24px; }
+    .sp-card .sp-n { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: var(--red); line-height: 1; margin-bottom: 12px; display: block; }
+    .sp-card h3 { font-size: 18px; font-weight: 700; line-height: 1.3; margin-bottom: 8px; color: var(--ink); }
+    .sp-card p { font-size: 14.5px; line-height: 1.65; color: var(--muted); }
+    .sp-problem { background: var(--cream); }
+    .sp-pillars { background: var(--warm); border-top: 1px solid var(--sand); border-bottom: 1px solid var(--sand); }
+    .sp-trust { background: var(--cream); }
+    .sp-trust .sp-card { border-top: 4px solid var(--red); }
+    @media (max-width: 900px) { .sp { padding: 56px 24px; } .sp-grid { grid-template-columns: 1fr; } }
+</style>
+
+  <!-- PWA -->
+  <script src="platform-config.js"></script>
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BizdenBize">
+  <meta name="application-name" content="BizdenBize">
+  <meta name="theme-color" content="#003399">
+  <meta name="msapplication-TileColor" content="#003399">
+  <meta name="msapplication-TileImage" content="icons/icon-144.png">
+  <!-- Apple touch icons -->
+  <link rel="apple-touch-icon" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="72x72"  href="icons/icon-72.png">
+  <link rel="apple-touch-icon" sizes="96x96"  href="icons/icon-96.png">
+  <link rel="apple-touch-icon" sizes="128x128" href="icons/icon-128.png">
+  <link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-96.png">
+  <link rel="shortcut icon" href="icons/icon-96.png">
+  <script src="i18n.js"></script>
+  <link rel="stylesheet" href="brand.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
+  <div class="nav-links">
+    <a href="#bekle">Nasıl çalışır?</a>
+    <a href="#ozellikler">Özellikler</a>
+    <a href="#guven">Güvence</a>
+    <div class="hl-switch" role="group" aria-label="Dil / Sprache"><button type="button" class="hl-btn on" data-l="tr" aria-label="Türkçe" title="Türkçe"><svg class="bb-flag" viewBox="0 0 30 20" width="22" height="15" aria-hidden="true" focusable="false"><rect width="30" height="20" rx="2.5" fill="#E30A17"/><circle cx="10.4" cy="10" r="5" fill="#fff"/><circle cx="11.7" cy="10" r="4" fill="#E30A17"/><polygon fill="#fff" points="15.20,7.30 15.85,9.11 17.77,9.17 16.25,10.34 16.79,12.18 15.20,11.10 13.61,12.18 14.15,10.34 12.63,9.17 14.55,9.11"/></svg></button><button type="button" class="hl-btn" data-l="de" aria-label="Deutsch" title="Deutsch"><svg class="bb-flag" viewBox="0 0 30 20" width="22" height="15" aria-hidden="true" focusable="false"><clipPath id="bbdc1"><rect width="30" height="20" rx="2.5"/></clipPath><g clip-path="url(#bbdc1)"><rect width="30" height="7" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/></g></svg></button></div>
+    <a href="login.html" class="nav-login">Giriş</a>
+    <a href="login.html?tab=register" class="nav-cta">Kaydol →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <span class="hero-eyebrow" data-de="DAS DIGITALE MAHALLE FÜR DEUTSCHLAND">ALMANYA İÇİN YENİ NESİL DİJİTAL MAHALLE</span>
+    <h1 data-de="Das <em>digitale Mahalle</em> der türkischen Community in Deutschland: verlässlich, nah, vernetzt.">Almanya’daki güvenilir Türklerin <em>dijital mahallesi.</em></h1>
+    <p class="hero-sub" data-de="Schluss mit Halbwissen, undurchsichtigen Vermittlungen und Selbstdarstellung. Hier treffen geprüfte Erfahrung, echte Expertise und eine starke Diaspora-Kultur aufeinander.">Kulaktan dolma bilgilere, belirsiz aracılıklara ve gösteriş kültürüne son. Burada doğrulanmış deneyim, gerçek uzmanlık ve nitelikli bir diaspora kültürü buluşuyor.</p>
+    <div class="hero-actions">
+      <a href="login.html?tab=register" class="btn-primary">
+        <span data-de="Kostenlos Teil des Mahalles werden">Ücretsiz Mahalleye Katıl</span>
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#bekle" class="btn-secondary">
+        <span data-de="So funktioniert’s">Nasıl Çalışır?</span>
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    <p class="cta-note">Kredi kartı gerekmez · 1 dakikada ücretsiz kayıt</p>
+    <p class="cta-note" style="margin-top:6px;">Gerçek isimler · Verilerin Frankfurt'ta</p>
+    <p class="cta-note" style="margin-top:10px;color:var(--ink,#1a1208);font-weight:600;">🌐 Her şey Almanca ve diğer dillere yapay zekâ ile çevrilir. Türkçe yaz, herkes kendi dilinde okusun.</p>
+    <p style="font-size:14px;color:var(--muted);margin-top:14px;">Hesabın var mı? <a href="login.html" style="color:var(--red);font-weight:700;text-decoration:none;">Giriş yap →</a></p>
+
+
+    <div class="hero-principle">
+      <span class="hp-label">Prensibimiz</span>
+      <p class="hp-text"><span class="hp-give">Bağlan. Paylaş.</span><span class="hp-get">Başar.</span></p>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-map-bg"></div>
+    <div class="hero-cards" id="hero-cards">
+      <!-- Gercek kisi adi yok: kartlar, uyelerin NE YAPABILECEGINI gosterir;
+           ucuncu kart sitenin arkasindaki gercek ekibi gosterir. -->
+      <div class="preview-card">
+        <div class="card-header">
+          <div class="avatar" style="background:rgba(192,57,43,0.3);color:#E8393A">?</div>
+          <div class="card-meta">
+            <div class="card-name">Soru sor</div>
+            <div class="card-city">Oturum, kira, sağlık, vergi</div>
+          </div>
+        </div>
+        <div class="card-body">Almanya'da bir konuda mı takıldın? Mahallede sor; komşuların ve AbiBOT Türkçe yanıtlasın.</div>
+        <span class="card-tag" style="background:rgba(192,57,43,0.2);color:#E8393A">Mahallem · AbiBOT</span>
+      </div>
+      <div class="preview-card">
+        <div class="card-header">
+          <div class="avatar" style="background:rgba(201,168,76,0.2);color:#C9A84C">✓</div>
+          <div class="card-meta">
+            <div class="card-name">Güvenilir birini bul</div>
+            <div class="card-city">Şehrindeki esnaf ve uzmanlar</div>
+          </div>
+        </div>
+        <div class="card-body">Usta, restoran, avukat, mali müşavir: gerçek üyelerin yorumlarıyla seç.</div>
+        <span class="card-tag" style="background:rgba(201,168,76,0.15);color:#C9A84C">Türk İşletmeleri · Uzmanlar</span>
+      </div>
+      <div class="preview-card">
+        <div class="card-header">
+          <div class="card-meta">
+            <div class="card-name">Gerçek insanlar</div>
+            <div class="card-city">Sitenin arkasında kimler var?</div>
+          </div>
+        </div>
+        <div class="team-teaser" style="margin:2px 0 4px;">
+          <figure>
+            <img src="icons/team-naz.jpg" alt="Naz van Norel" loading="lazy"
+                 onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'tt-fallback',textContent:'NN'}))">
+            <figcaption style="color:rgba(255,255,255,.6)">Naz</figcaption>
+          </figure>
+          <figure>
+            <img src="icons/team-adem.jpg" alt="Adem Erkoçak" loading="lazy"
+                 onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'tt-fallback',textContent:'AE'}))">
+            <figcaption style="color:rgba(255,255,255,.6)">Adem</figcaption>
+          </figure>
+          <figure>
+            <img src="icons/team-saltuk.jpg" alt="Saltuk Buğra Karacan" loading="lazy"
+                 onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'tt-fallback',textContent:'SK'}))">
+            <figcaption style="color:rgba(255,255,255,.6)">Saltuk Buğra</figcaption>
+          </figure>
+        </div>
+        <span class="card-tag" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.5)">Ekip</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM / KULTURWANDEL (Spezifikation 1.2) -->
+<section class="sp sp-problem" id="problem">
+  <div class="sp-inner">
+    <h2 data-de="Warum wir ein neues digitales Zuhause brauchen">Neden yeni bir dijital yuvaya ihtiyacımız var?</h2>
+    <p class="sp-intro" data-de="Wer in Deutschland seinen Weg geht, braucht Klarheit, Verlässlichkeit und echte Gemeinschaft. Doch in herkömmlichen Online-Gruppen gehen wertvolle Erfahrungen oft zwischen widersprüchlichen Ratschlägen, versteckter Werbung, Selbstdarstellung und Spaltungen unter.">Almanya’da kendi yolunu çizen herkesin en temel ihtiyacı netlik, güven ve gerçek dayanışmadır. Ancak geleneksel sosyal medya gruplarında değerli tecrübeler çoğu zaman çelişkili tavsiyeler, gizli reklamlar, gösteriş yarışı ve kutuplaşmalar arasında kayboluyor.</p>
+    <div class="sp-grid">
+      <div class="sp-card">
+        <span class="sp-n">1</span>
+        <h3 data-de="Geprüftes Wissen statt „Ich habe mal gehört“">„Duydum ki“ Yerine Doğrulanmış Bilgi</h3>
+        <p data-de="Bei uns zählen nachvollziehbare Erfahrung, fachliche Kompetenz und klare Quellen.">Burada kanıtlanmış deneyim, mesleki yetkinlik ve net kaynaklar konuşur.</p>
+      </div>
+      <div class="sp-card">
+        <span class="sp-n">2</span>
+        <h3 data-de="Haltung statt Selbstdarstellung &amp; Spaltung">Gösteriş ve Kutuplaşma Yerine Ortak Gelecek</h3>
+        <p data-de="Wir lassen Statusgehabe sowie politische, religiöse oder regionale Polarisierung draußen – uns verbindet der Wunsch nach einem qualitätsvollen Leben in Deutschland.">Statü gösterisini, siyasi, dini veya bölgesel ayrışmaları kapının dışında bırakıyoruz; bizi Almanya’da nitelikli ve onurlu bir yaşam hedefi birleştiriyor.</p>
+      </div>
+      <div class="sp-card">
+        <span class="sp-n">3</span>
+        <h3 data-de="Faire Qualität statt Ausnutzung">Suistimal Yerine Adil Kalite</h3>
+        <p data-de="Unternehmen und Fachleute werden bei uns nicht durch Werbung sichtbar, sondern durch geprüfte Qualifikation, Preistransparenz und ehrliche Arbeit.">İşletmeler ve uzmanlar burada reklam bütçesiyle değil; belgelenmiş yetkinlik, fiyat şeffaflığı ve güvenilir iş ahlakıyla yer alır.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GRUNDPFEILER (Spezifikation 1.3) -->
+<section class="sp sp-pillars" id="degerler">
+  <div class="sp-inner">
+    <h2 data-de="Wofür unser Mahalle steht">Mahallemiz Neyin Üzerine Kurulu?</h2>
+    <div class="sp-grid">
+      <div class="sp-card">
+        <span class="sp-n">1</span>
+        <h3 data-de="Verlässlichkeit">Güvenilirlik</h3>
+        <p data-de="Unser Wort und unsere Arbeit sind unser Fundament. Wir schaffen einen geschützten Raum, in dem ehrliche Empfehlungen, Datenschutz und gegenseitiges Vertrauen an erster Stelle stehen.">Sözümüz ve işimiz temelimizdir. Güvenilir tavsiyelerin, veri mahremiyetinin ve karşılıklı güvenin her şeyin önünde tutulduğu korunaklı bir alan kuruyoruz.</p>
+      </div>
+      <div class="sp-card">
+        <span class="sp-n">2</span>
+        <h3 data-de="Qualität">Kalite</h3>
+        <p data-de="Ob im Handwerk, in der Medizin, im Recht, in der Technologie oder im Alltag – wir geben uns nicht mit Mittelmaß zufrieden und machen Exzellenz in unserer Community sichtbar.">Zanaattan tıbba, hukuktan teknolojiye ve gündelik hayata kadar hiçbir alanda vasatlığa razı olmuyor; toplumumuzdaki yetkinliği görünür kılıyoruz.</p>
+      </div>
+      <div class="sp-card">
+        <span class="sp-n">3</span>
+        <h3 data-de="Gesellschaftliche Sichtbarkeit">Sosyal Tanınırlık</h3>
+        <p data-de="Wir sind eine etablierte, konstruktive Diaspora, die Verantwortung übernimmt, Brücken baut und das Leben in unseren Städten aktiv mitgestaltet.">Sorumluluk alan, köprüler kuran ve yaşadığı şehirlerin toplumsal hayatına aktif katkı sunan köklü ve yapıcı bir diasporayız.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="modules-section" id="ozellikler">
+  <span class="section-tag">Neler var</span>
+  <h2 style="color:var(--white)" data-de="Alles an einem Ort – übersichtlich, sicher und nah">Her Şey Tek Yerde – Sade, Güvenli ve Yakın</h2>
+  <p class="section-sub">Platformun dili Türkçe. Gönderilerin, mesajların ve AbiBOT yanıtlarının tamamı
+    yapay zekâ ile tek dokunuşta Almancaya ve diğer dillere çevrilir — Almanca bir metni de Türkçeye çevirebilirsin.
+    Böylece eskiler de, yeniler de, Almanca bilenler de bilmeyenler de aynı mahallede buluşur.</p>
+  <div class="modules-grid">
+
+    <div class="module-tile">
+      <div class="module-icon" style="background:rgba(30,123,75,0.2)">✅</div>
+      <h3 data-de="Geprüftes Experten- &amp;amp; Unternehmensverzeichnis">Doğrulanmış Uzman ve İşletme Rehberi</h3>
+      <p data-de="Finde verifizierte Fachleute und Betriebe aus Recht, Steuer, Gesundheit, Bildung, Karriere und Handwerk – geprüft durch offizielle Nachweise.">Hukuk, vergi, sağlık, eğitim, kariyer ve zanaat alanlarında resmi belgeleri incelenmiş güvenilir uzman ve işletmelere ulaşın.</p>
+    </div>
+
+    <div class="module-tile">
+      <div class="module-icon" style="background:rgba(201,168,76,0.2)">🏘️</div>
+      <h3 data-de="Lokale Nachbarschaft &amp;amp; Hilfe">Hiperlokal Komşuluk ve İmece</h3>
+      <p data-de="Vernetze dich direkt in deiner Stadt oder deinem Stadtteil, tausche lokale Empfehlungen aus und unterstütze andere im Alltag.">Yaşadığınız şehir ve semtteki komşularınızla bağ kurun, yerel tavsiyeler alın ve gündelik hayatta dayanışmayı büyütün.</p>
+    </div>
+
+    <div class="module-tile">
+      <div class="module-icon" style="background:rgba(255,255,255,0.1)">📘</div>
+      <h3 data-de="Verständliche Deutschland-Guides">Sadeleştirilmiş Almanya Rehberleri</h3>
+      <p data-de="Komplexe Behördenwege, Rechte und Alltagsfragen – klar strukturiert, aktuell und Schritt für Schritt erklärt.">Karmaşık resmi işlemleri, haklarınızı ve gündelik soruları güncel, anlaşılır ve adım adım yol haritalarıyla keşfedin.</p>
+    </div>
+
+    <div class="module-tile">
+      <div class="module-icon" style="background:rgba(192,57,43,0.2)">🤖</div>
+      <h3 data-de="Dein digitaler Wegweiser (AbiBOT)">Dijital Yol Arkadaşınız (AbiBOT)</h3>
+      <p data-de="Unser intelligenter Assistent hilft dir, Fragen sofort zu sortieren, führt dich zu verlässlichen Infos oder verbindet dich mit passenden Ansprechpartnern.">Sorularınızı bağlamına göre ayrıştıran, sizi doğru bilgiye veya ilgili uzmanlara yönlendiren akıllı rehberinizden destek alın.</p>
+    </div>
+
+  </div>
+
+  <div class="more-row">
+    <p class="more-label">…ve daha fazlası, hepsi aynı hesapla:</p>
+    <div class="more-chips">
+      <span class="more-chip">📚 Kütüphane</span>
+      <span class="more-chip">🎉 Etkinlikler &amp; Webinarlar</span>
+      <span class="more-chip">🛍️ İlan &amp; Alışveriş</span>
+      <span class="more-chip">💼 İş &amp; Güç</span>
+      <span class="more-chip">🏡 Ev Takası <small>YENİ</small></span>
+      <span class="more-chip">🩺 Türkçe Konuşan Doktorlar <small>YENİ</small></span>
+      <span class="more-chip">✏️ Özel Ders <small>YENİ</small></span>
+      <span class="more-chip">✍️ Görüşler</span>
+    </div>
+  </div>
+
+  <!-- Görüşler ist der einzige Bereich, den man OHNE Konto lesen kann.
+       Deshalb hier ein Weg hinein: wer erst schauen will, bevor er sich
+       anmeldet, hat sonst nichts zu sehen. -->
+  <div style="max-width:700px;margin:38px auto 0;padding:0 24px;text-align:center;">
+    <p style="font-size:15px;line-height:1.7;color:rgba(255,255,255,0.55);margin-bottom:16px;">
+      Kaydolmadan önce bir fikir edinmek ister misin?
+      Görüşler herkese açık — üye olmadan okuyabilirsin.</p>
+    <a href="blog.html" style="display:inline-flex;align-items:center;gap:8px;
+       padding:12px 24px;border:1px solid rgba(255,255,255,0.25);border-radius:9px;
+       color:#fff;font-size:14.5px;font-weight:600;text-decoration:none;">
+      ✍️ Görüşler'i oku
+      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</section>
+
+<!-- TRUST (Spezifikation 1.5) -->
+<section class="sp sp-trust" id="guven">
+  <div class="sp-inner">
+    <h2 data-de="Vertrauen ist bei uns kein Zufall">Bizim Mahallede Güven Tesadüf Değildir</h2>
+    <div class="sp-grid">
+      <div class="sp-card">
+        <span class="sp-n">🤝</span>
+        <h3 data-de="Verbindliche Nachbarschafts-Charta">Bağlayıcı Mahalle Kültür Sözleşmesi</h3>
+        <p data-de="Jedes Mitglied verpflichtet sich schon bei der Anmeldung zu Respekt, Ehrlichkeit und einem Miteinander ohne Spaltung.">Her üye daha kayıt aşamasında güvenilirliğe, saygıya ve kutuplaşmadan uzak ortak bir kültüre söz verir.</p>
+      </div>
+      <div class="sp-card">
+        <span class="sp-n">📄</span>
+        <h3 data-de="7-Tage-Nachweispflicht für Anbieter">İşletme ve Uzmanlara 7 Gün Belge Şartı</h3>
+        <p data-de="Unternehmen und Fachleute werden erst nach Prüfung offizieller Dokumente freigeschaltet. Profile ohne Nachweis werden nach 7 Tagen automatisch gelöscht.">Kurumsal profiller ancak resmi belgeleri doğrulandıktan sonra vitrine çıkar. 7 gün içinde belge yüklemeyen başvurular otomatik silinir.</p>
+      </div>
+      <div class="sp-card">
+        <span class="sp-n">🔒</span>
+        <h3 data-de="DSGVO &amp; Menschliche Kontrolle">GDPR (DSGVO) ve İnsan Denetimi</h3>
+        <p data-de="Deine Daten sind geschützt, und auch unsere KI-Werkzeuge arbeiten stets unter menschlicher Aufsicht.">Kişisel verileriniz güvendedir; yapay zekâ araçlarımız dahi her zaman insan gözetiminde çalışır.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+<script type="module">
+  // Maskiert HTML-Sonderzeichen. Eingefuegt beim Sicherheits-Audit 10.10.2026:
+  // Mitgliedertexte (Namen, Titel, Beschreibungen) gingen vorher unveraendert
+  // in die Seite und konnten dort eigenes HTML/JS mitbringen.
+  function escBB(v) {
+    return String(v ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  import { createClient } from '/supabase.js';
+  const sb = createClient(
+    'https://nsizpnhffjmockgeyqto.supabase.co',
+    'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft'
+  );
+  // Wrapped in an async IIFE: this block uses `return` for its early
+  // exits, and a top-level `return` inside <script type="module"> is a
+  // SyntaxError — which stopped the whole script from ever running.
+  (async () => {
+    // Icons AND Turkish labels come from platform-config.js — the page
+    // previously printed the raw id ('legal', 'tax') on a Turkish-only site.
+    const CAT_ICONS = (window.BB_CONFIG && window.BB_CONFIG.categoryIcons) || {};
+    const CAT_NAMES = (window.BB_CONFIG && window.BB_CONFIG.categoryLabels) || {};
+    const COLORS = ['#D42B2B','#003399','#1E7B4B','#C9A84C','#185FA5'];
+
+    const grid = document.getElementById('hp-experts-grid');
+    const section = document.getElementById('uzmanlar');
+
+    // Three outcomes, all handled: previously any failure (or a render error)
+    // left the two grey skeleton boxes on the page forever, and an empty
+    // result left the heading advertising an expert team with nothing under it.
+    let data = null, error = null;
+    try {
+      const res = await sb.from('expert_cards_public').select('*').eq('is_active', true).limit(3);
+      data = res.data; error = res.error;
+    } catch (e) { error = e; }
+
+    if (error) {
+      console.error('Landing experts load error:', error);
+      if (grid) grid.innerHTML = '<div style="grid-column:1/-1;padding:24px;text-align:center;font-size:13px;color:rgba(255,255,255,.55);">Uzmanlar şu anda yüklenemedi.</div>';
+      return;
+    }
+  
+    if (!data || !data.length) {
+      // The nav links to #uzmanlar, so this section must always exist —
+      // hiding it left that link pointing at nothing. Honest empty state
+      // instead: say the team is being built and invite experts to apply.
+      if (grid) grid.innerHTML = `
+        <div style="grid-column:1/-1;text-align:center;padding:48px 24px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;">
+          <div style="font-size:34px;margin-bottom:12px;">🎓</div>
+          <div style="font-family:'Playfair Display',serif;font-size:20px;color:#fff;margin-bottom:8px;">Uzman ekibimizi kuruyoruz</div>
+          <p style="font-size: 13px;color:rgba(255,255,255,.6);line-height:1.7;max-width:460px;margin:0 auto 20px;">Hukuk, sağlık, finans ve vize alanlarında Türkçe konuşan uzmanları aramıza katıyoruz. Siz de bu alanlarda çalışıyorsanız başvurabilirsiniz.</p>
+          <a href="uzman-basvuru.html" style="display:inline-flex;align-items:center;gap:8px;padding:12px 26px;background:var(--red,#D42B2B);color:#fff;border-radius:9px;font-size:14px;font-weight:700;text-decoration:none;font-family:'Instrument Sans',sans-serif;">🎓 Uzman Olarak Kayıt Ol →</a>
+        </div>`;
+      return;
+    }
+
+
+    try {
+    grid.innerHTML = data.map(e => {
+      const name = `${escBB(e.first_name||'')} ${escBB(e.last_name||'')}`.trim() || 'Uzman';
+      const initials = ((e.first_name?.[0]||'')+(e.last_name?.[0]||'')).toUpperCase()||'U';
+      const color = COLORS[name.charCodeAt(0) % COLORS.length];
+      const avg = e.avg_rating ? parseFloat(e.avg_rating).toFixed(1) : null;
+      const stars = avg ? '⭐'.repeat(Math.round(parseFloat(avg))) + '☆'.repeat(5 - Math.round(parseFloat(avg))) : '☆☆☆☆☆';
+      const cats = (e.categories||[]).slice(0,3).map(c=>`<span style="font-size:10px;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.6);">${CAT_ICONS[c]||''} ${CAT_NAMES[c]||c}</span>`).join('');
+      return `
+        <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:22px;transition:all .2s;"
+             onmouseover="this.style.background='rgba(255,255,255,.09)';this.style.borderColor='rgba(255,255,255,.2)'"
+             onmouseout="this.style.background='rgba(255,255,255,.05)';this.style.borderColor='rgba(255,255,255,.1)'">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+            <div style="width:46px;height:46px;border-radius:50%;background:${color};display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:#fff;flex-shrink:0;">${initials}</div>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:#fff;">${name}</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.45);margin-top:1px;">${escBB(e.title||'Uzman')}</div>
+            </div>
+            ${e.is_verified ? '<span style="margin-left:auto;font-size:10px;font-weight:600;padding:3px 8px;border-radius:10px;background:rgba(30,123,75,.2);color:#4ADE80;flex-shrink:0;">✓ Doğrulandı</span>' : ''}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px;">${cats}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:14px;line-height:1;">${stars}</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:3px;">${avg ? avg+'/5 · '+e.total_rated+' değerlendirme' : 'Henüz değerlendirilmedi'}</div>
+            </div>
+            <a href="expert-profile.html?id=${e.expert_id}" style="font-size:12px;font-weight:600;color:rgba(255,255,255,.7);text-decoration:none;padding:6px 12px;border:1px solid rgba(255,255,255,.15);border-radius:7px;transition:all .15s;"
+               onmouseover="this.style.background='rgba(255,255,255,.1)';this.style.color='#fff'"
+               onmouseout="this.style.background='';this.style.color='rgba(255,255,255,.7)'">
+              👤 Profil
+            </a>
+          </div>
+        </div>`;
+    }).join('');
+    } catch (e) {
+      // A render failure used to leave the skeletons in place indefinitely.
+      console.error('Landing experts render error:', e);
+      if (grid) grid.innerHTML = '<div style="grid-column:1/-1;padding:24px;text-align:center;font-size:13px;color:rgba(255,255,255,.55);">Uzmanlar şu anda yüklenemedi.</div>';
+    }
+  })();
+</script>
+
+<!-- JOIN CTA -->
+<section class="qa-section">
+  <div class="qa-grid">
+
+    <div class="qa-card">
+      <h3>Ücreti ne?</h3>
+      <p>Üyelik, Mahallem, Kütüphane, AbiBOT’un günlük soru hakkı, etkinlikler ve kişisel ilanlar üyeler için ücretsiz. Ticari kazanç amacıyla tanıtım yapan işletme, uzman ve kurumlar makul bir ücret öder. Kişisel verilerin satılmaz.</p>
+      <a class="faq-cta" href="ucretlendirme.html">Ne ücretli, ne değil →</a>
+    </div>
+
+    <div class="qa-card">
+      <h3>Sitenin arkasında kimler var?</h3>
+
+      <div class="team-teaser">
+        <figure>
+          <img src="icons/team-naz.jpg" alt="Naz van Norel" loading="lazy"
+               onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'tt-fallback',textContent:'NN'}))">
+          <figcaption>Naz</figcaption>
+        </figure>
+        <figure>
+          <img src="icons/team-adem.jpg" alt="Adem Erkoçak" loading="lazy"
+               onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'tt-fallback',textContent:'AE'}))">
+          <figcaption>Adem</figcaption>
+        </figure>
+        <figure>
+          <img src="icons/team-saltuk.jpg" alt="Saltuk Buğra Karacan" loading="lazy"
+               onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'tt-fallback',textContent:'SK'}))">
+          <figcaption>Saltuk Buğra</figcaption>
+        </figure>
+      </div>
+
+      <p>Ekibin başında, 27 yıl önce mühendis göçmen olarak Almanya'ya gelmiş; hem eski
+        göçmenleri, hem yeni göçmenleri, hem de Almanları iyi tanıyan bir abla var. Yanında
+        yeni nesil göçmenlerden onu destekleyen iki uzman daha.</p>
+      <a class="faq-cta" href="hakkimizda.html">Ekibi tanı →</a>
+    </div>
+
+
+    <div class="qa-card qa-wide">
+      <h3>İşletmen ya da hizmetin mi var?</h3>
+      <p>Güvenilir ve kaliteli hizmet sunan bir işletmen varsa; özel ders
+        veriyorsan; hukuk, sigorta, finans, emlak, sağlık ya da göçmen bürokrasisi
+        alanında kurulu bir işin varsa; eleman arıyorsan ya da iş arıyorsan; evini
+        kiraya veriyorsan, ev arıyorsan ya da tatil evi takası yapmak istiyorsan —
+        <strong>bize yaz.</strong></p>
+      <p class="qa-note">Açılış kampanyasına özel fiyatlarla seni tanıtalım.</p>
+      <a class="faq-cta" href="iletisim.html">Bize yaz →</a>
+    </div>
+  </div>
+</section>
+
+<section class="waitlist-section" id="bekle" style="grid-template-columns:1fr;justify-items:center;">
+  <div class="waitlist-left" style="max-width:1000px;width:100%;">
+    <div style="text-align:center;">
+      <span class="section-tag">Katıl</span>
+      <h2 data-de="Gute Nachbarn und verlässliches Wissen warten auf dich.">Doğru bilgiye ve iyi komşulara kapınız açık.</h2>
+      <p style="margin-bottom:30px;" data-de="Bring deine Erfahrung, deine Expertise oder einfach deine gute Nachbarschaft ein – und gestalte dieses Mahalle mit.">Deneyiminizi, uzmanlığınızı veya iyi komşuluğunuzu getirin – bu mahalleyi birlikte büyütelim.</p>
+    </div>
+
+<div class="steps">
+    <div class="step fade-up">
+      <div class="step-head"><span class="step-num">01</span><h3>Gerçek adınla kaydol</h3></div>
+      <p>Adın, e-postan ve bir şifre. Takma ad değil, gerçek adını kullanmanı
+        istiyoruz — bu mahalle, birbirini tanıyan insanların yeri.</p>
+    </div>
+    <div class="step fade-up" style="transition-delay:.1s">
+      <div class="step-head"><span class="step-num">02</span><h3>E-postanı doğrula</h3></div>
+      <p>Adresine bir bağlantı gönderiyoruz. Tıkladığın anda hesabın açılır — böylece herkes gerçek bir e-posta adresiyle katılmış olur.</p>
+    </div>
+    <div class="step fade-up" style="transition-delay:.2s">
+      <div class="step-head"><span class="step-num">03</span><h3>Mahallene katıl</h3></div>
+      <p>Sonrası senin: soru sor, ilan ver, etkinliğe git, komşularını tanı.</p>
+    </div>
+  </div>
+
+
+    <div style="text-align:center;margin-top:22px;">
+      <a href="login.html?tab=register" class="btn-primary" style="display:inline-flex;">
+        <span data-de="Jetzt Profil erstellen">Ücretsiz Profilini Oluştur</span>
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <p class="cta-note">Kredi kartı gerekmez · 1 dakikada ücretsiz kayıt</p>
+      <p style="font-size:13px;color:var(--muted);margin-top:10px;">Zaten hesabın var mı? <a href="login.html" style="color:var(--red);font-weight:600;text-decoration:none;">Giriş yap</a></p>
+    </div>
+
+    
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><span class="bb-logo bb-logo--plain">Bizden<span>Bize</span></span></div>
+  <p class="footer-text"><a href="legal.html#impressum" style="color:rgba(255,255,255,.35);text-decoration:none;margin-right:14px;font-size:12px;">Impressum</a><a href="legal.html#privacy" style="color:rgba(255,255,255,.35);text-decoration:none;margin-right:14px;font-size:12px;">Gizlilik</a><a href="legal.html#terms" style="color:rgba(255,255,255,.35);text-decoration:none;margin-right:14px;font-size:12px;">Kullanım Şartları</a><a href="legal.html#cookies" style="color:rgba(255,255,255,.35);text-decoration:none;margin-right:14px;font-size:12px;">Çerezler</a>© 2026 BizdenBize · Almanya’daki güvenilir Türklerin dijital mahallesi.</p>
+</footer>
+
+
+<script>
+  // Sprachschalter TR | DE fuer die Startseite. Eigenstaendig: beruehrt i18n.js nicht.
+  // Tuerkisch bleibt der Standard und steht im HTML; Deutsch wird hier eingesetzt.
+  (function () {
+    var KEY = 'bb_lang';   // gleicher Schlüssel wie lang.js: Startseite und Plattform teilen EINE Sprachwahl
+    var D = [["nav .nav-links a[href=\"#bekle\"]", 0, "So funktioniert’s", "h"], ["nav .nav-links a[href=\"#ozellikler\"]", 0, "Funktionen", "h"], ["nav .nav-links a[href=\"#guven\"]", 0, "Sicherheit", "h"], ["nav .nav-links .nav-login", 0, "Anmelden", "h"], ["nav .nav-links .nav-cta", 0, "Registrieren →", "h"], [".hero-left .cta-note", 0, "Keine Kreditkarte nötig · Kostenlos registrieren in 1 Minute", "h"], [".hero-left .cta-note", 1, "Echte Namen · Deine Daten in Frankfurt", "h"], [".hero-left .cta-note", 2, "🌐 Alles wird per KI ins Deutsche und in weitere Sprachen übersetzt. Schreib auf Türkisch – jeder liest in seiner Sprache.", "h"], [".hero-left > p[style*=\"margin-top:14px\"]", 0, "Schon ein Konto? <a href=\"login.html\" style=\"color:var(--red);font-weight:700;text-decoration:none;\">Anmelden →</a>", "h"], [".hp-label", 0, "Unser Prinzip", "h"], [".hp-give", 0, "Vernetzen. Teilen.", "h"], [".hp-get", 0, "Erfolgreich sein.", "h"], ["#hero-cards .preview-card .card-name", 0, "Frag nach", "h"], ["#hero-cards .preview-card .card-city", 0, "Aufenthalt, Miete, Gesundheit, Steuern", "h"], ["#hero-cards .preview-card .card-body", 0, "Hängst du in Deutschland an etwas fest? Frag in der Nachbarschaft – Nachbarn und AbiBOT antworten dir auf Türkisch.", "h"], ["#hero-cards .preview-card .card-name", 1, "Finde jemanden, dem du vertrauen kannst", "h"], ["#hero-cards .preview-card .card-city", 1, "Betriebe und Experten in deiner Stadt", "h"], ["#hero-cards .preview-card .card-body", 1, "Handwerker, Restaurant, Anwalt, Steuerberater: such nach den Bewertungen echter Mitglieder aus.", "h"], ["#hero-cards .preview-card .card-tag", 1, "Türkische Betriebe · Experten", "h"], ["#hero-cards .preview-card .card-name", 2, "Echte Menschen", "h"], ["#hero-cards .preview-card .card-city", 2, "Wer steckt hinter der Seite?", "h"], ["#hero-cards .preview-card .card-tag", 2, "Team", "h"], [".modules-section .section-tag", 0, "Was es gibt", "h"], [".modules-section .section-sub", 0, "Die Plattform ist auf Türkisch. Deine Beiträge, Nachrichten und AbiBOT-Antworten werden per KI mit einem Tipp ins Deutsche und in weitere Sprachen übersetzt – und deutsche Texte ins Türkische. So treffen sich Alteingesessene und Neue, mit und ohne Deutschkenntnisse, in derselben Nachbarschaft.", "h"], [".more-label", 0, "…und mehr, alles mit demselben Konto:", "h"], [".more-chip", 0, "📚 Bibliothek", "h"], [".more-chip", 1, "🎉 Veranstaltungen &amp; Webinare", "h"], [".more-chip", 2, "🛍️ Kleinanzeigen &amp; Shopping", "h"], [".more-chip", 3, "💼 Jobs &amp; Arbeit", "h"], [".more-chip", 4, "🏡 Haustausch <small>NEU</small>", "h"], [".more-chip", 5, "🩺 Türkischsprachige Ärzte <small>NEU</small>", "h"], [".more-chip", 6, "✏️ Nachhilfe <small>NEU</small>", "h"], [".more-chip", 7, "✍️ Meinungen", "h"], [".modules-section > div[style*=\"max-width:700px\"] p", 0, "Willst du dir erst ein Bild machen, bevor du dich registrierst? Die Meinungen sind öffentlich – du kannst sie ohne Mitgliedschaft lesen.", "h"], [".modules-section a[href=\"blog.html\"]", 0, "✍️ Meinungen lesen", "t"], [".qa-card h3", 0, "Was kostet es?", "h"], [".qa-card:nth-child(1) > p", 0, "Mitgliedschaft, Mahallem, Bibliothek, die tägliche Fragenzahl bei AbiBOT, Veranstaltungen und private Anzeigen sind für Mitglieder kostenlos. Betriebe, Expertinnen, Experten und Organisationen, die zu gewerblichen Zwecken werben, zahlen ein angemessenes Entgelt. Persönliche Daten werden nicht verkauft.", "h"], [".faq-cta", 0, "Was kostet, was nicht →", "h"], [".qa-card h3", 1, "Wer steckt hinter der Seite?", "h"], [".qa-card:nth-child(2) > p", 0, "An der Spitze des Teams steht eine Frau, die vor 27 Jahren als Ingenieurin nach Deutschland eingewandert ist und die alten wie die neuen Zugewanderten und auch die Deutschen gut kennt. An ihrer Seite zwei Fachleute aus der neuen Generation.", "h"], [".faq-cta", 1, "Das Team kennenlernen →", "h"], [".qa-card h3", 2, "Hast du einen Betrieb oder eine Dienstleistung?", "h"], [".qa-card:nth-child(3) > p:not(.qa-note)", 0, "Wenn du einen vertrauenswürdigen Betrieb mit guter Qualität hast; Nachhilfe gibst; in Recht, Versicherung, Finanzen, Immobilien, Gesundheit oder Einwanderungsbürokratie etabliert bist; Personal oder Arbeit suchst; deine Wohnung vermietest, eine Wohnung suchst oder einen Ferienhaus-Tausch machen möchtest – <strong>schreib uns.</strong>", "h"], [".qa-note", 0, "Wir stellen dich zu Sonderpreisen der Eröffnungskampagne vor.", "h"], [".faq-cta", 2, "Schreib uns →", "h"], [".waitlist-section .section-tag", 0, "Mach mit", "h"], [".step h3", 0, "Mit echtem Namen registrieren", "h"], [".step p", 0, "Dein Name, deine E-Mail und ein Passwort. Wir möchten deinen echten Namen, kein Pseudonym – diese Nachbarschaft ist ein Ort, an dem man sich kennt.", "h"], [".step h3", 1, "E-Mail bestätigen", "h"], [".step p", 1, "Wir schicken einen Link an deine Adresse. Sobald du ihn anklickst, ist dein Konto aktiv – so ist jeder mit einer echten E-Mail-Adresse dabei.", "h"], [".step h3", 2, "Der Nachbarschaft beitreten", "h"], [".step p", 2, "Der Rest liegt bei dir: Fragen stellen, Anzeigen aufgeben, zu Veranstaltungen gehen, Nachbarn kennenlernen.", "h"], [".waitlist-left .cta-note", 0, "Keine Kreditkarte nötig · Kostenlos registrieren in 1 Minute", "h"], [".waitlist-left p[style*=\"font-size:13px\"]", 0, "Schon ein Konto? <a href=\"login.html\" style=\"color:var(--red);font-weight:600;text-decoration:none;\">Anmelden</a>", "h"], [".footer-text a", 1, "Datenschutz", "h"], [".footer-text a", 2, "Nutzungsbedingungen", "h"], [".footer-text a", 3, "Cookies", "h"], [".footer-text", 0, "© 2026 BizdenBize · Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland.", "l"]];
+    var META = {
+      title: 'BizdenBize — Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland',
+      desc: 'Geprüfte Erfahrung, echte Expertise und gute Nachbarschaft: Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland – Experten- und Betriebsverzeichnis, lokale Nachbarschaft, Deutschland-Guides und AbiBOT.'
+    };
+    var cache = [], tr = { title: document.title, desc: '' };
+    var md = document.querySelector('meta[name="description"]'); if (md) tr.desc = md.content;
+    function tnode(el, last) {
+      var n = [].filter.call(el.childNodes, function (c) { return c.nodeType === 3 && c.nodeValue.trim(); });
+      return last ? n[n.length - 1] : n[0];
+    }
+    D.forEach(function (e) {
+      var el = document.querySelectorAll(e[0])[e[1]]; if (!el) return;
+      var m = e[3], o = { el: el, m: m, de: e[2] };
+      if (m === 'h') o.tr = el.innerHTML;
+      else {
+        o.n = tnode(el, m === 'l'); if (!o.n) return;
+        o.tr = o.n.nodeValue; o.lead = /^\s*/.exec(o.tr)[0]; o.trail = /\s*$/.exec(o.tr)[0];
+      }
+      cache.push(o);
+    });
+    // Elemente mit data-de="…" (Spezifikation 30.11.): Türkisch steht im HTML, Deutsch im Attribut.
+    [].forEach.call(document.querySelectorAll('[data-de]'), function (el) {
+      cache.push({ el: el, m: 'h', tr: el.innerHTML, de: el.getAttribute('data-de') });
+    });
+    function apply(lang) {
+      var de = lang === 'de';
+      cache.forEach(function (o) {
+        if (o.m === 'h') o.el.innerHTML = de ? o.de : o.tr;
+        else o.n.nodeValue = de ? o.lead + o.de + o.trail : o.tr;
+      });
+      document.documentElement.lang = de ? 'de' : 'tr';
+      document.title = de ? META.title : tr.title;
+      if (md) md.content = de ? META.desc : tr.desc;
+      [].forEach.call(document.querySelectorAll('.hl-btn'), function (b) {
+        b.classList.toggle('on', b.getAttribute('data-l') === lang);
+      });
+    }
+    function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+    function set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+    var q = /[?&]lang=(de|tr)\b/.exec(location.search);
+    var cur = q ? q[1] : (get() === 'de' ? 'de' : 'tr');
+    if (q) set(cur);
+    if (cur === 'de') apply('de'); else apply('tr');
+    [].forEach.call(document.querySelectorAll('.hl-btn'), function (b) {
+      b.addEventListener('click', function () { var l = b.getAttribute('data-l'); set(l); apply(l); });
+    });
+  })();
+</script>
+<script>
+  // Scroll animations
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+  // Language switcher (placeholder)
+  function setLang(lang) {
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+</script>
+
+<script>
+  // Mobile menu
+  function toggleMenu() {
+    const hb = document.getElementById('hamburger');
+    const menu = document.getElementById('mobile-menu');
+    hb.classList.toggle('open');
+    menu.classList.toggle('open');
+    document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+  }
+  // Close on outside click
+  document.addEventListener('click', function(e) {
+    const menu = document.getElementById('mobile-menu');
+    const hb = document.getElementById('hamburger');
+    if (menu && menu.classList.contains('open') &&
+        !menu.contains(e.target) && !hb.contains(e.target)) {
+      hb.classList.remove('open');
+      menu.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  });
+  // Close on nav link click
+  document.querySelectorAll('.mm-link').forEach(link => {
+    link.addEventListener('click', () => {
+      document.getElementById('hamburger').classList.remove('open');
+      document.getElementById('mobile-menu').classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+  // Mark active link
+  (function() {
+    const page = window.location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('.mm-link').forEach(link => {
+      const href = link.getAttribute('href');
+      if (href && (href === page || href.split('#')[0] === page)) {
+        link.classList.add('active');
+      }
+    });
+  })();
+
+</script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' })
+          .then(reg => console.log('[BizdenBize] SW registered:', reg.scope))
+          .catch(err => console.warn('[BizdenBize] SW failed:', err));
+      });
+    }
+  </script>
+
+  <!-- PWA install banner -->
+  <div id="pwa-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;
+    background:#003399;color:#fff;
+    padding:14px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+    align-items:center;gap:14px;
+    box-shadow:0 -4px 20px rgba(0,0,0,.2);">
+    <span class="bb-logo bb-logo--sm" style="flex-shrink:0;">Bizden<span>Bize</span></span>
+    <div style="flex:1;">
+      <div style="font-size:13px;font-weight:600;">BizdenBize'yi yükle</div>
+      <div id="pwa-banner-sub" style="font-size:11px;opacity:.6;margin-top:1px;">Ana ekrana ekle, uygulama gibi kullan</div>
+      <div id="pwa-ios-hint" style="display:none;font-size:11px;opacity:.75;margin-top:3px;">Safari alt çubuğundaki Paylaş simgesine dokun, ardından "Ana Ekrana Ekle" seç.</div>
+    </div>
+    <button id="pwa-install-btn" style="background:#D42B2B;color:#fff;border:none;border-radius:8px;
+      padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;
+      font-family:inherit;white-space:nowrap;">Yükle</button>
+    <button onclick="localStorage.setItem('bb_pwa_dismissed','1');document.getElementById('pwa-banner').style.display='none';document.body.style.paddingBottom=''"
+      style="background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:6px;
+      padding:8px 10px;cursor:pointer;font-size:16px;flex-shrink:0;">✕</button>
+  </div>
+  <script>
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (localStorage.getItem('bb_pwa_dismissed')) return;
+      const banner = document.getElementById('pwa-banner');
+      // Fixed bottom bar: without reserving space it sits ON TOP of whatever
+      // is at the foot of the page — on this page that is the "Hemen kaydol"
+      // button in the join section.
+      window.__bbReserveForPwa = function () {
+        const el = document.getElementById('pwa-banner');
+        if (el && el.style.display !== 'none') {
+          document.body.style.paddingBottom = el.offsetHeight + 'px';
+        }
+      };
+      if (banner) { banner.style.display = 'flex'; window.__bbReserveForPwa(); }
+    });
+    const installBtn = document.getElementById('pwa-install-btn');
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        const banner = document.getElementById('pwa-banner');
+        if (banner) { banner.style.display = 'none'; document.body.style.paddingBottom = ''; }
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        console.log('[BizdenBize] PWA install:', outcome);
+        deferredPrompt = null;
+      });
+    }
+    window.addEventListener('appinstalled', () => {
+      localStorage.setItem('bb_pwa_dismissed','1');
+      const banner = document.getElementById('pwa-banner');
+      if (banner) { banner.style.display = 'none'; document.body.style.paddingBottom = ''; }
+      deferredPrompt = null;
+    });
+
+    // iOS Safari never fires beforeinstallprompt — Apple has no programmatic
+    // install. Show a manual hint instead (Share → Add to Home Screen).
+    (function iosInstallHint(){
+      const ua = window.navigator.userAgent;
+      const isIOS = /iPhone|iPad|iPod/.test(ua) && !window.MSStream;
+      const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+      const isStandalone = window.navigator.standalone === true;
+      if (isIOS && isSafari && !isStandalone && !localStorage.getItem('bb_pwa_dismissed')) {
+        const banner = document.getElementById('pwa-banner');
+        const installBtn = document.getElementById('pwa-install-btn');
+        const iosHint = document.getElementById('pwa-ios-hint');
+        const sub = document.getElementById('pwa-banner-sub');
+        if (installBtn) installBtn.style.display = 'none';   // no programmatic install on iOS
+        if (iosHint) iosHint.style.display = 'block';
+        if (sub) sub.textContent = 'Paylaş ⎘ → "Ana Ekrana Ekle"';
+        if (banner) { banner.style.display = 'flex'; window.__bbReserveForPwa(); }
+      }
+    })();
+  </script>
+
+<script>
+/* Hero kartlari kalici olarak "Örnek" etiketli mockup'tir.
+   Buradaki dinamik yukleyici KALDIRILDI: classified_listings / events /
+   swap_offers tablolarinda anon rolu icin SELECT izni yok, bu yuzden uc
+   istek de her zaman bos donuyordu ve kartlar hicbir zaman degismiyordu.
+   Her sayfa acilisinda bosuna uc HTTP istegi yapiliyordu.
+   Gercek icerik gostermek istenirse: uye adlarini ifsa etmeyen bir
+   public view olusturulmali ve uyelerin riza durumu netlestirilmelidir. */
+</script>
+  <script src="site-footer.js" defer></script>
+<div id="bb-sandbox-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#D42B2B;color:#fff;font:600 12px/1.2 system-ui,sans-serif;text-align:center;padding:6px 8px;pointer-events:none;letter-spacing:.02em">SANDBOX — test environment, no real data</div></body>
+</html>
