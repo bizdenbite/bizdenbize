@@ -791,22 +791,14 @@
         return;
       }
 
-      // First login after email confirmation — send the welcome email now
-      // (it was skipped at signup time while confirmation was still pending).
+      // No second welcome email any more (decision 5 Dec 2026): the confirmation
+      // email from Supabase already opens with "Aramiza hos geldin". We still set
+      // the flag so the data stays consistent and a later mail (e.g. "first
+      // steps") does not go to every existing account.
       if (profile?.welcome_email_sent === false) {
         try {
-          const fullName = data.user.user_metadata?.full_name || '';
-          await fetch(SUPABASE_URL + '/functions/v1/notify-user', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON },
-            body: JSON.stringify({
-              type: 'welcome',
-              user_id: data.user.id,
-              data: { user_name: fullName.split(' ')[0] || '' }
-            })
-          });
           await supabase.from('profiles').update({ welcome_email_sent: true }).eq('id', data.user.id);
-        } catch(e) { console.warn('Welcome email failed:', e); }
+        } catch(e) { console.warn('welcome_email_sent flag failed:', e); }
       }
 
       // Store token for smart routing

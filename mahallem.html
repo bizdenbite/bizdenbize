@@ -590,6 +590,39 @@
     .kesfet-sheet-title{font-size:15px;font-weight:700;color:var(--ink);}
     .kesfet-sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
 
+
+    /* ── Bugün Mahallede Neler Oluyor? kartı ── */
+    #bbt-card{background:#fff;border:1px solid #E8DFD0;border-radius:14px;padding:14px 16px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+    #bbt-card:empty{display:none}
+    .bbt-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+    .bbt-h{font-size:16px;font-weight:700;color:var(--ink,#2B2118)}
+    .bbt-date{font-size:12px;color:var(--muted,#6B5E4E)}
+    .bbt-sec{padding:8px 0;border-top:1px solid #F0E8DA}
+    .bbt-st{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted,#6B5E4E);margin-bottom:6px}
+    .bbt-item{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+    .bbt-ico{font-size:18px;line-height:1.2}
+    .bbt-body{flex:1;min-width:0}
+    .bbt-kind{font-size:11px;color:var(--muted,#6B5E4E)}
+    .bbt-ttr,.bbt-ttl{font-size:14px;font-weight:600;color:var(--ink,#2B2118);line-height:1.35;overflow-wrap:anywhere}
+    .bbt-sum{font-size:13px;color:#4a3f33;margin-top:2px;overflow-wrap:anywhere}
+    .bbt-link,.bbt-all{font-size:13px;font-weight:600;color:#B5451B;text-decoration:none}
+    .bbt-all{display:inline-block;margin-top:4px}
+    .bbt-note{font-size:11px;color:var(--muted,#6B5E4E);margin-top:2px}
+    .bbt-row{display:flex;gap:10px;padding:5px 0;text-decoration:none;color:inherit;font-size:14px}
+    .bbt-time{min-width:44px;font-weight:700;color:#B5451B}
+    .bbt-rt small{color:var(--muted,#6B5E4E)}
+    .bbt-none{font-size:13px;color:var(--muted,#6B5E4E);padding:3px 0}
+    .bbt-fresh{display:block;font-size:13px;padding:3px 0;color:var(--ink,#2B2118);text-decoration:none}
+    .bbt-fresh:hover{color:#B5451B}
+    .bbt-x{border:0;background:none;color:#999;cursor:pointer;font-size:14px;padding:2px 6px}
+    .bbt-edit{margin-top:6px}
+    .bbt-addbtn,.bbt-save,.bbt-cancel{border:1px solid #E8DFD0;background:#FBF7F0;border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer}
+    .bbt-save{background:#B5451B;color:#fff;border-color:#B5451B}
+    .bbt-form label{display:block;font-size:12px;color:var(--muted,#6B5E4E);margin-top:8px}
+    .bbt-form input:not([type=checkbox]),.bbt-form select,.bbt-form textarea{display:block;width:100%;box-sizing:border-box;margin-top:2px;padding:7px 9px;border:1px solid #E0D6C4;border-radius:8px;font:inherit;font-size:14px}
+    .bbt-chk{display:flex;gap:6px;align-items:center}
+    .bbt-err{color:#b00020;font-size:13px;margin-top:6px}
+    .bbt-btns{display:flex;gap:8px;margin-top:10px}
   </style>
 
   <!-- PWA -->
@@ -762,6 +795,7 @@
 
   <!-- FEED -->
   <main class="feed">
+    <section id="bbt-card" aria-live="polite"></section>
     <!-- Location filter -->
     <div class="loc-filter" id="tier-filter">
       <button class="loc-btn active" id="filter-city" data-tier="city">📍 —</button>
@@ -1068,25 +1102,14 @@
     return;
   }
 
-  // Send welcome email once, on first authenticated landing after email
-  // confirmation. This covers confirmation-link / magic-link logins that
-  // establish a session directly and never pass through doLogin().
+  // Es wird KEINE zweite Willkommensmail mehr gesendet (Entscheidung 05.12.2026):
+  // Die Bestaetigungsmail aus Supabase beginnt bereits mit "Aramiza hos geldin".
+  // Das Flag wird trotzdem gesetzt, damit die Daten konsistent bleiben und eine
+  // spaetere Mail (z. B. "Ilk Adimlar") nicht an alle Bestandskonten geht.
   if (profile && profile.welcome_email_sent === false) {
     try {
-      const firstNameForEmail = profile?.first_name || user.email.split('@')[0];
-      await fetch(`https://wxjudojlwksivhzjnmim.supabase.co/functions/v1/notify-user`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          type: 'welcome',
-          user_id: user.id,
-          data: { user_name: firstNameForEmail }
-        })
-      });
-      // Yazilamazsa isaretleme — yoksa e-posta gonderilmemis sayilir
-      // ama tekrar denenmez.
       await bbWrite(`https://wxjudojlwksivhzjnmim.supabase.co/rest/v1/profiles?id=eq.${user.id}`, 'PATCH', { welcome_email_sent: true });
-    } catch(e) { console.warn('Welcome email failed:', e); }
+    } catch(e) { console.warn('welcome_email_sent flag failed:', e); }
   }
 
   const firstName = profile?.first_name || user.email.split('@')[0];
@@ -1657,6 +1680,221 @@
     }
   }
 
+  // ── "Bugün Mahallede Neler Oluyor?" kartı ──────────────────────────
+  // Tek kart, sayfanın en üstünde (telefonda da görünür):
+  //   1. Topluluk Gündemi (community_news) — haber, dilekçe, duyuru, gelişme
+  //   2. Bugünkü webinar(lar) ve etkinlik(ler) — hepsi için "Tümü" bağlantısı
+  //   3. Yeni eklenenler — son 14 günde: uzman, işletme, Nachhilfe, kaynak
+  // Hangi kaynak yüklenemezse (tablo yok, izin yok, ağ hatası) sadece o
+  // kaynak sessizce atlanır; kart ve diğer bölümler çalışmaya devam eder.
+  // Yazı dili: bb_language (tr/de). Dil değişince sayfa zaten yeniden yüklenir.
+  const BBT_TXT = {
+    tr: {
+      title: 'Bugün Mahallede Neler Oluyor?',
+      agenda: 'Topluluk Gündemi', webinars: 'Bugünkü webinar', events: 'Bugünkü etkinlik',
+      fresh: 'Yeni eklenenler', noWebinar: 'Bugün webinar yok.', noEvent: 'Bugün etkinlik yok.',
+      allWebinars: 'Tüm webinarlar →', allEvents: 'Tüm etkinlikler →', open: 'Aç ↗',
+      external: 'Dış bağlantı — içeriğinden BizdenBize sorumlu değildir.',
+      add: '＋ Gündem ekle', cancel: 'Vazgeç', save: 'Yayınla', del: 'Kaldır',
+      confirmDel: 'Bu gündem maddesi kaldırılsın mı?',
+      kinds: { news: 'Haber', petition: 'Dilekçe', announcement: 'Duyuru', development: 'Önemli gelişme' },
+      fKind: 'Tür', fTitleTr: 'Başlık (Türkçe)', fTitleDe: 'Başlık (Almanca)',
+      fSumTr: 'Kısa özet (Türkçe, en fazla 300 karakter)', fSumDe: 'Kısa özet (Almanca, en fazla 300 karakter)',
+      fUrl: 'Bağlantı (https://…)', fDays: 'Ne kadar süre görünsün?', fPin: 'Üstte sabitle',
+      days: { 3: '3 gün', 7: '7 gün', 14: '14 gün', 30: '30 gün' },
+      errTitle: 'En az bir başlık yaz (Türkçe veya Almanca).',
+      errUrl: 'Bağlantı https:// ile başlamalı.', errPetition: 'Dilekçe için bağlantı şart.',
+      errSave: 'Kaydedilemedi. Yetkin yok ya da bağlantı sorunu var.',
+      newExpert: 'Yeni uzman', newBiz: 'Yeni işletme', newTutor: 'Yeni Nachhilfe', newRes: 'Yeni kaynak',
+      months: ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],
+      locale: 'tr-TR'
+    },
+    de: {
+      title: 'Was ist heute in der Nachbarschaft los?',
+      agenda: 'Aktuelles aus der Community', webinars: 'Webinar heute', events: 'Veranstaltung heute',
+      fresh: 'Neu auf BizdenBize', noWebinar: 'Heute kein Webinar.', noEvent: 'Heute keine Veranstaltung.',
+      allWebinars: 'Alle Webinare →', allEvents: 'Alle Veranstaltungen →', open: 'Öffnen ↗',
+      external: 'Externer Link — für den Inhalt ist BizdenBize nicht verantwortlich.',
+      add: '＋ Meldung hinzufügen', cancel: 'Abbrechen', save: 'Veröffentlichen', del: 'Entfernen',
+      confirmDel: 'Diese Meldung entfernen?',
+      kinds: { news: 'Nachricht', petition: 'Petition', announcement: 'Ankündigung', development: 'Wichtige Entwicklung' },
+      fKind: 'Art', fTitleTr: 'Titel (Türkisch)', fTitleDe: 'Titel (Deutsch)',
+      fSumTr: 'Kurztext (Türkisch, höchstens 300 Zeichen)', fSumDe: 'Kurztext (Deutsch, höchstens 300 Zeichen)',
+      fUrl: 'Link (https://…)', fDays: 'Wie lange sichtbar?', fPin: 'Oben anheften',
+      days: { 3: '3 Tage', 7: '7 Tage', 14: '14 Tage', 30: '30 Tage' },
+      errTitle: 'Bitte mindestens einen Titel eingeben (Türkisch oder Deutsch).',
+      errUrl: 'Der Link muss mit https:// beginnen.', errPetition: 'Für eine Petition ist ein Link nötig.',
+      errSave: 'Konnte nicht gespeichert werden. Keine Berechtigung oder Verbindungsproblem.',
+      newExpert: 'Neue Expertin / neuer Experte', newBiz: 'Neues Unternehmen', newTutor: 'Neue Nachhilfe', newRes: 'Neue Ressource',
+      months: ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+      locale: 'de-DE'
+    }
+  };
+
+  async function loadTodayCard() {
+    const box = document.getElementById('bbt-card');
+    if (!box) return;
+    const lang = ((window.BB_LANG || localStorage.getItem('bb_language') || 'tr') === 'de') ? 'de' : 'tr';
+    const X = BBT_TXT[lang];
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const pad = (n) => String(n).padStart(2, '0');
+    const now = new Date();
+    const today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+    const since = new Date(Date.now() - 14 * 86400000).toISOString();
+    const REST = SUPABASE_URL + '/rest/v1/';
+
+    // Her kaynak ayrı ve bağımsız: hata olursa boş liste döner.
+    const get = async (path) => {
+      try {
+        const r = await fetch(REST + path, { headers });
+        if (!r.ok) return [];
+        const rows = await r.json();
+        return Array.isArray(rows) ? rows : [];
+      } catch (_) { return []; }
+    };
+    const isEditorReq = (async () => {
+      try {
+        const r = await fetch(REST + 'rpc/bb_is_news_editor', { method: 'POST', headers, body: '{}' });
+        if (!r.ok) return false;
+        return (await r.json()) === true;
+      } catch (_) { return false; }
+    })();
+
+    const [newsAll, webinars, events, experts, biz, tutors, resources, isEditor] = await Promise.all([
+      get('community_news?select=*&order=pinned.desc,created_at.desc&limit=30'),
+      get('webinars?status=eq.approved&event_date=eq.' + today + '&order=event_time.asc&select=id,title,host,event_time,duration&limit=3'),
+      get('events?status=eq.approved&event_date=eq.' + today + '&select=*&limit=3'),
+      get('experts?is_active=eq.true&created_at=gte.' + since + '&order=created_at.desc&select=id,created_at&limit=3'),
+      get('businesses?status=eq.approved&created_at=gte.' + since + '&order=created_at.desc&select=id,name,city,created_at&limit=3'),
+      get('tutors?active=eq.true&created_at=gte.' + since + '&order=created_at.desc&select=id,subject,city,created_at&limit=3'),
+      get('resources?is_published=eq.true&created_at=gte.' + since + '&order=created_at.desc&select=id,title,created_at&limit=3'),
+      isEditorReq
+    ]);
+
+    // Yalnızca şu an geçerli olanlar (redaktörler arka planda süresi dolanları da görür, ama kartta göstermeyiz).
+    const nowMs = Date.now();
+    const news = newsAll.filter((n) => new Date(n.starts_at).getTime() <= nowMs && new Date(n.expires_at).getTime() > nowMs).slice(0, 3);
+
+    const pick = (a, b) => (lang === 'de' ? (a || b) : (b || a));
+    const KIND_ICON = { news: '📰', petition: '✍️', announcement: '📣', development: '⚡' };
+
+    const newsHtml = news.map((n) => {
+      const title = pick(n.title_de, n.title_tr);
+      const sum = pick(n.summary_de, n.summary_tr);
+      const safeUrl = (typeof n.url === 'string' && n.url.startsWith('https://')) ? n.url : '';
+      return '<div class="bbt-item">'
+        + '<div class="bbt-ico">' + (KIND_ICON[n.kind] || '📰') + '</div>'
+        + '<div class="bbt-body">'
+        +   '<div class="bbt-kind">' + esc(X.kinds[n.kind] || '') + (n.pinned ? ' · 📌' : '') + '</div>'
+        +   '<div class="bbt-ttl">' + esc(title) + '</div>'
+        +   (sum ? '<div class="bbt-sum">' + esc(sum) + '</div>' : '')
+        +   (safeUrl ? '<a class="bbt-link" href="' + esc(safeUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(X.open) + '</a>' : '')
+        +   (safeUrl && n.kind === 'petition' ? '<div class="bbt-note">' + esc(X.external) + '</div>' : '')
+        + '</div>'
+        + (isEditor ? '<button type="button" class="bbt-x" data-del="' + esc(n.id) + '" title="' + esc(X.del) + '" aria-label="' + esc(X.del) + '">✕</button>' : '')
+        + '</div>';
+    }).join('');
+
+    const hhmm = (t) => (typeof t === 'string' && t.length >= 5) ? t.slice(0, 5) : '';
+    const webHtml = webinars.length
+      ? webinars.map((w) => '<a class="bbt-row" href="webinar.html"><span class="bbt-time">' + esc(hhmm(w.event_time) || '🎥') + '</span>'
+          + '<span class="bbt-rt">' + esc(w.title || '') + (w.host ? '<small> · ' + esc(w.host) + '</small>' : '') + '</span></a>').join('')
+      : '<div class="bbt-none">' + esc(X.noWebinar) + '</div>';
+    const evHtml = events.length
+      ? events.map((e) => {
+          const t = hhmm(e.event_time || e.start_time || '');
+          const loc = [e.venue, e.city].filter(Boolean).join(', ');
+          return '<a class="bbt-row" href="event-detail.html?id=' + encodeURIComponent(e.id) + '"><span class="bbt-time">' + esc(t || '🎉') + '</span>'
+            + '<span class="bbt-rt">' + esc(e.title || '') + (loc ? '<small> · ' + esc(loc) + '</small>' : '') + '</span></a>';
+        }).join('')
+      : '<div class="bbt-none">' + esc(X.noEvent) + '</div>';
+
+    const fresh = []
+      .concat(experts.map((r) => ({ t: r.created_at, txt: X.newExpert, href: 'abibot.html' })))
+      .concat(biz.map((r) => ({ t: r.created_at, txt: X.newBiz + ': ' + (r.name || '') + (r.city ? ' · ' + r.city : ''), href: 'business-detail.html?id=' + encodeURIComponent(r.id) })))
+      .concat(tutors.map((r) => ({ t: r.created_at, txt: X.newTutor + ': ' + (r.subject || '') + (r.city ? ' · ' + r.city : ''), href: 'nachhilfe.html' })))
+      .concat(resources.map((r) => ({ t: r.created_at, txt: X.newRes + ': ' + (r.title || ''), href: 'library.html' })))
+      .sort((a, b) => new Date(b.t) - new Date(a.t)).slice(0, 5);
+    const freshHtml = fresh.map((f) => '<a class="bbt-fresh" href="' + esc(f.href) + '">' + esc(f.txt) + '</a>').join('');
+
+    const dateStr = now.getDate() + '. ' + X.months[now.getMonth()];
+    const formHtml = !isEditor ? '' :
+      '<div class="bbt-edit">'
+      + '<button type="button" class="bbt-addbtn" id="bbt-toggle">' + esc(X.add) + '</button>'
+      + '<form id="bbt-form" class="bbt-form" style="display:none" novalidate>'
+      +   '<label>' + esc(X.fKind) + '<select id="bbt-kind">'
+      +     Object.keys(X.kinds).map((k) => '<option value="' + k + '">' + esc(X.kinds[k]) + '</option>').join('')
+      +   '</select></label>'
+      +   '<label>' + esc(X.fTitleTr) + '<input id="bbt-ttr" maxlength="140"></label>'
+      +   '<label>' + esc(X.fTitleDe) + '<input id="bbt-tde" maxlength="140"></label>'
+      +   '<label>' + esc(X.fSumTr) + '<textarea id="bbt-str" maxlength="300" rows="2"></textarea></label>'
+      +   '<label>' + esc(X.fSumDe) + '<textarea id="bbt-sde" maxlength="300" rows="2"></textarea></label>'
+      +   '<label>' + esc(X.fUrl) + '<input id="bbt-url" type="url" maxlength="500" placeholder="https://"></label>'
+      +   '<label>' + esc(X.fDays) + '<select id="bbt-days">'
+      +     Object.keys(X.days).map((d) => '<option value="' + d + '"' + (d === '14' ? ' selected' : '') + '>' + esc(X.days[d]) + '</option>').join('')
+      +   '</select></label>'
+      +   '<label class="bbt-chk"><input type="checkbox" id="bbt-pin"> ' + esc(X.fPin) + '</label>'
+      +   '<div class="bbt-err" id="bbt-err"></div>'
+      +   '<div class="bbt-btns"><button type="submit" class="bbt-save">' + esc(X.save) + '</button>'
+      +   '<button type="button" class="bbt-cancel" id="bbt-cancel">' + esc(X.cancel) + '</button></div>'
+      + '</form></div>';
+
+    box.innerHTML =
+        '<div class="bbt-head"><span class="bbt-h">📍 ' + esc(X.title) + '</span><span class="bbt-date">' + esc(dateStr) + '</span></div>'
+      + ((news.length || isEditor) ? '<div class="bbt-sec"><div class="bbt-st">' + esc(X.agenda) + '</div>' + newsHtml + formHtml + '</div>' : '')
+      + '<div class="bbt-sec"><div class="bbt-st">🎥 ' + esc(X.webinars) + '</div>' + webHtml
+      +   '<a class="bbt-all" href="webinar.html">' + esc(X.allWebinars) + '</a></div>'
+      + '<div class="bbt-sec"><div class="bbt-st">🎉 ' + esc(X.events) + '</div>' + evHtml
+      +   '<a class="bbt-all" href="events.html">' + esc(X.allEvents) + '</a></div>'
+      + (fresh.length ? '<div class="bbt-sec"><div class="bbt-st">✨ ' + esc(X.fresh) + '</div>' + freshHtml + '</div>' : '');
+
+    // ── Redaktör: ekle / kaldır ──
+    const toggle = document.getElementById('bbt-toggle');
+    const form = document.getElementById('bbt-form');
+    if (toggle && form) {
+      toggle.addEventListener('click', () => { form.style.display = form.style.display === 'none' ? 'block' : 'none'; });
+      document.getElementById('bbt-cancel').addEventListener('click', () => { form.style.display = 'none'; });
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const val = (id) => (document.getElementById(id).value || '').trim();
+        const err = document.getElementById('bbt-err');
+        err.textContent = '';
+        const kind = val('bbt-kind'), ttr = val('bbt-ttr'), tde = val('bbt-tde'), url = val('bbt-url');
+        if (!ttr && !tde) { err.textContent = X.errTitle; return; }
+        if (url && !/^https:\/\/\S+$/.test(url)) { err.textContent = X.errUrl; return; }
+        if (kind === 'petition' && !url) { err.textContent = X.errPetition; return; }
+        const days = parseInt(val('bbt-days'), 10) || 14;
+        const body = {
+          kind: kind,
+          title_tr: ttr || null, title_de: tde || null,
+          summary_tr: val('bbt-str') || null, summary_de: val('bbt-sde') || null,
+          url: url || null,
+          pinned: document.getElementById('bbt-pin').checked,
+          expires_at: new Date(Date.now() + days * 86400000).toISOString()
+        };
+        const btn = form.querySelector('.bbt-save');
+        btn.disabled = true;
+        try {
+          await bbWrite(REST + 'community_news', 'POST', body);
+          loadTodayCard();
+        } catch (e2) {
+          console.error('community_news save failed:', e2);
+          err.textContent = X.errSave;
+          btn.disabled = false;
+        }
+      });
+    }
+    box.querySelectorAll('[data-del]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        if (!confirm(X.confirmDel)) return;
+        try {
+          await bbWrite(REST + 'community_news?id=eq.' + encodeURIComponent(b.getAttribute('data-del')), 'DELETE');
+          loadTodayCard();
+        } catch (e3) { console.error('community_news delete failed:', e3); }
+      });
+    });
+  }
+
   // ── "Bu Haftaki Etkinlikler" widget — real upcoming approved events ──
   // No RSVP button here: nothing on the platform persists an RSVP yet
   // (events.html's own "Katıl" button is decorative-only too), so showing
@@ -2107,6 +2345,7 @@
   await loadFeed();
   loadNearbyListings(headers);
   loadUpcomingEvents(headers);
+  loadTodayCard();
 
   // Deep link: ?post=<id> — either a moderation view (admin reports panel,
   // marked with &mod=1) or a plain shared link (from the 📤 Paylaş button).
