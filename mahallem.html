@@ -1622,16 +1622,27 @@
     } catch(e) { console.error('Feed load error:', e); window._allPosts = []; }
     renderFeedFromCache();
 
-    // Trending tags — real, computed from the loaded feed
-    const tagCounts = {};
-    window._allPosts.forEach(p => (p.tags||[]).forEach(t => { tagCounts[t] = (tagCounts[t]||0) + 1; }));
-    const topTags = Object.entries(tagCounts).sort((a,b) => b[1]-a[1]).slice(0, 6).map(x => x[0]);
+    loadTrendingTags();
+  }
+
+  // Gündemdekiler: unabhängig vom gewählten Reiter (Şehir / Komşularım / Kayıtlılar),
+  // aus den zuletzt veröffentlichten Beiträgen. Vorher kamen die Tags nur aus dem gerade
+  // geladenen Feed — wer in seiner Stadt keine getaggten Beiträge hatte, sah nichts.
+  async function loadTrendingTags() {
     const trendEl = document.getElementById('trending-tags');
-    if (trendEl) {
-      trendEl.innerHTML = topTags.length
-        ? topTags.map(t => `<span class="trend-tag" onclick="window.filterByTag('${t.replace(/'/g,"")}')">#${escapeHtmlPost(t)}</span>`).join('')
-        : '<div style="font-size:12px;color:var(--muted);">Henüz etiket yok.</div>';
-    }
+    if (!trendEl) return;
+    let rows = [];
+    try {
+      const r = await fetch(`https://wxjudojlwksivhzjnmim.supabase.co/rest/v1/posts?select=tags&order=created_at.desc&limit=200`, { headers });
+      const j = r.ok ? await r.json() : [];
+      rows = Array.isArray(j) ? j : [];
+    } catch(e) { console.error('Trending load error:', e); }
+    const tagCounts = {};
+    rows.forEach(p => (p.tags||[]).forEach(t => { tagCounts[t] = (tagCounts[t]||0) + 1; }));
+    const topTags = Object.entries(tagCounts).sort((a,b) => b[1]-a[1]).slice(0, 6).map(x => x[0]);
+    trendEl.innerHTML = topTags.length
+      ? topTags.map(t => `<span class="trend-tag" onclick="window.filterByTag('${t.replace(/'/g,"")}')">#${escapeHtmlPost(t)}</span>`).join('')
+      : '<div style="font-size:12px;color:var(--muted);">Henüz etiket yok.</div>';
   }
 
   window.setFeedTier = function(tier) { window._feedTier = tier; loadFeed(); };
