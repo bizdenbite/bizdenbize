@@ -494,6 +494,11 @@
   }
 
   async function init() {
+    // window._authReady wird von einem Modul-Skript gesetzt, das der Browser erst
+    // NACH diesem normalen Skript ausführt. Darum kurz warten, statt sofort zu prüfen
+    // (sonst wirft die Seite eingeloggte Mitglieder fälschlich auf den Login).
+    var waited = 0;
+    while (!window._authReady && waited < 4000) { await new Promise(function (r) { setTimeout(r, 50); }); waited += 50; }
     try { if (window._authReady) await window._authReady; } catch (e) {}
     var s = window._currentSession;
     if (!s || !s.access_token) { window.location.replace('login.html'); return; }
