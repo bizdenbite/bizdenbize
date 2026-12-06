@@ -1777,7 +1777,7 @@
       get('community_news?select=*&order=pinned.desc,created_at.desc&limit=60'),
       get('webinars?status=eq.approved&event_date=gte.' + today + '&order=event_date.asc,event_time.asc&select=id,title,host,event_date,event_time&limit=3'),
       get('events?status=eq.approved&event_date=gte.' + today + '&order=event_date.asc&select=*&limit=3'),
-      get('classified_listings?active=eq.true&order=created_at.desc&select=id,title,price,city,location,category,photos&limit=2'),
+      Promise.resolve([]), // İlanlar: jetzt im Block 'Yeni Eklenenler' (popular.js)
       isEditorReq
     ]);
     // Yalnızca şu an geçerli olanlar (redaktörler arka planda süresi dolanları da görür, ama kartta göstermeyiz).
@@ -1881,9 +1881,7 @@
         + (moreCount > 0 ? '<button type="button" class="bbt-more" id="bbt-more">' + esc(bbtExpanded ? X.showLess : X.showAll.replace('{n}', newsValid.length)) + '</button>' : '')
         + formHtml));
     }
-    if (spots.length) parts.push(sec('🏘️', X.spot, 'gundem.html', window.BBSpotlight.html(spots, lang, { editor: isEditor, max: 2 })));
     if (evHtml) parts.push(sec('🎉', X.sEvents, 'events.html', evHtml));
-    if (lstHtml) parts.push(sec('🛍️', X.sListings, 'classifieds.html', lstHtml));
     box.innerHTML = parts.length
       ? '<div class="bbt-head"><span class="bbt-h">📍 ' + esc(X.title) + '</span><span class="bbt-date">' + esc(dateStr) + '</span></div>' + parts.join('')
       : '';
@@ -1893,7 +1891,7 @@
       if (window.BBPopular) {
         let isAdmin = false;
         try { const ra = await fetch(REST + 'rpc/bb_is_admin', { method: 'POST', headers, body: '{}' }); isAdmin = ra.ok && (await ra.json()) === true; } catch (_) {}
-        await window.BBPopular.mount(document.getElementById('bbp-block'), { rest: REST, headers, lang, isAdmin, write: bbWrite });
+        await window.BBPopular.mount(document.getElementById('bbp-block'), { rest: REST, headers, lang, isAdmin, isEditor, spots, write: bbWrite, refresh: loadTodayCard });
       }
     } catch (ePop) { console.error('popular block failed:', ePop); }
 
