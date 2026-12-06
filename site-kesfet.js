@@ -31,9 +31,11 @@
 
   var TILES = [
     ['gundem.html',     '📍', 'Gündem'],
+    ['kampanyalar.html','🏷️', 'Kampanyalar'],
     ['is-guc.html',     '💼', 'İş İlanları'],
     ['business.html',   '🏢', 'İşletmeler'],
     ['uzmanlar.html',   '👨‍⚖️', 'Uzmanlar'],
+    ['gruppen.html',    '👥', 'Gruplar'],
     ['ogrenim.html',    '🎓', 'Öğrenim'],
     ['nachhilfe.html',  '✏️', 'Nachhilfe'],
     ['webinar.html',    '🎥', 'Webinarlar'],

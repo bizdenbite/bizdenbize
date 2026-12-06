@@ -1,0 +1,251 @@
+/* ============================================================
+   BizdenBize — "Popüler" / "Beliebt" Reiter-Block (Mahallem) + Gruppen
+   Reiter: Kampanyalar | İşletmeler | Uzmanlar | Gruppen
+   Anlegen (Kampanya, Gruppe) nur für Admin (RLS in kampanyalar.sql / gruppen.sql).
+   Jeder Bereich lädt unabhängig; Fehler = leerer Reiter, nie ein kaputtes Layout.
+
+   BBPopular.mount(box, { rest, headers, lang, isAdmin, write })
+   BBPopular.loadGroups(rest, headers) / groupTiles(groups, lang, admin)
+   ============================================================ */
+(function () {
+  'use strict';
+  var T = {
+    tr: { camp: 'Kampanyalar', biz: 'İşletmeler', exp: 'Uzmanlar', grp: 'Gruplar', head: 'Popüler',
+          all: { camp: 'Tüm Kampanyalar →', biz: 'Tüm İşletmeler →', exp: 'Tüm Uzmanlar →', grp: 'Tüm Gruplar →' },
+          members: ' üye', empty: 'Henüz içerik yok.', external: 'Harici bağlantı — içerikten BizdenBize sorumlu değildir.',
+          addC: '＋ Kampanya ekle', addG: '＋ Grup ekle', save: 'Yayınla', cancel: 'Vazgeç', del: 'Kaldır',
+          confirmDel: 'Bunu kaldırmak istiyor musun?',
+          fBiz: 'İşletme', pick: '— seç —', fBadge: 'Rozet (ör. %50)', fTTr: 'Başlık (Türkçe)', fTDe: 'Başlık (Almanca)',
+          fDTr: 'Açıklama (Türkçe, en çok 300)', fDDe: 'Açıklama (Almanca, en çok 300)', fDays: 'Ne kadar görünsün?',
+          days: { 7: '7 gün', 14: '14 gün', 30: '30 gün', 60: '60 gün', 90: '90 gün' },
+          fSpon: 'Ücretli tanıtım (Reklam olarak işaretlenir)',
+          fNTr: 'Grup adı (Türkçe)', fNDe: 'Grup adı (Almanca)', fCity: 'Şehir', fImg: 'Görsel (https://…)',
+          fJoin: 'Katılım bağlantısı (https://…, ör. WhatsApp)', fCount: 'Üye sayısı (isteğe bağlı)',
+          errC: 'Lütfen işletme seç ve bir başlık gir.', errG: 'Lütfen bir grup adı gir.', errUrl: 'Bağlantılar https:// ile başlamalı.',
+          errSave: 'Kaydedilemedi. Yetki yok ya da bağlantı sorunu.' },
+    de: { camp: 'Aktionen', biz: 'Betriebe', exp: 'Experten', grp: 'Gruppen', head: 'Beliebt',
+          all: { camp: 'Alle Aktionen →', biz: 'Alle Betriebe →', exp: 'Alle Experten →', grp: 'Alle Gruppen →' },
+          members: ' Mitglieder', empty: 'Noch keine Inhalte.', external: 'Externer Link — für den Inhalt ist BizdenBize nicht verantwortlich.',
+          addC: '＋ Aktion hinzufügen', addG: '＋ Gruppe hinzufügen', save: 'Veröffentlichen', cancel: 'Abbrechen', del: 'Entfernen',
+          confirmDel: 'Wirklich entfernen?',
+          fBiz: 'Betrieb', pick: '— auswählen —', fBadge: 'Badge (z. B. %50)', fTTr: 'Titel (Türkisch)', fTDe: 'Titel (Deutsch)',
+          fDTr: 'Beschreibung (Türkisch, max. 300)', fDDe: 'Beschreibung (Deutsch, max. 300)', fDays: 'Wie lange sichtbar?',
+          days: { 7: '7 Tage', 14: '14 Tage', 30: '30 Tage', 60: '60 Tage', 90: '90 Tage' },
+          fSpon: 'Bezahlte Aktion (wird als Anzeige gekennzeichnet)',
+          fNTr: 'Gruppenname (Türkisch)', fNDe: 'Gruppenname (Deutsch)', fCity: 'Stadt', fImg: 'Bild (https://…)',
+          fJoin: 'Beitritts-Link (https://…, z. B. WhatsApp)', fCount: 'Mitgliederzahl (optional)',
+          errC: 'Bitte Betrieb wählen und einen Titel eingeben.', errG: 'Bitte einen Gruppennamen eingeben.', errUrl: 'Links müssen mit https:// beginnen.',
+          errSave: 'Konnte nicht gespeichert werden. Keine Berechtigung oder Verbindungsproblem.' }
+  };
+  var COLORS = ['#D42B2B', '#003399', '#1E7B4B', '#C9A84C', '#185FA5', '#7B4B8C'];
+  var ID_OK = /^[A-Za-z0-9_-]{1,64}$/;
+  var active = null;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function https(u) { return (typeof u === 'string' && u.indexOf('https://') === 0) ? u : ''; }
+  function L(l) { return l === 'de' ? 'de' : 'tr'; }
+  function pick(lang, de, tr) { return lang === 'de' ? (de || tr) : (tr || de); }
+
+  function css() {
+    if (document.getElementById('bbp-style')) return;
+    var st = document.createElement('style'); st.id = 'bbp-style';
+    st.textContent =
+      '.bbp{background:#fff;border:1px solid rgba(212,197,169,.6);border-radius:16px;margin:0 0 18px;overflow:hidden}' +
+      '.bbp-tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid rgba(212,197,169,.6);padding:0 8px;-webkit-overflow-scrolling:touch}' +
+      '.bbp-tab{flex:0 0 auto;border:0;background:none;cursor:pointer;font:600 13.5px inherit;font-family:inherit;color:#6B5E4E;padding:13px 12px;border-bottom:2px solid transparent;white-space:nowrap}' +
+      '.bbp-tab[aria-selected=true]{color:#1A1208;border-bottom-color:#C9A84C}' +
+      '.bbp-pane{padding:14px}' +
+      '.bbp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}' +
+      '.bbp-card{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid rgba(212,197,169,.6);border-radius:12px;overflow:hidden;position:relative}' +
+      '.bbp-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.08)}' +
+      '.bbp-img{width:100%;aspect-ratio:4/3;background:#FAF6EE;display:flex;align-items:center;justify-content:center;overflow:hidden;font:700 34px "Playfair Display",serif;color:#fff}' +
+      '.bbp-img img{width:100%;height:100%;object-fit:cover}' +
+      '.bbp-img.logo img{object-fit:contain;padding:10px;box-sizing:border-box}' +
+      '.bbp-meta{padding:9px 11px;background:#F8F9FA}' +
+      '.bbp-name{font-size:13.5px;font-weight:700;color:#1A1208;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '.bbp-sub{font-size:11.5px;color:#6B5E4E;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '.bbp-all{display:block;text-align:right;margin-top:12px;padding-top:10px;border-top:1px solid rgba(212,197,169,.5);font-size:13px;font-weight:700;color:#D42B2B;text-decoration:none}' +
+      '.bbp-empty{padding:18px 4px;color:#6B5E4E;font-size:13.5px}' +
+      '.bbp-ext{font-size:11px;color:#8a7d6b;margin-top:8px}' +
+      '.bbp-add{margin-top:12px;border:1px dashed #C9A84C;background:#FFFBF2;color:#6B5E4E;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer}' +
+      '.bbp-form{display:none;margin-top:10px;background:#FAF6EE;border:1px solid rgba(212,197,169,.7);border-radius:12px;padding:12px}' +
+      '.bbp-form label{display:block;font-size:12px;font-weight:600;color:#4a3f33;margin-bottom:8px}' +
+      '.bbp-form input,.bbp-form select,.bbp-form textarea{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:7px 9px;border:1px solid #D4C5A9;border-radius:8px;font:13px inherit;font-family:inherit;background:#fff}' +
+      '.bbp-form .chk{display:flex;gap:6px;align-items:center}.bbp-form .chk input{width:auto;margin:0}' +
+      '.bbp-err{color:#B0241F;font-size:12.5px;min-height:16px;margin-bottom:6px}' +
+      '.bbp-btns{display:flex;gap:8px}.bbp-btns button{border:0;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}' +
+      '.bbp-save{background:#D42B2B;color:#fff}.bbp-cancel{background:#E8E0D0;color:#4a3f33}' +
+      '.bbp-card .bbc-x,.bbp-card .bbp-x{position:absolute;top:6px;right:6px;background:rgba(255,255,255,.9);border:0;border-radius:50%;width:24px;height:24px;cursor:pointer;color:#B0241F;font-size:12px}';
+    document.head.appendChild(st);
+  }
+
+  async function getJson(url, headers) {
+    try { var r = await fetch(url, { headers: headers }); if (!r.ok) return []; var j = await r.json(); return Array.isArray(j) ? j : []; }
+    catch (e) { return []; }
+  }
+
+  async function loadGroups(rest, headers) {
+    return getJson(rest + 'community_groups?active=eq.true&select=*&order=created_at.desc&limit=100', headers);
+  }
+  function initial(n) { return ((n || '?').trim()[0] || '?').toUpperCase(); }
+  function color(n) { return COLORS[((n || '?').charCodeAt(0) || 0) % COLORS.length]; }
+
+  function card(href, img, name, sub, opts) {
+    opts = opts || {};
+    var inner = '<div class="bbp-img' + (opts.logo ? ' logo' : '') + '"' + (img ? '' : ' style="background:' + color(name) + '"') + '>'
+      + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : esc(initial(name))) + '</div>'
+      + '<div class="bbp-meta"><div class="bbp-name">' + esc(name) + '</div>' + (sub ? '<div class="bbp-sub">' + esc(sub) + '</div>' : '') + '</div>';
+    var x = opts.delAttr ? '<button type="button" class="bbp-x" ' + opts.delAttr + ' aria-label="x">✕</button>' : '';
+    if (!href) return '<div class="bbp-card">' + inner + x + '</div>';
+    var ext = opts.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+    return '<div class="bbp-card"><a href="' + esc(href) + '"' + ext + ' style="display:block;text-decoration:none;color:inherit">' + inner + '</a>' + x + '</div>';
+  }
+
+  function groupTiles(groups, lang, admin) {
+    css(); lang = L(lang); var X = T[lang];
+    return '<div class="bbp-grid">' + groups.map(function (g) {
+      var name = pick(lang, g.name_de, g.name_tr);
+      var sub = (g.member_count != null ? g.member_count + X.members : '') || g.city || '';
+      var join = https(g.join_url);
+      return card(join, https(g.image_url), name, sub, { external: true, delAttr: admin ? 'data-gdel="' + esc(g.id) + '"' : '' });
+    }).join('') + '</div>' + (groups.some(function (g) { return https(g.join_url); }) ? '<div class="bbp-ext">' + esc(X.external) + '</div>' : '');
+  }
+
+  async function mount(box, o) {
+    if (!box) return;
+    css();
+    var lang = L(o.lang), X = T[lang], rest = o.rest, headers = o.headers, admin = !!o.isAdmin;
+    var camps = [], biz = [], exps = [], groups = [];
+    var jobs = [
+      (async function () { try { if (window.BBCampaigns) camps = await window.BBCampaigns.load(rest, headers); } catch (e) { camps = []; } })(),
+      (async function () { biz = await getJson(rest + 'businesses?status=eq.approved&order=created_at.desc&select=id,name,category,city,logo_url,image_url&limit=4', headers); })(),
+      (async function () {
+        var rows = await getJson(rest + 'experts?is_active=eq.true&order=created_at.desc&select=id,profiles:profile_id(avatar_url)&limit=4', headers);
+        if (!rows.length) rows = await getJson(rest + 'experts?is_active=eq.true&order=created_at.desc&select=id&limit=4', headers);
+        var ids = rows.map(function (r) { return String(r.id); }).filter(function (id) { return ID_OK.test(id); });
+        var info = ids.length ? await getJson(rest + 'expert_rating_summary?is_active=eq.true&expert_id=in.(' + ids.join(',') + ')&select=expert_id,first_name,last_name,title', headers) : [];
+        exps = ids.map(function (id) {
+          var i = info.filter(function (e) { return String(e.expert_id) === id; })[0];
+          var r = rows.filter(function (x) { return String(x.id) === id; })[0];
+          if (!i) return null;
+          var av = r && r.profiles && !Array.isArray(r.profiles) ? https(r.profiles.avatar_url) : '';
+          return { id: id, name: ((i.first_name || '') + ' ' + (i.last_name || '')).trim() || 'Uzman', title: i.title || '', img: av };
+        }).filter(Boolean);
+      })(),
+      (async function () { groups = await loadGroups(rest, headers); })()
+    ];
+    await Promise.all(jobs);
+
+    var tabs = [];
+    if (camps.length || admin) tabs.push('camp');
+    if (biz.length) tabs.push('biz');
+    if (exps.length) tabs.push('exp');
+    if (groups.length || admin) tabs.push('grp');
+    if (!tabs.length) { box.innerHTML = ''; return; }
+    if (tabs.indexOf(active) < 0) active = tabs[0];
+
+    var ALL = { camp: 'kampanyalar.html', biz: 'business.html', exp: 'uzmanlar.html', grp: 'gruppen.html' };
+    function pane(t) {
+      var h = '';
+      if (t === 'camp') h = camps.length ? window.BBCampaigns.tiles(camps.slice(0, 4), lang, { editor: admin }) : '<div class="bbp-empty">' + esc(X.empty) + '</div>';
+      if (t === 'biz') h = '<div class="bbp-grid">' + biz.slice(0, 3).map(function (b) {
+        var img = https(b.image_url) || https(b.logo_url);
+        return card('business-detail.html?id=' + encodeURIComponent(b.id), img, b.name || '', [b.category, b.city].filter(Boolean).join(' · '), { logo: !https(b.image_url) });
+      }).join('') + '</div>';
+      if (t === 'exp') h = '<div class="bbp-grid">' + exps.slice(0, 3).map(function (e) {
+        return card('expert-profile.html?id=' + encodeURIComponent(e.id), e.img, e.name, e.title, {});
+      }).join('') + '</div>';
+      if (t === 'grp') h = groups.length ? groupTiles(groups.slice(0, 4), lang, admin) : '<div class="bbp-empty">' + esc(X.empty) + '</div>';
+      var forms = '';
+      if (admin && t === 'camp') forms = campForm(); if (admin && t === 'grp') forms = grpForm();
+      var more = (t === 'camp' ? camps.length : t === 'biz' ? biz.length : t === 'exp' ? exps.length : groups.length) ? '<a class="bbp-all" href="' + ALL[t] + '">' + esc(X.all[t]) + '</a>' : '';
+      return h + more + forms;
+    }
+    function campForm() {
+      return '<button type="button" class="bbp-add" data-add="c">' + esc(X.addC) + '</button>'
+        + '<form class="bbp-form" data-form="c" novalidate>'
+        + '<label>' + esc(X.fBiz) + '<select id="bbp-biz"><option value="">' + esc(X.pick) + '</option></select></label>'
+        + '<label>' + esc(X.fBadge) + '<input id="bbp-badge" maxlength="16"></label>'
+        + '<label>' + esc(X.fTTr) + '<input id="bbp-ttr" maxlength="140"></label>'
+        + '<label>' + esc(X.fTDe) + '<input id="bbp-tde" maxlength="140"></label>'
+        + '<label>' + esc(X.fDTr) + '<textarea id="bbp-dtr" maxlength="300" rows="2"></textarea></label>'
+        + '<label>' + esc(X.fDDe) + '<textarea id="bbp-dde" maxlength="300" rows="2"></textarea></label>'
+        + '<label>' + esc(X.fDays) + '<select id="bbp-days">' + Object.keys(X.days).map(function (d) { return '<option value="' + d + '"' + (d === '30' ? ' selected' : '') + '>' + esc(X.days[d]) + '</option>'; }).join('') + '</select></label>'
+        + '<label class="chk"><input type="checkbox" id="bbp-spon"> ' + esc(X.fSpon) + '</label>'
+        + '<div class="bbp-err" id="bbp-err"></div><div class="bbp-btns"><button type="submit" class="bbp-save">' + esc(X.save) + '</button><button type="button" class="bbp-cancel" data-cancel>' + esc(X.cancel) + '</button></div></form>';
+    }
+    function grpForm() {
+      return '<button type="button" class="bbp-add" data-add="g">' + esc(X.addG) + '</button>'
+        + '<form class="bbp-form" data-form="g" novalidate>'
+        + '<label>' + esc(X.fNTr) + '<input id="bbp-ntr" maxlength="100"></label>'
+        + '<label>' + esc(X.fNDe) + '<input id="bbp-nde" maxlength="100"></label>'
+        + '<label>' + esc(X.fCity) + '<input id="bbp-city" maxlength="80"></label>'
+        + '<label>' + esc(X.fImg) + '<input id="bbp-img" type="url" maxlength="500" placeholder="https://"></label>'
+        + '<label>' + esc(X.fJoin) + '<input id="bbp-join" type="url" maxlength="500" placeholder="https://"></label>'
+        + '<label>' + esc(X.fCount) + '<input id="bbp-cnt" type="number" min="0" max="1000000"></label>'
+        + '<div class="bbp-err" id="bbp-err"></div><div class="bbp-btns"><button type="submit" class="bbp-save">' + esc(X.save) + '</button><button type="button" class="bbp-cancel" data-cancel>' + esc(X.cancel) + '</button></div></form>';
+    }
+    function render() {
+      box.innerHTML = '<div class="bbp"><div class="bbp-tabs" role="tablist">' + tabs.map(function (t) {
+        return '<button type="button" class="bbp-tab" role="tab" data-tab="' + t + '" aria-selected="' + (t === active) + '">' + esc(lang === 'de' ? X[t] : X.head + ' ' + X[t]) + '</button>';
+      }).join('') + '</div><div class="bbp-pane">' + pane(active) + '</div></div>';
+      wire();
+    }
+    function wire() {
+      box.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { active = b.getAttribute('data-tab'); render(); }); });
+      if (!admin) return;
+      box.querySelectorAll('[data-cdel]').forEach(function (b) { b.addEventListener('click', async function (ev) {
+        ev.preventDefault(); if (!confirm(X.confirmDel)) return;
+        try { await o.write(rest + 'campaigns?id=eq.' + encodeURIComponent(b.getAttribute('data-cdel')), 'DELETE'); mount(box, o); } catch (e) { console.error(e); }
+      }); });
+      box.querySelectorAll('[data-gdel]').forEach(function (b) { b.addEventListener('click', async function (ev) {
+        ev.preventDefault(); if (!confirm(X.confirmDel)) return;
+        try { await o.write(rest + 'community_groups?id=eq.' + encodeURIComponent(b.getAttribute('data-gdel')), 'DELETE'); mount(box, o); } catch (e) { console.error(e); }
+      }); });
+      var add = box.querySelector('[data-add]'), form = box.querySelector('[data-form]');
+      if (!add || !form) return;
+      add.addEventListener('click', async function () {
+        form.style.display = form.style.display === 'block' ? 'none' : 'block';
+        var sel = document.getElementById('bbp-biz');
+        if (sel && sel.options.length < 2) {
+          var rows = await getJson(rest + 'businesses?status=eq.approved&select=id,name,city&order=name.asc&limit=500', headers);
+          rows.forEach(function (r) { var op = document.createElement('option'); op.value = String(r.id); op.textContent = (r.name || '') + (r.city ? ' · ' + r.city : ''); sel.appendChild(op); });
+        }
+      });
+      form.querySelector('[data-cancel]').addEventListener('click', function () { form.style.display = 'none'; });
+      form.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        var v = function (id) { return (document.getElementById(id).value || '').trim(); };
+        var err = document.getElementById('bbp-err'); err.textContent = '';
+        var btn = form.querySelector('.bbp-save');
+        try {
+          if (form.getAttribute('data-form') === 'c') {
+            var bid = v('bbp-biz');
+            if (!bid || !ID_OK.test(bid) || (!v('bbp-ttr') && !v('bbp-tde'))) { err.textContent = X.errC; return; }
+            btn.disabled = true;
+            await o.write(rest + 'campaigns', 'POST', {
+              business_id: bid, badge: v('bbp-badge') || null, title_tr: v('bbp-ttr') || null, title_de: v('bbp-tde') || null,
+              description_tr: v('bbp-dtr') || null, description_de: v('bbp-dde') || null,
+              sponsored: document.getElementById('bbp-spon').checked,
+              expires_at: new Date(Date.now() + (parseInt(v('bbp-days'), 10) || 30) * 86400000).toISOString()
+            });
+          } else {
+            if (!v('bbp-ntr') && !v('bbp-nde')) { err.textContent = X.errG; return; }
+            var img = v('bbp-img'), join = v('bbp-join');
+            if ((img && !/^https:\/\/\S+$/.test(img)) || (join && !/^https:\/\/\S+$/.test(join))) { err.textContent = X.errUrl; return; }
+            var cnt = v('bbp-cnt');
+            btn.disabled = true;
+            await o.write(rest + 'community_groups', 'POST', {
+              name_tr: v('bbp-ntr') || null, name_de: v('bbp-nde') || null, city: v('bbp-city') || null,
+              image_url: img || null, join_url: join || null, member_count: cnt === '' ? null : Math.max(0, parseInt(cnt, 10) || 0)
+            });
+          }
+          mount(box, o);
+        } catch (e) { console.error('popular save failed:', e); err.textContent = X.errSave; btn.disabled = false; }
+      });
+    }
+    render();
+  }
+
+  window.BBPopular = { T: T, mount: mount, loadGroups: loadGroups, groupTiles: groupTiles };
+})();

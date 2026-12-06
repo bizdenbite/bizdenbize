@@ -607,6 +607,21 @@
     .bbt-sum{font-size:13px;color:#4a3f33;margin-top:2px;overflow-wrap:anywhere}
     .bbt-link,.bbt-all{font-size:13px;font-weight:600;color:#B5451B;text-decoration:none}
     .bbt-all{display:inline-block;margin-top:4px}
+    .bbt-sh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+    .bbt-sh .bbt-st{margin-bottom:0}
+    .bbt-sh .bbt-all{margin-top:0;font-size:12.5px}
+    .bbt-li{display:flex;gap:10px;align-items:center;padding:6px 0;text-decoration:none;color:inherit}
+    .bbt-th{flex:0 0 38px;width:38px;height:38px;border-radius:8px;background:#F0EAE0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#6B5E4E;overflow:hidden}
+    .bbt-th img{width:100%;height:100%;object-fit:cover}
+    .bbt-db{flex:0 0 38px;width:38px;border-radius:8px;background:#FBF7F0;border:1px solid #E8DFD0;text-align:center;padding:2px 0;line-height:1.1}
+    .bbt-db b{display:block;font-size:15px;color:var(--ink,#2B2118)}
+    .bbt-db i{display:block;font-style:normal;font-size:10px;text-transform:uppercase;color:#B5451B;font-weight:700}
+    .bbt-lb{flex:1;min-width:0;display:flex;flex-direction:column}
+    .bbt-lt{font-size:14px;font-weight:600;color:var(--ink,#2B2118);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .bbt-ls{font-size:12px;color:var(--muted,#6B5E4E);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .bbt-pr{font-size:13px;font-weight:700;color:#B5451B;white-space:nowrap}
+    .bbt-tg{font-style:normal;font-size:10px;font-weight:700;background:#FDE8E8;color:#B0241F;border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+    .bbt-li:hover .bbt-lt{color:#B5451B}
     .bbt-more{border:0;background:none;padding:4px 0;margin-top:4px;font-size:13px;font-weight:600;color:#B5451B;cursor:pointer}
     .bbt-note{font-size:11px;color:var(--muted,#6B5E4E);margin-top:2px}
     .bbt-row{display:flex;gap:10px;padding:5px 0;text-decoration:none;color:inherit;font-size:14px}
@@ -650,6 +665,9 @@
   <script src="i18n.js"></script>
   <link rel="stylesheet" href="brand.css">
 <script src="lang.js"></script>
+<script src="gundem-spotlight.js"></script>
+<script src="kampanya.js"></script>
+<script src="popular.js"></script>
 </head>
 <body>
 <!-- NAV -->
@@ -797,6 +815,7 @@
   <!-- FEED -->
   <main class="feed">
     <section id="bbt-card" aria-live="polite"></section>
+    <section id="bbp-block" aria-live="polite"></section>
     <!-- Location filter -->
     <div class="loc-filter" id="tier-filter">
       <button class="loc-btn active" id="filter-city" data-tier="city">📍 —</button>
@@ -888,24 +907,6 @@
 
     <div id="posts-feed">
       <div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">Yükleniyor...</div>
-    </div>
-
-    <!-- Section: Yakındaki ilanlar -->
-    <div class="section-header" style="margin-top:8px">
-      <span class="section-title">🛍️ Yakındaki İlanlar</span>
-      <a class="section-link" href="classifieds.html">Tümünü gör →</a>
-    </div>
-    <div id="nearby-listings-widget">
-      <div style="font-size:12px;color:var(--muted);padding:8px 0;">Yükleniyor...</div>
-    </div>
-
-    <!-- Section: Etkinlikler -->
-    <div class="section-header" style="margin-top:8px">
-      <span class="section-title">🎉 Bu Haftaki Etkinlikler</span>
-      <a class="section-link" href="events.html">Tümünü gör →</a>
-    </div>
-    <div id="upcoming-events-widget">
-      <div style="font-size:12px;color:var(--muted);padding:8px 0;">Yükleniyor...</div>
     </div>
 
   </main>
@@ -1691,15 +1692,19 @@
   // Yazı dili: bb_language (tr/de). Dil değişince sayfa zaten yeniden yüklenir.
   const BBT_TXT = {
     tr: {
-      title: 'Bugün Mahallede Neler Oluyor?',
+      title: 'Mahallede Bugün',
+      all: 'Tümü →', todayTag: 'Bugün', negotiable: 'Pazarlık',
+      sEvents: 'Etkinlikler', sListings: 'İlanlar', sBiz: 'İşletmeler', sExperts: 'Uzmanlar',
       agenda: 'Topluluk Gündemi', webinars: 'Bugünkü webinar', events: 'Bugünkü etkinlik',
       fresh: 'Yeni eklenenler', noWebinar: 'Bugün webinar yok.', noEvent: 'Bugün etkinlik yok.',
       allWebinars: 'Tüm webinarlar →', allEvents: 'Tüm etkinlikler →', open: 'Aç ↗',
       external: 'Dış bağlantı — içeriğinden BizdenBize sorumlu değildir.',
       showAll: 'Tümünü göster ({n})', showLess: 'Daha az göster', allAgenda: 'Tüm gündem →',
+      spot: 'Mahallemizi Tanıyalım', fRef: 'Kim tanıtılsın?', refPick: '— seç —', refLoad: 'Yükleniyor…',
+      fSpon: 'Ücretli tanıtım (Reklam olarak işaretlenir)', errRef: 'Listeden birini seç.',
       add: '＋ Gündem ekle', cancel: 'Vazgeç', save: 'Yayınla', del: 'Kaldır',
       confirmDel: 'Bu gündem maddesi kaldırılsın mı?',
-      kinds: { news: 'Haber', petition: 'Dilekçe', announcement: 'Duyuru', development: 'Önemli gelişme' },
+      kinds: { news: 'Haber', petition: 'Dilekçe', announcement: 'Duyuru', development: 'Önemli gelişme', expert: 'Uzman tanıtımı', business: 'İşletme tanıtımı' },
       fKind: 'Tür', fTitleTr: 'Başlık (Türkçe)', fTitleDe: 'Başlık (Almanca)',
       fSumTr: 'Kısa özet (Türkçe, en fazla 300 karakter)', fSumDe: 'Kısa özet (Almanca, en fazla 300 karakter)',
       fUrl: 'Bağlantı (https://…)', fDays: 'Ne kadar süre görünsün?', fPin: 'Üstte sabitle',
@@ -1712,15 +1717,19 @@
       locale: 'tr-TR'
     },
     de: {
-      title: 'Was ist heute in der Nachbarschaft los?',
+      title: 'Heute in der Nachbarschaft',
+      all: 'Alle →', todayTag: 'Heute', negotiable: 'VB',
+      sEvents: 'Veranstaltungen', sListings: 'Kleinanzeigen', sBiz: 'Betriebe', sExperts: 'Experten',
       agenda: 'Aktuelles aus der Community', webinars: 'Webinar heute', events: 'Veranstaltung heute',
       fresh: 'Neu auf BizdenBize', noWebinar: 'Heute kein Webinar.', noEvent: 'Heute keine Veranstaltung.',
       allWebinars: 'Alle Webinare →', allEvents: 'Alle Veranstaltungen →', open: 'Öffnen ↗',
       external: 'Externer Link — für den Inhalt ist BizdenBize nicht verantwortlich.',
       showAll: 'Alle anzeigen ({n})', showLess: 'Weniger anzeigen', allAgenda: 'Alle Meldungen →',
+      spot: 'Unsere Nachbarschaft kennenlernen', fRef: 'Wer wird vorgestellt?', refPick: '— auswählen —', refLoad: 'Wird geladen …',
+      fSpon: 'Bezahlte Vorstellung (wird als Anzeige gekennzeichnet)', errRef: 'Bitte eine Auswahl treffen.',
       add: '＋ Meldung hinzufügen', cancel: 'Abbrechen', save: 'Veröffentlichen', del: 'Entfernen',
       confirmDel: 'Diese Meldung entfernen?',
-      kinds: { news: 'Nachricht', petition: 'Petition', announcement: 'Ankündigung', development: 'Wichtige Entwicklung' },
+      kinds: { news: 'Nachricht', petition: 'Petition', announcement: 'Ankündigung', development: 'Wichtige Entwicklung', expert: 'Experten-Vorstellung', business: 'Betriebs-Vorstellung' },
       fKind: 'Art', fTitleTr: 'Titel (Türkisch)', fTitleDe: 'Titel (Deutsch)',
       fSumTr: 'Kurztext (Türkisch, höchstens 300 Zeichen)', fSumDe: 'Kurztext (Deutsch, höchstens 300 Zeichen)',
       fUrl: 'Link (https://…)', fDays: 'Wie lange sichtbar?', fPin: 'Oben anheften',
@@ -1764,20 +1773,21 @@
       } catch (_) { return false; }
     })();
 
-    const [newsAll, webinars, events, experts, biz, tutors, resources, isEditor] = await Promise.all([
-      get('community_news?select=*&order=pinned.desc,created_at.desc&limit=30'),
-      get('webinars?status=eq.approved&event_date=eq.' + today + '&order=event_time.asc&select=id,title,host,event_time,duration&limit=3'),
-      get('events?status=eq.approved&event_date=eq.' + today + '&select=*&limit=3'),
-      get('experts?is_active=eq.true&created_at=gte.' + since + '&order=created_at.desc&select=id,created_at&limit=3'),
-      get('businesses?status=eq.approved&created_at=gte.' + since + '&order=created_at.desc&select=id,name,city,created_at&limit=3'),
-      get('tutors?active=eq.true&created_at=gte.' + since + '&order=created_at.desc&select=id,subject,city,created_at&limit=3'),
-      get('resources?is_published=eq.true&created_at=gte.' + since + '&order=created_at.desc&select=id,title,created_at&limit=3'),
+    const [newsAll, webinars, events, listings, isEditor] = await Promise.all([
+      get('community_news?select=*&order=pinned.desc,created_at.desc&limit=60'),
+      get('webinars?status=eq.approved&event_date=gte.' + today + '&order=event_date.asc,event_time.asc&select=id,title,host,event_date,event_time&limit=3'),
+      get('events?status=eq.approved&event_date=gte.' + today + '&order=event_date.asc&select=*&limit=3'),
+      get('classified_listings?active=eq.true&order=created_at.desc&select=id,title,price,city,location,category,photos&limit=2'),
       isEditorReq
     ]);
-
     // Yalnızca şu an geçerli olanlar (redaktörler arka planda süresi dolanları da görür, ama kartta göstermeyiz).
     const nowMs = Date.now();
-    const newsValid = newsAll.filter((n) => new Date(n.starts_at).getTime() <= nowMs && new Date(n.expires_at).getTime() > nowMs);
+    const validAll = newsAll.filter((n) => new Date(n.starts_at).getTime() <= nowMs && new Date(n.expires_at).getTime() > nowMs);
+    const isSpotRow = (n) => n.kind === 'expert' || n.kind === 'business';
+    const newsValid = validAll.filter((n) => !isSpotRow(n));
+    // Vorstellungen (Uzman / İşletme): Name und Logo live aus dem Profil; fehlt das Skript, bleibt der Bereich leer
+    let spots = [];
+    try { if (window.BBSpotlight) spots = await window.BBSpotlight.load(REST, headers, validAll.filter(isSpotRow)); } catch (_) { spots = []; }
     const news = bbtExpanded ? newsValid : newsValid.slice(0, 3);
     const moreCount = newsValid.length - 3;
 
@@ -1802,26 +1812,40 @@
     }).join('');
 
     const hhmm = (t) => (typeof t === 'string' && t.length >= 5) ? t.slice(0, 5) : '';
-    const webHtml = webinars.length
-      ? webinars.map((w) => '<a class="bbt-row" href="webinar.html"><span class="bbt-time">' + esc(hhmm(w.event_time) || '🎥') + '</span>'
-          + '<span class="bbt-rt">' + esc(w.title || '') + (w.host ? '<small> · ' + esc(w.host) + '</small>' : '') + '</span></a>').join('')
-      : '<div class="bbt-none">' + esc(X.noWebinar) + '</div>';
-    const evHtml = events.length
-      ? events.map((e) => {
-          const t = hhmm(e.event_time || e.start_time || '');
-          const loc = [e.venue, e.city].filter(Boolean).join(', ');
-          return '<a class="bbt-row" href="event-detail.html?id=' + encodeURIComponent(e.id) + '"><span class="bbt-time">' + esc(t || '🎉') + '</span>'
-            + '<span class="bbt-rt">' + esc(e.title || '') + (loc ? '<small> · ' + esc(loc) + '</small>' : '') + '</span></a>';
-        }).join('')
-      : '<div class="bbt-none">' + esc(X.noEvent) + '</div>';
+    const enc = encodeURIComponent;
+    const httpsOnly = (u) => (typeof u === 'string' && u.indexOf('https://') === 0) ? u : '';
+    const COLORS = ['#D42B2B', '#003399', '#1E7B4B', '#C9A84C', '#185FA5', '#7B4B8C'];
+    const initialsOf = (txt) => (String(txt || '?').trim()[0] || '?').toUpperCase();
+    const thumb = (img, fallback, colorSeed) => img
+      ? '<span class="bbt-th"><img src="' + esc(img) + '" alt="" loading="lazy"></span>'
+      : '<span class="bbt-th"' + (colorSeed ? ' style="background:' + COLORS[colorSeed.charCodeAt(0) % COLORS.length] + ';color:#fff"' : '') + '>' + esc(fallback) + '</span>';
+    const li = (href, th, title, sub, right) =>
+      '<a class="bbt-li" href="' + href + '">' + th + '<span class="bbt-lb"><span class="bbt-lt">' + esc(title) + '</span>'
+      + (sub ? '<span class="bbt-ls">' + esc(sub) + '</span>' : '') + '</span>' + (right ? '<span class="bbt-pr">' + esc(right) + '</span>' : '') + '</a>';
 
-    const fresh = []
-      .concat(experts.map((r) => ({ t: r.created_at, txt: X.newExpert, href: 'abibot.html' })))
-      .concat(biz.map((r) => ({ t: r.created_at, txt: X.newBiz + ': ' + (r.name || '') + (r.city ? ' · ' + r.city : ''), href: 'business-detail.html?id=' + encodeURIComponent(r.id) })))
-      .concat(tutors.map((r) => ({ t: r.created_at, txt: X.newTutor + ': ' + (r.subject || '') + (r.city ? ' · ' + r.city : ''), href: 'nachhilfe.html' })))
-      .concat(resources.map((r) => ({ t: r.created_at, txt: X.newRes + ': ' + (r.title || ''), href: 'library.html' })))
-      .sort((a, b) => new Date(b.t) - new Date(a.t)).slice(0, 5);
-    const freshHtml = fresh.map((f) => '<a class="bbt-fresh" href="' + esc(f.href) + '">' + esc(f.txt) + '</a>').join('');
+    // Etkinlikler: Veranstaltungen und Webinare zusammen, nächste zuerst (heute und kommende)
+    const evItems = events.map((e) => ({ d: e.event_date, t: hhmm(e.event_time || e.start_time || ''), title: e.title,
+        sub: [e.venue, e.city].filter(Boolean).join(', '), href: 'event-detail.html?id=' + enc(e.id), web: false }))
+      .concat(webinars.map((w) => ({ d: w.event_date, t: hhmm(w.event_time), title: w.title, sub: w.host || '', href: 'webinar.html', web: true })))
+      .filter((x) => x.d && x.d >= today)
+      .sort((a, b) => ((a.d + (a.t || '')) < (b.d + (b.t || '')) ? -1 : 1)).slice(0, 3);
+    const evHtml = evItems.map((x) => {
+      const dd = new Date(x.d + 'T00:00:00');
+      const box2 = '<span class="bbt-db"><b>' + dd.getDate() + '</b><i>' + esc(X.months[dd.getMonth()].slice(0, 3)) + '</i></span>';
+      const sub = [x.t, x.sub].filter(Boolean).join(' · ');
+      return '<a class="bbt-li" href="' + x.href + '">' + box2 + '<span class="bbt-lb"><span class="bbt-lt">' + (x.web ? '🎥 ' : '') + esc(x.title || '')
+        + (x.d === today ? '<em class="bbt-tg">' + esc(X.todayTag) + '</em>' : '') + '</span>'
+        + (sub ? '<span class="bbt-ls">' + esc(sub) + '</span>' : '') + '</span></a>';
+    }).join('');
+
+    // İlanlar
+    const CATS = { arac: ['Araç', '🚗'], elektronik: ['Elektronik', '📱'], mobilya: ['Mobilya', '🛋️'], giyim: ['Giyim', '👗'], diger: ['Diğer', '📦'] };
+    const lstHtml = listings.map((l) => {
+      const c = CATS[l.category] || [l.category || '', '📦'];
+      const photo = httpsOnly(Array.isArray(l.photos) ? l.photos[0] : '');
+      const price = l.price != null ? '€' + Number(l.price).toLocaleString('de-DE') : X.negotiable;
+      return li('listing-detail.html?id=' + enc(l.id), thumb(photo, c[1]), l.title || '', [l.location, l.city].filter(Boolean).join(', ') || c[0], price);
+    }).join('');
 
     const dateStr = now.getDate() + '. ' + X.months[now.getMonth()];
     const formHtml = !isEditor ? '' :
@@ -1831,31 +1855,47 @@
       +   '<label>' + esc(X.fKind) + '<select id="bbt-kind">'
       +     Object.keys(X.kinds).map((k) => '<option value="' + k + '">' + esc(X.kinds[k]) + '</option>').join('')
       +   '</select></label>'
-      +   '<label>' + esc(X.fTitleTr) + '<input id="bbt-ttr" maxlength="140"></label>'
-      +   '<label>' + esc(X.fTitleDe) + '<input id="bbt-tde" maxlength="140"></label>'
+      +   '<label id="bbt-refrow" style="display:none">' + esc(X.fRef) + '<select id="bbt-ref"></select></label>'
+      +   '<label class="bbt-tl">' + esc(X.fTitleTr) + '<input id="bbt-ttr" maxlength="140"></label>'
+      +   '<label class="bbt-tl">' + esc(X.fTitleDe) + '<input id="bbt-tde" maxlength="140"></label>'
       +   '<label>' + esc(X.fSumTr) + '<textarea id="bbt-str" maxlength="300" rows="2"></textarea></label>'
       +   '<label>' + esc(X.fSumDe) + '<textarea id="bbt-sde" maxlength="300" rows="2"></textarea></label>'
-      +   '<label>' + esc(X.fUrl) + '<input id="bbt-url" type="url" maxlength="500" placeholder="https://"></label>'
+      +   '<label class="bbt-tl">' + esc(X.fUrl) + '<input id="bbt-url" type="url" maxlength="500" placeholder="https://"></label>'
       +   '<label>' + esc(X.fDays) + '<select id="bbt-days">'
       +     Object.keys(X.days).map((d) => '<option value="' + d + '"' + (d === '14' ? ' selected' : '') + '>' + esc(X.days[d]) + '</option>').join('')
       +   '</select></label>'
       +   '<label class="bbt-chk"><input type="checkbox" id="bbt-pin"> ' + esc(X.fPin) + '</label>'
+      +   '<label class="bbt-chk" id="bbt-sponrow" style="display:none"><input type="checkbox" id="bbt-spon"> ' + esc(X.fSpon) + '</label>'
       +   '<div class="bbt-err" id="bbt-err"></div>'
       +   '<div class="bbt-btns"><button type="submit" class="bbt-save">' + esc(X.save) + '</button>'
       +   '<button type="button" class="bbt-cancel" id="bbt-cancel">' + esc(X.cancel) + '</button></div>'
       + '</form></div>';
 
-    box.innerHTML =
-        '<div class="bbt-head"><span class="bbt-h">📍 ' + esc(X.title) + '</span><span class="bbt-date">' + esc(dateStr) + '</span></div>'
-      + ((news.length || isEditor) ? '<div class="bbt-sec"><div class="bbt-st">' + esc(X.agenda) + '</div>' + newsHtml
-      +   (moreCount > 0 ? '<button type="button" class="bbt-more" id="bbt-more">' + esc(bbtExpanded ? X.showLess : X.showAll.replace('{n}', newsValid.length)) + '</button>' : '')
-      +   (newsValid.length ? '<a class="bbt-all" href="gundem.html" style="margin-left:' + (moreCount > 0 ? '12px' : '0') + '">' + esc(X.allAgenda) + '</a>' : '')
-      +   formHtml + '</div>' : '')
-      + '<div class="bbt-sec"><div class="bbt-st">🎥 ' + esc(X.webinars) + '</div>' + webHtml
-      +   '<a class="bbt-all" href="webinar.html">' + esc(X.allWebinars) + '</a></div>'
-      + '<div class="bbt-sec"><div class="bbt-st">🎉 ' + esc(X.events) + '</div>' + evHtml
-      +   '<a class="bbt-all" href="events.html">' + esc(X.allEvents) + '</a></div>'
-      + (fresh.length ? '<div class="bbt-sec"><div class="bbt-st">✨ ' + esc(X.fresh) + '</div>' + freshHtml + '</div>' : '');
+    const sec = (icon, title, allHref, inner) =>
+      '<div class="bbt-sec"><div class="bbt-sh"><div class="bbt-st">' + icon + ' ' + esc(title) + '</div>'
+      + (allHref ? '<a class="bbt-all" href="' + allHref + '">' + esc(X.all) + '</a>' : '') + '</div>' + inner + '</div>';
+    const parts = [];
+    if (news.length || isEditor) {
+      parts.push(sec('📰', X.agenda, (newsValid.length || spots.length) ? 'gundem.html' : '',
+        newsHtml
+        + (moreCount > 0 ? '<button type="button" class="bbt-more" id="bbt-more">' + esc(bbtExpanded ? X.showLess : X.showAll.replace('{n}', newsValid.length)) + '</button>' : '')
+        + formHtml));
+    }
+    if (spots.length) parts.push(sec('🏘️', X.spot, 'gundem.html', window.BBSpotlight.html(spots, lang, { editor: isEditor, max: 2 })));
+    if (evHtml) parts.push(sec('🎉', X.sEvents, 'events.html', evHtml));
+    if (lstHtml) parts.push(sec('🛍️', X.sListings, 'classifieds.html', lstHtml));
+    box.innerHTML = parts.length
+      ? '<div class="bbt-head"><span class="bbt-h">📍 ' + esc(X.title) + '</span><span class="bbt-date">' + esc(dateStr) + '</span></div>' + parts.join('')
+      : '';
+
+    // Reiter-Block (Kampanyalar | İşletmeler | Uzmanlar | Gruppen); anlegen nur Admin
+    try {
+      if (window.BBPopular) {
+        let isAdmin = false;
+        try { const ra = await fetch(REST + 'rpc/bb_is_admin', { method: 'POST', headers, body: '{}' }); isAdmin = ra.ok && (await ra.json()) === true; } catch (_) {}
+        await window.BBPopular.mount(document.getElementById('bbp-block'), { rest: REST, headers, lang, isAdmin, write: bbWrite });
+      }
+    } catch (ePop) { console.error('popular block failed:', ePop); }
 
     const moreBtn = document.getElementById('bbt-more');
     if (moreBtn) moreBtn.addEventListener('click', () => { bbtExpanded = !bbtExpanded; loadTodayCard(); });
@@ -1864,6 +1904,30 @@
     const toggle = document.getElementById('bbt-toggle');
     const form = document.getElementById('bbt-form');
     if (toggle && form) {
+      // Vorstellung (Uzman / İşletme): statt Titel und Link wird ein echtes Profil aus einer Liste gewählt
+      const refCache = {};
+      const isSpotKind = () => { const k = document.getElementById('bbt-kind').value; return k === 'expert' || k === 'business'; };
+      const syncKind = async () => {
+        const k = document.getElementById('bbt-kind').value;
+        const spotNow = (k === 'expert' || k === 'business');
+        form.querySelectorAll('.bbt-tl').forEach((l) => { l.style.display = spotNow ? 'none' : ''; });
+        document.getElementById('bbt-refrow').style.display = spotNow ? '' : 'none';
+        document.getElementById('bbt-sponrow').style.display = spotNow ? '' : 'none';
+        if (!spotNow) { document.getElementById('bbt-spon').checked = false; return; }
+        const sel = document.getElementById('bbt-ref');
+        sel.innerHTML = '<option value="">' + esc(X.refLoad) + '</option>';
+        if (!refCache[k]) {
+          const rows = k === 'expert'
+            ? await get('expert_rating_summary?is_active=eq.true&select=expert_id,first_name,last_name,title&order=last_name.asc&limit=500')
+            : await get('businesses?status=eq.approved&select=id,name,city&order=name.asc&limit=500');
+          refCache[k] = rows.map((r) => k === 'expert'
+            ? { id: String(r.expert_id), label: (((r.first_name || '') + ' ' + (r.last_name || '')).trim() || 'Uzman') + (r.title ? ' — ' + r.title : '') }
+            : { id: String(r.id), label: (r.name || '') + (r.city ? ' · ' + r.city : '') });
+        }
+        sel.innerHTML = '<option value="">' + esc(X.refPick) + '</option>'
+          + refCache[k].map((o) => '<option value="' + esc(o.id) + '">' + esc(o.label) + '</option>').join('');
+      };
+      document.getElementById('bbt-kind').addEventListener('change', syncKind);
       toggle.addEventListener('click', () => { form.style.display = form.style.display === 'none' ? 'block' : 'none'; });
       document.getElementById('bbt-cancel').addEventListener('click', () => { form.style.display = 'none'; });
       form.addEventListener('submit', async (ev) => {
@@ -1871,10 +1935,20 @@
         const val = (id) => (document.getElementById(id).value || '').trim();
         const err = document.getElementById('bbt-err');
         err.textContent = '';
-        const kind = val('bbt-kind'), ttr = val('bbt-ttr'), tde = val('bbt-tde'), url = val('bbt-url');
-        if (!ttr && !tde) { err.textContent = X.errTitle; return; }
-        if (url && !/^https:\/\/\S+$/.test(url)) { err.textContent = X.errUrl; return; }
-        if (kind === 'petition' && !url) { err.textContent = X.errPetition; return; }
+        const kind = val('bbt-kind'); let ttr = val('bbt-ttr'), tde = val('bbt-tde'), url = val('bbt-url');
+        const spotSave = (kind === 'expert' || kind === 'business');
+        let refId = null;
+        if (spotSave) {
+          const sel = document.getElementById('bbt-ref');
+          refId = sel.value;
+          if (!refId) { err.textContent = X.errRef; return; }
+          // Titel = Name der gewählten Person / des Betriebs (nur als Rückfall; angezeigt wird der Live-Name)
+          ttr = (sel.options[sel.selectedIndex].text || '').slice(0, 140); tde = ''; url = '';
+        } else {
+          if (!ttr && !tde) { err.textContent = X.errTitle; return; }
+          if (url && !/^https:\/\/\S+$/.test(url)) { err.textContent = X.errUrl; return; }
+          if (kind === 'petition' && !url) { err.textContent = X.errPetition; return; }
+        }
         const days = parseInt(val('bbt-days'), 10) || 14;
         const body = {
           kind: kind,
@@ -1884,6 +1958,8 @@
           pinned: document.getElementById('bbt-pin').checked,
           expires_at: new Date(Date.now() + days * 86400000).toISOString()
         };
+        // Nur bei Vorstellungen senden: normale Meldungen funktionieren so auch vor der SQL-Änderung
+        if (spotSave) { body.ref_id = refId; body.sponsored = document.getElementById('bbt-spon').checked; }
         const btn = form.querySelector('.bbt-save');
         btn.disabled = true;
         try {
@@ -2355,8 +2431,6 @@
   document.getElementById('compose-avatar').textContent = initials;
   document.getElementById('compose-avatar').style.background = color;
   await loadFeed();
-  loadNearbyListings(headers);
-  loadUpcomingEvents(headers);
   loadTodayCard();
 
   // Deep link: ?post=<id> — either a moderation view (admin reports panel,
