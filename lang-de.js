@@ -19,6 +19,7 @@
 "Tatil Takası":"Ferienhaus-Tausch",
 "Kütüphane":"Bibliothek",
 "Etkinlikler":"Veranstaltungen",
+"Gündem":"Aktuelles",
 "👤 Profilim":"👤 Mein Profil",
 "Çıkış Yap":"Abmelden",
 "Keşfet":"Entdecken",
