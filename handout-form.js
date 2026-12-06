@@ -41,7 +41,7 @@
     '.bbh-consent input{margin:2px 0 0;flex-shrink:0;width:16px;height:16px;}',
     '.bbh-note{font-size:12px;line-height:1.6;color:var(--muted,#6B5E4E);margin:12px 0 0;}',
     '.bbh a{color:var(--red,#D42B2B);}',
-    '.bbh-btn,.bbh-btn:hover{color:#fff;}',
+    '.bbh a.bbh-btn,.bbh a.bbh-btn:hover{color:#fff;}',
     '.bbh-msg{font-size:13.5px;line-height:1.6;margin-top:12px;}',
     '.bbh-msg.err{color:var(--red,#D42B2B);}',
     '.bbh-done{text-align:center;padding:8px 0;}',
@@ -61,7 +61,7 @@
     return '' +
       '<div class="bbh-form">' +
       '<h3>' + (title ? 'Ücretsiz PDF: ' + title : 'Ücretsiz PDF rehberi indir') + '</h3>' +
-      '<p class="bbh-lead">Adını ve e-posta adresini yaz. Sana bir onay e-postası göndereceğiz; bağlantıya basınca PDF indirme sayfan açılır.</p>' +
+      '<p class="bbh-lead">Adını ve e-posta adresini yaz. Sana bir onay e-postası göndereceğiz. Bağlantıya basınca bülten kaydın tamamlanır ve PDF indirme sayfan açılır.</p>' +
       '<label class="bbh-field"><span>Adın</span>' +
         '<input type="text" id="bbh-name" autocomplete="given-name" maxlength="80"></label>' +
       '<label class="bbh-field"><span>E-posta adresin</span>' +
