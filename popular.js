@@ -108,10 +108,17 @@
     catch (e) { return []; }
   }
 
-  var CTX = null;
   async function loadGroups(rest, headers) {
-    CTX = { rest: rest, headers: headers };
-    return getJson(rest + 'community_groups?active=eq.true&select=*&order=created_at.desc&limit=100', headers);
+    var rows = await getJson(rest + 'community_groups?active=eq.true&select=*&order=created_at.desc&limit=100', headers);
+    if (rows.length) {
+      try {
+        var r = await fetch(rest + 'rpc/bb_group_counts', { method: 'POST', headers: headers, body: '{}' });
+        var cnt = r.ok ? await r.json() : [];
+        var map = {}; (Array.isArray(cnt) ? cnt : []).forEach(function (c) { map[String(c.group_id)] = Number(c.n); });
+        rows.forEach(function (g) { g._n = map[String(g.id)] != null ? map[String(g.id)] : 0; });
+      } catch (e) {}
+    }
+    return rows;
   }
   function initial(n) { return ((n || '?').trim()[0] || '?').toUpperCase(); }
   function color(n) { return COLORS[((n || '?').charCodeAt(0) || 0) % COLORS.length]; }
@@ -128,72 +135,18 @@
     return '<div class="bbp-card">' + bdg + '<a href="' + esc(href) + '"' + ext + ' style="display:block;text-decoration:none;color:inherit">' + inner + '</a>' + x + '</div>';
   }
 
-  var GROUPS = {};
   function groupTiles(groups, lang, admin) {
     css(); lang = L(lang); var X = T[lang];
-    groups.forEach(function (g) { GROUPS[String(g.id)] = g; });
     return '<div class="bbp-grid">' + groups.map(function (g) {
       var name = pick(lang, g.name_de, g.name_tr);
-      var sub = (g.member_count != null ? g.member_count + X.members : '') || g.city || '';
-      var c = card('', https(g.image_url), name, sub, { delAttr: admin ? 'data-gdel="' + esc(g.id) + '"' : '' });
-      return c.replace('<div class="bbp-card">', '<div class="bbp-card" data-gopen="' + esc(g.id) + '" tabindex="0" role="button">');
+      var sub = (g._n != null ? g._n + X.members : '') || g.city || '';
+      return card('gruppe.html?id=' + encodeURIComponent(g.id), https(g.image_url), name, sub, { delAttr: admin ? 'data-gdel="' + esc(g.id) + '"' : '' });
     }).join('') + '</div>';
-  }
-
-  function openGroup(id, lang) {
-    var g = GROUPS[String(id)]; if (!g) return;
-    lang = L(lang); var X = T[lang];
-    var name = pick(lang, g.name_de, g.name_tr), desc = pick(lang, g.description_de, g.description_tr), rules = pick(lang, g.rules_de, g.rules_tr);
-    var sub = [g.member_count != null ? g.member_count + X.members : '', g.city].filter(Boolean).join(' · ');
-    var join = https(g.join_url), img = https(g.image_url);
-    var ov = document.createElement('div'); ov.className = 'bbp-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-    ov.innerHTML = '<div class="bbp-md"><button type="button" class="bbp-mx" aria-label="' + esc(X.close) + '">✕</button>'
-      + (img ? '<div class="bbp-img"><img src="' + esc(img) + '" alt=""></div>' : '')
-      + '<div class="bbp-mb"><div class="bbp-mt">' + esc(name) + '</div>' + (sub ? '<div class="bbp-ms">' + esc(sub) + '</div>' : '')
-      + (desc ? '<div class="bbp-mp">' + esc(desc) + '</div>' : '')
-      + (rules ? '<div class="bbp-mh">' + esc(X.rulesH) + '</div><div class="bbp-mr bbp-mp" style="margin-top:6px">' + esc(rules) + '</div>' : '')
-      + (join && rules ? '<label class="bbp-ac"><input type="checkbox" id="bbp-acc"> <span>' + esc(X.accept) + '</span></label>' : '')
-      + (join ? '<a class="bbp-mj" id="bbp-join" href="' + esc(join) + '" target="_blank" rel="noopener noreferrer"' + (rules ? ' aria-disabled="true"' : '') + '>' + esc(X.joinBtn) + '</a><div class="bbp-ext" id="bbp-jhint">' + esc(rules ? X.acceptFirst : X.external) + '</div>' : '')
-      + '</div></div>';
-    function close() { ov.remove(); document.removeEventListener('keydown', onKey); }
-    function onKey(e) { if (e.key === 'Escape') close(); }
-    ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('.bbp-mx')) close(); });
-    document.addEventListener('keydown', onKey);
-    var acc = ov.querySelector('#bbp-acc'), jb = ov.querySelector('#bbp-join'), hint = ov.querySelector('#bbp-jhint');
-    if (acc && jb) {
-      acc.addEventListener('change', function () {
-        jb.setAttribute('aria-disabled', acc.checked ? 'false' : 'true');
-        hint.textContent = acc.checked ? X.external : X.acceptFirst;
-      });
-      jb.addEventListener('click', function (e) {
-        if (!acc.checked) { e.preventDefault(); return; }
-        // Nachweis der Zustimmung (Link öffnet sofort; Speichern läuft im Hintergrund)
-        try {
-          if (CTX) fetch(CTX.rest + 'group_rule_consents', { method: 'POST', keepalive: true,
-            headers: { apikey: CTX.headers.apikey, Authorization: CTX.headers.Authorization, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-            body: JSON.stringify({ group_id: g.id }) }).catch(function () {});
-        } catch (err) {}
-      });
-    }
-    document.body.appendChild(ov);
-  }
-  if (!window.__bbpGroupClick) {
-    window.__bbpGroupClick = true;
-    var lg = function () { return L(window.BB_LANG || (function () { try { return localStorage.getItem('bb_language'); } catch (e) { return 'tr'; } })()); };
-    document.addEventListener('click', function (e) {
-      if (e.target.closest('[data-gdel]')) return;
-      var c = e.target.closest('[data-gopen]'); if (c) openGroup(c.getAttribute('data-gopen'), lg());
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      var c = e.target.closest && e.target.closest('[data-gopen]'); if (c) { e.preventDefault(); openGroup(c.getAttribute('data-gopen'), lg()); }
-    });
   }
 
   async function mount(box, o) {
     if (!box) return;
     css();
-    CTX = { rest: o.rest, headers: o.headers };
     var lang = L(o.lang), X = T[lang], rest = o.rest, headers = o.headers, admin = !!o.isAdmin, editor = !!o.isEditor;
     var camps = [], biz = [], exps = [], groups = [], evs = [], lsts = [];
     var spots = Array.isArray(o.spots) ? o.spots : [];
@@ -298,8 +251,6 @@
         + '<label>' + esc(X.fRTr) + '<textarea id="bbp-rtr" maxlength="800" rows="4"></textarea></label>'
         + '<label>' + esc(X.fRDe) + '<textarea id="bbp-rde" maxlength="800" rows="4"></textarea></label>'
         + '<label>' + esc(X.fFile) + '<input id="bbp-file" type="file" accept="image/jpeg,image/png,image/webp"></label>'
-        + '<label>' + esc(X.fJoin) + '<input id="bbp-join" type="url" maxlength="500" placeholder="https://"></label>'
-        + '<label>' + esc(X.fCount) + '<input id="bbp-cnt" type="number" min="0" max="1000000"></label>'
         + '<div class="bbp-err"></div><div class="bbp-btns"><button type="submit" class="bbp-save">' + esc(X.save) + '</button><button type="button" class="bbp-cancel" data-cancel>' + esc(X.cancel) + '</button></div></form>';
     }
     function render() {
@@ -352,11 +303,8 @@
               });
             } else {
               if (!v('bbp-ntr') && !v('bbp-nde')) { err.textContent = X.errG; return; }
-              var join = v('bbp-join');
-              if (join && !/^https:\/\/\S+$/.test(join)) { err.textContent = X.errUrl; return; }
               var fileEl = form.querySelector('#bbp-file'), file = fileEl && fileEl.files && fileEl.files[0], imgUrl = null;
               if (file && (['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) < 0 || file.size > 2 * 1024 * 1024)) { err.textContent = X.errFile; return; }
-              var cnt = v('bbp-cnt');
               btn.disabled = true;
               if (file) {
                 var ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file.type];
@@ -371,7 +319,7 @@
                 name_tr: v('bbp-ntr') || null, name_de: v('bbp-nde') || null, city: v('bbp-city') || null,
                 description_tr: v('bbp-gdtr') || null, description_de: v('bbp-gdde') || null,
                 rules_tr: v('bbp-rtr') || null, rules_de: v('bbp-rde') || null,
-                image_url: imgUrl, join_url: join || null, member_count: cnt === '' ? null : Math.max(0, parseInt(cnt, 10) || 0)
+                image_url: imgUrl
               });
             }
             mount(box, o);
