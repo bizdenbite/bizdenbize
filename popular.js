@@ -21,6 +21,9 @@
           fSpon: 'Ücretli tanıtım (Reklam olarak işaretlenir)',
           fNTr: 'Grup adı (Türkçe)', fNDe: 'Grup adı (Almanca)', fCity: 'Şehir', fImg: 'Görsel (https://…)',
           fJoin: 'Katılım bağlantısı (https://…, ör. WhatsApp)', fCount: 'Üye sayısı (isteğe bağlı)',
+          fGDTr: 'Kısa açıklama (Türkçe, en çok 300)', fGDDe: 'Kısa açıklama (Almanca, en çok 300)', fRTr: 'Grup kuralları (Türkçe, en çok 800)', fRDe: 'Grup kuralları (Almanca, en çok 800)',
+          fFile: 'Görsel yükle (JPG, PNG veya WebP, en çok 2 MB)', errFile: 'Görsel JPG, PNG veya WebP olmalı ve en çok 2 MB olabilir.', errUp: 'Görsel yüklenemedi.',
+          joinBtn: 'Gruba katıl →', rulesH: 'Grup kuralları', close: 'Kapat', accept: 'Grup kurallarını okudum ve kabul ediyorum.', acceptFirst: 'Katılmak için önce kuralları kabul et.',
           errC: 'Lütfen işletme seç ve bir başlık gir.', errG: 'Lütfen bir grup adı gir.', errUrl: 'Bağlantılar https:// ile başlamalı.',
           errSave: 'Kaydedilemedi. Yetki yok ya da bağlantı sorunu.' },
     de: { camp: 'Aktionen', biz: 'Betriebe', exp: 'Experten', ev: 'Veranstaltungen', ls: 'Kleinanzeigen', grp: 'Gruppen', newHead: '🆕 Neu auf BizdenBize', campHead: '🏷️ Aktionen', ad: 'Anzeige', pick: 'Redaktionelle Auswahl', negotiable: 'VB',
@@ -34,6 +37,9 @@
           fSpon: 'Bezahlte Aktion (wird als Anzeige gekennzeichnet)',
           fNTr: 'Gruppenname (Türkisch)', fNDe: 'Gruppenname (Deutsch)', fCity: 'Stadt', fImg: 'Bild (https://…)',
           fJoin: 'Beitritts-Link (https://…, z. B. WhatsApp)', fCount: 'Mitgliederzahl (optional)',
+          fGDTr: 'Kurzbeschreibung (Türkisch, max. 300)', fGDDe: 'Kurzbeschreibung (Deutsch, max. 300)', fRTr: 'Gruppenregeln (Türkisch, max. 800)', fRDe: 'Gruppenregeln (Deutsch, max. 800)',
+          fFile: 'Bild hochladen (JPG, PNG oder WebP, max. 2 MB)', errFile: 'Das Bild muss JPG, PNG oder WebP sein und darf höchstens 2 MB groß sein.', errUp: 'Bild konnte nicht hochgeladen werden.',
+          joinBtn: 'Der Gruppe beitreten →', rulesH: 'Gruppenregeln', close: 'Schließen', accept: 'Ich habe die Gruppenregeln gelesen und akzeptiere sie.', acceptFirst: 'Akzeptiere zuerst die Regeln, um beizutreten.',
           errC: 'Bitte Betrieb wählen und einen Titel eingeben.', errG: 'Bitte einen Gruppennamen eingeben.', errUrl: 'Links müssen mit https:// beginnen.',
           errSave: 'Konnte nicht gespeichert werden. Keine Berechtigung oder Verbindungsproblem.' }
   };
@@ -79,6 +85,20 @@
       '.bbp-btns{display:flex;gap:8px}.bbp-btns button{border:0;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}' +
       '.bbp-save{background:#D42B2B;color:#fff}.bbp-cancel{background:#E8E0D0;color:#4a3f33}' +
       '.bbp-pr{color:#B0241F;font-weight:700}' +
+      '.bbp-ov{position:fixed;inset:0;background:rgba(20,12,4,.55);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px}' +
+      '.bbp-md{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;position:relative}' +
+      '.bbp-md .bbp-img{border-radius:16px 16px 0 0}' +
+      '.bbp-mb{padding:16px 18px 20px}' +
+      '.bbp-mt{font-size:19px;font-weight:800;color:#1A1208;overflow-wrap:anywhere}' +
+      '.bbp-ms{font-size:13px;color:#6B5E4E;margin-top:2px}' +
+      '.bbp-mp{font-size:14px;color:#2d2418;line-height:1.55;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}' +
+      '.bbp-mh{font-size:13px;font-weight:800;color:#1A1208;margin-top:16px}' +
+      '.bbp-mr{background:#FAF6EE;border:1px solid rgba(212,197,169,.7);border-radius:10px;padding:10px 12px;margin-top:6px}' +
+      '.bbp-mj[aria-disabled=true]{background:#C9C0B0;cursor:not-allowed;pointer-events:auto}' +
+      '.bbp-ac{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px;font-weight:600;color:#1A1208;line-height:1.4}.bbp-ac input{margin-top:2px;width:18px;height:18px;flex:0 0 auto}' +
+      '.bbp-mj{display:inline-block;margin-top:16px;background:#D42B2B;color:#fff;font-weight:700;font-size:14px;border-radius:12px;padding:10px 18px;text-decoration:none}' +
+      '.bbp-mx{position:absolute;top:8px;right:8px;z-index:2;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.92);cursor:pointer;font-size:14px}' +
+      '.bbp-card[data-gopen]{cursor:pointer}' +
       '.bbp-card .bbc-x,.bbp-card .bbp-x{position:absolute;top:6px;right:6px;background:rgba(255,255,255,.9);border:0;border-radius:50%;width:24px;height:24px;cursor:pointer;color:#B0241F;font-size:12px}';
     document.head.appendChild(st);
   }
@@ -88,7 +108,9 @@
     catch (e) { return []; }
   }
 
+  var CTX = null;
   async function loadGroups(rest, headers) {
+    CTX = { rest: rest, headers: headers };
     return getJson(rest + 'community_groups?active=eq.true&select=*&order=created_at.desc&limit=100', headers);
   }
   function initial(n) { return ((n || '?').trim()[0] || '?').toUpperCase(); }
@@ -106,19 +128,72 @@
     return '<div class="bbp-card">' + bdg + '<a href="' + esc(href) + '"' + ext + ' style="display:block;text-decoration:none;color:inherit">' + inner + '</a>' + x + '</div>';
   }
 
+  var GROUPS = {};
   function groupTiles(groups, lang, admin) {
     css(); lang = L(lang); var X = T[lang];
+    groups.forEach(function (g) { GROUPS[String(g.id)] = g; });
     return '<div class="bbp-grid">' + groups.map(function (g) {
       var name = pick(lang, g.name_de, g.name_tr);
       var sub = (g.member_count != null ? g.member_count + X.members : '') || g.city || '';
-      var join = https(g.join_url);
-      return card(join, https(g.image_url), name, sub, { external: true, delAttr: admin ? 'data-gdel="' + esc(g.id) + '"' : '' });
-    }).join('') + '</div>' + (groups.some(function (g) { return https(g.join_url); }) ? '<div class="bbp-ext">' + esc(X.external) + '</div>' : '');
+      var c = card('', https(g.image_url), name, sub, { delAttr: admin ? 'data-gdel="' + esc(g.id) + '"' : '' });
+      return c.replace('<div class="bbp-card">', '<div class="bbp-card" data-gopen="' + esc(g.id) + '" tabindex="0" role="button">');
+    }).join('') + '</div>';
+  }
+
+  function openGroup(id, lang) {
+    var g = GROUPS[String(id)]; if (!g) return;
+    lang = L(lang); var X = T[lang];
+    var name = pick(lang, g.name_de, g.name_tr), desc = pick(lang, g.description_de, g.description_tr), rules = pick(lang, g.rules_de, g.rules_tr);
+    var sub = [g.member_count != null ? g.member_count + X.members : '', g.city].filter(Boolean).join(' · ');
+    var join = https(g.join_url), img = https(g.image_url);
+    var ov = document.createElement('div'); ov.className = 'bbp-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = '<div class="bbp-md"><button type="button" class="bbp-mx" aria-label="' + esc(X.close) + '">✕</button>'
+      + (img ? '<div class="bbp-img"><img src="' + esc(img) + '" alt=""></div>' : '')
+      + '<div class="bbp-mb"><div class="bbp-mt">' + esc(name) + '</div>' + (sub ? '<div class="bbp-ms">' + esc(sub) + '</div>' : '')
+      + (desc ? '<div class="bbp-mp">' + esc(desc) + '</div>' : '')
+      + (rules ? '<div class="bbp-mh">' + esc(X.rulesH) + '</div><div class="bbp-mr bbp-mp" style="margin-top:6px">' + esc(rules) + '</div>' : '')
+      + (join && rules ? '<label class="bbp-ac"><input type="checkbox" id="bbp-acc"> <span>' + esc(X.accept) + '</span></label>' : '')
+      + (join ? '<a class="bbp-mj" id="bbp-join" href="' + esc(join) + '" target="_blank" rel="noopener noreferrer"' + (rules ? ' aria-disabled="true"' : '') + '>' + esc(X.joinBtn) + '</a><div class="bbp-ext" id="bbp-jhint">' + esc(rules ? X.acceptFirst : X.external) + '</div>' : '')
+      + '</div></div>';
+    function close() { ov.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('.bbp-mx')) close(); });
+    document.addEventListener('keydown', onKey);
+    var acc = ov.querySelector('#bbp-acc'), jb = ov.querySelector('#bbp-join'), hint = ov.querySelector('#bbp-jhint');
+    if (acc && jb) {
+      acc.addEventListener('change', function () {
+        jb.setAttribute('aria-disabled', acc.checked ? 'false' : 'true');
+        hint.textContent = acc.checked ? X.external : X.acceptFirst;
+      });
+      jb.addEventListener('click', function (e) {
+        if (!acc.checked) { e.preventDefault(); return; }
+        // Nachweis der Zustimmung (Link öffnet sofort; Speichern läuft im Hintergrund)
+        try {
+          if (CTX) fetch(CTX.rest + 'group_rule_consents', { method: 'POST', keepalive: true,
+            headers: { apikey: CTX.headers.apikey, Authorization: CTX.headers.Authorization, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+            body: JSON.stringify({ group_id: g.id }) }).catch(function () {});
+        } catch (err) {}
+      });
+    }
+    document.body.appendChild(ov);
+  }
+  if (!window.__bbpGroupClick) {
+    window.__bbpGroupClick = true;
+    var lg = function () { return L(window.BB_LANG || (function () { try { return localStorage.getItem('bb_language'); } catch (e) { return 'tr'; } })()); };
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-gdel]')) return;
+      var c = e.target.closest('[data-gopen]'); if (c) openGroup(c.getAttribute('data-gopen'), lg());
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var c = e.target.closest && e.target.closest('[data-gopen]'); if (c) { e.preventDefault(); openGroup(c.getAttribute('data-gopen'), lg()); }
+    });
   }
 
   async function mount(box, o) {
     if (!box) return;
     css();
+    CTX = { rest: o.rest, headers: o.headers };
     var lang = L(o.lang), X = T[lang], rest = o.rest, headers = o.headers, admin = !!o.isAdmin, editor = !!o.isEditor;
     var camps = [], biz = [], exps = [], groups = [], evs = [], lsts = [];
     var spots = Array.isArray(o.spots) ? o.spots : [];
@@ -218,7 +293,11 @@
         + '<label>' + esc(X.fNTr) + '<input id="bbp-ntr" maxlength="100"></label>'
         + '<label>' + esc(X.fNDe) + '<input id="bbp-nde" maxlength="100"></label>'
         + '<label>' + esc(X.fCity) + '<input id="bbp-city" maxlength="80"></label>'
-        + '<label>' + esc(X.fImg) + '<input id="bbp-img" type="url" maxlength="500" placeholder="https://"></label>'
+        + '<label>' + esc(X.fGDTr) + '<textarea id="bbp-gdtr" maxlength="300" rows="2"></textarea></label>'
+        + '<label>' + esc(X.fGDDe) + '<textarea id="bbp-gdde" maxlength="300" rows="2"></textarea></label>'
+        + '<label>' + esc(X.fRTr) + '<textarea id="bbp-rtr" maxlength="800" rows="4"></textarea></label>'
+        + '<label>' + esc(X.fRDe) + '<textarea id="bbp-rde" maxlength="800" rows="4"></textarea></label>'
+        + '<label>' + esc(X.fFile) + '<input id="bbp-file" type="file" accept="image/jpeg,image/png,image/webp"></label>'
         + '<label>' + esc(X.fJoin) + '<input id="bbp-join" type="url" maxlength="500" placeholder="https://"></label>'
         + '<label>' + esc(X.fCount) + '<input id="bbp-cnt" type="number" min="0" max="1000000"></label>'
         + '<div class="bbp-err"></div><div class="bbp-btns"><button type="submit" class="bbp-save">' + esc(X.save) + '</button><button type="button" class="bbp-cancel" data-cancel>' + esc(X.cancel) + '</button></div></form>';
@@ -273,13 +352,26 @@
               });
             } else {
               if (!v('bbp-ntr') && !v('bbp-nde')) { err.textContent = X.errG; return; }
-              var img = v('bbp-img'), join = v('bbp-join');
-              if ((img && !/^https:\/\/\S+$/.test(img)) || (join && !/^https:\/\/\S+$/.test(join))) { err.textContent = X.errUrl; return; }
+              var join = v('bbp-join');
+              if (join && !/^https:\/\/\S+$/.test(join)) { err.textContent = X.errUrl; return; }
+              var fileEl = form.querySelector('#bbp-file'), file = fileEl && fileEl.files && fileEl.files[0], imgUrl = null;
+              if (file && (['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) < 0 || file.size > 2 * 1024 * 1024)) { err.textContent = X.errFile; return; }
               var cnt = v('bbp-cnt');
               btn.disabled = true;
+              if (file) {
+                var ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file.type];
+                var name = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)) + '.' + ext;
+                var sbase = rest.replace('/rest/v1/', '/storage/v1/');
+                var uh = { apikey: headers.apikey, Authorization: headers.Authorization, 'Content-Type': file.type, 'x-upsert': 'false' };
+                var up = await fetch(sbase + 'object/group-images/' + name, { method: 'POST', headers: uh, body: file });
+                if (!up.ok) { err.textContent = X.errUp; btn.disabled = false; return; }
+                imgUrl = sbase + 'object/public/group-images/' + name;
+              }
               await o.write(rest + 'community_groups', 'POST', {
                 name_tr: v('bbp-ntr') || null, name_de: v('bbp-nde') || null, city: v('bbp-city') || null,
-                image_url: img || null, join_url: join || null, member_count: cnt === '' ? null : Math.max(0, parseInt(cnt, 10) || 0)
+                description_tr: v('bbp-gdtr') || null, description_de: v('bbp-gdde') || null,
+                rules_tr: v('bbp-rtr') || null, rules_de: v('bbp-rde') || null,
+                image_url: imgUrl, join_url: join || null, member_count: cnt === '' ? null : Math.max(0, parseInt(cnt, 10) || 0)
               });
             }
             mount(box, o);
