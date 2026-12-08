@@ -93,7 +93,8 @@
   // Facebook gesetzt wird: https://facebook.com/BENUTZERNAME eintragen.
   var SOCIAL = [
     ['https://instagram.com/bizdenbize_almanya', 'Instagram', '📸'],
-    ['https://www.tiktok.com/@bizdenbize_almanya', 'TikTok', '🎵'],
+    // TikTok: erst wieder eintragen, wenn das Konto fertig ist:
+    // ['https://www.tiktok.com/@bizdenbize_almanya', 'TikTok', '🎵'],
     ['https://www.facebook.com/profile.php?id=61596800200548', 'Facebook', '👤']
   ];
 
