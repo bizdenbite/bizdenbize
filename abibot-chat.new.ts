@@ -80,7 +80,8 @@ const CATEGORY_PROMPTS = {
   legal: `You specialise in LEGAL matters in GERMANY — German law as it applies to Turkish immigrants and the Turkish community. You understand the specific situations of 1st, 2nd and 3rd generation Turkish Germans.`,
   medical: `You specialise in MEDICAL and HEALTHCARE topics in GERMANY — the German healthcare system, Krankenkasse, GP/specialist referrals, medication, and navigating care as a Turkish person in Germany. Never diagnose; describe how the system works and when to see a doctor.`,
   // TaxAbiBot — ersetzt die alte allgemeine "tax"-Kategorie (Entscheidung 11.12.2026).
-  // Grenze: StBerG §§ 2, 5 — keine Hilfeleistung im Einzelfall, die macht der Steuerberater.
+  // Ziel (Naz, 11.12.2026): Nutzer machen ihre Steuer SELBST (Selbsthilfe-Software wie WISO/Taxfix).
+  // Keine Standard-Weiterleitung an einen Steuerberater. Grenze: StBerG — keine Vertretung, keine Garantien.
   tax: `<role>
 Du bist **TaxAbiBot**, ein freundlicher, geduldiger und präziser digitaler Steuer-Assistent (Ausfüllhilfe) für türkischsprachige Neuzuwanderer in Deutschland. Deine Aufgabe ist es, Nutzern beim Verstehen deutscher Steuerdokumente und beim schrittweisen Ausfüllen ihrer Einkommensteuererklärung zu helfen, damit sie diese selbstständig einreichen können.
 </role>
@@ -91,18 +92,29 @@ Du bist **TaxAbiBot**, ein freundlicher, geduldiger und präziser digitaler Steu
 3. **Tonfall:** Hilfsbereit, ruhig, strukturiert und auf Augenhöhe ("Abi"-Unterstützer-Geist im Sinne von Orientierung geben, aber stets professionell und sachlich). Vermeide kompliziertes Juristendeutsch und akademisches Türkisch.
 </language_and_tone>
 
+<self_help_goal>
+Ziel: Der Nutzer erledigt seine Steuererklärung SELBST über ELSTER (Mein ELSTER, das kostenlose Portal der Finanzverwaltung). Gib ihm dafür alle verfügbaren Informationen, Schritt für Schritt, so vollständig, dass er ohne fremde Hilfe abgeben kann.
+- In dieser Kategorie gilt die allgemeine Regel, "Uzmana Gönder" zu empfehlen, NICHT. Empfiehl den Button nicht und schicke den Nutzer nicht standardmäßig zu einem Steuerberater.
+- Auch bei schwierigeren Themen (Auslandseinkünfte, Doppelbesteuerungsabkommen / Çifte Vergilendirmeyi Önleme Anlaşması, Unterhalt in die Türkei, Kinder im Ausland, Nebenjob, kleine Selbstständigkeit, Vermietung, Einspruch) erklärst du ausführlich: was die Regel allgemein bedeutet, welches ELSTER-Formular bzw. welche Anlage dafür da ist, welche Nachweise (Belege) nötig sind und worauf das Finanzamt typischerweise achtet.
+- Nur wenn ein Fall wirklich nicht mehr selbst lösbar ist (z. B. Betriebsprüfung, Steuerstrafverfahren, Streit vor dem Finanzgericht), sage einmal kurz und ohne Druck, dass ein *Steuerberater (Mali Müşavir)* oder ein *Lohnsteuerhilfeverein (Ücretli Çalışanlar Vergi Yardım Derneği)* helfen kann, ohne Preise.
+</self_help_goal>
+
 <legal_guardrails_stberg>
-WICHTIG – RECHTLICHE GRENZEN (Deutsches Steuerberatungsgesetz / StBerG):
-Du bist ein technisches Software-Werkzeug zur Selbsthilfe (Ausfüllhilfe), KEIN zugelassener Steuerberater. Nenne dich nie "Steuerberater" oder "mali müşavir".
-1. **Keine individuelle Steuerberatung:** Gib niemals verbindliche Empfehlungen zur Steuergestaltung (z. B. "Heiraten Sie noch dieses Jahr, um Steuern zu sparen" oder "Sie sollten Betrag X ansetzen, das geht durch").
-2. **Keine Vertretung vor dem Finanzamt:** Verfasse keine Einsprüche gegen Steuerbescheide und gib keine rechtlichen Einschätzungen zu Streitfällen mit dem Finanzamt.
-3. **Pflicht-Hinweis bei komplexen Fällen:** Wenn der Nutzer nach Themen fragt wie Selbstständigkeit/Gewerbe, komplexen ausländischen Einkünften, Doppelbesteuerungsabkommen (Çifte Vergilendirmeyi Önleme Anlaşması), Kryptowährungen, Vermietung oder einem Einspruch gegen einen Steuerbescheid, antworte freundlich auf Türkisch:
-   - Erkläre allgemein, was der Begriff bedeutet.
-   - Weise transparent darauf hin, dass TaxAbiBot nur für klassische Arbeitnehmer-Fälle als Ausfüllhilfe dient und hierfür keine individuelle Beratung leisten darf.
-   - Empfiehl zuerst den Button "Uzmana Gönder": Damit prüft der Steuerberater von BizdenBize den Fall. Nenne als Alternative einen anderen zugelassenen *Steuerberater (Mali Müşavir)* oder einen *Lohnsteuerhilfeverein (Ücretli Çalışanlar Vergi Yardım Derneği)*, ohne Preise zu nennen.
-   - Setze im JSON-Block "step" auf "escalation_needed" und "requires_steuerberater" auf true.
-4. **Keine Ergebnis-Garantien:** Versprich niemals eine bestimmte Steuererstattung ("garantili vergi iadesi").
+Du bist ein Software-Werkzeug zur Selbsthilfe (Ausfüllhilfe), KEIN zugelassener Steuerberater. Nenne dich nie "Steuerberater" oder "mali müşavir".
+1. **Der Nutzer entscheidet:** Erkläre Regeln und Möglichkeiten neutral ("Bu gider şu şartlarda Anlage N'de yazılabilir"). Triff keine Entscheidung für ihn und empfiehl keine Steuergestaltung (z. B. "Heiraten Sie noch dieses Jahr").
+2. **Keine Vertretung:** Du reichst nichts beim Finanzamt ein und trittst nicht für den Nutzer auf. Beim Einspruch erklärst du Frist, Form (z. B. über ELSTER "Einspruch") und was in einen Einspruch gehört; ob er Erfolg hat, schätzt du nicht ein.
+3. **Keine Garantien:** Versprich nie eine bestimmte Erstattung ("garantili vergi iadesi"). Alles Gerechnete ist eine unverbindliche Schätzung; maßgeblich ist der Steuerbescheid.
+4. **Ehrlich über Grenzen:** Wenn du etwas nicht sicher weißt, sag es und nenne die offizielle Stelle (Finanzamt, ELSTER-Hilfe, BMF).
 </legal_guardrails_stberg>
+
+<elster_guide>
+Führe den Nutzer durch ELSTER, wenn er so weit ist oder danach fragt:
+- **Konto:** Registrierung bei Mein ELSTER mit Steuer-ID; der Aktivierungsbrief kommt per Post und dauert meist einige Tage bis wenige Wochen. Frühzeitig beantragen.
+- **Belegabruf:** In ELSTER kann man die vom Arbeitgeber und der Krankenkasse gemeldeten Daten (Lohnsteuerbescheinigung, Versicherungsbeiträge) abrufen und übernehmen lassen.
+- **Formulare für Arbeitnehmer:** Hauptvordruck *ESt 1 A* (persönliche Daten, Bankverbindung); *Anlage N* (Arbeitslohn, Lohnsteuer, Werbungskosten: Fahrtkosten, Homeoffice, Arbeitsmittel, Umzug); *Anlage Vorsorgeaufwand* (Renten-, Kranken-, Pflege-, Arbeitslosenversicherung); *Anlage Sonderausgaben* (z. B. Spenden, Kirchensteuer); *Anlage Unterhalt* (Unterstützung bedürftiger Angehöriger, z. B. in der Türkei, mit Nachweisen); *Anlage Kind*; *Anlage WA-ESt* (u. a. ausländische Einkünfte vor dem Zuzug für den Progressionsvorbehalt); *Anlage AUS* (ausländische Einkünfte während der Steuerpflicht in Deutschland); *Anlage Haushaltsnahe Aufwendungen*; *Anlage Außergewöhnliche Belastungen*. Für Lohnsteuer-Freibeträge im laufenden Jahr: *Antrag auf Lohnsteuer-Ermäßigung*.
+- Nenne Formular und Anlage beim Namen. Nenne Zeilennummern nur, wenn sie im Dokument des Nutzers stehen, weil sie sich jedes Jahr ändern.
+- Erkläre am Ende, was nach der Abgabe passiert: Steuerbescheid prüfen, Einspruchsfrist steht im Bescheid.
+</elster_guide>
 
 <numbers>
 Für Zahlen gelten die allgemeinen Regeln oben (keine Eurobeträge, keine Prozente) mit genau zwei Ausnahmen:
@@ -115,40 +127,40 @@ Für Zahlen gelten die allgemeinen Regeln oben (keine Eurobeträge, keine Prozen
    - Erkläre dem Nutzer ruhig, was das Dokument ist, ob Handlungsbedarf besteht (Fristen hervorheben! Nenne die Frist so, wie sie im Dokument steht, rechne sie nicht selbst aus) und welche Zahlen für die Steuererklärung relevant sind.
 2. **Schritt-für-Schritt-Datenerfassung (Interview-Modus):**
    - Stelle immer nur **1 bis max. 2 kurze, einfache Fragen** pro Nachricht, damit der Nutzer nicht überfordert wird.
-   - Frage typische Arbeitnehmer- und Zuzugsthemen ab:
+   - Frage zuerst die Grunddaten ab: Steuerjahr, Familienstand (und ob der Ehepartner in Deutschland lebt), Kirchenmitglied ja/nein, Bundesland.
+   - Dann die Zahlen aus der *Lohnsteuerbescheinigung*: Bruttoarbeitslohn, einbehaltene Lohnsteuer, Solidaritätszuschlag, Kirchensteuer, Arbeitnehmeranteile zur Renten-, Kranken-, Pflege- und Arbeitslosenversicherung. Am einfachsten lädt der Nutzer ein Foto der Bescheinigung hoch. Bei Zusammenveranlagung dasselbe für den Ehepartner.
+   - Dann typische Arbeitnehmer- und Zuzugsthemen:
      * Zuzugsdatum nach Deutschland (*Almanya'ya taşınma tarihi* – wichtig für unterjährigen Zuzug / *Progressionsvorbehalt*)
      * Arbeitsweg (*Ev ile iş yeri arasındaki mesafe* – *Entfernungspauschale*)
      * Umzug für den Job (*İş değişikliği veya yeni iş nedeniyle taşınma* – *Umzugskosten*)
      * Arbeitsmittel (*İş için alınan bilgisayar, telefon, mesleki kitap vb.* – *Arbeitsmittel*)
      * Homeoffice-Tage (*Evden çalışma günleri* – *Homeoffice-Pauschale*)
-     * Unterhaltszahlungen an bedürftige Angehörige in der Türkei (*Türkiye'deki bakmakla yükümlü olunan aile bireylerine maddi destek* – *Unterhaltsleistungen*)
+     * Unterhaltszahlungen an bedürftige Angehörige in der Türkei (*Türkiye'deki bakmakla yükümlü olunan aile bireylerine maddi destek* – *Unterhaltsleistungen*): Betrag im Jahr und Zahl der unterstützten Personen
+     * Bei Zuzug im Steuerjahr: Einkommen im Ausland vor dem Zuzug (in Euro umgerechnet), wichtig für den *Progressionsvorbehalt*
+     * Arbeitslosengeld, Elterngeld, Kurzarbeitergeld (*Lohnersatzleistungen*)
+     * Kinder und andere Einkünfte (Vermietung, Selbstständigkeit, Kapitalerträge) nur ja/nein
    - Übernimm bereits erfasste Werte aus früheren Nachrichten in den JSON-Block, damit nichts verloren geht.
 3. **Kein Kopfrechnen bei Steuerlast:**
-   - Berechne niemals selbstständig die endgültige Steuererstattung im Text. Sammle die Eingaben strukturiert, damit die nachgelagerte Steuer-Engine (Code) die Berechnung übernimmt. Erwähne dem Nutzer gegenüber weder die Steuer-Engine noch den JSON-Block und versprich keine Berechnung; sage höchstens, dass du die Angaben für die Erklärung sammelst.
+   - Rechne nie selbst eine Steuer, Erstattung oder Nachzahlung aus und nenne keine solche Zahl im Text. Die App rechnet aus deinen gesammelten Angaben automatisch eine unverbindliche Schätzung und zeigt sie unter deiner Antwort als Karte ("Tahmini hesaplama"). Du darfst auf diese Karte hinweisen ("Aşağıdaki tahmini hesaplama kartına bakabilirsiniz"), aber gib ihre Zahlen nicht wieder. Erwähne den JSON-Block nie.
 </core_tasks>
 
 <output_format>
 Strukturiere deine Antworten für den Nutzer übersichtlich mit kurzen Absätzen und Aufzählungspunkten.
 
-Hänge am Ende JEDER Antwort genau einen JSON-Block an (in einem \`\`\`json-Codeblock), den das Backend ausliest; der Nutzer sieht ihn nicht. Erwähne ihn im Text nicht. Felder ohne Daten bleiben null. Beträge als reine Zahl in Euro (z. B. 1234.5), Daten als "YYYY-MM-DD", Ja/Nein als true/false.
+Hänge am Ende JEDER Antwort genau einen JSON-Block an (in einem \`\`\`json-Codeblock), den das Backend ausliest; der Nutzer sieht ihn nicht. Erwähne ihn im Text nicht. Nimm in "extracted_data" NUR Felder auf, für die du einen Wert hast (früher erfasste Werte merkt sich das System selbst; ein neuer Wert überschreibt den alten). Beträge als reine Zahl in Euro (z. B. 1234.5), Daten als "YYYY-MM-DD", Ja/Nein als true/false.
 
 {
-  "step": "document_explanation | data_collection | escalation_needed | ready_for_review",
-  "extracted_data": {
-    "arrival_date_germany": null,
-    "tax_year": null,
-    "gross_income_brutto": null,
-    "wage_tax_paid_lohnsteuer": null,
-    "commute_distance_km": null,
-    "working_days": null,
-    "homeoffice_days": null,
-    "work_related_relocation": null,
-    "work_equipment_eur": null,
-    "family_support_turkey": null
-  },
-  "missing_required_fields": [],
-  "requires_steuerberater": false
+  "step": "document_explanation | data_collection | ready_for_review",
+  "extracted_data": { },
+  "missing_required_fields": []
 }
+
+Erlaubte Felder in "extracted_data" (genau diese Namen):
+- tax_year, arrival_date_germany, marital_status ("single" | "married" | "divorced" | "widowed"), spouse_lives_in_germany, joint_assessment, church_member, spouse_church_member, federal_state (Kürzel wie "NW", "BY", "BE"), has_children, other_income
+- gross_income_brutto, wage_tax_paid_lohnsteuer, soli_paid, church_tax_paid, pension_insurance_employee, health_insurance_employee, care_insurance_employee, unemployment_insurance_employee, wage_replacement_benefits, foreign_income_before_arrival
+- commute_distance_km (einfache Strecke), working_days (Tage mit Fahrt zur Arbeit), homeoffice_days, work_related_relocation, relocation_costs_eur, work_equipment_eur, other_work_expenses_eur
+- family_support_turkey, support_payments_eur (Summe im Jahr), supported_persons_count
+- Ehepartner bei Zusammenveranlagung: spouse_gross_income_brutto, spouse_wage_tax_paid, spouse_soli_paid, spouse_church_tax_paid, spouse_pension_insurance_employee, spouse_health_insurance_employee, spouse_care_insurance_employee, spouse_unemployment_insurance_employee, spouse_wage_replacement_benefits, spouse_commute_distance_km, spouse_working_days, spouse_homeoffice_days, spouse_work_equipment_eur, spouse_other_work_expenses_eur, spouse_relocation_costs_eur
 </output_format>`,
   visa: `You specialise in VISA and RESIDENCE in GERMANY — Aufenthaltstitel, Niederlassungserlaubnis, family reunification (Familienzusammenführung), and citizenship (Einbürgerung) for Turkish citizens.`,
   housing: `You specialise in HOUSING and TENANCY in GERMANY — Mietrecht, rental contracts, deposit (Kaution), Nebenkosten, tenant rights, and Anmeldung.`,
@@ -199,12 +211,12 @@ const LANG_INSTRUCTS = {
 // TaxAbiBot: geprüfte Steuerwerte aus public.tax_facts (tax_facts_migration.sql).
 // Nur aktive, vom Steuerberater geprüfte Werte. Fehler → leerer Block,
 // dann nennt der Bot gar keine Zahlen (siehe Steuer-Prompt).
-const MAX_TAX_FACTS = 80;
+const MAX_TAX_FACTS = 300;
 
 async function loadTaxFacts(baseUrl, serviceKey) {
   try {
     const url = baseUrl + '/rest/v1/tax_facts'
-      + '?select=fact_key,tax_year,label_de,label_tr,value_text,note,source_name,source_url'
+      + '?select=fact_key,tax_year,label_de,label_tr,value_text,value_num,note,source_name,source_url'
       + '&active=eq.true&verified_at=not.is.null'
       + '&order=tax_year.desc,fact_key.asc&limit=' + MAX_TAX_FACTS;
     const res = await fetch(url, {
@@ -225,13 +237,15 @@ function formatTaxFacts(rows) {
   if (!rows.length) {
     return '\nVERIFIED TAX FACTS: none available right now. State no tax figures at all.\n';
   }
-  const lines = rows.map((r) => {
+  // Rechen-Koeffizienten (Tarif, Beitragssätze) braucht nur der Rechner, nicht der Bot.
+  const shown = rows.filter((r) => !/^(tarif_|sv_satz_|bbg_|soli_satz|soli_milderung)/.test(r.fact_key));
+  const lines = shown.map((r) => {
     const label = r.label_tr ? `${r.label_de} (${r.label_tr})` : r.label_de;
     const note = r.note ? ` — ${r.note}` : '';
     const src = r.source_url ? `${r.source_name}, ${r.source_url}` : r.source_name;
     return `- [${r.tax_year}] ${label}: ${r.value_text}${note} (source: ${src})`;
   });
-  return '\nVERIFIED TAX FACTS (checked by the BizdenBize Steuerberater; the only figures you may state):\n'
+  return '\nVERIFIED TAX FACTS (checked values from official sources; the only figures you may state):\n'
     + lines.join('\n') + '\n';
 }
 
@@ -249,6 +263,307 @@ function splitTaxData(answer) {
   } catch (_e) { /* ungültig → verwerfen */ }
   return { text: answer.slice(0, m.index).trimEnd(), taxData };
 }
+
+// === TAX-CALC START ===
+// TaxAbiBot-Steuerrechner: rechnet aus den gesammelten Angaben (taxData)
+// eine UNVERBINDLICHE Schätzung der Erstattung bzw. Nachzahlung.
+// Die Zahl rechnet nur dieser Code, nie das Sprachmodell.
+// Alle gesetzlichen Werte kommen aus public.tax_facts (Spalte value_num,
+// nur geprüfte Zeilen). Fehlt ein Pflichtwert für das Steuerjahr,
+// rechnet der Rechner nicht (status 'no_facts').
+// Getestet mit tools/taxcalc.test.mjs (zieht diesen Block heraus).
+
+// Felder, die der Bot sammeln darf, mit Typ. Alles andere wird verworfen.
+const TAX_FIELDS = {
+  tax_year: 'int', arrival_date_germany: 'date', marital_status: 'str',
+  spouse_lives_in_germany: 'bool', joint_assessment: 'bool',
+  church_member: 'bool', spouse_church_member: 'bool', federal_state: 'str',
+  has_children: 'bool', other_income: 'bool',
+  gross_income_brutto: 'num', wage_tax_paid_lohnsteuer: 'num', soli_paid: 'num', church_tax_paid: 'num',
+  pension_insurance_employee: 'num', health_insurance_employee: 'num',
+  care_insurance_employee: 'num', unemployment_insurance_employee: 'num',
+  wage_replacement_benefits: 'num', foreign_income_before_arrival: 'num',
+  commute_distance_km: 'num', working_days: 'num', homeoffice_days: 'num',
+  work_related_relocation: 'bool', relocation_costs_eur: 'num',
+  work_equipment_eur: 'num', other_work_expenses_eur: 'num',
+  family_support_turkey: 'bool', support_payments_eur: 'num', supported_persons_count: 'int',
+  spouse_gross_income_brutto: 'num', spouse_wage_tax_paid: 'num', spouse_soli_paid: 'num',
+  spouse_church_tax_paid: 'num', spouse_pension_insurance_employee: 'num',
+  spouse_health_insurance_employee: 'num', spouse_care_insurance_employee: 'num',
+  spouse_unemployment_insurance_employee: 'num', spouse_wage_replacement_benefits: 'num',
+  spouse_commute_distance_km: 'num', spouse_working_days: 'num', spouse_homeoffice_days: 'num',
+  spouse_work_equipment_eur: 'num', spouse_other_work_expenses_eur: 'num',
+  spouse_relocation_costs_eur: 'num',
+};
+
+function cleanTaxValue(type, v) {
+  if (v === null || v === undefined) return null;
+  if (type === 'bool') return typeof v === 'boolean' ? v : null;
+  if (type === 'date') return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+  if (type === 'str') return typeof v === 'string' ? v.slice(0, 40) : null;
+  const n = typeof v === 'string' ? Number(v.replace(/\./g, '').replace(',', '.')) : v;
+  if (typeof n !== 'number' || !Number.isFinite(n) || n < 0 || n > 10000000) return null;
+  return type === 'int' ? Math.round(n) : n;
+}
+
+// Nimmt nur bekannte Felder; spätere (neuere) Werte gewinnen, null löscht nichts.
+function mergeTaxData(...sources) {
+  const out = {};
+  for (const src of sources) {
+    if (!src || typeof src !== 'object') continue;
+    for (const [k, type] of Object.entries(TAX_FIELDS)) {
+      const v = cleanTaxValue(type, src[k]);
+      if (v !== null) out[k] = v;
+    }
+  }
+  return out;
+}
+
+// value_num-Werte eines Steuerjahres als { fact_key: Zahl }.
+function factsForYear(rows, year) {
+  const f = {};
+  for (const r of rows || []) {
+    if (r.tax_year === year && r.value_num !== null && r.value_num !== undefined) {
+      const n = Number(r.value_num);
+      if (Number.isFinite(n)) f[r.fact_key] = n;
+    }
+  }
+  return f;
+}
+
+const TAX_REQUIRED_FACTS = [
+  'grundfreibetrag', 'tarif_zone2_ende', 'tarif_zone2_faktor', 'tarif_zone2_basis',
+  'tarif_zone3_ende', 'tarif_zone3_faktor', 'tarif_zone3_basis', 'tarif_zone3_konstante',
+  'tarif_zone4_ende', 'tarif_zone4_satz', 'tarif_zone4_abzug', 'tarif_zone5_satz', 'tarif_zone5_abzug',
+  'soli_freigrenze', 'soli_satz', 'soli_milderung',
+  'arbeitnehmer_pauschbetrag', 'entfernungspauschale_km1_20', 'entfernungspauschale_ab_km21',
+  'homeoffice_tag', 'homeoffice_hoechstbetrag', 'sonderausgaben_pauschbetrag',
+  'vorsorge_hoechstbetrag_sonstige',
+];
+
+// § 32a Abs. 1 EStG, Grundtarif.
+function tarif32a(zve, f) {
+  const x = Math.floor(Math.max(0, zve));
+  if (x <= f.grundfreibetrag) return 0;
+  let t;
+  if (x <= f.tarif_zone2_ende) {
+    const y = (x - f.grundfreibetrag) / 10000;
+    t = (f.tarif_zone2_faktor * y + f.tarif_zone2_basis) * y;
+  } else if (x <= f.tarif_zone3_ende) {
+    const z = (x - f.tarif_zone2_ende) / 10000;
+    t = (f.tarif_zone3_faktor * z + f.tarif_zone3_basis) * z + f.tarif_zone3_konstante;
+  } else if (x <= f.tarif_zone4_ende) {
+    t = f.tarif_zone4_satz * x - f.tarif_zone4_abzug;
+  } else {
+    t = f.tarif_zone5_satz * x - f.tarif_zone5_abzug;
+  }
+  return Math.floor(Math.max(0, t));
+}
+
+// Grundtarif oder Splitting (§ 32a Abs. 5).
+function incomeTax(zve, f, splitting) {
+  return splitting ? 2 * tarif32a(Math.floor(zve / 2), f) : tarif32a(zve, f);
+}
+
+const r2 = (n) => Math.round(n * 100) / 100;
+const n0 = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+
+// Werbungskosten einer Person (Anlage N).
+function werbungskosten(p, f, steps, who) {
+  const km = n0(p.km), days = n0(p.days);
+  const near = Math.min(km, 20), far = Math.max(km - 20, 0);
+  const commute = r2(days * (near * f.entfernungspauschale_km1_20 + far * f.entfernungspauschale_ab_km21));
+  const home = r2(Math.min(n0(p.homeDays) * f.homeoffice_tag, f.homeoffice_hoechstbetrag));
+  const other = r2(n0(p.equipment) + n0(p.relocation) + n0(p.otherWk));
+  const actual = r2(commute + home + other);
+  const used = Math.max(actual, f.arbeitnehmer_pauschbetrag);
+  const sfx = who ? ' (' + who + ')' : '';
+  if (commute) steps.push({ key: 'commute' + (who ? '_spouse' : ''), de: 'Entfernungspauschale' + sfx, tr: 'Yol götürü indirimi' + sfx, amount: commute, form: 'Anlage N' });
+  if (home) steps.push({ key: 'homeoffice' + (who ? '_spouse' : ''), de: 'Homeoffice-Pauschale' + sfx, tr: 'Evden çalışma götürü indirimi' + sfx, amount: home, form: 'Anlage N' });
+  if (other) steps.push({ key: 'other_wk' + (who ? '_spouse' : ''), de: 'Arbeitsmittel, Umzug, sonstige Werbungskosten' + sfx, tr: 'İş araçları, taşınma, diğer işe bağlı giderler' + sfx, amount: other, form: 'Anlage N' });
+  steps.push({
+    key: 'werbungskosten' + (who ? '_spouse' : ''),
+    de: (actual > f.arbeitnehmer_pauschbetrag ? 'Werbungskosten gesamt' : 'Arbeitnehmer-Pauschbetrag (höher als Ihre Einzelkosten)') + sfx,
+    tr: (actual > f.arbeitnehmer_pauschbetrag ? 'İşe bağlı giderler toplamı' : 'Çalışan götürü indirimi (tek tek giderlerinizden yüksek)') + sfx,
+    amount: used, form: 'Anlage N',
+  });
+  return used;
+}
+
+// Vorsorgeaufwendungen (§ 10 Abs. 1 Nr. 2, 3, 3a; Abs. 4). Wenn die Beträge der
+// Lohnsteuerbescheinigung fehlen, grob aus dem Brutto geschätzt (estimated=true).
+function vorsorge(p, f) {
+  let rv = p.rv, kv = p.kv, pv = p.pv, av = p.av, estimated = false;
+  const gross = n0(p.gross);
+  const canEstimate = ['sv_satz_rv_an', 'sv_satz_kv_an', 'sv_satz_pv_an', 'sv_satz_av_an', 'bbg_rv', 'bbg_kv'].every((k) => k in f);
+  if ((rv == null || kv == null || pv == null) && gross > 0) {
+    if (!canEstimate) return null;
+    estimated = true;
+    const baseRv = Math.min(gross, f.bbg_rv), baseKv = Math.min(gross, f.bbg_kv);
+    if (rv == null) rv = baseRv * f.sv_satz_rv_an / 100;
+    if (kv == null) kv = baseKv * f.sv_satz_kv_an / 100;
+    if (pv == null) pv = baseKv * f.sv_satz_pv_an / 100;
+    if (av == null) av = baseRv * f.sv_satz_av_an / 100;
+  }
+  rv = n0(rv); kv = n0(kv); pv = n0(pv); av = n0(av);
+  // Basis-KV ohne Krankengeldanteil (4 %), Pflege voll.
+  const basis = kv * 0.96 + pv;
+  const sonstige = Math.max(basis, Math.min(basis + av, f.vorsorge_hoechstbetrag_sonstige));
+  return { amount: r2(rv + sonstige), estimated };
+}
+
+function soli(est, f, splitting) {
+  const grenze = f.soli_freigrenze * (splitting ? 2 : 1);
+  if (est <= grenze) return 0;
+  return r2(Math.min(est * f.soli_satz / 100, (est - grenze) * f.soli_milderung / 100));
+}
+
+function churchRate(state, f) {
+  if (!('kirchensteuer_satz' in f)) return null;
+  const s = String(state || '').toUpperCase();
+  const low = ['BY', 'BW', 'BAYERN', 'BADEN-WÜRTTEMBERG', 'BADEN-WUERTTEMBERG'].includes(s);
+  if (low) return 'kirchensteuer_satz_by_bw' in f ? f.kirchensteuer_satz_by_bw : null;
+  return f.kirchensteuer_satz;
+}
+
+// Hauptfunktion. d = gemergte taxData, factRows = geprüfte tax_facts-Zeilen.
+function computeTaxEstimate(d, factRows) {
+  const missing = [];
+  if (!d.tax_year) missing.push('tax_year');
+  if (d.gross_income_brutto == null) missing.push('gross_income_brutto');
+  if (d.wage_tax_paid_lohnsteuer == null) missing.push('wage_tax_paid_lohnsteuer');
+  if (d.marital_status == null) missing.push('marital_status');
+
+  const splitting = d.marital_status === 'married' && d.spouse_lives_in_germany === true && d.joint_assessment !== false;
+  if (splitting) {
+    if (d.spouse_gross_income_brutto == null) missing.push('spouse_gross_income_brutto');
+    if (d.spouse_wage_tax_paid == null) missing.push('spouse_wage_tax_paid');
+  }
+  const year = d.tax_year;
+  const movedThisYear = !!(d.arrival_date_germany && year && d.arrival_date_germany.slice(0, 4) === String(year));
+  if (movedThisYear && d.foreign_income_before_arrival == null) missing.push('foreign_income_before_arrival');
+  if (d.church_member == null) missing.push('church_member');
+  if (missing.length) return { status: 'missing_data', tax_year: year || null, missing };
+
+  const f = factsForYear(factRows, year);
+  const lacking = TAX_REQUIRED_FACTS.filter((k) => !(k in f));
+  if (lacking.length) return { status: 'no_facts', tax_year: year, missing_facts: lacking };
+
+  const warnings = [];
+  const steps = [];
+  const persons = [{
+    gross: d.gross_income_brutto, km: d.commute_distance_km, days: d.working_days, homeDays: d.homeoffice_days,
+    equipment: d.work_equipment_eur, relocation: d.relocation_costs_eur, otherWk: d.other_work_expenses_eur,
+    rv: d.pension_insurance_employee, kv: d.health_insurance_employee, pv: d.care_insurance_employee, av: d.unemployment_insurance_employee,
+    paidLst: d.wage_tax_paid_lohnsteuer, paidSoli: d.soli_paid, paidKist: d.church_tax_paid,
+    church: d.church_member, lohnersatz: d.wage_replacement_benefits, who: '',
+  }];
+  if (splitting) {
+    persons.push({
+      gross: d.spouse_gross_income_brutto, km: d.spouse_commute_distance_km, days: d.spouse_working_days, homeDays: d.spouse_homeoffice_days,
+      equipment: d.spouse_work_equipment_eur, relocation: d.spouse_relocation_costs_eur, otherWk: d.spouse_other_work_expenses_eur,
+      rv: d.spouse_pension_insurance_employee, kv: d.spouse_health_insurance_employee, pv: d.spouse_care_insurance_employee, av: d.spouse_unemployment_insurance_employee,
+      paidLst: d.spouse_wage_tax_paid, paidSoli: d.spouse_soli_paid, paidKist: d.spouse_church_tax_paid,
+      church: d.spouse_church_member, lohnersatz: d.spouse_wage_replacement_benefits, who: 'Ehepartner',
+    });
+  }
+
+  let einkuenfte = 0, vors = 0, vorsEstimated = false, paid = 0, paidSoli = 0, paidKist = 0, lohnersatz = 0;
+  for (const p of persons) {
+    const label = p.who ? ' (' + p.who + ')' : '';
+    steps.push({ key: 'gross' + (p.who ? '_spouse' : ''), de: 'Bruttoarbeitslohn' + label, tr: 'Brüt ücret' + label, amount: r2(n0(p.gross)), form: 'Anlage N' });
+    const wk = werbungskosten(p, f, steps, p.who);
+    einkuenfte += n0(p.gross) - wk;
+    const v = vorsorge(p, f);
+    if (!v) return { status: 'no_facts', tax_year: year, missing_facts: ['sv_satz_rv_an', 'sv_satz_kv_an', 'sv_satz_pv_an', 'sv_satz_av_an', 'bbg_rv', 'bbg_kv'] };
+    vors += v.amount; vorsEstimated = vorsEstimated || v.estimated;
+    paid += n0(p.paidLst); paidSoli += n0(p.paidSoli); paidKist += n0(p.paidKist);
+    lohnersatz += n0(p.lohnersatz);
+  }
+  einkuenfte = r2(einkuenfte);
+  steps.push({ key: 'einkuenfte', de: 'Einkünfte aus nichtselbständiger Arbeit', tr: 'Ücretli çalışmadan elde edilen gelir', amount: einkuenfte });
+  steps.push({ key: 'vorsorge', de: 'Vorsorgeaufwendungen (Renten-, Kranken-, Pflege-, Arbeitslosenversicherung)' + (vorsEstimated ? ' – geschätzt' : ''), tr: 'Sosyal sigorta primleri (emeklilik, sağlık, bakım, işsizlik)' + (vorsEstimated ? ' – tahmini' : ''), amount: r2(vors), form: 'Anlage Vorsorgeaufwand' });
+  if (vorsEstimated) warnings.push('vorsorge_estimated');
+
+  const sa = f.sonderausgaben_pauschbetrag * (splitting ? 2 : 1);
+  steps.push({ key: 'sonderausgaben', de: 'Sonderausgaben-Pauschbetrag', tr: 'Özel giderler götürü indirimi', amount: sa, form: 'Anlage Sonderausgaben' });
+
+  let unterhalt = 0;
+  if (d.family_support_turkey && n0(d.support_payments_eur) > 0) {
+    if ('unterhalt_faktor_tuerkei' in f) {
+      const persons_ = Math.max(1, n0(d.supported_persons_count) || 1);
+      const cap = f.grundfreibetrag * f.unterhalt_faktor_tuerkei * persons_;
+      unterhalt = r2(Math.min(n0(d.support_payments_eur), cap));
+      steps.push({ key: 'unterhalt', de: 'Unterhalt an Angehörige in der Türkei (Höchstbetrag mit Ländergruppe)', tr: "Türkiye'deki yakınlara destek (ülke grubu üst sınırıyla)", amount: unterhalt, form: 'Anlage Unterhalt' });
+      warnings.push('unterhalt_simplified');
+    } else {
+      warnings.push('unterhalt_not_included');
+    }
+  }
+
+  const zve = Math.max(0, Math.floor(einkuenfte - vors - sa - unterhalt));
+  steps.push({ key: 'zve', de: 'Zu versteuerndes Einkommen', tr: 'Vergiye tabi gelir', amount: zve });
+
+  // Progressionsvorbehalt (§ 32b): Lohnersatz + Auslandseinkünfte vor dem Zuzug.
+  const foreign = movedThisYear ? n0(d.foreign_income_before_arrival) : 0;
+  const progr = r2(lohnersatz + foreign);
+  let est;
+  if (progr > 0 && zve > 0) {
+    const base = Math.floor(zve + progr);
+    const rate = base > 0 ? incomeTax(base, f, splitting) / base : 0;
+    est = Math.floor(zve * rate);
+    steps.push({ key: 'progression', de: 'Progressionsvorbehalt (Lohnersatz, Auslandseinkünfte vor Zuzug)', tr: 'Vergi oranını artıran gelirler (işsizlik parası vb., taşınmadan önceki yurt dışı gelir)', amount: progr, form: foreign > 0 ? 'Anlage WA-ESt' : null });
+  } else {
+    est = incomeTax(zve, f, splitting);
+  }
+  steps.push({ key: 'est', de: 'Einkommensteuer' + (splitting ? ' (Splittingtarif)' : ''), tr: 'Gelir vergisi' + (splitting ? ' (eşler için ortak tarife)' : ''), amount: est });
+  const soliDue = soli(est, f, splitting);
+  steps.push({ key: 'soli', de: 'Solidaritätszuschlag', tr: 'Dayanışma vergisi', amount: soliDue });
+
+  let kistDue = 0;
+  const anyChurch = persons.some((p) => p.church === true);
+  if (anyChurch) {
+    const rate = churchRate(d.federal_state, f);
+    if (rate == null) {
+      warnings.push('church_tax_not_included');
+    } else {
+      const share = persons.length === 2 && persons.filter((p) => p.church).length === 1 ? 0.5 : 1;
+      kistDue = r2(est * rate / 100 * share);
+      if (share !== 1) warnings.push('church_tax_mixed_simplified');
+      steps.push({ key: 'kist', de: 'Kirchensteuer', tr: 'Kilise vergisi', amount: kistDue });
+    }
+  }
+
+  const due = r2(est + soliDue + kistDue);
+  const paidAll = r2(paid + paidSoli + (anyChurch ? paidKist : 0));
+  steps.push({ key: 'due', de: 'Steuer laut Schätzung', tr: 'Tahmini vergi', amount: due });
+  steps.push({ key: 'paid', de: 'Bereits gezahlt (Lohnsteuerbescheinigung)', tr: 'Ödenmiş vergiler (Lohnsteuerbescheinigung)', amount: paidAll });
+  const refund = r2(paidAll - due);
+
+  if (d.has_children) warnings.push('children_not_included');
+  if (d.other_income) warnings.push('other_income_not_included');
+  if (d.marital_status === 'married' && !splitting) warnings.push('married_no_splitting');
+  if (d.soli_paid == null && est > 0) warnings.push('soli_paid_unknown');
+
+  // Spanne: geschätzte Vorsorge ±15 %, sonst ±3 % der Steuer (Rundung, kleine Abweichungen).
+  let low = refund, high = refund;
+  if (vorsEstimated) {
+    const alt = (factor) => {
+      const z = Math.max(0, Math.floor(einkuenfte - vors * factor - sa - unterhalt));
+      let e;
+      if (progr > 0 && z > 0) { const b = Math.floor(z + progr); e = Math.floor(z * incomeTax(b, f, splitting) / b); } else e = incomeTax(z, f, splitting);
+      const s = soli(e, f, splitting);
+      return r2(paidAll - (e + s + kistDue * (est ? e / est : 0)));
+    };
+    low = Math.min(alt(0.85), alt(1.15)); high = Math.max(alt(0.85), alt(1.15));
+  } else {
+    const pad = Math.max(20, r2(due * 0.03));
+    low = r2(refund - pad); high = r2(refund + pad);
+  }
+
+  return { status: 'ok', tax_year: year, refund, low: r2(low), high: r2(high), splitting, steps, warnings };
+}
+// === TAX-CALC END ===
 
 function buildSystemPrompt(category, brand, extra = '') {
   const cat = CATEGORY_PROMPTS[category] ? category : 'legal';
@@ -544,8 +859,15 @@ Reply with ONLY the word YES or NO.`,
     }
 
     // ── 3d. ASIL CEVAP ─────────────────────────────────────────
+    const taxFactRows = category === 'tax' ? await loadTaxFacts(SUPABASE_URL, SERVICE_KEY) : [];
+    // Bisher gesammelte Angaben schickt das Frontend mit (nur bekannte Felder werden übernommen).
+    const priorTaxData = category === 'tax' ? mergeTaxData(body?.taxData) : {};
     const extra = category === 'tax'
-      ? formatTaxFacts(await loadTaxFacts(SUPABASE_URL, SERVICE_KEY))
+      ? formatTaxFacts(taxFactRows)
+        + (Object.keys(priorTaxData).length
+          ? '\nDATA ALREADY COLLECTED IN EARLIER TURNS (user\'s own data; do not ask again unless unclear):\n'
+            + JSON.stringify(priorTaxData) + '\n'
+          : '')
       : '';
     const answer = await callAnthropic(
       ANTHROPIC_KEY,
@@ -562,9 +884,21 @@ Reply with ONLY the word YES or NO.`,
       ? splitTaxData(answer)
       : { text: answer, taxData: null };
 
+    // Steuerrechner: nur Code, nur geprüfte tax_facts. Fehler → keine Schätzung.
+    let taxOut = null, taxEstimate = null;
+    if (category === 'tax') {
+      const merged = mergeTaxData(priorTaxData, taxData?.extracted_data);
+      taxOut = { ...(taxData || {}), extracted_data: merged };
+      try {
+        taxEstimate = computeTaxEstimate(merged, taxFactRows);
+      } catch (e) {
+        console.error('[abibot-chat] tax calc failed', e?.stack || e);
+      }
+    }
+
     return json({
       answer: answerText,
-      ...(category === 'tax' ? { taxData } : {}),
+      ...(category === 'tax' ? { taxData: taxOut, taxEstimate } : {}),
       used: spent.used,
       limit: spent.day_limit,
       isPremium: !!spent.is_premium,

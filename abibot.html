@@ -272,6 +272,26 @@
       line-height: 1.5;
     }
 
+    /* TaxAbiBot: Tahmini hesaplama kartı (Steuerrechner) */
+    .tax-card {
+      margin-top: 10px; border: 1px solid var(--sand); border-left: 3px solid var(--green);
+      border-radius: 10px; background: var(--white); padding: 12px 14px; font-size: 13px; color: var(--ink);
+    }
+    .tax-card.info { border-left-color: var(--gold); }
+    .tax-card-title { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .tax-card-main { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+    .tax-card-main.refund { color: var(--green); }
+    .tax-card-main.due { color: var(--red); }
+    .tax-card-range { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .tax-card details { margin-top: 6px; }
+    .tax-card summary { cursor: pointer; font-weight: 600; font-size: 12px; color: var(--blue); }
+    .tax-steps { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12px; }
+    .tax-steps td { padding: 4px 0; border-bottom: 1px solid var(--warm); vertical-align: top; }
+    .tax-steps td.amt { text-align: right; white-space: nowrap; padding-left: 10px; font-variant-numeric: tabular-nums; }
+    .tax-steps .form { display: block; font-size: 11px; color: var(--muted); }
+    .tax-card ul { margin: 6px 0 0 18px; padding: 0; font-size: 12px; line-height: 1.5; }
+    .tax-card-foot { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
     /* Typing indicator */
     .typing { display: flex; gap: 4px; align-items: center; padding: 14px 16px; }
     .typing-dot {
@@ -1225,6 +1245,8 @@
   let expertSelectionMade = false;
   let credits = 60; // €60 starting credits
   let messageHistory = [];
+  // TaxAbiBot: bisher gesammelte Steuerangaben (vom Server zurückgegeben, beim nächsten Turn mitgeschickt)
+  let taxCollected = null;
   let hasAnswered = false;
   let isLoading = false;
 
@@ -1770,9 +1792,11 @@
           </div>
         </div>
         <button class="msg-action verify-btn" onclick="verifyAnswer(this)">🔍 2. Kontrol</button>
-        <button class="msg-action escalate-btn" onclick="openEscalate()">👨‍⚕️ Uzmana gönder →</button>
+        ${selectedCat === 'tax' ? '' : '<button class="msg-action escalate-btn" onclick="openEscalate()">👨‍⚕️ Uzmana gönder →</button>'}
       </div>
-      <div class="ai-disclaimer">⚠️ Bu yanıt bilgi amaçlıdır ve profesyonel tavsiye yerine geçmez. Önemli kararlar için bir uzmana danışın.</div>
+      <div class="ai-disclaimer">${selectedCat === 'tax'
+        ? '⚠️ TaxAbiBot bir doldurma yardımcısıdır (Ausfüllhilfe), vergi danışmanı değildir. Beyannamenizi ELSTER üzerinden kendiniz verirsiniz; kesin sonucu Finanzamt belirler.'
+        : '⚠️ Bu yanıt bilgi amaçlıdır ve profesyonel tavsiye yerine geçmez. Önemli kararlar için bir uzmana danışın.'}</div>
     ` : '';
 
     const formattedContent = content.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>');
@@ -1789,6 +1813,72 @@
     msgs.appendChild(div);
     scrollToBottom();
     return div;
+  }
+
+  // ── TaxAbiBot: Tahmini hesaplama kartı ──
+  // Die Zahlen rechnet der Server-Code (computeTaxEstimate), nicht die KI.
+  const TAX_FIELD_TR = {
+    tax_year: 'Vergi yılı', marital_status: 'Medeni durum', church_member: 'Kilise üyeliği',
+    gross_income_brutto: 'Brüt ücret (Lohnsteuerbescheinigung)', wage_tax_paid_lohnsteuer: 'Ödenen gelir vergisi (Lohnsteuer)',
+    spouse_gross_income_brutto: 'Eşinizin brüt ücreti', spouse_wage_tax_paid: 'Eşinizin ödediği Lohnsteuer',
+    foreign_income_before_arrival: "Almanya'ya taşınmadan önceki yurt dışı geliriniz",
+  };
+  const TAX_WARN_TR = {
+    vorsorge_estimated: 'Sigorta primleri Lohnsteuerbescheinigung olmadan kabaca tahmin edildi. Belgedeki tutarları girerseniz sonuç daha kesin olur.',
+    unterhalt_not_included: "Türkiye'deki yakınlara yapılan destek ödemeleri bu hesaba dahil değil. Anlage Unterhalt ile yine de beyan edebilirsiniz.",
+    unterhalt_simplified: 'Destek ödemeleri basitleştirilerek hesaplandı (desteklenen kişinin kendi geliri dikkate alınmadı).',
+    children_not_included: 'Çocuklar için Kinderfreibetrag bu hesaba dahil değil; dayanışma ve kilise vergisi biraz farklı çıkabilir.',
+    other_income_not_included: 'Ücret dışındaki gelirler (kira, serbest meslek, faiz vb.) bu hesaba dahil değil.',
+    married_no_splitting: 'Eşiniz Almanya\'da yaşamadığı için tek kişilik tarife ile hesaplandı. Kendi durumunuz için Finanzamt\'a veya ELSTER yardımına bakın.',
+    church_tax_not_included: 'Kilise vergisi hesaplanamadı (eyalet bilgisi veya oran eksik).',
+    church_tax_mixed_simplified: 'Eşlerden yalnızca biri kilise üyesi; kilise vergisi basitleştirilerek hesaplandı.',
+    soli_paid_unknown: 'Ödenen dayanışma vergisi (Soli) girilmedi; 0 kabul edildi.',
+  };
+  function taxEur(n) {
+    return Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' €';
+  }
+  function taxEsc(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function renderTaxEstimate(est, msgDiv) {
+    if (!est || !msgDiv) return;
+    const body = msgDiv.querySelector('.msg-body');
+    if (!body) return;
+    const card = document.createElement('div');
+    card.className = 'tax-card';
+    if (est.status === 'ok') {
+      const isRefund = est.refund >= 0;
+      const steps = (est.steps || []).map((st) =>
+        `<tr><td>${taxEsc(st.tr)}${st.form ? `<span class="form">ELSTER: ${taxEsc(st.form)}</span>` : ''}</td><td class="amt">${taxEur(st.amount)}</td></tr>`).join('');
+      const warns = (est.warnings || []).map((w) => TAX_WARN_TR[w]).filter(Boolean);
+      const lo = Math.round(Math.min(est.low, est.high)), hi = Math.round(Math.max(est.low, est.high));
+      card.innerHTML = `
+        <div class="tax-card-title">Tahmini hesaplama · ${taxEsc(est.tax_year)}</div>
+        <div class="tax-card-main ${isRefund ? 'refund' : 'due'}">${isRefund ? 'Tahmini vergi iadesi' : 'Tahmini ek ödeme'}: ≈ ${taxEur(Math.round(Math.abs(est.refund)))}</div>
+        <div class="tax-card-range">Muhtemel aralık: ${lo >= 0 ? '' : '−'}${taxEur(Math.abs(lo))} … ${hi >= 0 ? '' : '−'}${taxEur(Math.abs(hi))} (eksi = ek ödeme)</div>
+        <details><summary>Hesaplama adımları</summary><table class="tax-steps">${steps}</table></details>
+        ${warns.length ? `<ul>${warns.map((w) => `<li>${taxEsc(w)}</li>`).join('')}</ul>` : ''}
+        <div class="tax-card-foot">Bu bağlayıcı olmayan bir tahmindir. Hesap, resmî kaynaklardan alınmış ve kontrol edilmiş değerlerle yapılır; kesin tutarı Finanzamt'ın Steuerbescheid'i belirler.</div>`;
+    } else if (est.status === 'missing_data') {
+      const have = taxCollected ? Object.keys(taxCollected).length : 0;
+      if (have < 2) return;
+      const labels = (est.missing || []).map((k) => TAX_FIELD_TR[k] || k);
+      card.classList.add('info');
+      card.innerHTML = `
+        <div class="tax-card-title">Tahmini hesaplama</div>
+        <div>Hesaplama için şu bilgiler eksik:</div>
+        <ul>${labels.map((l) => `<li>${taxEsc(l)}</li>`).join('')}</ul>`;
+    } else if (est.status === 'no_facts') {
+      card.classList.add('info');
+      card.innerHTML = `
+        <div class="tax-card-title">Tahmini hesaplama</div>
+        <div>${taxEsc(est.tax_year)} vergi yılı için kontrol edilmiş hesaplama değerleri henüz hazır değil. Bilgileriniz kaydedildi; değerler eklenince hesaplama burada görünecek.</div>`;
+    } else {
+      return;
+    }
+    const disclaimer = body.querySelector('.ai-disclaimer');
+    body.insertBefore(card, disclaimer || null);
+    scrollToBottom();
   }
 
   // ── Level 2: independent cross-check via Gemini (abibot-verify) ──
@@ -2066,6 +2156,7 @@
         category: selectedCat,
         brand: isAbibotDomain ? 'abibot' : 'bizdenbize',
         messages: messageHistory,
+        ...(selectedCat === 'tax' && taxCollected ? { taxData: taxCollected } : {}),
       });
 
       // Oturum yok / gecersiz
@@ -2149,8 +2240,12 @@
       lastQuestion = text;
 
       removeTyping();
-      addMessage('assistant', reply, true);
+      const replyDiv = addMessage('assistant', reply, true);
       messageHistory.push({ role: 'assistant', content: reply });
+      if (selectedCat === 'tax') {
+        if (r.data.taxData && r.data.taxData.extracted_data) taxCollected = r.data.taxData.extracted_data;
+        renderTaxEstimate(r.data.taxEstimate, replyDiv);
+      }
 
       hasAnswered = true;
       document.getElementById('escalate-sidebar-btn').disabled = false;
