@@ -291,6 +291,8 @@
     .tax-steps .form { display: block; font-size: 11px; color: var(--muted); }
     .tax-card ul { margin: 6px 0 0 18px; padding: 0; font-size: 12px; line-height: 1.5; }
     .tax-card-foot { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+    .tax-card-link { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--blue); text-decoration: none; }
+    .tax-card-link:hover { text-decoration: underline; }
 
     /* Typing indicator */
     .typing { display: flex; gap: 4px; align-items: center; padding: 14px 16px; }
@@ -1245,7 +1247,7 @@
   let expertSelectionMade = false;
   let credits = 60; // €60 starting credits
   let messageHistory = [];
-  // TaxAbiBot: bisher gesammelte Steuerangaben (vom Server zurückgegeben, beim nächsten Turn mitgeschickt)
+  // TaxAbiBot: bisher gesammelte Steuerangaben (vom Server; gespeichert in tax_returns, bearbeitbar in vergi-formu.html)
   let taxCollected = null;
   let hasAnswered = false;
   let isLoading = false;
@@ -1876,6 +1878,11 @@
     } else {
       return;
     }
+    const link = document.createElement('a');
+    link.className = 'tax-card-link';
+    link.href = 'vergi-formu.html' + (est.tax_year ? '?yil=' + encodeURIComponent(est.tax_year) : '');
+    link.textContent = '📝 Formu aç / düzenle →';
+    card.appendChild(link);
     const disclaimer = body.querySelector('.ai-disclaimer');
     body.insertBefore(card, disclaimer || null);
     scrollToBottom();
@@ -2156,7 +2163,6 @@
         category: selectedCat,
         brand: isAbibotDomain ? 'abibot' : 'bizdenbize',
         messages: messageHistory,
-        ...(selectedCat === 'tax' && taxCollected ? { taxData: taxCollected } : {}),
       });
 
       // Oturum yok / gecersiz

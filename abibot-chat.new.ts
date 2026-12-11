@@ -565,6 +565,42 @@ function computeTaxEstimate(d, factRows) {
 }
 // === TAX-CALC END ===
 
+// TaxAbiBot-Formular: gespeicherte Angaben pro Nutzer und Steuerjahr
+// (public.tax_returns, tax_returns_migration.sql). Formular und Chat teilen sie.
+async function loadTaxReturn(baseUrl, serviceKey, userId) {
+  try {
+    const url = baseUrl + '/rest/v1/tax_returns?select=tax_year,data'
+      + '&user_id=eq.' + encodeURIComponent(userId)
+      + '&order=updated_at.desc&limit=1';
+    const res = await fetch(url, { headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey } });
+    if (!res.ok) {
+      console.error('[abibot-chat] tax_returns load failed', res.status, await res.text());
+      return null;
+    }
+    const rows = await res.json();
+    return Array.isArray(rows) && rows[0] ? rows[0] : null;
+  } catch (_e) {
+    return null;
+  }
+}
+
+async function saveTaxReturn(baseUrl, serviceKey, userId, data) {
+  if (!data?.tax_year) return;
+  try {
+    const res = await fetch(baseUrl + '/rest/v1/tax_returns?on_conflict=user_id,tax_year', {
+      method: 'POST',
+      headers: {
+        apikey: serviceKey, Authorization: 'Bearer ' + serviceKey,
+        'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal',
+      },
+      body: JSON.stringify({ user_id: userId, tax_year: data.tax_year, data }),
+    });
+    if (!res.ok) console.error('[abibot-chat] tax_returns save failed', res.status, await res.text());
+  } catch (e) {
+    console.error('[abibot-chat] tax_returns save failed', e?.message || e);
+  }
+}
+
 function buildSystemPrompt(category, brand, extra = '') {
   const cat = CATEGORY_PROMPTS[category] ? category : 'legal';
   // abibot.eu'da AbiBOT kendini "BizdenBize platformunda" diye tanıtmaz.
@@ -707,8 +743,24 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json();
-    const mode = body?.mode === 'translate' ? 'translate' : 'chat';
+    const mode = body?.mode === 'translate' ? 'translate'
+      : body?.mode === 'tax_estimate' ? 'tax_estimate' : 'chat';
     const brand = body?.brand === 'abibot' ? 'abibot' : 'bizdenbize';
+
+    // ── 1a. STEUERFORMULAR: nur rechnen, keine KI ──────────────
+    // Kein Sprachmodell, keine Kosten → zählt nicht zum Tageslimit.
+    // Das Formular ruft das bei Änderungen auf (entprellt).
+    if (mode === 'tax_estimate') {
+      const data = mergeTaxData(body?.taxData);
+      const rows = await loadTaxFacts(SUPABASE_URL, SERVICE_KEY);
+      let taxEstimate = null;
+      try {
+        taxEstimate = computeTaxEstimate(data, rows);
+      } catch (e) {
+        console.error('[abibot-chat] tax calc failed', e?.stack || e);
+      }
+      return json({ taxData: data, taxEstimate });
+    }
 
     // ── 1b. İSTEK SAYACI — HER MOD İÇİN, HER ZAMAN ─────────────
     // Bu blok mode dallanmasından ÖNCE gelir. Daha önce çeviri modu
@@ -860,8 +912,10 @@ Reply with ONLY the word YES or NO.`,
 
     // ── 3d. ASIL CEVAP ─────────────────────────────────────────
     const taxFactRows = category === 'tax' ? await loadTaxFacts(SUPABASE_URL, SERVICE_KEY) : [];
-    // Bisher gesammelte Angaben schickt das Frontend mit (nur bekannte Felder werden übernommen).
-    const priorTaxData = category === 'tax' ? mergeTaxData(body?.taxData) : {};
+    // Bisher gesammelte Angaben: aus dem Steuerformular (tax_returns), zuletzt bearbeitetes Jahr.
+    // Das Frontend schickt nichts mehr mit, damit gelöschte Daten nicht zurückkommen.
+    const savedReturn = category === 'tax' ? await loadTaxReturn(SUPABASE_URL, SERVICE_KEY, user.id) : null;
+    const priorTaxData = category === 'tax' ? mergeTaxData(savedReturn?.data) : {};
     const extra = category === 'tax'
       ? formatTaxFacts(taxFactRows)
         + (Object.keys(priorTaxData).length
@@ -889,6 +943,10 @@ Reply with ONLY the word YES or NO.`,
     if (category === 'tax') {
       const merged = mergeTaxData(priorTaxData, taxData?.extracted_data);
       taxOut = { ...(taxData || {}), extracted_data: merged };
+      // Nur speichern, wenn der Bot etwas Neues erfasst hat.
+      if (JSON.stringify(merged) !== JSON.stringify(priorTaxData)) {
+        await saveTaxReturn(SUPABASE_URL, SERVICE_KEY, user.id, merged);
+      }
       try {
         taxEstimate = computeTaxEstimate(merged, taxFactRows);
       } catch (e) {
