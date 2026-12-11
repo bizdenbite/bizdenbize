@@ -178,6 +178,17 @@
     }
 
     /* Messages */
+    /* TaxAbiBot: Hinweis bei Kategorie Vergi */
+    .tax-banner { flex-shrink: 0; margin: 12px 28px 0; background: var(--white); border: 1px solid var(--sand); border-left: 3px solid var(--green); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.55; position: relative; }
+    .tax-banner[hidden] { display: none; }
+    .tax-banner b { display: block; font-size: 14px; margin-bottom: 4px; padding-right: 22px; }
+    .tax-banner ol { margin: 4px 0 6px 18px; padding: 0; }
+    .tax-banner .tb-note { font-size: 12px; color: var(--muted); }
+    .tax-banner .tb-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .tax-banner .tb-links a { font-size: 12.5px; font-weight: 700; text-decoration: none; padding: 7px 11px; border-radius: 8px; border: 1px solid var(--sand); color: var(--ink); background: var(--cream); }
+    .tax-banner .tb-links a.primary { background: var(--green); border-color: var(--green); color: #fff; }
+    .tax-banner .tb-x { position: absolute; top: 6px; right: 8px; background: none; border: none; font-size: 16px; color: var(--muted); cursor: pointer; padding: 2px 6px; }
+    @media (max-width: 600px) { .tax-banner { margin: 10px 16px 0; } }
     .messages { flex: 1; overflow-y: auto; padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; }
     .messages::-webkit-scrollbar { width: 3px; }
     .messages::-webkit-scrollbar-thumb { background: var(--sand); border-radius: 2px; }
@@ -927,6 +938,21 @@
     <div class="howto-collapsed" id="howto-bar-collapsed" onclick="expandHowto()">
       <span style="color:rgba(255,255,255,.6);">ℹ️</span>
       <span>Nasıl kullanılır?</span>
+    </div>
+
+    <div class="tax-banner" id="tax-banner" hidden>
+      <button type="button" class="tb-x" onclick="closeTaxBanner()" title="Kapat" aria-label="Kapat">×</button>
+      <b>💶 Vergi beyannameni Türkçe destekle kendin hazırla</b>
+      <ol>
+        <li>AbiBOT sorularını Türkçe açıklar.</li>
+        <li>Vergi formu bilgilerini toplar ve tahmini iadeni hesaplar.</li>
+        <li>ELSTER'e aktarma rehberiyle değerleri adım adım ELSTER'e girersin.</li>
+      </ol>
+      <div class="tb-note">Şu an çalışanlar (Arbeitnehmer, Anlage N) için gelir vergisi beyannamesi (Einkommensteuererklärung). Serbest çalışma, kira ve yurt dışı geliri gibi özel durumlar için yeni rehberler ve destek seçenekleri Ocak 2027'de geliyor.</div>
+      <div class="tb-links">
+        <a class="primary" href="vergi-formu.html">📝 Vergi formuna git</a>
+        <a href="elster-oturumu.html">🗓️ ELSTER oturumu</a>
+      </div>
     </div>
 
     <div class="messages" id="messages">
@@ -1713,6 +1739,20 @@
     document.getElementById('active-cat-badge').textContent = d.icon + ' ' + d.name;
     document.getElementById('abibot-sub').textContent = d.name + ' kategorisinde yanıtlıyor · TR / DE / EN / FR / NL';
     updateStarters();
+    syncTaxBanner();
+  }
+
+  // TaxAbiBot-Hinweis: nur in der Kategorie Vergi; einmal geschlossen bleibt er in dieser Sitzung zu
+  function syncTaxBanner() {
+    const b = document.getElementById('tax-banner');
+    if (!b) return;
+    let closed = false;
+    try { closed = sessionStorage.getItem('bb_tax_banner_closed') === '1'; } catch (e) {}
+    b.hidden = !(selectedCat === 'tax' && !closed);
+  }
+  function closeTaxBanner() {
+    try { sessionStorage.setItem('bb_tax_banner_closed', '1'); } catch (e) {}
+    syncTaxBanner();
   }
 
   function selectCatByName(cat) {
