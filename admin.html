@@ -258,6 +258,9 @@
     <button class="nav-item" onclick="showSection('jobs', this)">
       💼 İş İlanları <span class="nav-badge" id="badge-jobs">—</span>
     </button>
+    <button class="nav-item" onclick="showSection('gundem', this)">
+      📰 Gündem <span class="nav-badge" id="badge-gundem">—</span>
+    </button>
     <button class="nav-item" onclick="showSection('webinars', this)">
       🎥 Webinarlar <span class="nav-badge" id="badge-webinars">—</span>
     </button>
@@ -307,6 +310,7 @@
       <option value="resources">📚 Kütüphane</option>
       <option value="businesses">🏪 İşletmeler</option>
       <option value="jobs">💼 İş İlanları</option>
+      <option value="gundem">📰 Gündem</option>
       <option value="webinars">🎥 Webinarlar</option>
       <option value="messages">💬 Mesajlar</option>
       <option value="notifications">🔔 Bildirimler</option>
@@ -715,6 +719,18 @@
       <div id="web-admin-list"><p style="color:var(--muted);padding:20px;">Yükleniyor…</p></div>
     </div>
 
+    <!-- GÜNDEM (community_news, Mahallem "Mahallede Bugün") -->
+    <div class="section" id="section-gundem">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="gunAdminTab('active',this)">🟢 Yayında <span id="gun-count-active"></span></button>
+        <button class="tab-btn" onclick="gunAdminTab('planned',this)">🕒 Planlanmış <span id="gun-count-planned"></span></button>
+        <button class="tab-btn" onclick="gunAdminTab('expired',this)">⌛ Süresi dolmuş <span id="gun-count-expired"></span></button>
+        <button class="tab-btn" onclick="gunAdminTab('all',this)">Tümü</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:-6px 0 12px;">Yeni gündem Mahallem'deki „＋ Gündem ekle“ ile eklenir. Burada mevcut kayıtları düzenler, sabitler veya silersiniz.</p>
+      <div id="gun-admin-list"><p style="color:var(--muted);padding:20px;">Yükleniyor…</p></div>
+    </div>
+
     <!-- REPORTS -->
     <div class="section" id="section-reports">
       <div class="card">
@@ -876,7 +892,7 @@
     dashboard: '📊 Dashboard', users: '👥 Kullanıcı Yönetimi',
     experts: '🛡️ Uzman Yönetimi', content: '📋 İçerik Yönetimi', events: '📅 Etkinlik Yönetimi',
     messages: '📬 İletişim Mesajları', notifications: '🔔 Bildirim Gönder',
-    reports: '🚩 Şikayet Yönetimi', deletions: '🗑️ Silme Talepleri', modlog: '📋 Moderasyon Kayıtları', videos: '🎬 Videothek → Görüşler', resources: '📚 Kütüphane', businesses: '🏪 İşletme Yönetimi', jobs: '💼 İş İlanları', webinars: '🎥 Webinarlar'
+    reports: '🚩 Şikayet Yönetimi', deletions: '🗑️ Silme Talepleri', modlog: '📋 Moderasyon Kayıtları', videos: '🎬 Videothek → Görüşler', resources: '📚 Kütüphane', businesses: '🏪 İşletme Yönetimi', jobs: '💼 İş İlanları', gundem: '📰 Gündem (Mahallede Bugün)', webinars: '🎥 Webinarlar'
   };
 
   window.toggleAdminSidebar = function() {
@@ -904,6 +920,7 @@
     if (id === 'businesses') loadBusinesses();
     if (id === 'jobs') loadJobs();
     if (id === 'webinars') loadWebinarsAdmin();
+    if (id === 'gundem') loadGundemAdmin();
     if (id === 'messages') loadMessages();
     if (id === 'notifications') loadNotifHistory();
     if (id === 'reports') loadReports();
@@ -2171,6 +2188,116 @@
           <button class="btn btn-sm btn-red" onclick="webRemove('${escH(r.id)}')">🗑️ Sil</button>
         </div></div>`).join('');
     } catch(e) { list.innerHTML = '<p style="color:var(--red);padding:20px;">Yüklenemedi.</p>'; }
+  }
+
+  // ── Gündem (community_news): listele, düzenle, sabitle, sil ──
+  let gunAdminFilter = 'active';
+  let gunRows = [];
+  const GUN_KINDS = { news: '📰 Haber', petition: '✍️ Dilekçe', announcement: '📣 Duyuru', development: '⚡ Önemli gelişme', expert: '🛡️ Uzman tanıtımı', business: '🏪 İşletme tanıtımı' };
+  function gunState(r){
+    const now = Date.now();
+    if (r.starts_at && new Date(r.starts_at).getTime() > now) return 'planned';
+    if (r.expires_at && new Date(r.expires_at).getTime() <= now) return 'expired';
+    return 'active';
+  }
+  // ISO -> <input type="datetime-local"> (yerel saat)
+  function gunLocal(iso){
+    if (!iso) return '';
+    const d = new Date(iso); if (isNaN(d)) return '';
+    const p = (n) => String(n).padStart(2,'0');
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+  }
+  function gunFmt(iso){ if(!iso) return '—'; const d=new Date(iso); return isNaN(d)?'—':d.toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+  function gunAdminTab(fl, btn){ gunAdminFilter=fl; document.querySelectorAll('#section-gundem .tab-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); renderGundemAdmin(); }
+  async function loadGundemAdmin(){
+    const list = document.getElementById('gun-admin-list');
+    list.innerHTML = '<p style="color:var(--muted);padding:20px;">Yükleniyor…</p>';
+    try {
+      gunRows = await sb('community_news?select=*&order=pinned.desc,created_at.desc&limit=300');
+      renderGundemAdmin();
+    } catch(e) { console.error(e); list.innerHTML = '<p style="color:var(--red);padding:20px;">Yüklenemedi.</p>'; }
+  }
+  function renderGundemAdmin(){
+    const list = document.getElementById('gun-admin-list');
+    const counts = { active:0, planned:0, expired:0 };
+    gunRows.forEach(r => counts[gunState(r)]++);
+    ['active','planned','expired'].forEach(k => { const el=document.getElementById('gun-count-'+k); if(el) el.textContent = counts[k] ? '('+counts[k]+')' : ''; });
+    const b = document.getElementById('badge-gundem'); if (b) b.textContent = counts.active;
+    const rows = gunAdminFilter === 'all' ? gunRows : gunRows.filter(r => gunState(r) === gunAdminFilter);
+    if (!rows.length) { list.innerHTML = '<p style="color:var(--muted);padding:20px;">Kayıt yok.</p>'; return; }
+    const stB = { active:'<span class="badge badge-green">Yayında</span>', planned:'<span class="badge badge-gold">Planlanmış</span>', expired:'<span class="badge badge-muted">Süresi dolmuş</span>' };
+    list.innerHTML = rows.map(r => {
+      const id = escH(r.id);
+      const spot = r.kind === 'expert' || r.kind === 'business';
+      return `<div class="card" style="margin-bottom:10px;padding:12px;" id="gun-card-${id}">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);">
+          ${escH(GUN_KINDS[r.kind] || r.kind || '')} ${r.pinned?'· 📌':''} ${r.sponsored?'· <span class="badge badge-gold">Reklam</span>':''} ${stB[gunState(r)]}
+        </div>
+        <div style="font-weight:700;margin:4px 0 2px;">${escH(r.title_tr || r.title_de || '(başlıksız)')}</div>
+        ${r.title_de && r.title_tr ? `<div style="font-size:12px;color:var(--muted);">🇩🇪 ${escH(r.title_de)}</div>` : ''}
+        <div style="font-size:12px;color:var(--muted);margin:4px 0 10px;">${escH(gunFmt(r.starts_at))} → ${escH(gunFmt(r.expires_at))}</div>
+        <div class="actions">
+          <button class="btn btn-sm" onclick="gunEdit('${id}')">✏️ Düzenle</button>
+          <button class="btn btn-sm btn-gold" onclick="gunPin('${id}')">${r.pinned?'📌 Sabitlemeyi kaldır':'📌 Sabitle'}</button>
+          ${gunState(r)==='active'?`<button class="btn btn-sm btn-muted" onclick="gunEnd('${id}')">⏹ Şimdi bitir</button>`:''}
+          <button class="btn btn-sm btn-red" onclick="gunDelete('${id}')">🗑️ Sil</button>
+        </div>
+        <div id="gun-edit-${id}" style="display:none;margin-top:12px;border-top:1px solid var(--warm);padding-top:12px;">
+          <div class="form-group"><label class="form-label">Tür</label>
+            <select class="form-input form-select" data-f="kind">${Object.keys(GUN_KINDS).map(k=>`<option value="${k}"${k===r.kind?' selected':''}>${escH(GUN_KINDS[k])}</option>`).join('')}</select></div>
+          <div class="form-group"><label class="form-label">Başlık (TR)</label><input class="form-input" data-f="title_tr" maxlength="140" value="${escH(r.title_tr||'')}"></div>
+          <div class="form-group"><label class="form-label">Başlık (DE)</label><input class="form-input" data-f="title_de" maxlength="140" value="${escH(r.title_de||'')}"></div>
+          <div class="form-group"><label class="form-label">Özet (TR)</label><textarea class="form-input form-textarea" data-f="summary_tr" maxlength="300">${escH(r.summary_tr||'')}</textarea></div>
+          <div class="form-group"><label class="form-label">Özet (DE)</label><textarea class="form-input form-textarea" data-f="summary_de" maxlength="300">${escH(r.summary_de||'')}</textarea></div>
+          ${spot ? '' : `<div class="form-group"><label class="form-label">Link (https://…, isteğe bağlı)</label><input class="form-input" data-f="url" value="${escH(r.url||'')}"></div>`}
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px;">
+            <div class="form-group"><label class="form-label">Başlangıç</label><input class="form-input" type="datetime-local" data-f="starts_at" value="${gunLocal(r.starts_at)}"></div>
+            <div class="form-group"><label class="form-label">Bitiş</label><input class="form-input" type="datetime-local" data-f="expires_at" value="${gunLocal(r.expires_at)}"></div>
+          </div>
+          <label style="font-size:13px;display:flex;gap:6px;align-items:center;margin-bottom:8px;"><input type="checkbox" data-f="pinned"${r.pinned?' checked':''}> 📌 Sabitlenmiş (üstte)</label>
+          ${spot ? `<label style="font-size:13px;display:flex;gap:6px;align-items:center;margin-bottom:8px;"><input type="checkbox" data-f="sponsored"${r.sponsored?' checked':''}> Ücretli tanıtım (Reklam)</label>` : ''}
+          <div class="gun-err" style="color:var(--red);font-size:12px;margin-bottom:8px;"></div>
+          <div class="actions">
+            <button class="btn btn-sm btn-green" onclick="gunSave('${id}')">💾 Kaydet</button>
+            <button class="btn btn-sm btn-muted" onclick="gunEdit('${id}')">Vazgeç</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  function gunEdit(id){ const el=document.getElementById('gun-edit-'+id); if(el) el.style.display = el.style.display==='none' ? 'block' : 'none'; }
+  async function gunPatch(id, body, msg){
+    try {
+      await sb('community_news?id=eq.'+encodeURIComponent(id), { method:'PATCH', body: JSON.stringify(body) });
+      toast(msg); await loadGundemAdmin(); return true;
+    } catch(e) { console.error('community_news update failed:', e); toast('Kaydedilemedi: '+(e.message||e).toString().slice(0,140), false); return false; }
+  }
+  async function gunSave(id){
+    const box = document.getElementById('gun-edit-'+id); if(!box) return;
+    const f = (k) => box.querySelector('[data-f="'+k+'"]');
+    const v = (k) => (f(k) ? f(k).value.trim() : '');
+    const err = box.querySelector('.gun-err'); err.textContent = '';
+    const body = {
+      kind: v('kind'),
+      title_tr: v('title_tr') || null, title_de: v('title_de') || null,
+      summary_tr: v('summary_tr') || null, summary_de: v('summary_de') || null,
+      pinned: f('pinned').checked
+    };
+    if (!body.title_tr && !body.title_de) { err.textContent = 'En az bir başlık girin.'; return; }
+    if (f('url')) { const u = v('url'); if (u && !/^https:\/\/\S+$/.test(u)) { err.textContent = 'Link https:// ile başlamalı.'; return; } body.url = u || null; }
+    if (f('sponsored')) body.sponsored = f('sponsored').checked;
+    const st = v('starts_at'), ex = v('expires_at');
+    if (st) body.starts_at = new Date(st).toISOString();
+    if (ex) body.expires_at = new Date(ex).toISOString();
+    if (st && ex && new Date(ex) <= new Date(st)) { err.textContent = 'Bitiş, başlangıçtan sonra olmalı.'; return; }
+    await gunPatch(id, body, 'Gündem güncellendi ✓');
+  }
+  async function gunPin(id){ const r = gunRows.find(x => String(x.id) === String(id)); if(!r) return; await gunPatch(id, { pinned: !r.pinned }, r.pinned ? 'Sabitleme kaldırıldı' : 'Sabitlendi 📌'); }
+  async function gunEnd(id){ if(!confirm('Bu gündem şimdi yayından kalksın mı? (Kayıt silinmez)')) return; await gunPatch(id, { expires_at: new Date().toISOString() }, 'Yayından kaldırıldı'); }
+  async function gunDelete(id){
+    if(!confirm('Bu gündem kalıcı olarak silinsin mi?')) return;
+    try { await sb('community_news?id=eq.'+encodeURIComponent(id), { method:'DELETE' }); toast('Silindi'); loadGundemAdmin(); }
+    catch(e) { console.error('community_news delete failed:', e); toast('Silinemedi: '+(e.message||e).toString().slice(0,140), false); }
   }
   // Duzenleme formu webinar.html'de. Ikinci form yazmak yerine derin baglanti.
   function webEditLink(id){ window.open('webinar.html?edit='+encodeURIComponent(id), '_blank'); }
