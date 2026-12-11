@@ -92,6 +92,37 @@
     body:not(.all-mode) .section > summary { pointer-events: none; }
     body:not(.all-mode) .section > summary::before { content: none; }
 
+    /* ELSTER'e aktarma rehberi */
+    body.guide-mode .steps, body.guide-mode .progress, body.guide-mode #sections, body.guide-mode .step-nav { display: none; }
+    #elster-guide { display: none; }
+    body.guide-mode #elster-guide { display: block; }
+    .eg-intro { background: var(--white); border: 1px solid var(--sand); border-radius: 13px; padding: 16px 18px; margin-bottom: 14px; font-size: 13.5px; line-height: 1.65; }
+    .eg-intro h2 { font-size: 17px; margin-bottom: 6px; }
+    .eg-intro ol { margin: 6px 0 0 18px; }
+    .eg-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .eg-tools .btn { display: inline-block; }
+    .eg-form { background: var(--white); border: 1px solid var(--sand); border-radius: 13px; margin-bottom: 14px; overflow: hidden; }
+    .eg-head { padding: 12px 18px; background: var(--warm); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+    .eg-head b { font-size: 15px; }
+    .eg-head span { font-size: 12px; color: var(--muted); }
+    .eg-note { padding: 10px 18px 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+    .eg-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .eg-table td { padding: 9px 18px; border-top: 1px solid var(--warm); vertical-align: top; }
+    .eg-table .lbl b { display: block; font-weight: 600; }
+    .eg-table .lbl small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.45; margin-top: 2px; }
+    .eg-table .val { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .eg-table .cp { width: 1%; white-space: nowrap; text-align: right; }
+    .eg-copy { border: 1px solid var(--sand); background: var(--cream); border-radius: 7px; padding: 5px 9px; font: inherit; font-size: 12px; cursor: pointer; }
+    .eg-copy.ok { color: var(--green); border-color: rgba(30,123,75,.4); }
+    .eg-badge { display: inline-block; font-size: 10.5px; font-weight: 700; color: var(--blue); border: 1px solid rgba(24,95,165,.35); border-radius: 999px; padding: 1px 7px; margin-top: 3px; }
+    .eg-empty { padding: 12px 18px 14px; font-size: 13px; color: var(--muted); }
+    .eg-check { padding: 6px 18px 14px 36px; font-size: 12.5px; line-height: 1.6; }
+    @media print {
+      nav, footer, .yearbar, .side, .eg-tools, .eg-copy, .eg-table .cp { display: none !important; }
+      .layout { display: block; }
+      .eg-form { break-inside: avoid; }
+    }
+
     #gate { background: var(--white); border: 1px solid var(--sand); border-radius: 13px; padding: 22px; font-size: 14px; line-height: 1.6; }
 
     footer { background: var(--deep); color: rgba(255,255,255,.55); padding: 30px 24px 22px; margin-top: auto; text-align: center; font-size: 12px; }
@@ -134,12 +165,14 @@
             <button type="button" class="btn" id="step-prev">← Geri</button>
             <button type="button" class="btn primary" id="step-next">İleri →</button>
           </div>
+          <div id="elster-guide"></div>
         </div>
 
         <aside class="side">
           <div id="estimate"></div>
           <div class="side-actions">
-            <a class="btn primary" href="abibot.html">💬 AbiBOT'a soru sor</a>
+            <button type="button" class="btn primary" id="open-guide">📋 ELSTER'e aktarma rehberi</button>
+            <a class="btn" href="abibot.html">💬 AbiBOT'a soru sor</a>
             <button type="button" class="btn danger" id="delete-year">Bu yılın verilerini sil</button>
             <button type="button" class="btn danger" id="delete-all">Tüm vergi verilerimi sil</button>
           </div>
@@ -438,23 +471,141 @@
       renderSteps();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    function showFinish() {
-      const box = document.getElementById('sections');
-      if (document.getElementById('finish-note')) return;
-      const n = document.createElement('div');
-      n.id = 'finish-note';
-      n.className = 'section';
-      n.style.padding = '16px 18px';
-      n.innerHTML = `<div class="sec-title" style="margin-bottom:8px">Sonraki adım: ELSTER'de beyan</div>
-        <ol style="margin-left:18px;font-size:14px;line-height:1.75">
-          <li>Mein ELSTER hesabınıza girin (hesabınız yoksa önce kayıt olun; aktivasyon mektubu posta ile gelir).</li>
-          <li>"Einkommensteuererklärung" formunu açın ve "Belegabruf" ile işvereninizin bildirdiği verileri alın.</li>
-          <li>Buradaki bölümleri sırayla aynı adlı formlara (ESt 1 A, Anlage N, Anlage Vorsorgeaufwand …) aktarın.</li>
-          <li>Gönderin ve gelen Steuerbescheid'i bu tahminle karşılaştırın. İtiraz süresi bescheid'de yazar.</li>
-        </ol>
-        <p style="font-size:12.5px;color:var(--muted);margin-top:8px">Takıldığınız yerde AbiBOT'a sorun: hangi bilginin ELSTER'de nereye yazılacağını adım adım anlatır.</p>`;
-      box.appendChild(n);
-      n.scrollIntoView({ behavior: 'smooth' });
+    // ── ELSTER'e aktarma rehberi (Ausfüllhilfe für Mein ELSTER) ──
+    // Zeigt die gespeicherten Angaben geordnet nach Formular, mit den
+    // Feldbezeichnungen, wie sie in Mein ELSTER stehen, und Kopier-Knopf.
+    // Keine Zeilennummern: die ändern sich jedes Jahr.
+    const deNum = (n, dec = 2) => Number(n).toLocaleString('de-DE', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: false });
+    const deDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${m[3]}.${m[2]}.${m[1]}` : ''; };
+    const has = (v) => v != null && v !== '';
+    const LSTB = 'Belegabruf ile otomatik gelir';
+
+    function guideForms(d) {
+      const isJoint = joint(d);
+      const forms = [];
+      const row = (de, tr, value, opts = {}) => (has(value) ? { de, tr, value, ...opts } : null);
+      const money = (v) => (has(v) ? deNum(v) : null);
+
+      // ESt 1 A
+      const famDe = { single: 'ledig', married: 'verheiratet', divorced: 'geschieden', widowed: 'verwitwet' }[d.marital_status];
+      const estRows = [
+        row('Familienstand', 'Medeni durum. Evli, boşanmış veya dul iseniz ELSTER tarihini de sorar (… seit dem).', famDe),
+        married(d) && d.spouse_lives_in_germany === true
+          ? row('Veranlagungsart', 'Ortak beyan (Zusammenveranlagung) mı, ayrı beyan mı?', d.joint_assessment === false ? 'Einzelveranlagung' : 'Zusammenveranlagung') : null,
+        row('Religion am 31.12.', 'Kilise üyesi değilseniz kilise vergisi olmayan seçeneği seçin.', d.church_member === true ? 'kirchensteuerpflichtig (EV / RK …)' : d.church_member === false ? 'nicht kirchensteuerpflichtig' : null),
+        isJoint ? row('Religion Ehegatte am 31.12.', 'Eşinizin dini (kilise vergisi).', d.spouse_church_member === true ? 'kirchensteuerpflichtig (EV / RK …)' : d.spouse_church_member === false ? 'nicht kirchensteuerpflichtig' : null) : null,
+        row('Einkommensersatzleistungen (z. B. Arbeitslosengeld, Elterngeld, Krankengeld)', 'İşsizlik parası, Elterngeld vb. Kurzarbeitergeld ise Lohnsteuerbescheinigung satır 15’te olup Anlage N’ye girilir.', money(d.wage_replacement_benefits)),
+        isJoint ? row('Einkommensersatzleistungen Ehegatte', 'Eşinizin aldığı işsizlik parası, Elterngeld vb.', money(d.spouse_wage_replacement_benefits)) : null,
+      ].filter(Boolean);
+      forms.push({ de: 'Hauptvordruck (ESt 1 A)', tr: 'Ana form: kişisel bilgiler', rows: estRows,
+        note: 'Ad, adres, vergi kimlik numarası (Steuer-ID) ve banka hesabınızı (IBAN) ELSTER’de kendiniz girin. Bu bilgileri burada saklamıyoruz.' });
+
+      // Anlage N je Person
+      const persons = [{ p: '', who: isJoint ? 'Person A (siz)' : '' }];
+      if (isJoint) persons.push({ p: 'spouse_', who: 'Person B (eşiniz)' });
+      persons.forEach(({ p, who }) => {
+        const g = (k) => d[p ? (p + k.replace(/^wage_tax_paid_lohnsteuer$/, 'wage_tax_paid')) : k];
+        const church = p ? d.spouse_church_member : d.church_member;
+        const rows = [
+          row('Bruttoarbeitslohn einschließlich Sachbezüge', 'Brüt ücret (Lohnsteuerbescheinigung satır 3)', money(g('gross_income_brutto')), { badge: LSTB }),
+          row('Lohnsteuer', 'Kesilen gelir vergisi (satır 4)', money(g('wage_tax_paid_lohnsteuer')), { badge: LSTB }),
+          row('Solidaritätszuschlag', 'Dayanışma vergisi (satır 5)', money(g('soli_paid')), { badge: LSTB }),
+          church === true ? row('Kirchensteuer des Arbeitnehmers', 'Kilise vergisi (satır 6)', money(g('church_tax_paid')), { badge: LSTB }) : null,
+        ].filter(Boolean);
+        const wk = [
+          row('Wege zwischen Wohnung und erster Tätigkeitsstätte: aufgesucht an Tagen', 'İşe gidilen gün sayısı. ELSTER ayrıca iş yerinin adresini ister.', has(g('working_days')) ? String(Math.round(g('working_days'))) : null),
+          row('einfache Entfernung in Kilometern (auf volle Kilometer abgerundet)', 'Tek yön mesafe, tam km’ye aşağı yuvarlanmış.', has(g('commute_distance_km')) ? String(Math.floor(g('commute_distance_km'))) : null),
+          row('Tagespauschale Homeoffice: Anzahl der Kalendertage', 'Evden çalışılan gün sayısı (işe gidilen günlerle aynı gün sayılmaz).', has(g('homeoffice_days')) ? String(Math.round(g('homeoffice_days'))) : null),
+          row('Aufwendungen für Arbeitsmittel (Summe)', 'İş araçları. ELSTER her kalemin türünü de sorar (Art der Arbeitsmittel).', money(g('work_equipment_eur'))),
+          row('Umzugskosten (beruflich veranlasst)', '“Weitere Werbungskosten” bölümünde.', money(g('relocation_costs_eur'))),
+          row('Weitere Werbungskosten / Sonstiges (z. B. Fortbildung, Berufsverband, Kontoführung)', 'Kurs, sendika aidatı, hesap ücreti. ELSTER’de uygun satıra dağıtın: Fortbildungskosten, Beiträge zu Berufsverbänden, Sonstiges.', money(g('other_work_expenses_eur'))),
+        ].filter(Boolean);
+        forms.push({ de: 'Anlage N' + (who ? ' – ' + who : ''), tr: 'Ücretli çalışma: ücret ve işe bağlı giderler', rows: rows.concat(wk),
+          note: 'Belegabruf açıksa işverenin bildirdiği tutarlar ELSTER’de hazır gelir. Sadece buradaki rakamlarla karşılaştırın, farklıysa Lohnsteuerbescheinigung geçerlidir.' });
+      });
+
+      // Anlage Vorsorgeaufwand
+      const vRows = [];
+      persons.forEach(({ p, who }) => {
+        const sfx = who ? ' – ' + who : '';
+        vRows.push(
+          row('Arbeitnehmeranteil zur gesetzlichen Rentenversicherung (Nr. 23 a/b der Lohnsteuerbescheinigung)' + sfx, 'Emeklilik sigortası çalışan payı', money(d[p + 'pension_insurance_employee']), { badge: LSTB }),
+          row('Beiträge zur gesetzlichen Krankenversicherung (Nr. 25)' + sfx, 'Sağlık sigortası', money(d[p + 'health_insurance_employee']), { badge: LSTB }),
+          row('Beiträge zur sozialen Pflegeversicherung (Nr. 26)' + sfx, 'Bakım sigortası', money(d[p + 'care_insurance_employee']), { badge: LSTB }),
+          row('Beiträge zur Arbeitslosenversicherung (Nr. 27)' + sfx, 'İşsizlik sigortası', money(d[p + 'unemployment_insurance_employee']), { badge: LSTB }),
+        );
+      });
+      forms.push({ de: 'Anlage Vorsorgeaufwand', tr: 'Sigorta primleri', rows: vRows.filter(Boolean),
+        note: 'Bu tutarlar Lohnsteuerbescheinigung’da yazar ve Belegabruf ile otomatik gelir. Özel sigortalar (ör. hayat, kaza) varsa ayrıca girin.' });
+
+      // Anlage WA-ESt
+      if (d.arrival_date_germany) {
+        forms.push({ de: 'Anlage WA-ESt', tr: 'Almanya’ya taşındığınız yıl: yurt dışı gelir', rows: [
+          row('Zuzug aus dem Ausland am', 'Almanya’ya taşınma tarihi', deDate(d.arrival_date_germany)),
+          row('Ausländische Einkünfte außerhalb der unbeschränkten Steuerpflicht', 'Taşınmadan önceki yurt dışı gelir, Euro’ya çevrilmiş. Vergi oranını etkiler (Progressionsvorbehalt).', money(d.foreign_income_before_arrival)),
+        ].filter(Boolean) });
+      }
+
+      // Anlage Unterhalt
+      if (d.family_support_turkey === true) {
+        forms.push({ de: 'Anlage Unterhalt', tr: 'Türkiye’deki yakınlara destek', rows: [
+          row('Anzahl der unterstützten Personen', 'Her hane (Haushalt) için ayrı bir Anlage Unterhalt doldurulur.', has(d.supported_persons_count) ? String(Math.round(d.supported_persons_count)) : null),
+          row('Summe der Unterhaltsleistungen', 'Yıl içinde gönderilen toplam. ELSTER her ödemeyi tarih ve tutarla ayrı ister.', money(d.support_payments_eur)),
+        ].filter(Boolean),
+          check: ['Desteklenen kişinin adı, doğum tarihi, adresi ve size yakınlığı', 'Her havalenin tarihi ve tutarı (banka dekontu)', 'Desteklenen kişinin kendi geliri ve varlığı', 'Türkiye’de resmi makamca onaylı Unterhaltserklärung (Almanca–Türkçe form, Bundeszentralamt für Steuern)'] });
+      }
+      return forms;
+    }
+
+    function renderGuide() {
+      const box = document.getElementById('elster-guide');
+      const forms = guideForms(data);
+      const rowsHtml = (rows) => rows.map((r, i) => `<tr>
+          <td class="lbl"><b>${esc(r.de)}</b><small>${esc(r.tr)}</small>${r.badge ? `<span class="eg-badge">${esc(r.badge)}</span>` : ''}</td>
+          <td class="val">${esc(r.value)}</td>
+          <td class="cp"><button type="button" class="eg-copy" data-copy="${esc(r.value)}">Kopyala</button></td></tr>`).join('');
+      box.innerHTML = `<div class="eg-intro">
+          <h2>ELSTER'e aktarma rehberi · ${esc(year)}</h2>
+          <ol>
+            <li>Mein ELSTER’e girin (hesabınız yoksa kayıt olun; aktivasyon kodu posta ile gelir).</li>
+            <li>“Formulare &amp; Leistungen → Einkommensteuer → Einkommensteuererklärung ${esc(year)}” açın ve “Belegabruf” ile verileri aldırın.</li>
+            <li>Aşağıdaki formları sırayla açın. Her satırda ELSTER’deki alanın adı ve sizin değeriniz var. “Kopyala” ile kopyalayıp yapıştırın.</li>
+            <li>“Prüfen” ile kontrol edin, sonra “Absenden” ile gönderin. Gelen Steuerbescheid’i sağdaki tahminle karşılaştırın.</li>
+          </ol>
+          <div class="eg-tools">
+            <button type="button" class="btn" id="guide-back">← Forma dön</button>
+            <button type="button" class="btn" id="guide-print">🖨 Yazdır / PDF</button>
+          </div>
+        </div>` + forms.map((f) => `<div class="eg-form">
+          <div class="eg-head"><b>${esc(f.de)}</b><span>${esc(f.tr)}</span></div>
+          ${f.note ? `<div class="eg-note">${esc(f.note)}</div>` : ''}
+          ${f.rows.length ? `<table class="eg-table">${rowsHtml(f.rows)}</table>` : '<div class="eg-empty">Bu form için henüz bilgi girmediniz.</div>'}
+          ${f.check ? `<div class="eg-note">ELSTER şunları da ister, hazırlayın:</div><ul class="eg-check">${f.check.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
+        </div>`).join('') + `<p class="privacy">Alan adları ELSTER’deki başlıklara göre yazılmıştır; satır numaraları her yıl değiştiği için verilmez. Takıldığınız yerde AbiBOT’a sorun.</p>`;
+    }
+
+    function openGuide() {
+      renderGuide();
+      document.body.classList.add('guide-mode');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function closeGuide() {
+      document.body.classList.remove('guide-mode');
+      renderSteps();
+    }
+    function showFinish() { openGuide(); }
+
+    async function copyValue(btn) {
+      const v = btn.dataset.copy || '';
+      try { await navigator.clipboard.writeText(v); }
+      catch (e) {
+        const t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); } catch (_) { /* ignore */ }
+        t.remove();
+      }
+      btn.textContent = '✓ Kopyalandı';
+      btn.classList.add('ok');
+      setTimeout(() => { btn.textContent = 'Kopyala'; btn.classList.remove('ok'); }, 1500);
     }
 
     // ── Jahr wechseln ──
@@ -464,6 +615,7 @@
       data.tax_year = y;
       fillForm();
       setState(rowsByYear[y] ? '✓ Kayıtlı' : 'Henüz kayıt yok');
+      if (document.body.classList.contains('guide-mode')) renderGuide();
       const u = new URL(location.href);
       u.searchParams.set('yil', y);
       history.replaceState(null, '', u);
@@ -537,6 +689,13 @@
         e.target.textContent = all ? 'Adım adım göster' : 'Tüm bölümleri tek sayfada göster';
       });
       document.getElementById('delete-all').addEventListener('click', deleteAll);
+      document.getElementById('open-guide').addEventListener('click', openGuide);
+      document.getElementById('elster-guide').addEventListener('click', (e) => {
+        const c = e.target.closest('.eg-copy');
+        if (c) { copyValue(c); return; }
+        if (e.target.closest('#guide-back')) closeGuide();
+        else if (e.target.closest('#guide-print')) window.print();
+      });
       document.getElementById('app').hidden = false;
       selectYear(start);
     }
