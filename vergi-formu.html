@@ -444,6 +444,8 @@
           <div class="tax-card-title">Tahmini hesaplama · ${esc(est.tax_year)}</div>
           <div class="tax-card-main ${isRefund ? 'refund' : 'due'}">${isRefund ? 'Tahmini iade' : 'Tahmini ek ödeme'}: ≈ ${eur(Math.round(Math.abs(est.refund)))}</div>
           <div class="tax-card-range">Muhtemel aralık: ${lo < 0 ? '−' : ''}${eur(Math.abs(lo))} … ${hi < 0 ? '−' : ''}${eur(Math.abs(hi))} (eksi = ek ödeme)</div>
+          ${(() => { const g = (k) => (est.steps || []).find((x) => x.key === k); const due = g('due'), paid = g('paid');
+            return due && paid ? `<div style="font-size:12.5px;margin-bottom:4px">Yıllık vergi yükünüz: <strong>${eur(Math.round(due.amount))}</strong> · Maaştan kesilen: <strong>${eur(Math.round(paid.amount))}</strong></div>` : ''; })()}
           <details><summary>Hesaplama adımları</summary><table class="tax-steps">${steps}</table></details>
           ${warns.length ? `<ul>${warns.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
           <div class="tax-card-foot">Bağlayıcı olmayan bir tahmindir. Resmî kaynaklardan alınmış, kontrol edilmiş değerlerle hesaplanır; kesin tutarı Finanzamt'ın Steuerbescheid'i belirler.</div>

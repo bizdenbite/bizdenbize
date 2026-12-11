@@ -302,6 +302,21 @@
     .tax-steps .form { display: block; font-size: 11px; color: var(--muted); }
     .tax-card ul { margin: 6px 0 0 18px; padding: 0; font-size: 12px; line-height: 1.5; }
     .tax-card-foot { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+    .tax-card-total { font-size: 12.5px; margin-bottom: 4px; }
+    .tax-calc-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .tax-calc-btn { font: inherit; font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--green); background: var(--green); color: #fff; cursor: pointer; }
+    .tax-calc-btn:hover { filter: brightness(1.08); }
+    .tax-calc-bar span { font-size: 12px; color: var(--muted); }
+    .tc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+    .tc-grid .full { grid-column: 1 / -1; }
+    .tc-field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+    .tc-field label i { font-weight: 400; color: var(--muted); }
+    .tc-field input, .tc-field select { width: 100%; padding: 9px 10px; border: 1px solid var(--sand); border-radius: 8px; font: inherit; font-size: 14px; background: var(--cream); }
+    .tc-field .tc-hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .tc-more { margin-top: 10px; font-size: 12.5px; }
+    .tc-more summary { cursor: pointer; color: var(--blue); font-weight: 600; margin-bottom: 8px; }
+    .tc-error { color: var(--red); font-size: 12.5px; margin-top: 8px; min-height: 1em; }
+    @media (max-width: 520px) { .tc-grid { grid-template-columns: 1fr; } }
     .tax-card-link { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--blue); text-decoration: none; }
     .tax-card-link:hover { text-decoration: underline; }
 
@@ -952,7 +967,8 @@
       </ol>
       <div class="tb-note">Şu an çalışanlar (Arbeitnehmer, Anlage N) için gelir vergisi beyannamesi (Einkommensteuererklärung). Serbest çalışma, kira ve yurt dışı geliri gibi özel durumlar için Ocak 2027'den itibaren anlaşmalı vergi danışmanlarımız (Steuerberater) uzman olarak destek verecek.</div>
       <div class="tb-links">
-        <a class="primary" href="vergi-formu.html">📝 Vergi formuna git</a>
+        <a class="primary" href="#" onclick="openTaxCalc(); return false;">🧮 Vergimi hesapla</a>
+        <a href="vergi-formu.html">📝 Vergi formuna git</a>
         <a href="elster-oturumu.html">🗓️ ELSTER oturumu</a>
       </div>
     </div>
@@ -985,6 +1001,10 @@
         <span class="photo-preview-name" id="photo-preview-name"></span>
         <button class="photo-preview-remove" onclick="removeAttachedPhoto()" title="Kaldır">×</button>
       </div>
+      <div class="tax-calc-bar" id="tax-calc-bar" hidden>
+        <button type="button" class="tax-calc-btn" onclick="openTaxCalc()">🧮 Vergimi hesapla</button>
+        <span>Birkaç bilgiyle tahmini vergi iadenizi hemen görün.</span>
+      </div>
       <div class="input-wrap">
         <input type="file" id="photo-input" accept="image/*,application/pdf" style="display:none;" onchange="handlePhotoSelect(this)">
         <button class="attach-btn" onclick="document.getElementById('photo-input').click()" title="Belge veya fotoğraf ekle">📎</button>
@@ -1000,6 +1020,53 @@
         <span class="hint-tag" onclick="insertHint(this)">Nasıl başvurabilirim?</span>
         <span class="hint-tag" onclick="insertHint(this)">Ne kadar sürer?</span>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAXABIBOT: Hızlı vergi hesaplama (nur Code, keine KI) -->
+<div class="modal-overlay" id="taxcalc-modal" onclick="if(event.target===this)closeTaxCalc()">
+  <div class="modal modal-flex" style="max-width:560px;">
+    <div style="padding:24px 24px 18px;overflow-y:auto;flex:1;min-height:0;">
+      <button class="modal-close" onclick="closeTaxCalc()">×</button>
+      <h3>🧮 Vergimi hesapla</h3>
+      <p class="modal-sub">Lohnsteuerbescheinigung'unuzdaki birkaç bilgiyi girin. Tahmini iade veya ek ödeme hemen sohbette görünür. Bilgileriniz vergi formunuza da kaydedilir.</p>
+      <form id="taxcalc-form" onsubmit="submitTaxCalc(event)">
+        <div class="tc-grid">
+          <div class="tc-field"><label for="tc-year">Vergi yılı <i>(Steuerjahr)</i></label><select id="tc-year"></select></div>
+          <div class="tc-field"><label for="tc-ms">Medeni durum <i>(Familienstand)</i></label>
+            <select id="tc-ms" onchange="syncTaxCalcFields()">
+              <option value="single">Bekâr / boşanmış / dul</option>
+              <option value="married_de">Evli, eşim Almanya'da</option>
+              <option value="married_tr">Evli, eşim Türkiye'de</option>
+            </select></div>
+          <div class="tc-field"><label for="tc-gross">Brüt yıllık ücret <i>(Bruttoarbeitslohn)</i></label><input id="tc-gross" inputmode="decimal" placeholder="örn. 42.000" required><div class="tc-hint">Lohnsteuerbescheinigung, satır 3</div></div>
+          <div class="tc-field"><label for="tc-lst">Kesilen gelir vergisi <i>(Lohnsteuer)</i></label><input id="tc-lst" inputmode="decimal" placeholder="örn. 5.600" required><div class="tc-hint">Satır 4</div></div>
+          <div class="tc-field tc-spouse"><label for="tc-sgross">Eşinizin brüt ücreti</label><input id="tc-sgross" inputmode="decimal" placeholder="çalışmıyorsa 0"></div>
+          <div class="tc-field tc-spouse"><label for="tc-slst">Eşinizin Lohnsteuer'i</label><input id="tc-slst" inputmode="decimal" placeholder="0"></div>
+          <div class="tc-field"><label for="tc-church">Kilise vergisi ödüyor musunuz?</label>
+            <select id="tc-church" onchange="syncTaxCalcFields()"><option value="false">Hayır</option><option value="true">Evet</option></select></div>
+          <div class="tc-field tc-churchonly"><label for="tc-state">Eyalet <i>(Bundesland)</i></label>
+            <select id="tc-state"><option value="NW">Nordrhein-Westfalen</option><option value="BY">Bayern</option><option value="BW">Baden-Württemberg</option><option value="BE">Berlin</option><option value="HE">Hessen</option><option value="NI">Niedersachsen</option><option value="HH">Hamburg</option><option value="HB">Bremen</option><option value="RP">Rheinland-Pfalz</option><option value="SL">Saarland</option><option value="SH">Schleswig-Holstein</option><option value="BB">Brandenburg</option><option value="MV">Mecklenburg-Vorpommern</option><option value="SN">Sachsen</option><option value="ST">Sachsen-Anhalt</option><option value="TH">Thüringen</option></select></div>
+          <div class="tc-field tc-churchonly"><label for="tc-kist">Kesilen kilise vergisi</label><input id="tc-kist" inputmode="decimal" placeholder="Satır 6"></div>
+          <div class="tc-field"><label for="tc-km">Ev – iş mesafesi (km, tek yön)</label><input id="tc-km" inputmode="decimal" placeholder="örn. 25"></div>
+          <div class="tc-field"><label for="tc-days">İşe gidilen gün / yıl</label><input id="tc-days" inputmode="numeric" placeholder="örn. 210"></div>
+          <div class="tc-field"><label for="tc-ho">Evden çalışılan gün / yıl</label><input id="tc-ho" inputmode="numeric" placeholder="örn. 10"></div>
+          <div class="tc-field"><label for="tc-eq">İş araçları (€)</label><input id="tc-eq" inputmode="decimal" placeholder="bilgisayar, kıyafet …"></div>
+        </div>
+        <details class="tc-more">
+          <summary>Daha kesin sonuç için: sigorta primleri (isteğe bağlı)</summary>
+          <div class="tc-grid">
+            <div class="tc-field"><label for="tc-rv">Emeklilik sigortası</label><input id="tc-rv" inputmode="decimal" placeholder="Satır 23a"></div>
+            <div class="tc-field"><label for="tc-kv">Sağlık sigortası</label><input id="tc-kv" inputmode="decimal" placeholder="Satır 25"></div>
+            <div class="tc-field"><label for="tc-pv">Bakım sigortası</label><input id="tc-pv" inputmode="decimal" placeholder="Satır 26"></div>
+            <div class="tc-field"><label for="tc-av">İşsizlik sigortası</label><input id="tc-av" inputmode="decimal" placeholder="Satır 27"></div>
+            <div class="tc-field full"><div class="tc-hint">Boş bırakırsanız brüt ücretten kabaca tahmin edilir.</div></div>
+          </div>
+        </details>
+        <div class="tc-error" id="tc-error"></div>
+        <button type="submit" class="modal-submit" id="tc-submit" style="background:var(--green);">Hesapla →</button>
+      </form>
     </div>
   </div>
 </div>
@@ -1751,6 +1818,8 @@
     let closed = false;
     try { closed = sessionStorage.getItem('bb_tax_banner_closed') === '1'; } catch (e) {}
     b.hidden = !(selectedCat === 'tax' && !closed);
+    const bar = document.getElementById('tax-calc-bar');
+    if (bar) bar.hidden = selectedCat !== 'tax';
   }
   function closeTaxBanner() {
     try { sessionStorage.setItem('bb_tax_banner_closed', '1'); } catch (e) {}
@@ -1884,6 +1953,13 @@
   function taxEsc(t) {
     return String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
+  function taxTotalLine(est) {
+    const st = (k) => (est.steps || []).find((s) => s.key === k);
+    const due = st('due'), paid = st('paid'), soli = st('soli'), kist = st('kist');
+    if (!due || !paid) return '';
+    const parts = ['gelir vergisi' + (soli && soli.amount ? ' + Soli' : '') + (kist && kist.amount ? ' + kilise vergisi' : '')];
+    return `<div class="tax-card-total">Yıllık vergi yükünüz (${parts[0]}): <strong>${taxEur(Math.round(due.amount))}</strong> · Maaştan kesilen: <strong>${taxEur(Math.round(paid.amount))}</strong></div>`;
+  }
   function renderTaxEstimate(est, msgDiv) {
     if (!est || !msgDiv) return;
     const body = msgDiv.querySelector('.msg-body');
@@ -1900,6 +1976,7 @@
         <div class="tax-card-title">Tahmini hesaplama · ${taxEsc(est.tax_year)}</div>
         <div class="tax-card-main ${isRefund ? 'refund' : 'due'}">${isRefund ? 'Tahmini vergi iadesi' : 'Tahmini ek ödeme'}: ≈ ${taxEur(Math.round(Math.abs(est.refund)))}</div>
         <div class="tax-card-range">Muhtemel aralık: ${lo >= 0 ? '' : '−'}${taxEur(Math.abs(lo))} … ${hi >= 0 ? '' : '−'}${taxEur(Math.abs(hi))} (eksi = ek ödeme)</div>
+        ${taxTotalLine(est)}
         <details><summary>Hesaplama adımları</summary><table class="tax-steps">${steps}</table></details>
         ${warns.length ? `<ul>${warns.map((w) => `<li>${taxEsc(w)}</li>`).join('')}</ul>` : ''}
         <div class="tax-card-foot">Bu bağlayıcı olmayan bir tahmindir. Hesap, resmî kaynaklardan alınmış ve kontrol edilmiş değerlerle yapılır; kesin tutarı Finanzamt'ın Steuerbescheid'i belirler.</div>`;
@@ -1928,6 +2005,103 @@
     const disclaimer = body.querySelector('.ai-disclaimer');
     body.insertBefore(card, disclaimer || null);
     scrollToBottom();
+  }
+
+  // ── TaxAbiBot: Hızlı hesaplama (Modal) ──
+  // Rechnet über den Modus tax_estimate (Code, keine KI, kein Tageslimit)
+  // und speichert die Angaben in tax_returns, damit Chat und Formular sie kennen.
+  let taxCalcSaved = null;
+  const TC_NUM = { 'tc-gross': 'gross_income_brutto', 'tc-lst': 'wage_tax_paid_lohnsteuer', 'tc-sgross': 'spouse_gross_income_brutto',
+    'tc-slst': 'spouse_wage_tax_paid', 'tc-kist': 'church_tax_paid', 'tc-km': 'commute_distance_km', 'tc-days': 'working_days',
+    'tc-ho': 'homeoffice_days', 'tc-eq': 'work_equipment_eur', 'tc-rv': 'pension_insurance_employee', 'tc-kv': 'health_insurance_employee',
+    'tc-pv': 'care_insurance_employee', 'tc-av': 'unemployment_insurance_employee' };
+  function tcParse(v) {
+    let s = String(v || '').replace(/\s|€/g, '');
+    if (!s) return null;
+    if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    const n = Number(s);
+    return Number.isFinite(n) && n >= 0 ? n : NaN;
+  }
+  function syncTaxCalcFields() {
+    const ms = document.getElementById('tc-ms').value;
+    document.querySelectorAll('.tc-spouse').forEach((e) => { e.style.display = ms === 'married_de' ? '' : 'none'; });
+    const ch = document.getElementById('tc-church').value === 'true';
+    document.querySelectorAll('.tc-churchonly').forEach((e) => { e.style.display = ch ? '' : 'none'; });
+  }
+  async function openTaxCalc() {
+    const sb = window.supabase;
+    const now = new Date().getFullYear();
+    const ysel = document.getElementById('tc-year');
+    ysel.innerHTML = [now, now - 1, now - 2, now - 3, now - 4].map((y) => `<option value="${y}">${y}</option>`).join('');
+    ysel.value = String(now - 1);
+    document.getElementById('tc-error').textContent = '';
+    document.getElementById('taxcalc-modal').classList.add('open');
+    syncTaxCalcFields();
+    // Vorhandene Angaben (Formular/Chat) vorausfüllen
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+      const { data: rows } = await sb.from('tax_returns').select('tax_year,data').order('updated_at', { ascending: false }).limit(1);
+      const d = rows && rows[0] ? rows[0].data || {} : null;
+      taxCalcSaved = d;
+      if (!d) return;
+      if (d.tax_year) ysel.value = String(d.tax_year);
+      document.getElementById('tc-ms').value = d.marital_status === 'married' ? (d.spouse_lives_in_germany ? 'married_de' : 'married_tr') : 'single';
+      document.getElementById('tc-church').value = d.church_member ? 'true' : 'false';
+      if (d.federal_state) document.getElementById('tc-state').value = d.federal_state;
+      Object.entries(TC_NUM).forEach(([id, k]) => { if (d[k] != null) document.getElementById(id).value = String(d[k]).replace('.', ','); });
+      syncTaxCalcFields();
+    } catch (e) { console.error(e); }
+  }
+  function closeTaxCalc() { document.getElementById('taxcalc-modal').classList.remove('open'); }
+  async function submitTaxCalc(ev) {
+    ev.preventDefault();
+    const err = document.getElementById('tc-error');
+    err.textContent = '';
+    const year = Number(document.getElementById('tc-year').value);
+    const ms = document.getElementById('tc-ms').value;
+    const church = document.getElementById('tc-church').value === 'true';
+    const d = { ...(taxCalcSaved && taxCalcSaved.tax_year === year ? taxCalcSaved : {}) };
+    d.tax_year = year;
+    d.marital_status = ms === 'single' ? 'single' : 'married';
+    if (ms !== 'single') d.spouse_lives_in_germany = ms === 'married_de';
+    if (ms === 'married_de') d.joint_assessment = true;
+    d.church_member = church;
+    if (church) d.federal_state = document.getElementById('tc-state').value;
+    for (const [id, k] of Object.entries(TC_NUM)) {
+      const el = document.getElementById(id);
+      if ((el.closest('.tc-spouse') && ms !== 'married_de') || (el.closest('.tc-churchonly') && !church)) continue;
+      const v = tcParse(el.value);
+      if (Number.isNaN(v)) { err.textContent = 'Lütfen geçerli bir sayı girin: ' + (el.closest('.tc-field').querySelector('label').textContent); el.focus(); return; }
+      if (v === null) delete d[k]; else d[k] = (k.endsWith('_days') ? Math.round(v) : v);
+    }
+    if (ms === 'married_de') { d.spouse_gross_income_brutto = d.spouse_gross_income_brutto ?? 0; d.spouse_wage_tax_paid = d.spouse_wage_tax_paid ?? 0; }
+    const btn = document.getElementById('tc-submit');
+    btn.disabled = true; btn.textContent = 'Hesaplanıyor…';
+    try {
+      const sb = window.supabase;
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        const { error } = await sb.from('tax_returns').upsert({ user_id: session.user.id, tax_year: year, data: d }, { onConflict: 'user_id,tax_year' });
+        if (error) console.error('[taxcalc] save', error);
+      }
+      const r = await callAbibot({ mode: 'tax_estimate', taxData: d });
+      if (!r.ok) throw new Error(r.data && r.data.error ? r.data.error : 'calc failed');
+      taxCollected = r.data.taxData || d;
+      taxCalcSaved = d;
+      closeTaxCalc();
+      hideWelcome();
+      const parts = [`${year}`, d.marital_status === 'married' ? 'evli' : 'bekâr', 'brüt ' + taxEur(d.gross_income_brutto || 0)];
+      addMessage('user', '🧮 Vergimi hesapla (' + parts.join(', ') + ')', false);
+      const div = addMessage('assistant', 'Girdiğiniz bilgilere göre **tahmini hesaplama** aşağıda. Tüm adımları "Hesaplama adımları" altında görebilirsiniz.\n\nSorunuz varsa bana yazın, örneğin: "Hangi giderleri daha yazabilirim?" ya da "Bu bilgileri ELSTER\'de nereye yazarım?"', false);
+      renderTaxEstimate(r.data.taxEstimate, div);
+    } catch (e) {
+      console.error(e);
+      err.textContent = 'Hesaplama şu anda yapılamadı. Lütfen biraz sonra tekrar deneyin.';
+    } finally {
+      btn.disabled = false; btn.textContent = 'Hesapla →';
+    }
   }
 
   // ── Level 2: independent cross-check via Gemini (abibot-verify) ──
