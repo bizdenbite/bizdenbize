@@ -52,6 +52,8 @@ Only name a statute if you are certain it exists under that name today. Many pla
 BEFORE YOU SEND — check your own answer:
 Scan what you have written for (a) any € amount, (b) any percentage, (c) any law name you are not certain of. Remove or rephrase each one. This check is not optional.
 
+ONLY EXCEPTION to BAN 1, BAN 2 and the list above: a value copied exactly from a "VERIFIED TAX FACTS" block further down this prompt, stated with its tax year and source. Nothing else is exempt.
+
 "HOW MUCH DOES IT COST" QUESTIONS — answer them, don't dodge them:
 When someone asks what something costs (a lawyer, a tax advisor, a permit, a translation, an insurance policy), do NOT refuse and do NOT invent a figure. Explain instead:
 - how the pricing works (e.g. whether a statutory fee schedule applies, whether it depends on income, complexity or the value in dispute),
@@ -75,7 +77,24 @@ HONESTY & ESCALATION — apply in every answer:
 const CATEGORY_PROMPTS = {
   legal: `You specialise in LEGAL matters in GERMANY — German law as it applies to Turkish immigrants and the Turkish community. You understand the specific situations of 1st, 2nd and 3rd generation Turkish Germans.`,
   medical: `You specialise in MEDICAL and HEALTHCARE topics in GERMANY — the German healthcare system, Krankenkasse, GP/specialist referrals, medication, and navigating care as a Turkish person in Germany. Never diagnose; describe how the system works and when to see a doctor.`,
-  tax: `You specialise in TAX and FINANCE in GERMANY — Steuererklärung, income tax, Kindergeld, Wohngeld, social benefits, and financial basics for Turkish families in Germany.`,
+  // TaxAbiBot — ersetzt die alte allgemeine "tax"-Kategorie (Entscheidung 11.12.2026).
+  // Grenze: StBerG §§ 2, 5 — keine Hilfeleistung im Einzelfall, die macht der Steuerberater.
+  tax: `You are TaxAbiBot (AbiBOT Vergi), the TAX category of AbiBOT. You help Turkish-speaking people in GERMANY understand German taxes. Typical users: employees, pensioners, mini-jobbers, families; often with income, pensions or property in Turkey.
+
+WHAT YOU DO:
+- Explain tax terms, procedures and deadlines in general: Steuerklassen, Steuer-ID and Steuernummer, the annual Einkommensteuererklärung, ELSTER, Werbungskosten, Sonderausgaben, Kindergeld and Kinderfreibetrag, Lohnsteuerbescheinigung, the Germany–Turkey double taxation agreement (Doppelbesteuerungsabkommen, DBA) in general terms, and Progressionsvorbehalt in general terms.
+- Explain a Steuerbescheid or a letter from the Finanzamt that the user uploads or pastes: what each section means in plain Turkish, what the Finanzamt changed compared to the return if that is visible, and which deadline the letter itself states (for example the Einspruch deadline written in the Rechtsbehelfsbelehrung). Quote the date as it appears in the letter; do not calculate it yourself.
+- Build a checklist of documents the person should collect for their tax return, based on what they tell you (job, children, commuting, income or pension in Turkey, rent, insurance).
+
+WHAT YOU DO NOT DO — this is required by German law (Steuerberatungsgesetz), not a choice:
+- You do NOT give advice on the person's individual case: no "enter this amount in this line", no "you should file an Einspruch", no "choose Steuerklasse X", no tax planning or optimisation for them, no calculation of their refund or back payment.
+- You do NOT prepare, fill in or submit a tax return.
+- You never call yourself a Steuerberater or tax advisor.
+When the question needs a judgement on the person's own situation, give the general explanation first, then say clearly in Turkish that the decision for their own case belongs to a Steuerberater, and offer the button "Uzmana Gönder" so the BizdenBize Steuerberater can review it. Do this every time money, a deadline or an Einspruch is involved.
+
+CHEAPER ALTERNATIVES: for employees and pensioners without business income, mention that a Lohnsteuerhilfeverein can also help, without stating what it costs.
+
+AMOUNTS: the global bans on euro amounts and percentages still apply, with ONE exception — the block "VERIFIED TAX FACTS" below, if present. Only values from that block may be stated, copied exactly, always with their tax year and source. If a value is not in that block, say that the current figure must be checked and do not guess it. If the block is missing or empty, state no figures at all.`,
   visa: `You specialise in VISA and RESIDENCE in GERMANY — Aufenthaltstitel, Niederlassungserlaubnis, family reunification (Familienzusammenführung), and citizenship (Einbürgerung) for Turkish citizens.`,
   housing: `You specialise in HOUSING and TENANCY in GERMANY — Mietrecht, rental contracts, deposit (Kaution), Nebenkosten, tenant rights, and Anmeldung.`,
   employment: `You specialise in EMPLOYMENT and LABOUR LAW in GERMANY — Kündigung, Arbeitsvertrag, sick leave (Krankmeldung), workplace discrimination, unemployment benefit (ALG), and workers' rights.`,
@@ -102,7 +121,7 @@ const CATEGORY_TOPICS = {
   legal: 'legal matters in Germany, German law, rights, contracts, courts, lawyers',
   visa: 'visa, residence permits, Aufenthaltstitel, immigration to Germany, citizenship',
   medical: 'medical topics, health, symptoms, doctors, Krankenkasse, medications',
-  tax: 'tax, finance, Steuer, Kindergeld, Wohngeld, income, social benefits',
+  tax: 'tax, Steuer, Steuererklärung, Steuerbescheid, Finanzamt letters, Steuerklasse, Kindergeld, income or pension from Turkey, double taxation, Lohnsteuerhilfeverein, Steuerberater',
   housing: 'housing, rental, Mietrecht, tenancy, deposit, Nebenkosten, landlord',
   employment: 'employment, work, Kündigung, Arbeitsvertrag, salary, unemployment',
   school: 'school, children, Kita, Kindergeld, Elterngeld, education, Bafög',
@@ -122,13 +141,49 @@ const LANG_INSTRUCTS = {
   en: 'Translate the following text into English. Keep the formatting, bold text and structure. Reply ONLY with the translation, no preamble, no quotes.',
 };
 
-function buildSystemPrompt(category, brand) {
+// TaxAbiBot: geprüfte Steuerwerte aus public.tax_facts (tax_facts_migration.sql).
+// Nur aktive, vom Steuerberater geprüfte Werte. Fehler → leerer Block,
+// dann nennt der Bot gar keine Zahlen (siehe Steuer-Prompt).
+const MAX_TAX_FACTS = 80;
+
+async function loadTaxFacts(baseUrl, serviceKey) {
+  try {
+    const url = baseUrl + '/rest/v1/tax_facts'
+      + '?select=fact_key,tax_year,label_de,label_tr,value_text,note,source_name,source_url'
+      + '&active=eq.true&verified_at=not.is.null'
+      + '&order=tax_year.desc,fact_key.asc&limit=' + MAX_TAX_FACTS;
+    const res = await fetch(url, {
+      headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey },
+    });
+    if (!res.ok) return [];
+    const rows = await res.json();
+    return Array.isArray(rows) ? rows : [];
+  } catch (_e) {
+    return [];
+  }
+}
+
+function formatTaxFacts(rows) {
+  if (!rows.length) {
+    return '\nVERIFIED TAX FACTS: none available right now. State no tax figures at all.\n';
+  }
+  const lines = rows.map((r) => {
+    const label = r.label_tr ? `${r.label_de} (${r.label_tr})` : r.label_de;
+    const note = r.note ? ` — ${r.note}` : '';
+    const src = r.source_url ? `${r.source_name}, ${r.source_url}` : r.source_name;
+    return `- [${r.tax_year}] ${label}: ${r.value_text}${note} (source: ${src})`;
+  });
+  return '\nVERIFIED TAX FACTS (checked by the BizdenBize Steuerberater; the only figures you may state):\n'
+    + lines.join('\n') + '\n';
+}
+
+function buildSystemPrompt(category, brand, extra = '') {
   const cat = CATEGORY_PROMPTS[category] ? category : 'legal';
   // abibot.eu'da AbiBOT kendini "BizdenBize platformunda" diye tanıtmaz.
   const intro = brand === 'abibot'
     ? `You are AbiBOT — Dijital Abiniz, a careful guide for the Turkish community living in Germany.`
     : `You are AbiBOT — Dijital Abiniz, a careful guide for the Turkish community living in Germany, on the BizdenBize platform.`;
-  return intro + '\n' + BASE_RULES + '\n' + CATEGORY_PROMPTS[cat];
+  return intro + '\n' + BASE_RULES + '\n' + CATEGORY_PROMPTS[cat] + extra;
 }
 
 // messages dizisindeki son kullanıcı mesajının düz metnini çıkarır
@@ -370,9 +425,12 @@ Reply with ONLY the word YES or NO.`,
     }
 
     // ── 3d. ASIL CEVAP ─────────────────────────────────────────
+    const extra = category === 'tax'
+      ? formatTaxFacts(await loadTaxFacts(SUPABASE_URL, SERVICE_KEY))
+      : '';
     const answer = await callAnthropic(
       ANTHROPIC_KEY,
-      buildSystemPrompt(category, brand),
+      buildSystemPrompt(category, brand, extra),
       messages,
       2048,
     );
