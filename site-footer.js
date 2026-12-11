@@ -37,6 +37,14 @@
     document.head.appendChild(k);
   }
 
+  // ── PWA: Installationshinweis + Service Worker (pwa-install.js) ──
+  if (!document.querySelector('script[src*="pwa-install.js"]')) {
+    var pw = document.createElement('script');
+    pw.src = 'pwa-install.js';
+    pw.defer = true;
+    document.head.appendChild(pw);
+  }
+
   // ── Favicon ────────────────────────────────────────────────
   // Sekme simgesi tek yerden gelir (bu dosya zaten çoğu sayfada var).
   // Sayfada kendi favicon'u varsa dokunmaz. Dosyalar icons/ klasöründe.

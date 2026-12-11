@@ -3,8 +3,9 @@
 
 // v2: Skripte/CSS kommen jetzt zuerst aus dem Netz. Unter v1 blieben geänderte
 // .js-Dateien (z. B. das Keşfet-Menü) dauerhaft in der alten Version im Cache.
-const CACHE_NAME = 'bizdenbize-v2';
-const OFFLINE_PAGE = '/404.html';
+// v3: eigene Offline-Seite (offline.html) statt der 404-Seite; Vorladen toleriert fehlende Dateien.
+const CACHE_NAME = 'bizdenbize-v3';
+const OFFLINE_PAGE = '/offline.html';
 
 // Assets to pre-cache on install
 const PRECACHE = [
@@ -19,15 +20,20 @@ const PRECACHE = [
   '/profile.html',
   '/login.html',
   '/404.html',
+  '/offline.html',
   '/manifest.json',
   '/logo.png',
+  '/icons/icon-192.png',
+  '/site-footer.js',
+  '/site-kesfet.js',
+  '/pwa-install.js',
 ];
 
 // ── INSTALL: pre-cache core assets ──
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(PRECACHE))
+      .then(cache => Promise.all(PRECACHE.map(u => cache.add(u).catch(() => null))))
       .then(() => self.skipWaiting())
   );
 });
@@ -62,9 +68,11 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(request)
         .then(response => {
-          // Cache a fresh copy
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, clone));
+          // Cache a fresh copy (nur erfolgreiche Antworten, keine 404-Seiten)
+          if (response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(request, clone));
+          }
           return response;
         })
         .catch(() =>
@@ -105,7 +113,7 @@ self.addEventListener('fetch', event => {
           return response;
         });
       })
-      .catch(() => caches.match(OFFLINE_PAGE))
+      .catch(() => caches.match(request).then(c => c || Response.error()))
   );
 });
 
