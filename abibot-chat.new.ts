@@ -6,7 +6,9 @@
 
 // Girdi tavanları — sınırsız metin = sınırsız token = sınırsız fatura.
 const MAX_TRANSLATE_CHARS = 8000;
-const MAX_BODY_CHARS      = 24000;
+const MAX_BODY_CHARS      = 24000;     // nur TEXT (Bilder/PDFs zählen extra)
+const MAX_ATTACH_CHARS    = 20000000;  // base64 aller Bilder/PDFs zusammen (~15 MB)
+const MAX_ATTACHMENTS     = 4;
 const MAX_MESSAGES        = 30;
 
 const corsHeaders = {
@@ -440,8 +442,30 @@ Deno.serve(async (req) => {
     if (messages.length > MAX_MESSAGES) {
       return json({ error: 'too_many_messages', max: MAX_MESSAGES }, 413);
     }
-    if (JSON.stringify(messages).length > MAX_BODY_CHARS) {
+    // Bilder/PDFs (base64) getrennt vom Text messen. Vorher zählte das
+    // base64 eines Fotos zum Textlimit, deshalb scheiterte JEDER Upload mit 413.
+    let attachChars = 0;
+    let attachCount = 0;
+    const textOnly = messages.map((m) => {
+      if (!m || !Array.isArray(m.content)) return m;
+      return {
+        ...m,
+        content: m.content.map((b) => {
+          const data = b?.source?.type === 'base64' ? b.source.data : null;
+          if ((b?.type === 'image' || b?.type === 'document') && typeof data === 'string') {
+            attachChars += data.length;
+            attachCount += 1;
+            return { type: b.type };
+          }
+          return b;
+        }),
+      };
+    });
+    if (JSON.stringify(textOnly).length > MAX_BODY_CHARS) {
       return json({ error: 'payload_too_large', max: MAX_BODY_CHARS }, 413);
+    }
+    if (attachChars > MAX_ATTACH_CHARS || attachCount > MAX_ATTACHMENTS) {
+      return json({ error: 'attachments_too_large', maxFiles: MAX_ATTACHMENTS }, 413);
     }
 
     const category = CATEGORY_PROMPTS[body?.category] ? body.category : 'legal';
