@@ -208,7 +208,10 @@ async function loadTaxFacts(baseUrl, serviceKey) {
     const res = await fetch(url, {
       headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey },
     });
-    if (!res.ok) return [];
+    if (!res.ok) {
+      console.error('[abibot-chat] tax_facts load failed', res.status, await res.text());
+      return [];
+    }
     const rows = await res.json();
     return Array.isArray(rows) ? rows : [];
   } catch (_e) {
@@ -281,7 +284,10 @@ async function checkQuota(baseUrl, serviceKey, userId, consume) {
     },
     body: JSON.stringify({ p_user: userId, p_consume: !!consume }),
   });
-  if (!res.ok) return null;
+  if (!res.ok) {
+    console.error('[abibot-chat] RPC failed', res.status, await res.text());
+    return null;
+  }
   const rows = await res.json();
   const row = Array.isArray(rows) ? rows[0] : rows;
   return row || null;
@@ -299,7 +305,10 @@ async function consumeRequest(baseUrl, serviceKey, userId) {
     },
     body: JSON.stringify({ p_user: userId }),
   });
-  if (!res.ok) return null;
+  if (!res.ok) {
+    console.error('[abibot-chat] RPC failed', res.status, await res.text());
+    return null;
+  }
   const rows = await res.json();
   const row = Array.isArray(rows) ? rows[0] : rows;
   return row || null;
@@ -322,6 +331,7 @@ async function callAnthropic(key, system, messages, maxTokens) {
   });
   const data = await res.json();
   if (!res.ok) {
+    console.error('[abibot-chat] Anthropic error', res.status, JSON.stringify(data.error || data));
     throw new Error(data.error?.message || 'Anthropic API error');
   }
   return data.content?.[0]?.text || '';
@@ -516,6 +526,7 @@ Reply with ONLY the word YES or NO.`,
     });
 
   } catch (err) {
+    console.error('[abibot-chat] unhandled', err?.stack || err);
     return json({ error: err.message }, 500);
   }
 });
