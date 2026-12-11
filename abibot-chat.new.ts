@@ -314,7 +314,19 @@ async function consumeRequest(baseUrl, serviceKey, userId) {
   return row || null;
 }
 
-async function callAnthropic(key, system, messages, maxTokens) {
+// Sonnet 5.5 denkt standardmäßig (adaptive thinking): content[0] ist dann
+// ein leerer "thinking"-Block, kein Text. Deshalb alle text-Blöcke einsammeln.
+// opts.think = false → thinking aus ("between_tools"), für Themenfilter und Übersetzung.
+async function callAnthropic(key, system, messages, maxTokens, opts = {}) {
+  const think = opts.think !== false;
+  const body = {
+    model: 'claude-sonnet-5-5',
+    max_tokens: maxTokens,
+    system,
+    messages,
+    thinking: think ? { type: 'adaptive' } : { type: 'between_tools' },
+    output_config: { effort: think ? 'medium' : 'low' },
+  };
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -322,19 +334,22 @@ async function callAnthropic(key, system, messages, maxTokens) {
       'x-api-key': key,
       'anthropic-version': '2023-06-01',
     },
-    body: JSON.stringify({
-      model: 'claude-sonnet-5-5',
-      max_tokens: maxTokens,
-      system,
-      messages,
-    }),
+    body: JSON.stringify(body),
   });
   const data = await res.json();
   if (!res.ok) {
     console.error('[abibot-chat] Anthropic error', res.status, JSON.stringify(data.error || data));
     throw new Error(data.error?.message || 'Anthropic API error');
   }
-  return data.content?.[0]?.text || '';
+  const text = (data.content || [])
+    .filter((b) => b && b.type === 'text')
+    .map((b) => b.text)
+    .join('')
+    .trim();
+  if (!text) {
+    console.error('[abibot-chat] empty answer', data.stop_reason, JSON.stringify(data.stop_details || null));
+  }
+  return text;
 }
 
 Deno.serve(async (req) => {
@@ -411,7 +426,8 @@ Deno.serve(async (req) => {
         ANTHROPIC_KEY,
         'You are a professional translator. Translate accurately and preserve all formatting including bold and line breaks.',
         [{ role: 'user', content: LANG_INSTRUCTS[lang] + '\n\n' + text }],
-        2048,
+        4096,
+        { think: false },
       );
       return json({ answer: translated });
     }
@@ -481,6 +497,7 @@ When in doubt, answer YES.
 Reply with ONLY the word YES or NO.`,
         }],
         10,
+        { think: false },
       );
       if (verdict.trim().toUpperCase().startsWith('NO')) {
         return json({
@@ -510,8 +527,12 @@ Reply with ONLY the word YES or NO.`,
       ANTHROPIC_KEY,
       buildSystemPrompt(category, brand, extra),
       messages,
-      2048,
+      8000,
     );
+
+    if (!answer) {
+      return json({ error: 'empty_answer' }, 502);
+    }
 
     const { text: answerText, taxData } = category === 'tax'
       ? splitTaxData(answer)
