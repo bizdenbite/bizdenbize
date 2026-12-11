@@ -15,8 +15,7 @@
    - Skips pages that opt out with <body data-no-footer> (the chat
      and admin layouts, where a page-bottom footer is never visible).
    - Self-contained inline styles: no dependency on per-page CSS.
-   - Carries the tagline "Eskiler de, yeniler de bir arada."
-     and the descriptor line "Almanya’daki güvenilir Türklerin Dijital Mahallesi".
+   - Carries the descriptor line "Almanya’daki güvenilir Türklerin Dijital Mahallesi".
    ============================================================ */
 (function () {
   'use strict';
@@ -100,10 +99,10 @@
   // Eigene Konten (Stand 28.11.2026). Falls später ein Benutzername für
   // Facebook gesetzt wird: https://facebook.com/BENUTZERNAME eintragen.
   var SOCIAL = [
-    ['https://instagram.com/bizdenbize_almanya', 'Instagram', '📸'],
+    ['https://instagram.com/bizdenbize_almanya', 'Instagram', '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/></svg>'],
     // TikTok: erst wieder eintragen, wenn das Konto fertig ist:
     // ['https://www.tiktok.com/@bizdenbize_almanya', 'TikTok', '🎵'],
-    ['https://www.facebook.com/profile.php?id=61596800200548', 'Facebook', '👤']
+    ['https://www.facebook.com/profile.php?id=61596800200548', 'Facebook', '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13.5 21v-7.5h2.5l.5-3h-3V8.6c0-.9.3-1.5 1.6-1.5H16.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.400-3.8 3.900v2.300H8v3h2.500V21h3z"/></svg>']
   ];
 
   function col(title, items) {
@@ -137,13 +136,10 @@
             'font-family:Georgia,\'Times New Roman\',serif;font-weight:700;font-size:22px;line-height:1;' +
             'letter-spacing:-.3px;color:#FFCC00;white-space:nowrap;">Bizden<span style="color:#FFFFFF;">Bize</span></span>' +
           '</a>' +
-          // Tagline: defined once here so it cannot drift across pages again.
-          '<div style="font-size:12.5px;color:rgba(255,255,255,.5);line-height:1.6;' +
-            'letter-spacing:.2px;margin:0 0 12px;">Eskiler de, yeniler de bir arada.</div>' +
           // Germany-first: the old copy said "Avrupa'daki Türk topluluğu",
           // which promised a reach the platform doesn't have yet.
           '<p style="font-size:13px;color:rgba(255,255,255,.55);line-height:1.7;max-width:320px;margin:0 0 18px;">' +
-            'Almanya\'daki Türk topluluğu için güvenilir dijital mahalle. ' +
+            'Almanya\'daki güvenilir Türklerin Dijital Mahallesi. ' +
             'Komşunla bağlan, bilgine ulaş, işini bul.</p>' +
           '<div style="display:flex;gap:8px;">' +
             SOCIAL.map(function (s) {
