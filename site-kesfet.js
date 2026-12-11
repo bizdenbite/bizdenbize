@@ -35,6 +35,7 @@
     ['is-guc.html',     '💼', 'İş İlanları'],
     ['business.html',   '🏢', 'İşletmeler'],
     ['uzmanlar.html',   '👨‍⚖️', 'Uzmanlar'],
+    ['vergi-formu.html','💶', 'Vergi'],
     ['gruppen.html',    '👥', 'Gruplar'],
     ['ogrenim.html',    '🎓', 'Öğrenim'],
     ['nachhilfe.html',  '✏️', 'Nachhilfe'],

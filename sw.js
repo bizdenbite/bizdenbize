@@ -1,7 +1,9 @@
 // BizdenBize Service Worker
 // Strategy: Cache-first for assets, Network-first for pages
 
-const CACHE_NAME = 'bizdenbize-v1';
+// v2: Skripte/CSS kommen jetzt zuerst aus dem Netz. Unter v1 blieben geänderte
+// .js-Dateien (z. B. das Keşfet-Menü) dauerhaft in der alten Version im Cache.
+const CACHE_NAME = 'bizdenbize-v2';
 const OFFLINE_PAGE = '/404.html';
 
 // Assets to pre-cache on install
@@ -73,7 +75,23 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Static assets (images, fonts, CSS, JS) → Cache-first
+  // Scripts and styles → Network-first (Änderungen kommen sofort an), offline aus dem Cache
+  if (/\.(js|css)$/.test(url.pathname)) {
+    event.respondWith(
+      fetch(request)
+        .then(response => {
+          if (response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(request, clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  // Static assets (images, fonts) → Cache-first
   event.respondWith(
     caches.match(request)
       .then(cached => {
