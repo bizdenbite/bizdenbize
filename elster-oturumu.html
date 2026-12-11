@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ELSTER oturumu: adım adım — TaxAbiBot · BizdenBize</title>
+  <meta name="description" content="Online ELSTER oturumu: randevudan önce, randevu sırasında ve randevudan sonra yapmanız gerekenler, adım adım ve Türkçe.">
+<style>
+    :root {
+      --red:#D42B2B; --red2:#E8393A; --cream:#FAF7F2; --warm:#F0EAE0;
+      --sand:#D4C5A9; --ink:#1A1208; --deep:#002266; --muted:#6B5E4E; --white:#FFFFFF;
+      --gold:#C9A84C; --green:#1E7B4B; --blue:#185FA5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Instrument Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
+    a { color: inherit; }
+
+    nav { position: sticky; top: 0; z-index: 200; background: rgba(250,247,242,.97); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(212,197,169,.4); height: 58px; display: flex; align-items: center; padding: 0 16px 0 12px; gap: 10px; }
+    .nav-logo-link { display: flex; align-items: center; text-decoration: none; }
+    .nav-spacer { flex: 1; }
+    .nav-link { font-size: 13px; color: var(--muted); text-decoration: none; font-weight: 500; }
+
+    .wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; width: 100%; }
+    h1 { font-family: 'Playfair Display', serif; font-weight: 900; font-size: clamp(24px, 4.5vw, 34px); line-height: 1.15; margin-bottom: 10px; }
+    .lead { font-size: 15px; line-height: 1.7; color: var(--muted); margin-bottom: 18px; }
+    .de { color: var(--muted); font-style: italic; font-weight: 400; }
+
+    .cta-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 22px; }
+    .btn { display: inline-block; text-align: center; padding: 11px 16px; border-radius: 9px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; border: 1px solid var(--sand); background: var(--white); color: var(--ink); }
+    .btn.primary { background: var(--deep); border-color: var(--deep); color: var(--white); }
+
+    .box { background: var(--white); border: 1px solid var(--sand); border-radius: 13px; padding: 16px 18px; margin-bottom: 16px; font-size: 14px; line-height: 1.65; }
+    .box.rules { border-left: 3px solid var(--gold); }
+    .box.warn { border-left: 3px solid var(--red); }
+    .box h2 { font-size: 16px; margin-bottom: 6px; }
+    .box ul { margin: 6px 0 0 18px; }
+    .box li { margin-bottom: 3px; }
+
+    .overview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
+    @media (max-width: 680px) { .overview { grid-template-columns: 1fr; } }
+    .ov { display: block; text-decoration: none; background: var(--white); border: 1px solid var(--sand); border-radius: 12px; padding: 14px; }
+    .ov .n { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+    .ov b { display: block; font-size: 15px; margin: 3px 0; }
+    .ov span { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .ov .bar { height: 4px; background: var(--warm); border-radius: 4px; margin-top: 10px; overflow: hidden; }
+    .ov .bar > div { height: 100%; background: var(--green); width: 0; transition: width .2s; }
+
+    .phase { margin: 28px 0 10px; scroll-margin-top: 74px; }
+    .phase h2 { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 900; }
+    .phase p { font-size: 14px; color: var(--muted); line-height: 1.6; margin-top: 4px; }
+
+    .group { background: var(--white); border: 1px solid var(--sand); border-radius: 13px; margin-bottom: 12px; overflow: hidden; }
+    .group-head { padding: 12px 18px; background: var(--warm); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+    .group-head b { font-size: 15px; }
+    .group-head .when { font-size: 12px; font-weight: 700; color: var(--blue); }
+    .step { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--warm); }
+    .group-head + .step { border-top: none; }
+    .step input[type=checkbox] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--green); cursor: pointer; }
+    .step label { cursor: pointer; }
+    .step .t { font-weight: 700; font-size: 14px; }
+    .step.done .t { color: var(--green); }
+    .step .d { font-size: 13px; color: var(--ink); line-height: 1.6; margin-top: 3px; }
+    .step .d ul { margin: 4px 0 0 18px; }
+    .step .d a { color: var(--blue); }
+    .tip { display: block; font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+    .tip.important { color: var(--red); font-weight: 600; }
+
+    table.dl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    table.dl th, table.dl td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--warm); vertical-align: top; }
+    table.dl th { font-size: 12px; color: var(--muted); font-weight: 700; }
+    table.dl tr.hl td { background: #FFF6DD; font-weight: 700; }
+
+    details.faq { background: var(--white); border: 1px solid var(--sand); border-radius: 12px; margin-bottom: 8px; }
+    details.faq summary { cursor: pointer; padding: 12px 16px; font-weight: 700; font-size: 14px; }
+    details.faq div { padding: 0 16px 14px; font-size: 13.5px; line-height: 1.65; }
+
+    .reset { font-size: 12px; color: var(--blue); background: none; border: none; cursor: pointer; text-decoration: underline; font: inherit; font-size: 12px; }
+
+    @media print {
+      nav, footer, .cta-row, .reset, .overview { display: none !important; }
+      .group, .box { break-inside: avoid; }
+    }
+
+    footer { background: var(--deep); color: rgba(255,255,255,.55); padding: 30px 24px 22px; margin-top: auto; text-align: center; font-size: 12px; line-height: 1.6; }
+    footer a { color: rgba(255,255,255,.6); text-decoration: none; }
+  </style>
+  <link rel="stylesheet" href="brand.css">
+</head>
+<body>
+
+  <nav>
+    <a href="abibot.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
+    <span style="color:var(--sand);">|</span>
+    <span style="font-size:13px;color:var(--muted);font-weight:500;">ELSTER oturumu</span>
+    <span class="nav-spacer"></span>
+    <a href="vergi-formu.html" class="nav-link">Vergi formuna git →</a>
+  </nav>
+
+  <div class="wrap">
+    <h1>ELSTER'i birlikte kullanalım: adım adım</h1>
+    <p class="lead">Online oturumda (görüntülü görüşme) beyannamenizi <b>kendi ELSTER hesabınızda, kendiniz</b> doldurup gönderirsiniz. Biz size ELSTER'in nasıl çalıştığını gösteririz: hangi menü nerede, form nasıl açılır, ek (Anlage) nasıl eklenir, nasıl kontrol edilir ve gönderilir. Bu sayfada randevudan önce, randevu sırasında ve randevudan sonra ne yapacağınızı bulursunuz. Yaptığınız adımları işaretleyebilirsiniz; işaretler yalnızca bu cihazda saklanır.</p>
+
+    <div class="cta-row">
+      <a class="btn primary" href="iletisim.html?konu=elster">🗓️ Randevu talep et</a>
+      <a class="btn" href="vergi-formu.html">📝 Vergi formumu doldur</a>
+      <button type="button" class="btn" onclick="window.print()">🖨️ Yazdır</button>
+    </div>
+
+    <div class="box rules">
+      <h2>Oturumun kuralları: önemli</h2>
+      <ul>
+        <li><b>Amacımız: beyannamenizi kendiniz verebilmeniz.</b> Oturumda ELSTER'in kullanımını öğrenirsiniz; bir sonraki yıl tek başınıza yapabilirsiniz. Bu bir teknik kullanım desteğidir, kişisel vergi danışmanlığı <span class="de">(Steuerberatung)</span> değildir.</li>
+        <li><b>Rakamları siz girersiniz, kararları siz verirsiniz.</b> Hangi masrafı yazacağınıza, hangi değeri gireceğinize siz karar verirsiniz. Biz sizin rakamlarınızı değerlendirmeyiz ve sizin yerinize bir şey yazmayız.</li>
+        <li><b>Bilgisayarınızı biz kontrol etmeyiz.</b> Ekran paylaşımı isteğe bağlıdır; fare ve klavye her zaman sizdedir.</li>
+        <li><b>Şifrenizi asla sormayız.</b> ELSTER şifrenizi, sertifika dosyanızı (Zertifikatsdatei) veya aktivasyon kodlarınızı kimseyle paylaşmayın.</li>
+        <li><b>Gönder butonuna siz basarsınız.</b> Beyanname sizin adınıza ve sizin sorumluluğunuzda gönderilir.</li>
+        <li>İçerikle ilgili sorularınız için (ör. "işe gidiş masrafı nasıl hesaplanır?") AbiBOT ve vergi formundaki açıklamalar size her zaman yardımcı olur; ELSTER'in her alanında ayrıca kendi yardım metni <span class="de">(Hilfe)</span> vardır.</li>
+      </ul>
+    </div>
+
+    <div class="overview">
+      <a class="ov" href="#once"><span class="n">1 · Randevudan önce</span><b>Hesap ve belgeler</b><span>ELSTER hesabı, belgeler, vergi formu</span><div class="bar"><div id="bar-once"></div></div></a>
+      <a class="ov" href="#sirasinda"><span class="n">2 · Randevu sırasında</span><b>Doldur, kontrol et, gönder</b><span>Mein ELSTER'de adım adım</span><div class="bar"><div id="bar-sirasinda"></div></div></a>
+      <a class="ov" href="#sonra"><span class="n">3 · Randevudan sonra</span><b>Bescheid ve süreler</b><span>Vergi kararı, itiraz, ödeme ve iade</span><div class="bar"><div id="bar-sonra"></div></div></a>
+    </div>
+
+    <!-- ───────────── 1 · RANDEVUDAN ÖNCE ───────────── -->
+    <section class="phase" id="once">
+      <h2>1 · Randevudan önce</h2>
+      <p>En önemli nokta: ELSTER hesabı açmak posta yoluyla gelen bir mektup gerektirir ve <b>yaklaşık 2 hafta</b> sürebilir. Bu yüzden hesabınız yoksa hemen başlayın.</p>
+    </section>
+
+    <div class="group" data-phase="once">
+      <div class="group-head"><b>ELSTER hesabı</b> <span class="when">En az 2–3 hafta önce</span></div>
+      <div class="step"><input type="checkbox" id="s-steuerid"><label for="s-steuerid">
+        <div class="t">Vergi kimlik numaranızı bulun <span class="de">(Steuerliche Identifikationsnummer, Steuer-ID)</span></div>
+        <div class="d">11 haneli numara. Maaş bordronuzda (Lohnabrechnung), yıllık maaş vergisi belgenizde (Lohnsteuerbescheinigung) veya eski vergi kararınızda (Steuerbescheid) bulunur. Eşiniz için de ayrı bir numara vardır.</div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="s-konto"><label for="s-konto">
+        <div class="t">ELSTER hesabı açın <span class="de">(Benutzerkonto erstellen)</span></div>
+        <div class="d"><a href="https://www.elster.de/eportal/registrierung-auswahl" target="_blank" rel="noopener">elster.de</a> → "Benutzerkonto erstellen" → <b>"Zertifikatsdatei"</b> seçeneği en yaygın olanıdır. Steuer-ID'niz, doğum tarihiniz ve e-posta adresinizle kayıt olursunuz.
+          <ul>
+            <li>E-posta ile bir <b>aktivasyon kodu</b> <span class="de">(Aktivierungs-Code)</span> gelir.</li>
+            <li>Posta ile, Finanzamt'ta kayıtlı adresinize bir <b>aktivasyon numarası</b> <span class="de">(Aktivierungs-ID)</span> gelir. Bu mektup genelde 1–2 hafta sürer.</li>
+          </ul>
+          <span class="tip">Yeni elektronik kimlik kartı (Online-Ausweis) ile kayıt da mümkündür; mektup beklemeden hemen açılır, ancak kartın online fonksiyonu açık olmalı ve PIN'inizi bilmelisiniz.</span>
+          <span class="tip">Eşinizle ortak beyanname <span class="de">(Zusammenveranlagung)</span> verecekseniz, bir kişinin hesabı yeterlidir.</span>
+        </div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="s-aktiv"><label for="s-aktiv">
+        <div class="t">Hesabı etkinleştirin ve sertifika dosyasını kaydedin <span class="de">(Zertifikatsdatei)</span></div>
+        <div class="d">Mektup gelince elster.de'de iki kodu girin, bir şifre belirleyin ve sertifika dosyasını (.pfx) indirin. Dosyayı ve şifreyi güvenli bir yerde saklayın; randevuda bu bilgisayarda olmalıdır.
+          <span class="tip important">Kodlar sınırlı süre geçerlidir (yaklaşık 90 gün). Mektup gelince bekletmeyin.</span>
+        </div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="s-belegabruf"><label for="s-belegabruf">
+        <div class="t">İsteğe bağlı: Belge çekmeyi açın <span class="de">(Belegabruf / Bescheinigungen abrufen)</span></div>
+        <div class="d">Mein ELSTER'de işvereninizin, sağlık sigortanızın veya Arbeitsagentur'un Finanzamt'a gönderdiği verileri görüp forma aktarabilirsiniz. Bunun için ayrı bir onay kodu yine posta ile gelir; isterseniz hesabı açtıktan hemen sonra talep edin.</div>
+      </label></div>
+    </div>
+
+    <div class="group" data-phase="once">
+      <div class="group-head"><b>Belgeler</b> <span class="when">1 hafta önce</span></div>
+      <div class="step"><input type="checkbox" id="s-lstb"><label for="s-lstb">
+        <div class="t">Yıllık maaş vergisi belgesi <span class="de">(Lohnsteuerbescheinigung)</span></div>
+        <div class="d">İşvereniniz yılın başında verir (genelde Şubat sonuna kadar). Yıl içinde birden fazla işte çalıştıysanız her biri için ayrı belge.</div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="s-leist"><label for="s-leist">
+        <div class="t">Diğer gelir ve destek belgeleri</div>
+        <div class="d">Varsa: işsizlik parası <span class="de">(Arbeitslosengeld I)</span>, hastalık parası <span class="de">(Krankengeld)</span>, ebeveyn parası <span class="de">(Elterngeld)</span>, kira geliri, emekli maaşı <span class="de">(Rente)</span> belgeleri. Türkiye'den gelir varsa onunla ilgili belgeler.</div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="s-belege"><label for="s-belege">
+        <div class="t">Masraf belgeleri ve faturalar</div>
+        <div class="d">
+          <ul>
+            <li>İşe gidiş: adres, iş yeri adresi, yılda kaç gün gittiğiniz</li>
+            <li>İş için alınanlar <span class="de">(Arbeitsmittel)</span>, kurslar <span class="de">(Fortbildung)</span>, iş elbisesi</li>
+            <li>Ev ve aidat: usta faturaları <span class="de">(Handwerkerrechnungen)</span>, yan gider hesabı <span class="de">(Nebenkostenabrechnung)</span></li>
+            <li>Bağışlar <span class="de">(Spenden)</span>, sigortalar <span class="de">(Versicherungen)</span>, Riester / Rürup</li>
+            <li>Çocuklar: çocukların Steuer-ID'leri, kreş masrafları <span class="de">(Kinderbetreuungskosten)</span></li>
+            <li>Türkiye'deki aileye yardım <span class="de">(Unterhalt)</span>: havale dekontları ve doldurulmuş Unterhaltserklärung</li>
+          </ul>
+          <span class="tip">Belgeleri Finanzamt'a göndermezsiniz; yalnızca istenirse gönderirsiniz. Ama saklamanız gerekir.</span>
+        </div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="s-bank"><label for="s-bank">
+        <div class="t">Banka bilgileri ve eski vergi kararı</div>
+        <div class="d">İade için IBAN'ınız. Varsa vergi numaranız <span class="de">(Steuernummer)</span> ve geçen yılın vergi kararı <span class="de">(Steuerbescheid)</span>: karşılaştırma için çok faydalıdır.</div>
+      </label></div>
+    </div>
+
+    <div class="group" data-phase="once">
+      <div class="group-head"><b>Hazırlık</b> <span class="when">1–2 gün önce</span></div>
+      <div class="step"><input type="checkbox" id="s-formu"><label for="s-formu">
+        <div class="t">Vergi formunu doldurun</div>
+        <div class="d"><a href="vergi-formu.html">Vergi formum</a> sayfasında bilgilerinizi adım adım girin. Sonra <b>"ELSTER'e aktarma rehberi"</b> butonuna basın: hangi değerin ELSTER'de hangi forma gireceğini gösteren listeyi açık tutun veya yazdırın. Randevuda bu listeden aktaracaksınız.</div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="s-fragen"><label for="s-fragen">
+        <div class="t">Sorularınızı not alın</div>
+        <div class="d">ELSTER'in kullanımıyla ilgili takıldığınız yerleri yazın. Vergi içeriğiyle ilgili genel sorularınızı önceden AbiBOT'a sorabilirsiniz.</div>
+      </label></div>
+    </div>
+
+    <div class="group" data-phase="once">
+      <div class="group-head"><b>Teknik hazırlık</b> <span class="when">Randevu günü</span></div>
+      <div class="step"><input type="checkbox" id="s-technik"><label for="s-technik">
+        <div class="t">Bilgisayar, internet ve giriş testi</div>
+        <div class="d">
+          <ul>
+            <li>Bilgisayar veya laptop (telefon ile ELSTER formu doldurmak çok zordur)</li>
+            <li>Güncel bir tarayıcı (Chrome, Firefox, Edge, Safari) ve sağlam internet</li>
+            <li>Sertifika dosyası bu bilgisayarda ve şifresini biliyorsunuz</li>
+            <li>Randevudan önce bir kez <a href="https://www.elster.de/eportal/login" target="_blank" rel="noopener">Mein ELSTER'e giriş</a> yapmayı deneyin</li>
+            <li>Belgeler ve ELSTER'e aktarma rehberi yanınızda</li>
+          </ul>
+        </div>
+      </label></div>
+    </div>
+
+    <!-- ───────────── 2 · RANDEVU SIRASINDA ───────────── -->
+    <section class="phase" id="sirasinda">
+      <h2>2 · Randevu sırasında</h2>
+      <p>Oturum yaklaşık 60–90 dakika sürer. Her adımı siz yaparsınız; biz ELSTER'de nereye tıklanacağını gösteririz.</p>
+    </section>
+
+    <div class="group" data-phase="sirasinda">
+      <div class="group-head"><b>Mein ELSTER'de adım adım</b></div>
+      <div class="step"><input type="checkbox" id="d-login"><label for="d-login">
+        <div class="t">1. Giriş yapın <span class="de">(Login)</span></div>
+        <div class="d">Sertifika dosyanızı seçin ve şifrenizi girin. Şifrenizi kimseye söylemeyin; ekranınızı paylaşıyorsanız bu adımda paylaşımı durdurabilirsiniz.</div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="d-formular"><label for="d-formular">
+        <div class="t">2. Beyanname formunu açın</div>
+        <div class="d">"Formulare &amp; Leistungen" → "Alle Formulare" → "Einkommensteuer" → <b>"Einkommensteuererklärung"</b> ve doğru yılı seçin. ELSTER, verileri önceki yıldan veya belge çekmeden <span class="de">(Belegabruf)</span> almayı önerebilir.</div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="d-anlagen"><label for="d-anlagen">
+        <div class="t">3. Gerekli ekleri seçin <span class="de">(Anlagen auswählen)</span></div>
+        <div class="d">ELSTER'e aktarma rehberinizde hangi eklerin listelendiğine bakın (ör. Anlage N, Vorsorgeaufwand, Kind). Yalnızca bunları seçin.</div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="d-werte"><label for="d-werte">
+        <div class="t">4. Değerleri aktarın</div>
+        <div class="d">Önce genel bilgiler <span class="de">(Hauptvordruck: kişisel bilgiler, banka)</span>, sonra ekler. Değerleri rehberden kopyalayıp ilgili alana kendiniz yapıştırırsınız. Hangi alanın nerede olduğunu birlikte buluruz.</div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="d-pruefen"><label for="d-pruefen">
+        <div class="t">5. Kontrol edin <span class="de">(Prüfen)</span></div>
+        <div class="d">"Prüfen" butonu eksik veya hatalı alanları listeler. Hatalar <span class="de">(Fehler)</span> düzeltilmeden gönderilemez; uyarılar <span class="de">(Hinweise)</span> bilgi amaçlıdır. Mesajların ne anlama geldiğini birlikte okuruz.</div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="d-vorschau"><label for="d-vorschau">
+        <div class="t">6. Tahmini hesaplamaya ve özete bakın</div>
+        <div class="d">ELSTER bir ön hesaplama <span class="de">(Steuerberechnung)</span> gösterir. Vergi formumuzdaki tahminle büyük bir fark varsa, girdiğiniz değerleri bir kez daha karşılaştırın.</div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="d-senden"><label for="d-senden">
+        <div class="t">7. Gönderin <span class="de">(Absenden)</span></div>
+        <div class="d">"Weiter zum Versand" → son kontrol → "Absenden". Gönder butonuna siz basarsınız.</div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="d-protokoll"><label for="d-protokoll">
+        <div class="t">8. Gönderim belgesini kaydedin <span class="de">(Übertragungsprotokoll)</span></div>
+        <div class="d">Gönderimden sonra çıkan PDF'i indirin ve saklayın. Beyannamenizin bir kopyası Mein ELSTER'de "Postfach" bölümünde de durur.</div>
+      </label></div>
+    </div>
+
+    <div class="box warn">
+      <b>Oturumda yapmadıklarımız:</b> Sizin yerinize değer girmek veya göndermek, rakamlarınızın doğru olup olmadığını değerlendirmek, şifrenizi veya sertifika dosyanızı almak, uzaktan bilgisayarınızı kontrol etmek.
+    </div>
+
+    <!-- ───────────── 3 · RANDEVUDAN SONRA ───────────── -->
+    <section class="phase" id="sonra">
+      <h2>3 · Randevudan sonra</h2>
+      <p>Beyanname gitti. Şimdi Finanzamt'ın kararını bekleme ve kontrol etme zamanı.</p>
+    </section>
+
+    <div class="group" data-phase="sonra">
+      <div class="group-head"><b>Vergi kararı</b> <span class="when">Birkaç hafta – birkaç ay</span></div>
+      <div class="step"><input type="checkbox" id="n-warten"><label for="n-warten">
+        <div class="t">Vergi kararını bekleyin <span class="de">(Steuerbescheid)</span></div>
+        <div class="d">Karar genelde posta ile gelir; isterseniz Mein ELSTER'de dijital olarak da görürsünüz. Süre Finanzamt'a göre değişir. Finanzamt bir belge veya açıklama isteyebilir; bu durumda belirtilen süre içinde cevap verin.</div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="n-pruefen"><label for="n-pruefen">
+        <div class="t">Kararı kontrol edin</div>
+        <div class="d">Kararı kendi beyannamenizle karşılaştırın. Özellikle "Erläuterungen" bölümüne bakın: Finanzamt bir değeri değiştirdiyse orada yazar. Anlamadığınız bir yeri AbiBOT'a sorabilirsiniz.</div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="n-einspruch"><label for="n-einspruch">
+        <div class="t">Gerekirse itiraz edin <span class="de">(Einspruch)</span></div>
+        <div class="d">Kararda hata varsa <b>1 ay</b> içinde itiraz edebilirsiniz. Süre, kararın tebliğ edildiği günden <span class="de">(Bekanntgabe)</span> başlar: posta ile gönderilen kararlarda bu, karar tarihinden 4 gün sonrasıdır. İtiraz ücretsizdir ve Mein ELSTER'de "Einspruch" formu ile verilebilir.
+          <span class="tip">Kararda bir şeyi unuttuğunuzu fark ettiyseniz de aynı süre içinde itirazla ekleyebilirsiniz. AbiBOT kararı ve itiraz sürecini size Türkçe açıklar; itirazı Mein ELSTER'de kendiniz yazıp gönderirsiniz.</span>
+        </div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="n-geld"><label for="n-geld">
+        <div class="t">İade veya ödeme</div>
+        <div class="d"><b>İade</b> <span class="de">(Erstattung)</span>: verdiğiniz IBAN'a birkaç gün içinde yatar.<br><b>Ek ödeme</b> <span class="de">(Nachzahlung)</span>: kararda yazan son tarihe kadar Finanzamt'ın hesabına ödeyin; açıklamaya vergi numaranızı <span class="de">(Steuernummer)</span> yazın. Ödeyemiyorsanız, süre dolmadan Finanzamt'tan taksit veya erteleme <span class="de">(Stundung)</span> isteyebilirsiniz.
+          <span class="tip">Kararda gelecek için ön ödeme <span class="de">(Vorauszahlungen)</span> varsa, bu tarihleri takviminize yazın.</span>
+        </div>
+      </label></div>
+      <div class="step"><input type="checkbox" id="n-ablage"><label for="n-ablage">
+        <div class="t">Belgeleri saklayın</div>
+        <div class="d">Beyanname, gönderim belgesi, karar ve tüm faturaları birlikte saklayın. Gelecek yılın beyannamesi için çok işinize yarar.</div>
+      </label></div>
+    </div>
+
+    <div class="box">
+      <h2>Süreler <span class="de">(Abgabefristen)</span></h2>
+      <p style="font-size:13.5px;"><b>Beyanname vermek zorunluysanız</b> <span class="de">(Pflichtveranlagung)</span>, örneğin vergi sınıfı III/V veya IV faktörle çalıştıysanız ya da 410 €'dan fazla ek geliriniz (ör. Krankengeld, ALG I) olduysa, süre ertesi yılın 31 Temmuz'udur. <b>Zorunlu değilseniz</b> <span class="de">(Antragsveranlagung)</span>, 4 yıl geriye kadar beyanname verebilirsiniz.</p>
+      <table class="dl">
+        <thead><tr><th>Vergi yılı</th><th>Zorunluysanız son gün</th><th>Gönüllü beyanda son gün</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>2022</td><td>süresi geçti</td><td>31.12.2026 ⚠️</td></tr>
+          <tr><td>2023</td><td>süresi geçti</td><td>31.12.2027</td></tr>
+          <tr><td>2024</td><td>süresi geçti</td><td>31.12.2028</td></tr>
+          <tr><td>2025</td><td>31.07.2026 (geçti)</td><td>31.12.2029</td></tr>
+          <tr><td>2026</td><td>02.08.2027</td><td>31.12.2030</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:8px;">Zorunlu olup süreyi kaçırdıysanız beyannameyi yine de bir an önce verin; Finanzamt gecikme cezası <span class="de">(Verspätungszuschlag)</span> isteyebilir.</p>
+    </div>
+
+    <section class="phase"><h2>Sık sorulanlar</h2></section>
+    <details class="faq"><summary>ELSTER mektubum randevuya yetişmezse ne olur?</summary><div>Randevunuzu erteleyin. Hesap olmadan ELSTER'de beyanname gönderilemez. Mektup 3 haftadan uzun sürerse ELSTER'in kayıt sayfasından yeni kod isteyebilirsiniz.</div></details>
+    <details class="faq"><summary>Oturumda vergi sorularımı da sorabilir miyim?</summary><div>Oturum ELSTER'in kullanımı içindir. Bir alanın genel olarak ne anlama geldiğini ELSTER'in kendi açıklamalarıyla birlikte okuyabiliriz; ne yazacağınıza siz karar verirsiniz. İçerik sorularınızı en iyi randevudan önce AbiBOT'a sorun: vergi formundaki bilgileriniz zaten orada, AbiBOT size Türkçe ve adım adım açıklar.</div></details>
+    <details class="faq"><summary>Eşimle birlikte beyanname veriyoruz. İkimiz de katılmalı mıyız?</summary><div>Bir ELSTER hesabı yeterlidir. Ama eşinizin bilgilerini ve belgelerini de hazırlayın; gönderim ikinizin adına olacağı için eşinizin de bilgisi olması iyi olur.</div></details>
+    <details class="faq"><summary>Belgeleri Finanzamt'a göndermem gerekir mi?</summary><div>Hayır. Belgeleri yalnızca Finanzamt isterse gönderirsiniz. İsterse bunu da Mein ELSTER'den "Belege nachreichen" ile yapabilirsiniz.</div></details>
+    <details class="faq"><summary>Gönderdikten sonra hata fark ettim. Ne yapmalıyım?</summary><div>Karar gelmeden önce Finanzamt'a kısa bir mesajla düzeltmeyi bildirebilirsiniz (Mein ELSTER → "Sonstige Nachricht an das Finanzamt"). Karar geldiyse 1 ay içinde itiraz <span class="de">(Einspruch)</span> edebilirsiniz.</div></details>
+
+    <p style="margin-top:22px;"><button type="button" class="reset" id="reset">İşaretleri sıfırla</button></p>
+  </div>
+
+  <footer>
+    Bu sayfa genel bilgi verir ve ELSTER'in kullanımını anlatır; kişisel vergi danışmanlığı değildir. Beyannamenizi kendi sorumluluğunuzda verirsiniz. Kesin sonucu Finanzamt belirler.<br>
+    ELSTER, Alman vergi idaresinin resmi portalıdır; BizdenBize ile bağlantılı değildir.
+  </footer>
+
+  <script>
+    (function () {
+      var KEY = 'bb_elster_oturumu_v1';
+      var state = {};
+      try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+      var boxes = document.querySelectorAll('.step input[type=checkbox]');
+
+      function refresh() {
+        ['once', 'sirasinda', 'sonra'].forEach(function (p) {
+          var all = document.querySelectorAll('.group[data-phase="' + p + '"] .step input');
+          var done = 0;
+          all.forEach(function (b) { if (b.checked) done++; });
+          var bar = document.getElementById('bar-' + p);
+          if (bar) bar.style.width = (all.length ? Math.round(done / all.length * 100) : 0) + '%';
+        });
+      }
+
+      boxes.forEach(function (b) {
+        b.checked = !!state[b.id];
+        b.closest('.step').classList.toggle('done', b.checked);
+        b.addEventListener('change', function () {
+          state[b.id] = b.checked;
+          b.closest('.step').classList.toggle('done', b.checked);
+          try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+          refresh();
+        });
+      });
+
+      document.getElementById('reset').addEventListener('click', function () {
+        state = {};
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        boxes.forEach(function (b) { b.checked = false; b.closest('.step').classList.remove('done'); });
+        refresh();
+      });
+
+      refresh();
+    })();
+  </script>
+  <script src="legal-footer.js" defer></script>
+</body>
+</html>
