@@ -449,8 +449,8 @@
       stH: 'Ödeme hesabı (Stripe)', stOff: 'Henüz bağlı değil. Müşterilerin sana ödeme yapabilmesi için Stripe hesabı gerekir; ücret doğrudan sana gider, BizdenBize aracı olmaz.',
       stPart: 'Hesap oluşturuldu ama kurulum tamamlanmadı.', stOn: 'Hesabın hazır ✓ Müşteriler sana ödeme yapabilir.', stBtn: 'Stripe hesabını bağla', stCont: 'Kurulumu tamamla', stCheck: 'Durumu kontrol et',
       visH: 'Görünürlük', visNo: 'Müşterilere görünmek için profilinin doğrulanmış olması ve "tax" kategorisinde olması gerekir. Doğrulama BizdenBize tarafından yapılır.', visYes: 'Profilin doğrulanmış ✓',
-      prH: 'Paket fiyatların (sabit fiyat, €)', prHint: 'Her paket için sabit bir fiyat gir. Boş bıraktığın paketi sunmazsın. Müşteri BizdenBize\'ye ayrıca sabit bir destek ücreti öder.',
-      pkg: 'Paket', price: 'Fiyat (€)', on: 'Aktif', save: 'Kaydet', saved: 'Kaydedildi ✓', eSave: 'Kaydedilemedi.', ePrice: 'Fiyat 10 € ile 5.000 € arasında olmalı.',
+      prH: 'Sunduğun paketler', prHint: 'Fiyatlar tüm danışmanlar için aynı ve sabittir; müşteri toplamda belirtilen tutarı öder (içinde BizdenBize desteği de var), sen yalnızca aşağıdaki tutarı alırsın. Sunmak istediğin paketleri işaretle.',
+      pkg: 'Paket', price: 'Senin ücretin', on: 'Sunuyorum', min: function (n) { return n + ' dakika görüntülü görüşme'; }, save: 'Kaydet', saved: 'Kaydedildi ✓', eSave: 'Kaydedilemedi.', ePrice: 'Fiyat 10 € ile 5.000 € arasında olmalı.',
       orH: 'Siparişler', orNone: 'Henüz ödenmiş sipariş yok.', orHint: 'Müşterinin e-posta adresi Stripe ödeme kaydında görünür.', sum: 'Müşteri özeti', noSum: '(özet yok)',
       done: 'Tamamlandı', dec: 'Reddet', st: { paid: 'Ödendi: işlem bekliyor', completed: 'Tamamlandı', declined: 'Reddedildi' }, conf: 'Siparişi reddetmek istediğine emin misin? Müşterinin ödemesi iade edilmelidir.',
       avH: 'Müsaitlik (haftalık)', avHint: 'Görüntülü randevu alabileceğin saatleri gir (Berlin saati). Müşteriler en az 24 saat sonrası için 30 dakikalık aralıklarla randevu seçer. Google Meet bağlantısını BizdenBize oluşturur ve seni e-postayla davet eder; senin bir şey kurmana gerek yok.',
@@ -464,8 +464,8 @@
       stH: 'Zahlungskonto (Stripe)', stOff: 'Noch nicht verbunden. Damit Kunden dich bezahlen können, brauchst du ein Stripe-Konto; das Honorar geht direkt an dich, BizdenBize ist nicht zwischengeschaltet.',
       stPart: 'Konto angelegt, aber die Einrichtung ist nicht abgeschlossen.', stOn: 'Dein Konto ist bereit ✓ Kunden können dich bezahlen.', stBtn: 'Stripe-Konto verbinden', stCont: 'Einrichtung abschließen', stCheck: 'Status prüfen',
       visH: 'Sichtbarkeit', visNo: 'Damit Kunden dich sehen, muss dein Profil verifiziert sein und die Kategorie „tax“ haben. Die Verifizierung übernimmt BizdenBize.', visYes: 'Dein Profil ist verifiziert ✓',
-      prH: 'Deine Paketpreise (Festpreis, €)', prHint: 'Trage für jedes Paket einen Festpreis ein. Pakete ohne Preis bietest du nicht an. Der Kunde zahlt BizdenBize zusätzlich einen festen Unterstützungsbeitrag.',
-      pkg: 'Paket', price: 'Preis (€)', on: 'Aktiv', save: 'Speichern', saved: 'Gespeichert ✓', eSave: 'Konnte nicht gespeichert werden.', ePrice: 'Der Preis muss zwischen 10 € und 5.000 € liegen.',
+      prH: 'Deine angebotenen Pakete', prHint: 'Die Preise sind für alle Berater einheitlich und fest. Der Kunde zahlt den Gesamtpreis (darin ist die BizdenBize-Unterstützung enthalten); du erhältst den unten genannten Betrag. Hake die Pakete an, die du anbieten möchtest.',
+      pkg: 'Paket', price: 'Dein Honorar', on: 'Biete ich an', min: function (n) { return n + ' Minuten Videogespräch'; }, save: 'Speichern', saved: 'Gespeichert ✓', eSave: 'Konnte nicht gespeichert werden.', ePrice: 'Der Preis muss zwischen 10 € und 5.000 € liegen.',
       orH: 'Bestellungen', orNone: 'Noch keine bezahlten Bestellungen.', orHint: 'Die E-Mail-Adresse des Kunden siehst du im Stripe-Zahlungsdatensatz.', sum: 'Zusammenfassung des Kunden', noSum: '(keine Zusammenfassung)',
       done: 'Abgeschlossen', dec: 'Ablehnen', st: { paid: 'Bezahlt: offen', completed: 'Abgeschlossen', declined: 'Abgelehnt' }, conf: 'Bestellung wirklich ablehnen? Die Zahlung des Kunden muss erstattet werden.',
       avH: 'Verfügbarkeit (wöchentlich)', avHint: 'Trage die Zeiten ein, in denen du Videotermine annehmen kannst (Berliner Zeit). Kunden wählen Termine im 30-Minuten-Raster, frühestens 24 Stunden im Voraus. BizdenBize erstellt den Google-Meet-Link und lädt dich per E-Mail ein; du musst nichts einrichten.',
@@ -496,9 +496,9 @@
   function priceBox() {
     var rows = S.pk.map(function (p) {
       var pr = S.prices[p.id];
-      return '<tr data-id="' + T.esc(p.id) + '"><td>' + T.esc(T.pick(p, 'title_tr', 'title_de')) + '</td>' +
-        '<td><input type="number" min="10" max="5000" step="1" class="ad-pr" value="' + (pr ? Math.round(pr.price_cents / 100) : '') + '"></td>' +
-        '<td><input type="checkbox" class="ad-on"' + (!pr || pr.active ? ' checked' : '') + '></td></tr>';
+      return '<tr data-id="' + T.esc(p.id) + '" data-cents="' + T.esc(p.advisor_price_cents) + '"><td>' + T.esc(T.pick(p, 'title_tr', 'title_de')) + '<div class="av-sm">' + T.esc(X.min(p.duration_minutes)) + '</div></td>' +
+        '<td>' + T.esc(T.eur(p.advisor_price_cents)) + '</td>' +
+        '<td><input type="checkbox" class="ad-on"' + (pr && pr.active ? ' checked' : '') + '></td></tr>';
     }).join('');
     return '<h2 class="av-h2">' + T.esc(X.prH) + '</h2><p class="av-sm" style="margin-bottom:8px;">' + T.esc(X.prHint) + '</p>' +
       '<table class="av-tbl"><thead><tr><th>' + T.esc(X.pkg) + '</th><th>' + T.esc(X.price) + '</th><th>' + T.esc(X.on) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
@@ -584,25 +584,21 @@
   });
 
   async function savePrices(btn) {
-    var err = document.getElementById('ad-prerr'); err.textContent = '';
-    var rows = Array.prototype.slice.call(root.querySelectorAll('.av-tbl tbody tr'));
+    var err = document.getElementById('ad-prerr'); err.textContent = ''; err.style.color = '';
+    var rows = Array.prototype.slice.call(root.querySelectorAll('.av-tbl tbody tr[data-id]'));
     var jobs = [];
-    for (var i = 0; i < rows.length; i++) {
-      var id = rows[i].getAttribute('data-id'), raw = rows[i].querySelector('.ad-pr').value.trim(), on = rows[i].querySelector('.ad-on').checked;
-      if (raw === '') { if (S.prices[id]) jobs.push({ del: id }); continue; }
-      var eur = Number(raw);
-      if (!isFinite(eur) || eur < 10 || eur > 5000) { err.textContent = X.ePrice; return; }
-      jobs.push({ id: id, cents: Math.round(eur * 100), on: on });
-    }
+    rows.forEach(function (tr) {
+      var id = tr.getAttribute('data-id'), on = tr.querySelector('.ad-on').checked, ex = S.prices[id];
+      if (on || ex) jobs.push({ id: id, cents: Number(tr.getAttribute('data-cents')), on: on });
+    });
     btn.disabled = true;
     try {
       for (var j = 0; j < jobs.length; j++) {
         var jb = jobs[j];
-        if (jb.del) await T.change('DELETE', 'advisor_package_prices?expert_id=eq.' + encodeURIComponent(S.ex.id) + '&package_id=eq.' + encodeURIComponent(jb.del));
-        else await T.change('POST', 'advisor_package_prices?on_conflict=expert_id,package_id', { expert_id: S.ex.id, package_id: jb.id, price_cents: jb.cents, active: jb.on, updated_at: new Date().toISOString() }, 'resolution=merge-duplicates');
+        await T.change('POST', 'advisor_package_prices?on_conflict=expert_id,package_id', { expert_id: S.ex.id, package_id: jb.id, price_cents: jb.cents, active: jb.on, updated_at: new Date().toISOString() }, 'resolution=merge-duplicates');
       }
       await loadPrices(); draw(); document.getElementById('ad-prerr').textContent = X.saved; document.getElementById('ad-prerr').style.color = '#14532d';
-    } catch (x) { console.error('save prices failed:', x); err.textContent = X.eSave; btn.disabled = false; }
+    } catch (x) { console.error('save offers failed:', x); err.textContent = X.eSave; btn.disabled = false; }
   }
   async function loadPrices() {
     var rows = await T.get('advisor_package_prices?select=*&expert_id=eq.' + encodeURIComponent(S.ex.id));

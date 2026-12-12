@@ -564,17 +564,14 @@
     try{
       var T=window.BBTax; if(!T) return;
       var me=await T.ready(); if(!me) return;
-      var rows=await T.get('tax_packages?select=id,slug,track,title_tr,title_de,description_tr,description_de,duration_tr,duration_de,content_tr,content_de,outcome_tr,outcome_de,bb_price_cents&active=eq.true&order=sort_order.asc');
-      var min={};
-      try{(await T.rpc('bb_tax_package_prices',{})||[]).forEach(function(r){min[r.package_id]=r.min_cents;});}catch(e){console.error('package prices failed:',e);}
+      var rows=await T.get('tax_packages?select=id,slug,track,title_tr,title_de,description_tr,description_de,duration_tr,duration_de,content_tr,content_de,outcome_tr,outcome_de,bb_price_cents,advisor_price_cents&active=eq.true&order=sort_order.asc');
       function card(p){
         var dur=T.pick(p,'duration_tr','duration_de'),cont=T.pick(p,'content_tr','content_de'),out=T.pick(p,'outcome_tr','outcome_de');
         var h='<div class="av-pkc"><h4>'+T.esc(T.pick(p,'title_tr','title_de'))+'</h4>';
         if(dur)h+='<div class="r"><b>'+t.lDur+'</b>'+T.esc(dur)+'</div>';
         if(cont)h+='<div class="r"><b>'+t.lCont+'</b><ul>'+cont.split('\n').filter(Boolean).map(function(l){return '<li>'+T.esc(l)+'</li>';}).join('')+'</ul></div>';
         if(out)h+='<div class="r"><b>'+t.lOut+'</b>'+T.esc(out)+'</div>';
-        var m=min[p.id];
-        h+='<div class="cost"><div><span>'+t.lBB+'</span><span>'+T.esc(T.eur(p.bb_price_cents))+'</span></div><div><span>'+t.lAdv+'</span><span>'+(m!=null?T.esc(T.eur(m)+t.lFrom):T.esc(t.lAdvSoon))+'</span></div>'+(m!=null?'<div class="t"><span>'+t.lTot+'</span><span>'+T.esc(T.eur(m+p.bb_price_cents)+t.lFrom)+'</span></div>':'')+'</div>';
+        h+='<div class="cost"><div><span>'+t.lAdv+'</span><span>'+T.esc(T.eur(p.advisor_price_cents))+'</span></div><div><span>'+t.lBB+'</span><span>'+T.esc(T.eur(p.bb_price_cents))+'</span></div><div class="t"><span>'+t.lTot+'</span><span>'+T.esc(T.eur(p.advisor_price_cents+p.bb_price_cents))+'</span></div></div>';
         h+='<a class="av-btn alt" href="paket-checkout.html?paket='+encodeURIComponent(p.slug)+'">'+T.esc(t.pkGo)+'</a></div>';
         return h;
       }
