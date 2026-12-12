@@ -444,10 +444,10 @@
   var T = BBTax, L = T.lang();
   var X = {
     tr: { title: 'Vergi paketleri (Admin)', sub: 'Standart paketleri ve siparişleri yönet.', pk: 'Paketler', tt: 'Başlık (TR)', td: 'Başlık (DE)', dt: 'Açıklama (TR)', dd: 'Açıklama (DE)', du: 'Süre (TR)', dud: 'Süre (DE)', ct: 'İçerik, her satır bir madde (TR)', cd: 'İçerik, her satır bir madde (DE)', ot: 'Sonuç (TR)', od: 'Sonuç (DE)', bb: 'BizdenBize ücreti (€)', act: 'Aktif', save: 'Kaydet', saved: 'Kaydedildi ✓', err: 'Kaydedilemedi.', ePrice: 'Fiyat 1 € ile 1.000 € arasında olmalı.',
-      or: 'Siparişler', none: 'Henüz sipariş yok.', stat: 'Durum', date: 'Tarih', amt: 'Tutar', nope: 'Bu sayfa yalnızca adminler içindir.', load: 'Yükleniyor…', eLoad: 'Yüklenemedi, sayfayı yenile.',
+      or: 'Siparişler', ad: 'Vergi danışmanları', adHint: 'Müsaitliği (haftalık saatler) senin yerine girebilirsin.', adEdit: 'Müsaitliği düzenle', none: 'Henüz sipariş yok.', stat: 'Durum', date: 'Tarih', amt: 'Tutar', nope: 'Bu sayfa yalnızca adminler içindir.', load: 'Yükleniyor…', eLoad: 'Yüklenemedi, sayfayı yenile.',
       st: { waitlist: 'Bekleme listesi', requested: 'Ödeme bekliyor', paid_bb: 'BizdenBize ödendi', paid_advisor: 'Danışman ödendi', paid: 'Ödendi', completed: 'Tamamlandı', declined: 'Reddedildi', cancelled: 'İptal' }, sh: 'Beklemede:' },
     de: { title: 'Steuer-Pakete (Admin)', sub: 'Standardpakete und Bestellungen verwalten.', pk: 'Pakete', tt: 'Titel (TR)', td: 'Titel (DE)', dt: 'Beschreibung (TR)', dd: 'Beschreibung (DE)', du: 'Dauer (TR)', dud: 'Dauer (DE)', ct: 'Inhalt, jede Zeile ein Punkt (TR)', cd: 'Inhalt, jede Zeile ein Punkt (DE)', ot: 'Ergebnis (TR)', od: 'Ergebnis (DE)', bb: 'BizdenBize-Preis (€)', act: 'Aktiv', save: 'Speichern', saved: 'Gespeichert ✓', err: 'Konnte nicht gespeichert werden.', ePrice: 'Der Preis muss zwischen 1 € und 1.000 € liegen.',
-      or: 'Bestellungen', none: 'Noch keine Bestellungen.', stat: 'Status', date: 'Datum', amt: 'Betrag', nope: 'Diese Seite ist nur für Admins.', load: 'Lädt…', eLoad: 'Konnte nicht geladen werden, bitte Seite neu laden.',
+      or: 'Bestellungen', ad: 'Steuerberater', adHint: 'Du kannst die Verfügbarkeit (Wochenzeiten) für Berater eintragen.', adEdit: 'Verfügbarkeit bearbeiten', none: 'Noch keine Bestellungen.', stat: 'Status', date: 'Datum', amt: 'Betrag', nope: 'Diese Seite ist nur für Admins.', load: 'Lädt…', eLoad: 'Konnte nicht geladen werden, bitte Seite neu laden.',
       st: { waitlist: 'Warteliste', requested: 'Zahlung offen', paid_bb: 'BizdenBize bezahlt', paid_advisor: 'Berater bezahlt', paid: 'Bezahlt', completed: 'Abgeschlossen', declined: 'Abgelehnt', cancelled: 'Storniert' }, sh: 'Offen:' }
   }[L];
   document.title = 'BizdenBize — ' + X.title;
@@ -455,7 +455,7 @@
   document.getElementById('pg-h1').innerHTML = 'AbiBOT <em>Vergi</em>';
   document.getElementById('pg-sub').textContent = X.sub;
   var root = document.getElementById('am-root');
-  var S = { pk: [], orders: [] };
+  var S = { pk: [], orders: [], ex: [] };
 
   function draw() {
     var h = '<h2 class="av-h2" style="margin-top:0;">' + T.esc(X.pk) + '</h2>';
@@ -475,6 +475,10 @@
         '<label class="av-chk"><input type="checkbox" class="f-on"' + (p.active ? ' checked' : '') + '><span>' + T.esc(X.act) + '</span></label>' +
         '<div class="av-err"></div><button type="button" class="av-btn" data-save="' + T.esc(p.id) + '">' + T.esc(X.save) + '</button></div>';
     }).join('');
+    h += '<h2 class="av-h2">' + T.esc(X.ad) + '</h2><p class="av-sm" style="margin-bottom:8px;">' + T.esc(X.adHint) + '</p>' +
+      (S.ex.length ? S.ex.map(function (e) {
+        return '<div class="av-opt" style="cursor:default;"><div><b>' + T.esc(e.title || e.id) + '</b><small>' + T.esc((e.is_verified ? '✓ ' : '') + (e.stripe_ready ? 'Stripe ✓' : 'Stripe –')) + '</small></div><div class="pr"><a href="uzman-paket-fiyatlari.html?expert=' + encodeURIComponent(e.id) + '" style="color:#B5451B;font-weight:600;text-decoration:none;">' + T.esc(X.adEdit) + '</a></div></div>';
+      }).join('') : '');
     h += '<h2 class="av-h2">' + T.esc(X.or) + '</h2>';
     var wl = S.orders.filter(function (o) { return o.status === 'waitlist'; }).length;
     h += '<p class="av-sm" style="margin-bottom:8px;">' + T.esc(X.st.waitlist) + ': ' + wl + '</p>';
@@ -509,9 +513,10 @@
       if (isAdmin !== true) { root.innerHTML = '<div class="av-box warn">' + T.esc(X.nope) + '</div>'; return; }
       var res = await Promise.all([
         T.get('tax_packages?select=*&order=sort_order.asc'),
+        T.get('experts?select=id,title,is_verified,stripe_ready&categories=cs.%7Btax%7D&order=id.asc'),
         T.get('tax_orders?select=id,status,created_at,bb_price_cents,advisor_price_cents,tax_packages(title_tr,title_de)&order=created_at.desc&limit=200')
       ]);
-      S.pk = res[0]; S.orders = res[1]; draw();
+      S.pk = res[0]; S.ex = res[1]; S.orders = res[2]; draw();
     } catch (e) { console.error('admin load failed:', e); root.innerHTML = '<div class="av-box warn">' + T.esc(X.eLoad) + '</div>'; }
   })();
 })();
