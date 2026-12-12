@@ -2484,7 +2484,14 @@
 "Konum şu an şehre çevrilemedi — şehrini yukarıdaki alana yazabilirsin.":"Dein Standort konnte gerade nicht in eine Stadt umgewandelt werden – du kannst deine Stadt in das Feld oben eintippen.",
 "❌ İzin verilmedi":"❌ Nicht erlaubt",
 "Şehrinizi yazın (ör. München)":"Gib deine Stadt ein (z. B. München)",
-"Şehir arama şu an çalışmıyor — şehrini elle yazabilirsin. Ülkeyi daha sonra profilinden ekleyebilirsin.":"Die Stadtsuche funktioniert gerade nicht – du kannst deine Stadt von Hand eintippen. Das Land kannst du später in deinem Profil ergänzen."
+"Şehir arama şu an çalışmıyor — şehrini elle yazabilirsin. Ülkeyi daha sonra profilinden ekleyebilirsin.":"Die Stadtsuche funktioniert gerade nicht – du kannst deine Stadt von Hand eintippen. Das Land kannst du später in deinem Profil ergänzen.",
+"Eskiler de, yeniler de bir arada.":"Alteingesessene und Neue, gemeinsam.",
+"Almanya'daki güvenilir Türklerin Dijital Mahallesi. Komşunla bağlan, bilgine ulaş, işini bul.":"Das digitale Mahalle der türkischen Community in Deutschland: verlässlich, nah, vernetzt. Vernetze dich mit Nachbarn, finde Wissen und Arbeit.",
+"🏡 Tatil Takası":"🏡 Ferienhaus-Tausch",
+"Geri bildirim":"Feedback",
+"Akademi":"Akademie",
+"🎓 Akademi":"🎓 Akademie",
+"🎓 Akademi'ye ekle":"🎓 Zur Akademie",
 };
   var exact = Object.create(null), pats = [];
   function nz(s) { return s.replace(/\s+/g, ' ').trim(); }

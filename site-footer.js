@@ -69,8 +69,7 @@
     ['uzmanlar.html',    '👨‍⚖️ Uzmanlar'],
     ['is-guc.html',      '💼 İş Ver & Bul'],
     ['ev-takasi.html',   '🏡 Tatil Takası'],
-    ['ogrenim.html',     '🎓 Öğrenim'],
-    ['library.html',     '📚 Kütüphane'],
+    ['akademi.html',     '🎓 Akademi'],
     ['blog.html',        '✍️ Görüşler'],
     ['abibot.html',      '🤖 AbiBOT']
   ];

@@ -37,13 +37,11 @@
     ['uzmanlar.html',   '👨‍⚖️', 'Uzmanlar'],
     ['vergi-formu.html','💶', 'Vergi'],
     ['gruppen.html',    '👥', 'Gruplar'],
-    ['ogrenim.html',    '🎓', 'Öğrenim'],
+    ['akademi.html',    '🎓', 'Akademi'],
     ['nachhilfe.html',  '✏️', 'Nachhilfe'],
-    ['webinar.html',    '🎥', 'Webinarlar'],
     ['saglik.html',     '🏥', 'Sağlık'],
     ['emlak.html',      '🏠', 'Konut & Emlak'],
     ['ev-takasi.html',  '🔄', 'Tatil Takası'],
-    ['library.html',    '📚', 'Kütüphane'],
     ['blog.html',       '✍️', 'Görüşler'],
     ['events.html',     '🎉', 'Etkinlikler'],
     ['messages.html',   '💬', 'Mesajlar']
@@ -51,6 +49,10 @@
 
   var STYLE_ID = 'bbk-style';
   var here = (location.pathname.split('/').pop() || 'mahallem.html').toLowerCase();
+  // Akademi çatı sayfa: Öğrenim, Webinarlar ve Kütüphane artık onun altında;
+  // bu sayfalardayken Akademi karosu işaretli görünür.
+  var ALIAS = { 'ogrenim.html': 'akademi.html', 'webinar.html': 'akademi.html', 'library.html': 'akademi.html' };
+  here = ALIAS[here] || here;
 
   function tiles() {
     return TILES.map(function (t) {
