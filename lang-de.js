@@ -631,6 +631,7 @@
 "Hukuki":"Recht",
 "Vize":"Visum",
 "Vergi":"Steuern",
+"AbiBOT Vergi":"AbiBOT Steuern",
 "Konut":"Wohnen",
 "İş":"Arbeit",
 "Okul":"Schule",

@@ -35,7 +35,7 @@
     ['is-guc.html',     '💼', 'İş İlanları'],
     ['business.html',   '🏢', 'İşletmeler'],
     ['uzmanlar.html',   '👨‍⚖️', 'Uzmanlar'],
-    ['vergi-formu.html','💶', 'Vergi'],
+    ['abibot-vergi.html','💶', 'AbiBOT Vergi'],
     ['gruppen.html',    '👥', 'Gruplar'],
     ['akademi.html',    '🎓', 'Akademi'],
     ['nachhilfe.html',  '✏️', 'Nachhilfe'],
@@ -51,7 +51,7 @@
   var here = (location.pathname.split('/').pop() || 'mahallem.html').toLowerCase();
   // Akademi çatı sayfa: Öğrenim, Webinarlar ve Kütüphane artık onun altında;
   // bu sayfalardayken Akademi karosu işaretli görünür.
-  var ALIAS = { 'ogrenim.html': 'akademi.html', 'webinar.html': 'akademi.html', 'library.html': 'akademi.html' };
+  var ALIAS = { 'vergi-formu.html': 'abibot-vergi.html', 'ogrenim.html': 'akademi.html', 'webinar.html': 'akademi.html', 'library.html': 'akademi.html' };
   here = ALIAS[here] || here;
 
   function tiles() {

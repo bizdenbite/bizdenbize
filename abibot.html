@@ -1181,6 +1181,16 @@
         }
       }, 150); // brief delay so the modal's DOM is painted before scrolling
     }
+
+    // Deep link von abibot-vergi.html: ?cat=tax (Kategorie Vergi) und optional &calc=1 (Rechner öffnen)
+    try {
+      const qp = new URLSearchParams(window.location.search);
+      if (qp.get('cat') === 'tax') {
+        const taxEl = document.querySelector('#cat-list [data-cat="tax"]');
+        if (taxEl) selectCat(taxEl);
+        if (qp.get('calc') === '1') openTaxCalc();
+      }
+    } catch (e) { console.error('Deep link tax failed:', e); }
   })();
 
   // ── RATING WIDGET HELPERS ──
