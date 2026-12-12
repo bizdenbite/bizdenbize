@@ -131,6 +131,11 @@
           <div id="app-phone-verified-badge" style="display:none;margin-top:8px;font-size:12px;font-weight:600;color:var(--green);">✅ Telefon doğrulandı</div>
         </div>
         <div class="field">
+          <label class="field-label">Web sitesi <span style="font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;">(isteğe bağlı)</span></label>
+          <input type="url" class="text-input" id="app-website" placeholder="https://www.ornek.de" maxlength="200">
+          <div class="field-hint">Onaylandığında herkese açık uzman profilinizde gösterilir.</div>
+        </div>
+        <div class="field">
           <label class="field-label">Adres</label>
           <input type="text" class="text-input" id="app-address" placeholder="Sokak, Posta Kodu, Şehir">
           <div class="field-hint">Herkese açık profilinizde gösterilmez.</div>
@@ -158,7 +163,7 @@
     if (window.BBCharta) BBCharta.mountBusiness(document.getElementById('charta-mount-biz'), { role: 'expert', button: document.getElementById('app-submit') });
     __ubDraft = bbDraft({
       key:'bb_draft_uzman_basvuru',
-      fields:[{id:'app-title',type:'text'},{id:'app-bio',type:'textarea'},{id:'app-address',type:'text'}]
+      fields:[{id:'app-title',type:'text'},{id:'app-bio',type:'textarea'},{id:'app-address',type:'text'},{id:'app-website',type:'text'}]
     });
     __ubDraft.restore();
   }
@@ -283,6 +288,9 @@
     const phone = document.getElementById('app-phone').value.trim();
     const address = document.getElementById('app-address').value.trim();
     const whatsappConsent = document.getElementById('app-whatsapp-consent').checked;
+    let website = document.getElementById('app-website').value.trim();
+    if (website && !/^https?:\/\//i.test(website)) website = 'https://' + website;
+    if (website && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(website)) { alert('Web sitesi adresi geçerli görünmüyor (örn: https://www.ornek.de).'); return; }
 
     if (!title || !bio) { alert('Lütfen unvan ve hakkınızda alanlarını doldurun.'); return; }
     if (!phone) { alert('Lütfen telefon numaranızı girin.'); return; }
@@ -308,6 +316,7 @@
         profile_id: session.user.id,
         title, bio,
         phone, address,
+        website: website || null,
         phone_verified: true,
         phone_verified_at: new Date().toISOString(),
         whatsapp_consent: whatsappConsent,

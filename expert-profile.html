@@ -357,6 +357,11 @@
         return;
       }
 
+      // Website ist ein eigenes, optionales Feld der Tabelle experts (nicht Teil der Sicht expert_rating_summary)
+      try {
+        const w = await supabase.from('experts').select('website').eq('id', id).maybeSingle();
+        if (w && w.data && typeof w.data.website === 'string') summaryRes.data.website = w.data.website;
+      } catch (e2) { console.error('website load failed:', e2); }
       renderProfile(summaryRes.data, reviewsRes.data || []);
       renderOwnerPanelIfApplicable(summaryRes.data.expert_id);
     } catch(e) {
@@ -536,6 +541,10 @@
         <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Tanıtım</div>
         <textarea id="exp-bio" rows="4" maxlength="600" style="width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;resize:vertical;">${escUz(e.bio || e.expert_bio || '')}</textarea>
       </div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Web sitesi</div>
+        <input id="exp-website" type="url" value="${escUz(e.website || '')}" maxlength="200" placeholder="https://www.ornek.de" style="width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;">
+      </div>
       <div id="exp-msg" style="display:none;font-size:12px;margin-bottom:8px;"></div>
       <div style="display:flex;gap:8px;">
         <button id="exp-save" onclick="saveExpertise()" style="padding:9px 18px;background:var(--navy,#003399);color:#fff;border:none;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Kaydet</button>
@@ -557,6 +566,9 @@
     const languages  = picked('exp-lang');
     const title = (document.getElementById('exp-title')?.value || '').trim();
     const bio   = (document.getElementById('exp-bio')?.value || '').trim();
+    let website = (document.getElementById('exp-website')?.value || '').trim();
+    if (website && !/^https?:\/\//i.test(website)) website = 'https://' + website;
+    if (website && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(website)) { show('Web sitesi adresi geçerli görünmüyor (örn: https://www.ornek.de).', false); return; }
 
     // Routing depends on categories, so an empty set would quietly remove
     // this expert from every question queue.
@@ -566,7 +578,7 @@
     if (btn) { btn.disabled = true; btn.textContent = 'Kaydediliyor...'; }
     try {
       const { error } = await supabase.from('experts')
-        .update({ categories, languages, title, bio })
+        .update({ categories, languages, title, bio, website: website || null })
         .eq('id', myExpertId);
       if (error) throw error;
       show('Kaydedildi. Sayfa yenileniyor...', true);
@@ -1026,6 +1038,7 @@
             ${languages}
           </div>
           ${expert.expert_bio ? `<div class="hero-bio">${escBB(expert.expert_bio)}</div>` : ''}
+          ${/^https?:\/\/[^\s]+$/i.test(expert.website || '') ? `<div class="hero-bio" style="margin-top:6px;">🌐 <a href="${escUz(expert.website)}" target="_blank" rel="noopener nofollow ugc" style="color:var(--navy,#003399);font-weight:600;">${escUz(String(expert.website).replace(/^https?:\/\//i, '').replace(/\/$/, ''))}</a></div>` : ''}
           <div class="hero-cta" id="hero-cta-row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
             <a href="abibot.html" class="btn-primary">🤖 AbiBOT'ta Soru Sor →</a>
             <button onclick="openAskModal()" style="display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:var(--deep, #002266);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:background .15s;" onmouseover="this.style.background='var(--navy)'" onmouseout="this.style.background='var(--ink)'">
