@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script src="auth-gate.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BizdenBize — Vergi paketleri (Admin)</title>
+  <!-- Vorschau beim Teilen (WhatsApp, Facebook, LinkedIn). Ohne diese
+       Angaben zeigen Messenger nur einen nackten blauen Link. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BizdenBize">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:title" content="BizdenBize — Vergi paketleri (Admin)">
+  <meta property="og:description" content="AbiBOT Vergi: paketler ve siparişler (yalnızca admin).">
+  <meta property="og:image" content="https://bizdenbize.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
+  <meta property="og:url" content="https://bizdenbize.com/admin-steuer.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="description" content="AbiBOT Vergi: paketler ve siparişler (yalnızca admin).">
+<script>
+  function toggleDropdown(id,btn){const d=document.getElementById(id),o=d.classList.contains('open');document.querySelectorAll('.nav-dropdown').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.nav-item-btn').forEach(x=>x.classList.remove('open'));if(!o){d.classList.add('open');btn.classList.add('open');}}
+  document.addEventListener('DOMContentLoaded',()=>{document.addEventListener('click',e=>{if(!e.target.closest('.nav-item')){document.querySelectorAll('.nav-dropdown').forEach(d=>d.classList.remove('open'));document.querySelectorAll('.nav-item-btn').forEach(b=>b.classList.remove('open'));}});});
+  function toggleMenu(){const hb=document.getElementById('hamburger'),menu=document.getElementById('mobile-menu');hb.classList.toggle('open');menu.classList.toggle('open');document.body.style.overflow=menu.classList.contains('open')?'hidden':'';}
+  </script>
+  <style>
+    :root {
+      --red:#D42B2B; --red2:#E8393A; --cream:#FAF7F2; --warm:#F0EAE0;
+      --sand:#D4C5A9; --ink:#1A1208;--deep:#002266; --deep:#002266; --muted:#6B5E4E; --white:#FFFFFF;
+      --gold:#C9A84C; --green:#1E7B4B; --blue:#185FA5; --purple:#6B3FA0;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Instrument Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;}
+
+    /* NAV */
+    nav{position:sticky;top:0;z-index:200;background:rgba(250,247,242,.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,.4);height:58px;display:flex;align-items:center;padding:0 16px 0 12px;gap:4px;}
+    .nav-logo-link{display:flex;align-items:center;flex-shrink:0;margin-right:12px;}
+    .nav-menu{display:flex;gap:2px;flex:1;align-items:center;}
+    .nav-item{position:relative;}
+    .nav-item-btn{display:flex;align-items:center;gap:5px;padding:8px 12px;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:none;font-family:inherit;transition:all .15s;white-space:nowrap;}
+    .nav-item-btn:hover,.nav-item-btn.open{background:var(--warm);color:var(--ink);}
+    .nav-item-btn.active{background:var(--red);color:#fff;}
+    .nav-item-btn .chevron{font-size:9px;opacity:.5;transition:transform .2s;}
+    .nav-item-btn.open .chevron{transform:rotate(180deg);}
+    .nav-dropdown{display:none;position:absolute;top:calc(100% + 8px);left:0;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:200px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;}
+    .nav-dropdown.open{display:block;animation:dropIn .15s ease;}
+    @keyframes dropIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+    .nav-dropdown a{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:var(--ink);text-decoration:none;transition:background .12s;white-space:nowrap;}
+    .nav-dropdown a:hover{background:var(--warm);}
+    .nav-dropdown a.active{color:var(--red);font-weight:600;}
+    .nav-dropdown hr{border:none;border-top:1px solid var(--warm);margin:4px 0;}
+    .nav-right{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto;}
+    .nav-avatar{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer;}
+    .hamburger{display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:38px;height:38px;background:var(--red);border:none;cursor:pointer;border-radius:8px;flex-shrink:0;}
+    .hamburger span{display:block;width:20px;height:2.5px;background:#fff;border-radius:2px;transition:all .3s;}
+    .hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+    .hamburger.open span:nth-child(2){opacity:0;}
+    .hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+    .mobile-menu{display:none;position:fixed;inset:0;z-index:500;flex-direction:column;background:#fff;overflow-y:auto;}
+    .mobile-menu.open{display:flex;}
+    .mm-header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--warm);height:58px;flex-shrink:0;}
+    .mm-section{padding:12px 20px 4px;}
+    .mm-section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:6px;}
+    .mm-link{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;transition:background .15s;}
+    .mm-link:hover{background:var(--warm);}
+    .mm-link.active{background:rgba(212,43,43,.07);color:var(--red);font-weight:600;}
+    .mm-link-icon{font-size:20px;width:28px;text-align:center;flex-shrink:0;}
+    .mm-footer{padding:16px 20px 32px;border-top:1px solid var(--warm);margin-top:auto;}
+        @media (max-width:900px) { .nav-primary { display:none!important; } .bottom-tabbar { display:flex!important; } body{ padding-bottom:64px; } }
+
+    /* ── SIMPLIFIED PRIMARY NAV ── */
+    .nav-primary{display:flex;align-items:center;gap:2px;margin-left:10px;}
+    .nav-primary a,.nav-kesfet-btn{
+      display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:8px;
+      font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;
+      background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;
+    }
+    .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
+    .nav-primary a.active{background:var(--warm);color:var(--red);}
+
+    /* ── KEŞFET PANEL (desktop) ── */
+    .kesfet-panel{
+      display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);
+      background:#fff;border:1px solid var(--sand);border-radius:14px;
+      box-shadow:0 12px 32px rgba(26,18,8,.14);padding:18px;width:560px;z-index:250;
+    }
+    .kesfet-panel.open{display:block;}
+    .kesfet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+    .kesfet-tile{display:flex;flex-direction:column;align-items:center;gap:6px;
+      padding:14px 8px;border-radius:10px;text-decoration:none;color:var(--ink);
+      font-size:12.5px;font-weight:600;text-align:center;background:var(--cream);}
+    .kesfet-tile:hover{background:var(--warm);}
+    .kesfet-tile .e{font-size:22px;}
+
+    /* ── UTILITY: messages icon (matches existing notif-bell styling) ── */
+    .nav-msg{position:relative;background:none;border:none;font-size:19px;cursor:pointer;
+      padding:8px;border-radius:8px;text-decoration:none;display:inline-flex;color:var(--ink);}
+    .nav-msg:hover{background:var(--warm);}
+
+    /* ── BOTTOM TAB BAR (mobile only) ── */
+    .bottom-tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:300;
+      background:#fff;border-top:1px solid var(--sand);
+      padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
+    .bt-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+      font-size:10px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 0;
+      background:none;border:none;font-family:inherit;cursor:pointer;}
+    .bt-item.active{color:var(--red);}
+    .bt-icon{font-size:20px;}
+
+    /* ── KEŞFET SHEET (mobile) ── */
+    .kesfet-sheet-overlay{display:none;position:fixed;inset:0;background:rgba(26,18,8,.35);z-index:350;}
+    .kesfet-sheet-overlay.open{display:block;}
+    .kesfet-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;
+      border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));
+      z-index:351;max-height:75vh;overflow-y:auto;}
+    .kesfet-sheet-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+    .kesfet-sheet-title{font-size:15px;font-weight:700;color:var(--ink);}
+    .kesfet-sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+
+    /* HERO */
+    .hero{background:var(--purple);padding:52px 24px 44px;text-align:center;position:relative;overflow:hidden;}
+    .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 75% 0%,rgba(201,168,76,.2) 0%,transparent 55%),radial-gradient(ellipse at 10% 100%,rgba(212,43,43,.15) 0%,transparent 50%);}
+    .hero-inner{position:relative;max-width:700px;margin:0 auto;}
+    .hero-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.2);padding:4px 12px;border-radius:20px;margin-bottom:18px;}
+    .hero h1{font-family:'Playfair Display',serif;font-size:clamp(34px,5vw,54px);font-weight:900;color:#fff;line-height:1.1;margin-bottom:12px;}
+    .hero h1 em{color:var(--gold);font-style:normal;}
+    .hero-sub{font-size:15px;color:rgba(255,255,255,.55);line-height:1.65;margin-bottom:28px;}
+
+    /* Filter tabs */
+    .filter-tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:0;}
+    .filter-tab{padding:8px 20px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:rgba(255,255,255,.6);font-family:inherit;transition:all .2s;}
+    .filter-tab:hover{border-color:rgba(255,255,255,.4);color:#fff;}
+    .filter-tab.active{border-color:var(--gold);background:rgba(201,168,76,.15);color:var(--gold);}
+
+    .hero-stats{display:flex;justify-content:center;gap:32px;margin-top:28px;padding-top:24px;border-top:1px solid rgba(255,255,255,.1);}
+    .hstat-val{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#fff;}
+    .hstat-label{font-size:11px;color:rgba(255,255,255,.35);margin-top:1px;}
+
+    /* FEATURED UPCOMING */
+    .featured-section{background:var(--white);border-bottom:1px solid var(--warm);padding:32px 24px;}
+    .featured-inner{max-width:1100px;margin:0 auto;}
+    .section-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--ink);margin-bottom:4px;}
+    .section-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+    .featured-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;}
+    .featured-card{background:linear-gradient(135deg,var(--purple) 0%,#8B4FCF 100%);border-radius:16px;padding:24px;color:#fff;position:relative;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s;}
+    .featured-card:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(107,63,160,.3);}
+    .featured-card::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.06);}
+    .featured-card-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);margin-bottom:10px;}
+    .featured-card-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:8px;line-height:1.3;}
+    .featured-card-host{font-size:12px;color:rgba(255,255,255,.65);margin-bottom:12px;}
+    .featured-card-meta{display:flex;gap:10px;flex-wrap:wrap;}
+    .featured-meta-item{font-size:11px;color:rgba(255,255,255,.7);display:flex;align-items:center;gap:4px;}
+    .featured-card-price{position:absolute;top:20px;right:20px;font-size:13px;font-weight:700;color:var(--gold);}
+    .featured-card-btn{margin-top:16px;display:inline-flex;align-items:center;gap:6px;padding:9px 18px;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);border-radius:8px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;font-family:inherit;transition:all .2s;}
+    .featured-card-btn:hover{background:rgba(255,255,255,.25);}
+
+    /* PAGE BODY */
+    .page-body{max-width:1100px;margin:0 auto;padding:28px 24px 80px;}
+
+    /* TOOLBAR */
+    .toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+    .results-count{font-size:13px;color:var(--muted);}
+    .results-count strong{color:var(--ink);}
+    .host-btn{display:flex;align-items:center;gap:8px;padding:12px 24px;background:var(--gold);color:var(--ink);border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;box-shadow:0 4px 14px rgba(201,168,76,.3);}
+    .host-btn:hover{background:#d4a93c;transform:translateY(-1px);box-shadow:0 6px 20px rgba(201,168,76,.4);}
+
+    /* WEBINAR GRID */
+    .webinar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+    .webinar-card{background:var(--white);border:1px solid var(--sand);border-radius:14px;overflow:hidden;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;}
+    .webinar-card:hover{border-color:var(--purple);box-shadow:0 6px 24px rgba(107,63,160,.1);transform:translateY(-1px);}
+    .webinar-card.bizdenbize{border-color:rgba(107,63,160,.3);background:linear-gradient(135deg,#fff 0%,rgba(107,63,160,.03) 100%);}
+    .card-header{padding:16px 18px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+    .card-host-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;}
+    .badge-bb{background:rgba(107,63,160,.1);color:var(--purple);}
+    .badge-community{background:rgba(30,123,75,.08);color:var(--green);}
+    .card-price-badge{font-size:11px;font-weight:700;color:var(--green);}
+    .card-price-badge.paid{color:var(--gold);}
+    .card-body{padding:12px 18px 16px;flex:1;display:flex;flex-direction:column;gap:8px;}
+    .card-topic{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--purple);}
+    .card-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--ink);line-height:1.3;}
+    .card-host{font-size:12px;color:var(--muted);}
+    .card-desc{font-size:12px;color:var(--muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+    .card-meta-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;}
+    .card-meta-tag{font-size:11px;font-weight:500;padding:3px 8px;border-radius:20px;background:var(--warm);color:var(--muted);display:flex;align-items:center;gap:4px;}
+    .card-footer{padding:12px 18px;border-top:1px solid var(--warm);display:flex;align-items:center;justify-content:space-between;}
+    .card-spots{font-size:11px;color:var(--muted);}
+    .card-spots span{color:var(--red);font-weight:700;}
+    .card-register-btn{padding:7px 14px;background:var(--purple);color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;}
+    .card-register-btn:hover{background:#5a3390;}
+    .card-register-btn.free{background:var(--green);}
+    .card-register-btn.free:hover{background:#166d40;}
+
+    /* MODAL */
+    .modal-overlay{position:fixed;inset:0;z-index:400;background:rgba(26,18,8,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:var(--white);border-radius:20px;max-width:540px;width:92%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:slideUp .3s ease;}
+    @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .modal-header{padding:22px 24px 16px;border-bottom:1px solid var(--warm);flex-shrink:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+    .modal-close{background:none;border:none;font-size:24px;color:var(--muted);cursor:pointer;line-height:1;flex-shrink:0;}
+    .modal-body{overflow-y:auto;flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:14px;}
+    .modal-footer{padding:14px 24px 20px;border-top:1px solid var(--warm);flex-shrink:0;display:flex;gap:8px;}
+    .field-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;}
+    .field-input{width:100%;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .15s;}
+    .field-input:focus{border-color:var(--purple);}
+    textarea.field-input{resize:none;min-height:80px;line-height:1.5;}
+    select.field-input{cursor:pointer;}
+    .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .btn-purple{flex:1;padding:13px;background:var(--purple);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;}
+    .btn-purple:hover{background:#5a3390;}
+    .btn-green{flex:1;padding:13px;background:var(--green);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .info-box{background:var(--warm);border-radius:10px;padding:12px 14px;}
+    .info-box-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px;}
+    .info-box-val{font-size:13px;font-weight:600;color:var(--ink);}
+    .success-screen{display:none;text-align:center;padding:40px 20px;}
+    .success-screen h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin:16px 0 8px;}
+    .success-screen p{font-size:14px;color:var(--muted);line-height:1.6;}
+  </style>
+  <script type="module">
+    import { createClient } from '/supabase.js';
+    const _authSb = createClient('https://wxjudojlwksivhzjnmim.supabase.co','sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303');
+    window._authSb=_authSb;
+    window._authReady=_authSb.auth.getSession().then(({data:{session}})=>{window._currentSession=session||null;});
+  </script>
+  <link rel="stylesheet" href="brand.css">
+<script src="lang.js"></script>
+</head>
+<body>
+
+<nav style="position:sticky;top:0;z-index:200;background:rgba(250,247,242,0.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,0.4);height:58px;display:flex;align-items:center;padding:0 16px 0 12px;gap:4px;">
+  <a href="mahallem.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
+  <div class="nav-primary">
+    <a href="mahallem.html" id="np-mahallem">🏘️ Mahallem</a>
+    <a href="abibot.html" id="np-abibot">🤖 AbiBOT</a>
+    <a href="classifieds.html" id="np-ilanlar">🛍️ İlanlar</a>
+    <button class="nav-kesfet-btn" onclick="toggleKesfet(event)" id="np-kesfet">🔍 Keşfet</button>
+  </div>
+  <div class="kesfet-panel" id="kesfet-panel">
+    <div class="kesfet-grid">
+      <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
+      <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
+      <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
+      <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
+      <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
+      <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
+      <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
+      <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
+      <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
+      <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
+      <a class="kesfet-tile" href="videolar.html"><span class="e">🎬</span>Videothek</a>
+      <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
+    </div>
+  </div>
+  <div style="flex:1;"></div>
+  <div class="nav-right">
+    <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
+    <div class="nav-avatar" id="nav-avatar" onclick="toggleAvatarMenu()" title="Profilim" style="position:relative;">—</div>
+    <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
+      <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
+      <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
+      <button onclick="doLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+    </div>
+  </div>
+  <script>
+    function toggleAvatarMenu() { const menu = document.getElementById('avatar-menu'); menu.style.display = menu.style.display === 'none' ? 'block' : 'none'; }
+    document.addEventListener('click', function(e) { if (!e.target.closest('#nav-avatar') && !e.target.closest('#avatar-menu')) { const menu = document.getElementById('avatar-menu'); if (menu) menu.style.display = 'none'; } });
+    async function doLogout() { const { createClient } = await import('/supabase.js'); const sb = createClient('https://wxjudojlwksivhzjnmim.supabase.co', 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303'); await sb.auth.signOut(); Object.keys(localStorage).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); window.location.replace('/login.html'); }
+
+    // NOTE: window._authReady is created inside a deferred module script, which
+    // browsers DEFER until after all regular scripts run. Checking for it
+    // directly here would always find it undefined and silently skip — which is
+    // exactly the bug this replaces. Poll briefly for the session instead, so
+    // this doesn't depend on script execution order at all.
+    (function initNavAvatar() {
+      let waited = 0;
+      const timer = setInterval(async () => {
+        waited += 100;
+        const session = window._currentSession;
+        if (!session) {
+          if (waited >= 5000) clearInterval(timer); // give up quietly (e.g. logged out)
+          return;
+        }
+        clearInterval(timer);
+        const navAvatar = document.getElementById('nav-avatar');
+        if (!navAvatar) return;
+        try {
+          const r = await fetch(`https://wxjudojlwksivhzjnmim.supabase.co/rest/v1/profiles?id=eq.${session.user.id}&select=first_name,last_name,avatar_url`, {
+            headers: { apikey: 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303', Authorization: `Bearer ${session.access_token}` }
+          });
+          const rows = await r.json();
+          const p = rows[0] || {};
+          // Use ONLY the BizdenBize profile record — deliberately NOT the auth
+          // provider's metadata (e.g. a Google account picture/name), which can
+          // differ from the member's actual BizdenBize identity and would show
+          // a different avatar here than on mahallem/abibot/profile.
+          if (p.avatar_url) {
+            navAvatar.innerHTML = `<img src="${p.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+          } else {
+            const initials = ((p.first_name?.[0]||'') + (p.last_name?.[0]||'')).toUpperCase() || '?';
+            const colors = ['#D42B2B','#185FA5','#1E7B4B','#C9A84C','#534AB7'];
+            navAvatar.textContent = initials;
+            navAvatar.style.background = colors[initials.charCodeAt(0) % colors.length];
+          }
+        } catch(e) { console.error('Nav avatar load error:', e); }
+      }, 100);
+    })();
+  </script>
+</nav>
+
+<!-- KEŞFET SHEET (mobile) -->
+<div class="kesfet-sheet-overlay" id="kesfet-sheet-overlay" onclick="closeKesfetSheet()"></div>
+<div class="kesfet-sheet" id="kesfet-sheet" style="display:none;">
+  <div class="kesfet-sheet-header">
+    <div class="kesfet-sheet-title">Keşfet</div>
+    <button onclick="closeKesfetSheet()" style="background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;">×</button>
+  </div>
+  <div class="kesfet-sheet-grid">
+    <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
+    <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
+    <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
+    <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
+    <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
+    <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
+    <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
+    <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
+    <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
+    <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
+      <a class="kesfet-tile" href="videolar.html"><span class="e">🎬</span>Videothek</a>
+    <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
+    <a class="kesfet-tile" href="messages.html"><span class="e">💬</span>Mesajlar</a>
+  </div>
+</div>
+
+<!-- BOTTOM TAB BAR (mobile) -->
+<div class="bottom-tabbar" id="bottom-tabbar">
+  <a class="bt-item" href="mahallem.html" id="bt-mahallem"><span class="bt-icon">🏘️</span>Mahallem</a>
+  <a class="bt-item" href="abibot.html" id="bt-abibot"><span class="bt-icon">🤖</span>AbiBOT</a>
+  <a class="bt-item" href="classifieds.html" id="bt-ilanlar"><span class="bt-icon">🛍️</span>İlanlar</a>
+  <button class="bt-item" onclick="openKesfetSheet()" id="bt-kesfet"><span class="bt-icon">🔍</span>Keşfet</button>
+  <a class="bt-item" href="profile.html" id="bt-profil"><span class="bt-icon">👤</span>Profil</a>
+</div>
+
+<script>
+  function toggleKesfet(e) {
+    e.stopPropagation();
+    document.getElementById('kesfet-panel').classList.toggle('open');
+  }
+  document.addEventListener('click', function(e) {
+    const panel = document.getElementById('kesfet-panel');
+    if (panel && panel.classList.contains('open') && !panel.contains(e.target) && e.target.id !== 'np-kesfet') {
+      panel.classList.remove('open');
+    }
+  });
+  function openKesfetSheet() {
+    document.getElementById('kesfet-sheet-overlay').classList.add('open');
+    document.getElementById('kesfet-sheet').style.display = 'block';
+  }
+  function closeKesfetSheet() {
+    document.getElementById('kesfet-sheet-overlay').classList.remove('open');
+    document.getElementById('kesfet-sheet').style.display = 'none';
+  }
+  (function() {
+    const page = window.location.pathname.split('/').pop() || 'mahallem.html';
+    const map = { 'abibot-vergi.html': 'abibot', 'admin-steuer.html': 'abibot', 'gundem.html': 'mahallem', 'mahallem.html': 'mahallem', 'abibot.html': 'abibot', 'classifieds.html': 'ilanlar', 'profile.html': 'profil' };
+    const key = map[page];
+    if (key) {
+      const npEl = document.getElementById('np-' + key);
+      const btEl = document.getElementById('bt-' + key);
+      if (npEl) npEl.classList.add('active');
+      if (btEl) btEl.classList.add('active');
+    }
+  })();
+</script>
+<style>
+  .hero{background:var(--deep);}
+  .av-wrap{max-width:900px;margin:0 auto;padding:24px 20px 80px;}
+  .av-cta{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px;}
+  .av-btn{display:inline-block;border:0;border-radius:10px;padding:12px 20px;font:700 14px inherit;font-family:inherit;background:var(--deep);color:#fff;text-decoration:none;cursor:pointer;}
+  .av-btn.alt{background:#fff;color:var(--ink);border:1px solid rgba(212,197,169,.9);}
+  .av-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:22px;}
+  .av-step{background:#fff;border:1px solid rgba(212,197,169,.6);border-radius:14px;padding:16px;}
+  .av-step i{font-style:normal;display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--deep);color:#fff;font-weight:700;font-size:14px;align-items:center;justify-content:center;margin-bottom:8px;}
+  .av-step b{display:block;font-size:15px;margin-bottom:4px;}
+  .av-step p{font-size:13.5px;line-height:1.55;color:#3a2f20;}
+  .av-box{background:#fff;border:1px solid rgba(212,197,169,.6);border-left:3px solid var(--gold);border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.65;margin-bottom:14px;}
+  .av-box b{display:block;margin-bottom:3px;}
+  .av-box.warn{border-left-color:var(--red);background:#FFF8F6;}
+  .av-h2{font-family:'Playfair Display',serif;font-size:22px;margin:26px 0 12px;}
+  .av-list{background:#fff;border:1px solid rgba(212,197,169,.6);border-radius:14px;padding:16px 16px 16px 38px;font-size:13.5px;line-height:1.65;margin-bottom:14px;}
+  .av-list li{margin-bottom:8px;} .av-list li:last-child{margin-bottom:0;}
+  .av-prow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(212,197,169,.5);}
+  .av-prow:first-of-type{border-top:0;} .av-prow span{color:var(--muted);font-size:12.5px;display:block;}
+  .av-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+  .av-pickc{font:700 15px inherit;font-family:inherit;text-align:left;background:#fff;border:2px solid rgba(212,197,169,.8);border-radius:14px;padding:14px 16px;cursor:pointer;color:var(--ink);line-height:1.35;}
+  .av-pickc small{display:block;font-weight:500;font-size:12.5px;color:var(--muted);margin-top:3px;}
+  .av-pickc.on{background:var(--deep);border-color:var(--deep);color:#fff;}
+  .av-pickc.on small{color:rgba(255,255,255,.75);}
+  @media(max-width:560px){.av-pick{grid-template-columns:1fr;}}
+  .av-links{font-size:13.5px;margin-top:6px;}
+  .av-links a{color:#B5451B;font-weight:600;text-decoration:none;margin-right:14px;}
+
+  .av-btn:disabled{opacity:.55;cursor:default;}
+  .av-opt{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid rgba(212,197,169,.8);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;}
+  .av-opt.on{border-color:var(--deep);}
+  .av-opt input{margin-top:4px;}
+  .av-opt b{display:block;font-size:15px;} .av-opt small{display:block;color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:2px;}
+  .av-opt .pr{margin-left:auto;font-weight:700;white-space:nowrap;}
+  .av-sum{background:#fff;border:1px solid rgba(212,197,169,.6);border-radius:14px;padding:14px 16px;margin:14px 0;font-size:14px;}
+  .av-sum .r{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid rgba(212,197,169,.4);}
+  .av-sum .r:first-child{border-top:0;} .av-sum .r.t{font-weight:700;font-size:16px;} .av-sum .r span{color:var(--muted);font-size:12.5px;display:block;}
+  .av-f label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px;}
+  .av-f textarea,.av-f input[type=number],.av-f input[type=text]{width:100%;border:1px solid rgba(212,197,169,.9);border-radius:9px;padding:9px 10px;font:14px inherit;font-family:inherit;background:#fff;box-sizing:border-box;}
+  .av-f textarea{min-height:110px;resize:vertical;}
+  .av-chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;margin:12px 0;}
+  .av-chk input{margin-top:3px;}
+  .av-err{color:#B3261E;font-size:13px;margin:8px 0;min-height:18px;}
+  .av-ok{background:#E8F3EC;border:1px solid #bcd9c7;color:#14532d;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.6;margin:12px 0;}
+  .av-tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid rgba(212,197,169,.6);border-radius:12px;overflow:hidden;font-size:13.5px;}
+  .av-tbl th,.av-tbl td{padding:9px 10px;border-bottom:1px solid rgba(212,197,169,.4);text-align:left;vertical-align:top;}
+  .av-tbl th{background:var(--warm);font-size:12px;}
+  .av-tbl input[type=number]{width:90px;} .av-sm{font-size:12px;color:var(--muted);}
+  .av-pre{white-space:pre-wrap;word-break:break-word;background:var(--warm);border-radius:8px;padding:8px 10px;font-size:13px;margin:6px 0;}
+  .av-pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:0 0 22px;}
+  .av-pkc{background:#fff;border:1px solid rgba(212,197,169,.6);border-radius:14px;padding:14px 15px;display:flex;flex-direction:column;gap:6px;}
+  .av-pkc b{font-size:15px;line-height:1.3;} .av-pkc p{font-size:13px;line-height:1.55;color:#3a2f20;flex:1;}
+</style>
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag" id="pg-tag">🛠️ Admin</div>
+    <h1 id="pg-h1">AbiBOT <em>Vergi</em></h1>
+    <p class="hero-sub" id="pg-sub"></p>
+  </div>
+</div>
+
+<div class="av-wrap">
+  <div id="am-root"></div>
+</div>
+
+<script src="tax-api.js"></script>
+<script>
+(function () {
+  'use strict';
+  var T = BBTax, L = T.lang();
+  var X = {
+    tr: { title: 'Vergi paketleri (Admin)', sub: 'Standart paketleri ve siparişleri yönet.', pk: 'Paketler', tt: 'Başlık (TR)', td: 'Başlık (DE)', dt: 'Açıklama (TR)', dd: 'Açıklama (DE)', bb: 'BizdenBize ücreti (€)', act: 'Aktif', save: 'Kaydet', saved: 'Kaydedildi ✓', err: 'Kaydedilemedi.', ePrice: 'Fiyat 1 € ile 1.000 € arasında olmalı.',
+      or: 'Siparişler', none: 'Henüz sipariş yok.', stat: 'Durum', date: 'Tarih', amt: 'Tutar', nope: 'Bu sayfa yalnızca adminler içindir.', load: 'Yükleniyor…', eLoad: 'Yüklenemedi, sayfayı yenile.',
+      st: { waitlist: 'Bekleme listesi', requested: 'Ödeme bekliyor', paid_bb: 'BizdenBize ödendi', paid_advisor: 'Danışman ödendi', paid: 'Ödendi', completed: 'Tamamlandı', declined: 'Reddedildi', cancelled: 'İptal' }, sh: 'Beklemede:' },
+    de: { title: 'Steuer-Pakete (Admin)', sub: 'Standardpakete und Bestellungen verwalten.', pk: 'Pakete', tt: 'Titel (TR)', td: 'Titel (DE)', dt: 'Beschreibung (TR)', dd: 'Beschreibung (DE)', bb: 'BizdenBize-Preis (€)', act: 'Aktiv', save: 'Speichern', saved: 'Gespeichert ✓', err: 'Konnte nicht gespeichert werden.', ePrice: 'Der Preis muss zwischen 1 € und 1.000 € liegen.',
+      or: 'Bestellungen', none: 'Noch keine Bestellungen.', stat: 'Status', date: 'Datum', amt: 'Betrag', nope: 'Diese Seite ist nur für Admins.', load: 'Lädt…', eLoad: 'Konnte nicht geladen werden, bitte Seite neu laden.',
+      st: { waitlist: 'Warteliste', requested: 'Zahlung offen', paid_bb: 'BizdenBize bezahlt', paid_advisor: 'Berater bezahlt', paid: 'Bezahlt', completed: 'Abgeschlossen', declined: 'Abgelehnt', cancelled: 'Storniert' }, sh: 'Offen:' }
+  }[L];
+  document.title = 'BizdenBize — ' + X.title;
+  document.getElementById('pg-tag').textContent = '🛠️ Admin';
+  document.getElementById('pg-h1').innerHTML = 'AbiBOT <em>Vergi</em>';
+  document.getElementById('pg-sub').textContent = X.sub;
+  var root = document.getElementById('am-root');
+  var S = { pk: [], orders: [] };
+
+  function draw() {
+    var h = '<h2 class="av-h2" style="margin-top:0;">' + T.esc(X.pk) + '</h2>';
+    h += S.pk.map(function (p) {
+      return '<div class="av-sum av-f" data-id="' + T.esc(p.id) + '"><b>' + T.esc(p.slug) + '</b> <span class="av-sm">(' + T.esc(p.track) + ')</span>' +
+        '<label>' + T.esc(X.tt) + '</label><input type="text" class="f-tt" maxlength="120" value="' + T.esc(p.title_tr) + '">' +
+        '<label>' + T.esc(X.td) + '</label><input type="text" class="f-td" maxlength="120" value="' + T.esc(p.title_de) + '">' +
+        '<label>' + T.esc(X.dt) + '</label><textarea class="f-dt" maxlength="500" style="min-height:60px;">' + T.esc(p.description_tr || '') + '</textarea>' +
+        '<label>' + T.esc(X.dd) + '</label><textarea class="f-dd" maxlength="500" style="min-height:60px;">' + T.esc(p.description_de || '') + '</textarea>' +
+        '<label>' + T.esc(X.bb) + '</label><input type="number" class="f-bb" min="1" max="1000" step="0.5" value="' + (p.bb_price_cents / 100) + '">' +
+        '<label class="av-chk"><input type="checkbox" class="f-on"' + (p.active ? ' checked' : '') + '><span>' + T.esc(X.act) + '</span></label>' +
+        '<div class="av-err"></div><button type="button" class="av-btn" data-save="' + T.esc(p.id) + '">' + T.esc(X.save) + '</button></div>';
+    }).join('');
+    h += '<h2 class="av-h2">' + T.esc(X.or) + '</h2>';
+    var wl = S.orders.filter(function (o) { return o.status === 'waitlist'; }).length;
+    h += '<p class="av-sm" style="margin-bottom:8px;">' + T.esc(X.st.waitlist) + ': ' + wl + '</p>';
+    h += S.orders.length ? '<table class="av-tbl"><thead><tr><th>' + T.esc(X.date) + '</th><th></th><th>' + T.esc(X.stat) + '</th><th>' + T.esc(X.amt) + '</th></tr></thead><tbody>' +
+      S.orders.map(function (o) {
+        return '<tr><td>' + T.esc(new Date(o.created_at).toLocaleDateString(L === 'de' ? 'de-DE' : 'tr-TR')) + '</td><td>' + T.esc(T.pick(o.tax_packages || {}, 'title_tr', 'title_de')) + '</td><td>' + T.esc(X.st[o.status] || o.status) + '</td><td>' +
+          T.esc(T.eur(o.bb_price_cents) + (o.advisor_price_cents != null ? ' + ' + T.eur(o.advisor_price_cents) : '')) + '</td></tr>';
+      }).join('') + '</tbody></table>' : '<div class="av-box">' + T.esc(X.none) + '</div>';
+    root.innerHTML = h;
+  }
+  root.addEventListener('click', async function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button[data-save]') : null; if (!b) return;
+    var card = b.closest('.av-sum'), err = card.querySelector('.av-err'); err.textContent = ''; err.style.color = '';
+    var bb = Number(card.querySelector('.f-bb').value);
+    if (!isFinite(bb) || bb < 1 || bb > 1000) { err.textContent = X.ePrice; return; }
+    var tt = card.querySelector('.f-tt').value.trim(), td = card.querySelector('.f-td').value.trim();
+    if (!tt || !td) { err.textContent = X.err; return; }
+    b.disabled = true;
+    try {
+      await T.change('PATCH', 'tax_packages?id=eq.' + encodeURIComponent(b.getAttribute('data-save')), {
+        title_tr: tt, title_de: td, description_tr: card.querySelector('.f-dt').value.trim() || null, description_de: card.querySelector('.f-dd').value.trim() || null,
+        bb_price_cents: Math.round(bb * 100), active: card.querySelector('.f-on').checked });
+      err.style.color = '#14532d'; err.textContent = X.saved;
+    } catch (x) { console.error('save package failed:', x); err.textContent = X.err; }
+    b.disabled = false;
+  });
+  (async function init() {
+    root.innerHTML = '<div class="av-box">' + T.esc(X.load) + '</div>';
+    var me = await T.ready(); if (!me) return;
+    try {
+      var isAdmin = await T.rpc('bb_is_admin', {});
+      if (isAdmin !== true) { root.innerHTML = '<div class="av-box warn">' + T.esc(X.nope) + '</div>'; return; }
+      var res = await Promise.all([
+        T.get('tax_packages?select=*&order=sort_order.asc'),
+        T.get('tax_orders?select=id,status,created_at,bb_price_cents,advisor_price_cents,tax_packages(title_tr,title_de)&order=created_at.desc&limit=200')
+      ]);
+      S.pk = res[0]; S.orders = res[1]; draw();
+    } catch (e) { console.error('admin load failed:', e); root.innerHTML = '<div class="av-box warn">' + T.esc(X.eLoad) + '</div>'; }
+  })();
+})();
+</script>
+
+<!-- SITE FOOTER -->
+<footer style="background:var(--deep, #002266);color:rgba(255,255,255,.55);font-family:'Instrument Sans',sans-serif;padding:56px 24px 32px;margin-top:auto;">
+  <div style="max-width:1100px;margin:0 auto;">
+
+    <!-- Top row -->
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.08);">
+
+      <!-- Brand -->
+      <div>
+        <div class="bb-logo bb-logo--plain">Bizden<span>Bize</span></div>
+        <p style="font-size:13px;line-height:1.7;max-width:280px;margin-bottom:16px;">Avrupa'daki Türk topluluğu için güvenilir dijital platform. Mahallenle bağlan, bilgine ulaş, işini bul.</p>
+        <!-- Social -->
+        <div style="display:flex;gap:10px;margin-top:4px;">
+          <a href="https://instagram.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="Instagram">📸</a>
+          <a href="https://twitter.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="X / Twitter">𝕏</a>
+          <a href="https://facebook.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="Facebook">👤</a>
+          <a href="https://wa.me/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="WhatsApp">💬</a>
+        </div>
+      </div>
+
+      <!-- Platform -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Platform</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="mahallem.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🏘️ Mahallem</a>
+          <a href="classifieds.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🛍️ İlanlar</a>
+          <a href="events.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🎉 Etkinlikler</a>
+          <a href="business.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🏢 İşletmeler</a>
+          <a href="is-ver-bul.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">💼 İş Ver & Bul</a>
+          <a href="ogrenim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🎓 Öğrenim</a>
+          <a href="library.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">📚 Kütüphane</a>
+          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🤖 AbiBOT</a>
+        </div>
+      </div>
+
+      <!-- Destek -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Destek</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="hakkimizda.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Hakkımızda</a>
+          <a href="sss.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">SSS</a>
+          <a href="iletisim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">İletişim</a>
+          <a href="mailto:support@bizdenbize.com" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">support@bizdenbize.com</a>
+          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🤖 AbiBOT'a Sor</a>
+        </div>
+      </div>
+
+      <!-- Yasal -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Yasal</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="legal.html#privacy" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Gizlilik Politikası</a>
+          <a href="legal.html#terms" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Kullanım Koşulları</a>
+          <a href="legal.html#cookies" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Çerez Politikası</a>
+          <a href="legal.html#impressum" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Impressum</a>
+          <a href="legal.html#section-listings" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">İlan Kuralları</a>
+        </div>
+      </div>
+
+    </div>
+
+    
+
+    <!-- Bottom bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:20px;flex-wrap:wrap;gap:10px;">
+      <div style="font-size:12px;color:rgba(255,255,255,.25);">© 2025 BizdenBize. Tüm hakları saklıdır.</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.2);">BizdenBize bu platformdaki üçüncü taraf içerik ve ilanlardan sorumlu değildir.</div>
+    </div>
+
+  </div>
+
+  <style>
+    @media (max-width: 768px) {
+      footer > div > div:first-child { grid-template-columns: 1fr 1fr !important; gap: 28px !important; }
+      footer > div > div:first-child > div:first-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 480px) {
+      footer > div > div:first-child { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</footer>
+  <script type="module" src="nav-msg-badge.js"></script>
+  <script src="site-footer.js" defer></script>
+</body>
+</html>
