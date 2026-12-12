@@ -391,6 +391,12 @@
   .av-list li{margin-bottom:8px;} .av-list li:last-child{margin-bottom:0;}
   .av-prow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(212,197,169,.5);}
   .av-prow:first-of-type{border-top:0;} .av-prow span{color:var(--muted);font-size:12.5px;display:block;}
+  .av-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+  .av-pickc{font:700 15px inherit;font-family:inherit;text-align:left;background:#fff;border:2px solid rgba(212,197,169,.8);border-radius:14px;padding:14px 16px;cursor:pointer;color:var(--ink);line-height:1.35;}
+  .av-pickc small{display:block;font-weight:500;font-size:12.5px;color:var(--muted);margin-top:3px;}
+  .av-pickc.on{background:var(--deep);border-color:var(--deep);color:#fff;}
+  .av-pickc.on small{color:rgba(255,255,255,.75);}
+  @media(max-width:560px){.av-pick{grid-template-columns:1fr;}}
   .av-links{font-size:13.5px;margin-top:6px;}
   .av-links a{color:#B5451B;font-weight:600;text-decoration:none;margin-right:14px;}
 </style>
@@ -404,19 +410,30 @@
 </div>
 
 <div class="av-wrap">
-  <div class="av-cta">
-    <a class="av-btn" id="av-b1" href="abibot.html?cat=tax&calc=1"></a>
-    <a class="av-btn alt" id="av-b2" href="abibot.html?cat=tax"></a>
-    <a class="av-btn alt" id="av-b3" href="vergi-formu.html"></a>
+  <div class="av-pick" id="av-pick" role="tablist">
+    <button type="button" class="av-pickc on" id="av-pk-emp" data-p="emp" role="tab"></button>
+    <button type="button" class="av-pickc" id="av-pk-kuk" data-p="kuk" role="tab"></button>
   </div>
-  <div class="av-steps" id="av-steps"></div>
-  <div class="av-box" id="av-scope"></div>
+
+  <div id="av-pane-emp">
+    <div class="av-cta">
+      <a class="av-btn" id="av-b1" href="abibot.html?cat=tax&calc=1"></a>
+      <a class="av-btn alt" id="av-b2" href="abibot.html?cat=tax"></a>
+      <a class="av-btn alt" id="av-b3" href="vergi-formu.html"></a>
+    </div>
+    <div class="av-steps" id="av-steps"></div>
+    <div class="av-box" id="av-scope"></div>
+  </div>
+
+  <div id="av-pane-kuk" style="display:none;">
+    <div class="av-box" id="av-kuk-intro"></div>
+    <ol class="av-list" id="av-kuk"></ol>
+    <div class="av-cta"><a class="av-btn alt" id="av-b4" href="abibot.html?cat=tax"></a></div>
+  </div>
+
   <h2 class="av-h2" id="av-h-model"></h2>
   <div class="av-steps" id="av-model"></div>
   <div class="av-box" id="av-price"></div>
-  <h2 class="av-h2" id="av-h-kuk"></h2>
-  <div class="av-box" id="av-kuk-intro"></div>
-  <ol class="av-list" id="av-kuk"></ol>
   <div class="av-box warn" id="av-warn"></div>
   <div class="av-links" id="av-links"></div>
 </div>
@@ -428,11 +445,14 @@
   var T={
     tr:{
       title:"BizdenBize — AbiBOT Vergi",
-      sub:"Almanya'da vergi beyannamesini Türkçe destekle kendin hazırla. Tahmini iadeni gör, vergi sorularını sor.",
+      sub:"Almanya'da vergi işlerini Türkçe destekle hazırla: maaşlı çalışan olarak veya küçük işletme sahibi olarak.",
       b1:"🧮 Vergimi hesapla",b2:"💬 Vergi sorusu sor",b3:"📝 Vergi formuna git",
       steps:[["1","Bilgilerini gir","Lohnsteuerbescheinigung'undaki birkaç bilgiyi gir: brüt ücret, kesilen vergi, medeni durum."],
              ["2","Tahmini iadeni gör","Tahmini vergi iaden veya ek ödemen hemen görünür. Bilgilerin vergi formuna da kaydedilir."],
              ["3","Türkçe sor","Anlamadığın bir terimi veya mektubu AbiBOT Vergi'ye sor; sana Türkçe açıklasın."]],
+      pEmp:"👷 Maaşlı Çalışan Gelir Vergisi",pEmpS:"Gelir vergisi beyannamesi (Einkommensteuererklärung, Anlage N)",
+      pKuk:"🏪 Küçük İşletmeler için Vergi",pKukS:"Kleinunternehmer: ticari işletme ve serbest meslek",
+      b4:"💬 Vergi sorusu sor",
       hModel:"Nasıl çalışıyor?",
       model:[["🤖","Ön bilgi (KI)","AbiBOT Vergi genel ve bağlayıcı olmayan bilgi verir; terimleri ve mektupları Türkçe açıklar."],
              ["📋","Hazırlık","Bilgilerini ve belgelerini düzenler; vergi danışmanın için kısa bir özet hazırlar."],
@@ -447,11 +467,14 @@
     },
     de:{
       title:"BizdenBize — AbiBOT Vergi",
-      sub:"Bereite deine Steuererklärung in Deutschland mit Hilfe auf Türkisch selbst vor. Sieh deine voraussichtliche Erstattung und stelle Steuerfragen.",
+      sub:"Bereite deine Steuerthemen in Deutschland mit Hilfe auf Türkisch vor: als Angestellter oder als Kleinunternehmer.",
       b1:"🧮 Steuer berechnen",b2:"💬 Steuerfrage stellen",b3:"📝 Zum Steuerformular",
       steps:[["1","Angaben eintragen","Trage ein paar Angaben aus deiner Lohnsteuerbescheinigung ein: Bruttolohn, einbehaltene Steuer, Familienstand."],
              ["2","Voraussichtliche Erstattung sehen","Deine voraussichtliche Erstattung oder Nachzahlung erscheint sofort. Deine Angaben werden auch im Steuerformular gespeichert."],
              ["3","Auf Türkisch fragen","Frage AbiBOT Vergi nach einem Begriff oder Schreiben, das du nicht verstehst; er erklärt es dir auf Türkisch."]],
+      pEmp:"👷 Einkommensteuer für Angestellte",pEmpS:"Lohnsteuer · Einkommensteuererklärung (Anlage N)",
+      pKuk:"🏪 Steuern für Kleinunternehmen",pKukS:"Kleinunternehmer · Gewerbe & Freiberuf",
+      b4:"💬 Steuerfrage stellen",
       hModel:"So funktioniert es",
       model:[["🤖","Vorab-Info (KI)","AbiBOT Vergi gibt allgemeine, unverbindliche Informationen und erklärt Begriffe und Schreiben auf Türkisch."],
              ["📋","Vorbereitung","Deine Angaben und Unterlagen werden geordnet; für den Steuerberater entsteht eine kurze Zusammenfassung."],
@@ -477,11 +500,25 @@
   document.getElementById('av-h-model').textContent=t.hModel;
   document.getElementById('av-model').innerHTML=t.model.map(function(m){return '<div class="av-step"><b>'+m[0]+' '+m[1]+'</b><p>'+m[2]+'</p></div>';}).join('');
   document.getElementById('av-price').innerHTML=t.price;
-  document.getElementById('av-h-kuk').textContent=t.hKuk;
   document.getElementById('av-kuk-intro').innerHTML=t.kukIntro;
   document.getElementById('av-kuk').innerHTML=t.kuk.map(function(k){return '<li>'+k+'</li>';}).join('');
   document.getElementById('av-warn').innerHTML=t.warn;
   document.getElementById('av-links').innerHTML=t.links;
+  document.getElementById('av-b4').textContent=t.b4;
+  document.getElementById('av-pk-emp').innerHTML=t.pEmp+'<small>'+t.pEmpS+'</small>';
+  document.getElementById('av-pk-kuk').innerHTML=t.pKuk+'<small>'+t.pKukS+'</small>';
+  function pick(p){
+    document.getElementById('av-pane-emp').style.display=(p==='emp')?'':'none';
+    document.getElementById('av-pane-kuk').style.display=(p==='kuk')?'':'none';
+    document.getElementById('av-pk-emp').classList.toggle('on',p==='emp');
+    document.getElementById('av-pk-kuk').classList.toggle('on',p==='kuk');
+    document.getElementById('av-pk-emp').setAttribute('aria-selected',p==='emp');
+    document.getElementById('av-pk-kuk').setAttribute('aria-selected',p==='kuk');
+    try{history.replaceState(null,'',p==='kuk'?'#kucuk':location.pathname+location.search);}catch(e){}
+  }
+  document.getElementById('av-pk-emp').addEventListener('click',function(){pick('emp');});
+  document.getElementById('av-pk-kuk').addEventListener('click',function(){pick('kuk');});
+  pick(location.hash==='#kucuk'?'kuk':'emp');
 })();
 </script>
 
