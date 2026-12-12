@@ -380,6 +380,11 @@
   .ak-hubc:hover{border-color:var(--blue);}
   .ak-hubc b{display:block;font-size:14px;} .ak-hubc small{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35;}
   .ak-hubi{font-size:22px;flex-shrink:0;}
+  button.ak-hubc{font-family:inherit;text-align:left;cursor:pointer;width:100%;}
+  .ak-hubc.hl{background:var(--deep);border-color:var(--deep);color:#fff;}
+  .ak-hubc.hl small{color:rgba(255,255,255,.75);}
+  .ak-chip.hl{border-color:var(--deep);color:var(--deep);font-weight:700;}
+  .ak-chip.hl.on{background:var(--deep);color:#fff;}
   .ak-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
   .ak-tab{border:1px solid rgba(212,197,169,.9);background:#fff;color:var(--ink);border-radius:999px;padding:9px 18px;font:600 14px inherit;font-family:inherit;cursor:pointer;}
   .ak-tab.on{background:var(--deep);border-color:var(--deep);color:#fff;}
@@ -447,11 +452,12 @@
   var L = {
     tr: {
       title: 'Akademi', sub: 'Almanya\'da hayatını kolaylaştıracak kurslar, eğitimler ve video rehberler.',
+      hl: [['dil', '🇩🇪', 'Almanca Öğrenelim', 'Almanca kursları ve video dersleri'], ['ki', '🤖', 'Yapay Zekâ Öğrenelim', 'Yapay zekâyı günlük hayatta ve işte kullanmayı öğren']],
       hub: [['webinar.html', '🎥', 'Webinarlar', 'Uzmanlarımızdan canlı oturumlar'],
             ['ogrenim.html', '🧭', 'Öğrenim rehberi', 'Dil kursu, diploma denkliği, Ausbildung'],
             ['library.html', '📚', 'Kütüphane', 'Topluluk bilgileri ve kaynaklar']],
       tabs: { kurs: 'Kurslar & Eğitimler', video: 'Video rehberler' },
-      cats: { all: 'Tümü', dil: 'Dil', meslek: 'Meslek & kariyer', vergi: 'Vergi & finans', alltag: 'Günlük hayat', dijital: 'Dijital', diger: 'Diğer' },
+      cats: { all: 'Tümü', dil: 'Almanca Öğrenelim', ki: 'Yapay Zekâ Öğrenelim', meslek: 'Meslek & kariyer', vergi: 'Vergi & finans', alltag: 'Günlük hayat', dijital: 'Dijital', diger: 'Diğer' },
       ownB: 'BizdenBize kursu', free: 'Ücretsiz', go: 'Siteye git ↗', reg: 'Kayıt ol', regd: 'Kayıtlısın ✓', unreg: 'Kaydı iptal et',
       n: function (n) { return n + ' kayıt'; }, starts: 'Başlangıç: ', empty: { kurs: 'Henüz kurs eklenmedi.', video: 'Henüz video eklenmedi.' },
       foot: 'Kurs ya da video önermek ister misin? ', play: 'Videoyu oynat', hidden: 'Gizli', errLoad: 'Yüklenemedi, sayfayı yenile.',
@@ -464,11 +470,12 @@
     },
     de: {
       title: 'Akademie', sub: 'Kurse, Weiterbildungen und Video-Tutorials für dein Leben in Deutschland.',
+      hl: [['dil', '🇩🇪', 'Deutsch lernen', 'Deutschkurse und Video-Lektionen'], ['ki', '🤖', 'KI lernen', 'KI im Alltag und im Beruf nutzen lernen']],
       hub: [['webinar.html', '🎥', 'Webinare', 'Live-Sitzungen mit unseren Experten'],
             ['ogrenim.html', '🧭', 'Lern-Ratgeber', 'Sprachkurs, Anerkennung, Ausbildung'],
             ['library.html', '📚', 'Bibliothek', 'Wissen und Quellen der Community']],
       tabs: { kurs: 'Kurse & Weiterbildung', video: 'Video-Tutorials' },
-      cats: { all: 'Alle', dil: 'Sprache', meslek: 'Beruf & Karriere', vergi: 'Steuern & Finanzen', alltag: 'Alltag', dijital: 'Digital', diger: 'Sonstiges' },
+      cats: { all: 'Alle', dil: 'Deutsch lernen', ki: 'KI lernen', meslek: 'Beruf & Karriere', vergi: 'Steuern & Finanzen', alltag: 'Alltag', dijital: 'Digital', diger: 'Sonstiges' },
       ownB: 'BizdenBize-Kurs', free: 'Kostenlos', go: 'Zur Website ↗', reg: 'Anmelden', regd: 'Angemeldet ✓', unreg: 'Abmelden',
       n: function (n) { return n + (n === 1 ? ' Anmeldung' : ' Anmeldungen'); }, starts: 'Start: ', empty: { kurs: 'Noch keine Kurse eingetragen.', video: 'Noch keine Videos eingetragen.' },
       foot: 'Möchtest du einen Kurs oder ein Video vorschlagen? ', play: 'Video abspielen', hidden: 'Ausgeblendet', errLoad: 'Konnte nicht geladen werden, bitte Seite neu laden.',
@@ -481,7 +488,7 @@
     }
   };
   var X = L[lang];
-  var CATKEYS = ['all', 'dil', 'meslek', 'vergi', 'alltag', 'dijital', 'diger'];
+  var CATKEYS = ['all', 'dil', 'ki', 'meslek', 'vergi', 'alltag', 'dijital', 'diger'];
   var st = { items: [], counts: {}, mine: {}, admin: false, tab: 'kurs', cat: 'all', uid: null, tok: null, open: false };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -503,7 +510,9 @@
     document.getElementById('ak-tag').textContent = '🎓 ' + X.title;
     document.getElementById('ak-h1').innerHTML = 'BizdenBize <em>' + esc(X.title) + '</em>';
     document.getElementById('ak-sub').textContent = X.sub;
-    document.getElementById('ak-hub').innerHTML = X.hub.map(function (h) {
+    document.getElementById('ak-hub').innerHTML = X.hl.map(function (h) {
+      return '<button type="button" class="ak-hubc hl" data-cat="' + h[0] + '" data-go="1"><span class="ak-hubi">' + h[1] + '</span><span><b>' + esc(h[2]) + '</b><small>' + esc(h[3]) + '</small></span></button>';
+    }).join('') + X.hub.map(function (h) {
       return '<a class="ak-hubc" href="' + h[0] + '"><span class="ak-hubi">' + h[1] + '</span><span><b>' + esc(h[2]) + '</b><small>' + esc(h[3]) + '</small></span></a>';
     }).join('');
     document.getElementById('ak-foot').innerHTML = esc(X.foot) + '<a href="mailto:support@bizdenbize.com">support@bizdenbize.com</a>';
@@ -537,7 +546,7 @@
 
   function render() {
     document.getElementById('ak-tabs').innerHTML = ['kurs', 'video'].map(function (k) { return '<button class="ak-tab' + (st.tab === k ? ' on' : '') + '" data-tab="' + k + '">' + esc(X.tabs[k]) + '</button>'; }).join('');
-    document.getElementById('ak-chips').innerHTML = CATKEYS.map(function (c) { return '<button class="ak-chip' + (st.cat === c ? ' on' : '') + '" data-cat="' + c + '">' + esc(X.cats[c]) + '</button>'; }).join('');
+    document.getElementById('ak-chips').innerHTML = CATKEYS.map(function (c) { return '<button class="ak-chip' + ((c === 'dil' || c === 'ki') ? ' hl' : '') + (st.cat === c ? ' on' : '') + '" data-cat="' + c + '">' + (c === 'dil' ? '🇩🇪 ' : c === 'ki' ? '🤖 ' : '') + '' + esc(X.cats[c]) + '</button>'; }).join('');
     var list = st.items.filter(function (i) { return i.kind === st.tab && (st.cat === 'all' || i.category === st.cat); });
     document.getElementById('ak-list').innerHTML = list.length ? '<div class="ak-grid">' + list.map(card).join('') + '</div>' : '<div class="ak-empty">' + esc(X.empty[st.tab]) + '</div>';
     renderAdmin();
@@ -608,7 +617,7 @@
     if (!t) return;
     try {
       if (t.hasAttribute('data-tab')) { st.tab = t.getAttribute('data-tab'); render(); }
-      else if (t.hasAttribute('data-cat')) { st.cat = t.getAttribute('data-cat'); render(); }
+      else if (t.hasAttribute('data-cat')) { st.cat = t.getAttribute('data-cat'); render(); if (t.hasAttribute('data-go')) { var tb = document.getElementById('ak-tabs'); if (tb && tb.scrollIntoView) tb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
       else if (t.hasAttribute('data-play')) { t.outerHTML = '<div class="ak-vid"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(t.getAttribute('data-play')) + '?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'; }
       else if (t.hasAttribute('data-reg')) {
         var id = +t.getAttribute('data-reg'); t.disabled = true;
