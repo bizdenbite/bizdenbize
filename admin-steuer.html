@@ -443,10 +443,10 @@
   'use strict';
   var T = BBTax, L = T.lang();
   var X = {
-    tr: { title: 'Vergi paketleri (Admin)', sub: 'Standart paketleri ve siparişleri yönet.', pk: 'Paketler', tt: 'Başlık (TR)', td: 'Başlık (DE)', dt: 'Açıklama (TR)', dd: 'Açıklama (DE)', bb: 'BizdenBize ücreti (€)', act: 'Aktif', save: 'Kaydet', saved: 'Kaydedildi ✓', err: 'Kaydedilemedi.', ePrice: 'Fiyat 1 € ile 1.000 € arasında olmalı.',
+    tr: { title: 'Vergi paketleri (Admin)', sub: 'Standart paketleri ve siparişleri yönet.', pk: 'Paketler', tt: 'Başlık (TR)', td: 'Başlık (DE)', dt: 'Açıklama (TR)', dd: 'Açıklama (DE)', du: 'Süre (TR)', dud: 'Süre (DE)', ct: 'İçerik, her satır bir madde (TR)', cd: 'İçerik, her satır bir madde (DE)', ot: 'Sonuç (TR)', od: 'Sonuç (DE)', bb: 'BizdenBize ücreti (€)', act: 'Aktif', save: 'Kaydet', saved: 'Kaydedildi ✓', err: 'Kaydedilemedi.', ePrice: 'Fiyat 1 € ile 1.000 € arasında olmalı.',
       or: 'Siparişler', none: 'Henüz sipariş yok.', stat: 'Durum', date: 'Tarih', amt: 'Tutar', nope: 'Bu sayfa yalnızca adminler içindir.', load: 'Yükleniyor…', eLoad: 'Yüklenemedi, sayfayı yenile.',
       st: { waitlist: 'Bekleme listesi', requested: 'Ödeme bekliyor', paid_bb: 'BizdenBize ödendi', paid_advisor: 'Danışman ödendi', paid: 'Ödendi', completed: 'Tamamlandı', declined: 'Reddedildi', cancelled: 'İptal' }, sh: 'Beklemede:' },
-    de: { title: 'Steuer-Pakete (Admin)', sub: 'Standardpakete und Bestellungen verwalten.', pk: 'Pakete', tt: 'Titel (TR)', td: 'Titel (DE)', dt: 'Beschreibung (TR)', dd: 'Beschreibung (DE)', bb: 'BizdenBize-Preis (€)', act: 'Aktiv', save: 'Speichern', saved: 'Gespeichert ✓', err: 'Konnte nicht gespeichert werden.', ePrice: 'Der Preis muss zwischen 1 € und 1.000 € liegen.',
+    de: { title: 'Steuer-Pakete (Admin)', sub: 'Standardpakete und Bestellungen verwalten.', pk: 'Pakete', tt: 'Titel (TR)', td: 'Titel (DE)', dt: 'Beschreibung (TR)', dd: 'Beschreibung (DE)', du: 'Dauer (TR)', dud: 'Dauer (DE)', ct: 'Inhalt, jede Zeile ein Punkt (TR)', cd: 'Inhalt, jede Zeile ein Punkt (DE)', ot: 'Ergebnis (TR)', od: 'Ergebnis (DE)', bb: 'BizdenBize-Preis (€)', act: 'Aktiv', save: 'Speichern', saved: 'Gespeichert ✓', err: 'Konnte nicht gespeichert werden.', ePrice: 'Der Preis muss zwischen 1 € und 1.000 € liegen.',
       or: 'Bestellungen', none: 'Noch keine Bestellungen.', stat: 'Status', date: 'Datum', amt: 'Betrag', nope: 'Diese Seite ist nur für Admins.', load: 'Lädt…', eLoad: 'Konnte nicht geladen werden, bitte Seite neu laden.',
       st: { waitlist: 'Warteliste', requested: 'Zahlung offen', paid_bb: 'BizdenBize bezahlt', paid_advisor: 'Berater bezahlt', paid: 'Bezahlt', completed: 'Abgeschlossen', declined: 'Abgelehnt', cancelled: 'Storniert' }, sh: 'Offen:' }
   }[L];
@@ -465,6 +465,12 @@
         '<label>' + T.esc(X.td) + '</label><input type="text" class="f-td" maxlength="120" value="' + T.esc(p.title_de) + '">' +
         '<label>' + T.esc(X.dt) + '</label><textarea class="f-dt" maxlength="500" style="min-height:60px;">' + T.esc(p.description_tr || '') + '</textarea>' +
         '<label>' + T.esc(X.dd) + '</label><textarea class="f-dd" maxlength="500" style="min-height:60px;">' + T.esc(p.description_de || '') + '</textarea>' +
+        '<label>' + T.esc(X.du) + '</label><textarea class="f-du" maxlength="400" style="min-height:50px;">' + T.esc(p.duration_tr || '') + '</textarea>' +
+        '<label>' + T.esc(X.dud) + '</label><textarea class="f-dud" maxlength="400" style="min-height:50px;">' + T.esc(p.duration_de || '') + '</textarea>' +
+        '<label>' + T.esc(X.ct) + '</label><textarea class="f-ct" maxlength="800" style="min-height:90px;">' + T.esc(p.content_tr || '') + '</textarea>' +
+        '<label>' + T.esc(X.cd) + '</label><textarea class="f-cd" maxlength="800" style="min-height:90px;">' + T.esc(p.content_de || '') + '</textarea>' +
+        '<label>' + T.esc(X.ot) + '</label><textarea class="f-ot" maxlength="400" style="min-height:50px;">' + T.esc(p.outcome_tr || '') + '</textarea>' +
+        '<label>' + T.esc(X.od) + '</label><textarea class="f-od" maxlength="400" style="min-height:50px;">' + T.esc(p.outcome_de || '') + '</textarea>' +
         '<label>' + T.esc(X.bb) + '</label><input type="number" class="f-bb" min="1" max="1000" step="0.5" value="' + (p.bb_price_cents / 100) + '">' +
         '<label class="av-chk"><input type="checkbox" class="f-on"' + (p.active ? ' checked' : '') + '><span>' + T.esc(X.act) + '</span></label>' +
         '<div class="av-err"></div><button type="button" class="av-btn" data-save="' + T.esc(p.id) + '">' + T.esc(X.save) + '</button></div>';
@@ -489,7 +495,7 @@
     b.disabled = true;
     try {
       await T.change('PATCH', 'tax_packages?id=eq.' + encodeURIComponent(b.getAttribute('data-save')), {
-        title_tr: tt, title_de: td, description_tr: card.querySelector('.f-dt').value.trim() || null, description_de: card.querySelector('.f-dd').value.trim() || null,
+        title_tr: tt, title_de: td, description_tr: card.querySelector('.f-dt').value.trim() || null, description_de: card.querySelector('.f-dd').value.trim() || null, duration_tr: card.querySelector('.f-du').value.trim() || null, duration_de: card.querySelector('.f-dud').value.trim() || null, content_tr: card.querySelector('.f-ct').value.trim() || null, content_de: card.querySelector('.f-cd').value.trim() || null, outcome_tr: card.querySelector('.f-ot').value.trim() || null, outcome_de: card.querySelector('.f-od').value.trim() || null,
         bb_price_cents: Math.round(bb * 100), active: card.querySelector('.f-on').checked });
       err.style.color = '#14532d'; err.textContent = X.saved;
     } catch (x) { console.error('save package failed:', x); err.textContent = X.err; }

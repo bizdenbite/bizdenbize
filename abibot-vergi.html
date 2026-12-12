@@ -216,9 +216,24 @@
     .success-screen{display:none;text-align:center;padding:40px 20px;}
     .success-screen h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin:16px 0 8px;}
     .success-screen p{font-size:14px;color:var(--muted);line-height:1.6;}
-    .av-pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:0 0 22px;}
-  .av-pkc{background:#fff;border:1px solid rgba(212,197,169,.6);border-radius:14px;padding:14px 15px;display:flex;flex-direction:column;gap:6px;}
-  .av-pkc b{font-size:15px;line-height:1.3;} .av-pkc p{font-size:13px;line-height:1.55;color:#3a2f20;flex:1;}
+    .av-flow{position:relative;margin:4px 0 22px;}
+  .av-fs{position:relative;display:grid;grid-template-columns:44px 1fr;gap:0 12px;padding-bottom:16px;}
+  .av-fs:not(:last-child)::before{content:"";position:absolute;left:21px;top:40px;bottom:0;width:2px;background:rgba(212,197,169,.9);}
+  .av-fn{width:42px;height:42px;border-radius:50%;background:var(--deep);color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;z-index:1;}
+  .av-fs.x .av-fn{background:#B5451B;}
+  .av-fb{background:#fff;border:1px solid rgba(212,197,169,.6);border-radius:14px;padding:14px 16px;min-width:0;}
+  .av-tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.02em;border-radius:99px;padding:2px 10px;margin-bottom:6px;background:#e6efe6;color:#14532d;}
+  .av-fs.x .av-tag{background:#f7e3d9;color:#8a3412;}
+  .av-fb h3{font-size:16px;margin:0 0 4px;} .av-fb p{font-size:13.5px;line-height:1.55;color:#3a2f20;margin:0 0 10px;}
+  .av-fb .av-list{border:0;padding:0 0 0 20px;margin:0 0 10px;background:none;}
+  .av-fb .av-btn{display:inline-block;}
+  .av-pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin:8px 0 0;}
+  .av-pkc{background:#faf6ee;border:1px solid rgba(212,197,169,.8);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;}
+  .av-pkc h4{font-size:15px;line-height:1.3;margin:0;}
+  .av-pkc .r{font-size:13px;line-height:1.5;color:#3a2f20;} .av-pkc .r b{display:block;font-size:12px;letter-spacing:.02em;color:#6b5b3e;margin-bottom:1px;}
+  .av-pkc ul{margin:0;padding-left:18px;} .av-pkc li{margin-bottom:2px;}
+  .av-pkc .cost{background:#fff;border:1px solid rgba(212,197,169,.8);border-radius:10px;padding:8px 10px;margin-top:auto;}
+  .av-pkc .cost div{display:flex;justify-content:space-between;gap:10px;font-size:13px;} .av-pkc .cost .t{font-weight:700;border-top:1px solid rgba(212,197,169,.8);margin-top:4px;padding-top:4px;}
 </style>
   <script type="module">
     import { createClient } from '/supabase.js';
@@ -419,27 +434,15 @@
   </div>
 
   <div id="av-pane-emp">
-    <div class="av-cta">
-      <a class="av-btn" id="av-b1" href="abibot.html?cat=tax&calc=1"></a>
-      <a class="av-btn alt" id="av-b2" href="abibot.html?cat=tax"></a>
-      <a class="av-btn alt" id="av-b3" href="vergi-formu.html"></a>
-    </div>
-    <div class="av-steps" id="av-steps"></div>
+    <div class="av-flow" id="av-flow-emp"></div>
     <div class="av-box" id="av-scope"></div>
-    <h2 class="av-h2" id="av-h-pk-emp"></h2>
-    <div class="av-pk" id="av-pk-emp-list"></div>
   </div>
 
   <div id="av-pane-kuk" style="display:none;">
     <div class="av-box" id="av-kuk-intro"></div>
-    <ol class="av-list" id="av-kuk"></ol>
-    <div class="av-cta"><a class="av-btn alt" id="av-b4" href="abibot.html?cat=tax"></a></div>
-    <h2 class="av-h2" id="av-h-pk-kuk"></h2>
-    <div class="av-pk" id="av-pk-kuk-list"></div>
+    <div class="av-flow" id="av-flow-kuk"></div>
   </div>
 
-  <h2 class="av-h2" id="av-h-model"></h2>
-  <div class="av-steps" id="av-model"></div>
   <div class="av-box" id="av-price"></div>
   <div class="av-box warn" id="av-warn"></div>
   <div class="av-links" id="av-links"></div>
@@ -461,7 +464,17 @@
       pEmp:"👷 Maaşlı Çalışan Gelir Vergisi",pEmpS:"Gelir vergisi beyannamesi (Einkommensteuererklärung, Anlage N)",
       pKuk:"🏪 Küçük İşletmeler için Vergi",pKukS:"Kleinunternehmer: ticari işletme ve serbest meslek",
       b4:"💬 Vergi sorusu sor",
-      hPk:"Standart paketler",pkGo:"Paketi seç",
+      flowH:"4 adımda vergi süreci",
+      tagFree:"🤖 AbiBOT · ücretsiz",tagExp:"🤝 Uzman desteği · ücretli",
+      f:[["AbiBOT ile hesapla","Lohnsteuerbescheinigung'undaki birkaç bilgiyi gir; tahmini iade veya ek ödemeni hemen gör.","🧮 Vergimi hesapla","abibot.html?cat=tax&calc=1"],
+         ["AbiBOT'a Türkçe sor","Anlamadığın bir terimi veya mektubu sor; AbiBOT Vergi sana Türkçe açıklasın.","💬 Vergi sorusu sor","abibot.html?cat=tax"],
+         ["Formu ve belgeleri hazırla","Bilgilerin vergi formuna kaydedilir; belgelerini düzenle ve danışmanın için kısa bir özet hazırla.","📝 Vergi formuna git","vergi-formu.html"]],
+      fK:[["Rehberi oku","Küçük işletme açarken sırasıyla yapılacaklar (genel bilgi):",null,null],
+          ["AbiBOT'a Türkçe sor","Aklına takılan her şeyi sor; AbiBOT Vergi Türkçe açıklasın.","💬 Vergi sorusu sor","abibot.html?cat=tax"],
+          ["Belgelerini hazırla","Form rehberlerinden gereken belgeleri ve adımları gör.","📚 Form rehberleri","form-rehberi.html"]],
+      x:["Vergi danışmanından destek iste","Kendi başına ilerleyemiyorsan veya emin olmak istiyorsan: gerçek bir vergi danışmanı (Steuerberater) hazırlığını kontrol eder ve işi sabit ücretle üstlenir. Paketini seç:"],
+      lDur:"⏱ Süre",lCont:"📋 İçerik",lOut:"🎯 Sonuç",lBB:"BizdenBize desteği",lAdv:"Vergi danışmanı (sabit ücret)",lFrom:"'dan",lTot:"Toplam",lAdvSoon:"Ocak 2027'den itibaren",lAdvPick:"danışmana göre",pkNone:"Paketler yakında burada.",
+      pkGo:"Paketi seç",
       hModel:"Nasıl çalışıyor?",
       model:[["🤖","Ön bilgi (KI)","AbiBOT Vergi genel ve bağlayıcı olmayan bilgi verir; terimleri ve mektupları Türkçe açıklar."],
              ["📋","Hazırlık","Bilgilerini ve belgelerini düzenler; vergi danışmanın için kısa bir özet hazırlar."],
@@ -485,7 +498,17 @@
       pEmp:"👷 Einkommensteuer für Angestellte",pEmpS:"Lohnsteuer · Einkommensteuererklärung (Anlage N)",
       pKuk:"🏪 Steuern für Kleinunternehmen",pKukS:"Kleinunternehmer · Gewerbe & Freiberuf",
       b4:"💬 Steuerfrage stellen",
-      hPk:"Standardpakete",pkGo:"Paket wählen",
+      flowH:"Der Steuerprozess in 4 Schritten",
+      tagFree:"🤖 AbiBOT · kostenlos",tagExp:"🤝 Expertenhilfe · kostenpflichtig",
+      f:[["Mit AbiBOT berechnen","Trage ein paar Angaben aus deiner Lohnsteuerbescheinigung ein; deine voraussichtliche Erstattung oder Nachzahlung erscheint sofort.","🧮 Steuer berechnen","abibot.html?cat=tax&calc=1"],
+         ["AbiBOT auf Türkisch fragen","Frage nach einem Begriff oder Schreiben, das du nicht verstehst; AbiBOT Vergi erklärt es dir auf Türkisch.","💬 Steuerfrage stellen","abibot.html?cat=tax"],
+         ["Formular und Unterlagen vorbereiten","Deine Angaben werden im Steuerformular gespeichert; ordne deine Unterlagen und erstelle eine kurze Zusammenfassung für den Steuerberater.","📝 Zum Steuerformular","vergi-formu.html"]],
+      fK:[["Leitfaden lesen","Die Reihenfolge beim Start eines kleinen Unternehmens (allgemeine Information):",null,null],
+          ["AbiBOT auf Türkisch fragen","Frage alles, was dir unklar ist; AbiBOT Vergi erklärt es dir auf Türkisch.","💬 Steuerfrage stellen","abibot.html?cat=tax"],
+          ["Unterlagen vorbereiten","Sieh in den Formularhilfen, welche Unterlagen und Schritte nötig sind.","📚 Formularhilfen","form-rehberi.html"]],
+      x:["Hilfe vom Steuerberater anfordern","Wenn du nicht allein weiterkommst oder sicher sein willst: Ein echter Steuerberater prüft deine Vorbereitung und übernimmt die Arbeit zum Festpreis. Wähle dein Paket:"],
+      lDur:"⏱ Dauer",lCont:"📋 Inhalt",lOut:"🎯 Ergebnis",lBB:"BizdenBize-Unterstützung",lAdv:"Steuerberater (Festpreis)",lFrom:" ab",lTot:"Gesamt",lAdvSoon:"ab Januar 2027",lAdvPick:"je nach Berater",pkNone:"Die Pakete erscheinen hier in Kürze.",
+      pkGo:"Paket wählen",
       hModel:"So funktioniert es",
       model:[["🤖","Vorab-Info (KI)","AbiBOT Vergi gibt allgemeine, unverbindliche Informationen und erklärt Begriffe und Schreiben auf Türkisch."],
              ["📋","Vorbereitung","Deine Angaben und Unterlagen werden geordnet; für den Steuerberater entsteht eine kurze Zusammenfassung."],
@@ -504,19 +527,11 @@
   document.documentElement.lang=de?'de':'tr';
   document.title=t.title;
   document.getElementById('av-sub').textContent=t.sub;
-  document.getElementById('av-b1').textContent=t.b1;
-  document.getElementById('av-b2').textContent=t.b2;
-  document.getElementById('av-b3').textContent=t.b3;
-  document.getElementById('av-steps').innerHTML=t.steps.map(function(s){return '<div class="av-step"><i>'+s[0]+'</i><b>'+s[1]+'</b><p>'+s[2]+'</p></div>';}).join('');
   document.getElementById('av-scope').innerHTML=t.scope;
-  document.getElementById('av-h-model').textContent=t.hModel;
-  document.getElementById('av-model').innerHTML=t.model.map(function(m){return '<div class="av-step"><b>'+m[0]+' '+m[1]+'</b><p>'+m[2]+'</p></div>';}).join('');
   document.getElementById('av-price').innerHTML=t.price;
   document.getElementById('av-kuk-intro').innerHTML=t.kukIntro;
-  document.getElementById('av-kuk').innerHTML=t.kuk.map(function(k){return '<li>'+k+'</li>';}).join('');
   document.getElementById('av-warn').innerHTML=t.warn;
   document.getElementById('av-links').innerHTML=t.links;
-  document.getElementById('av-b4').textContent=t.b4;
   document.getElementById('av-pk-emp').innerHTML=t.pEmp+'<small>'+t.pEmpS+'</small>';
   document.getElementById('av-pk-kuk').innerHTML=t.pKuk+'<small>'+t.pKukS+'</small>';
   function pick(p){
@@ -532,15 +547,38 @@
   document.getElementById('av-pk-emp').addEventListener('click',function(){pick('emp');});
   document.getElementById('av-pk-kuk').addEventListener('click',function(){pick('kuk');});
   pick(location.hash==='#kucuk'?'kuk':'emp');
-  document.getElementById('av-h-pk-emp').textContent=t.hPk;
-  document.getElementById('av-h-pk-kuk').textContent=t.hPk;
+  function flow(f,isKuk,pkId){
+    var h='<h2 class="av-h2" style="margin-top:0;">'+t.flowH+'</h2>';
+    f.forEach(function(x,i){
+      var body='<span class="av-tag">'+t.tagFree+'</span><h3>'+x[0]+'</h3><p>'+x[1]+'</p>';
+      if(isKuk&&i===0)body+='<ol class="av-list">'+t.kuk.map(function(k){return '<li>'+k+'</li>';}).join('')+'</ol>';
+      if(x[2])body+='<a class="av-btn alt" href="'+x[3]+'">'+x[2]+'</a>';
+      h+='<div class="av-fs"><div class="av-fn">'+(i+1)+'</div><div class="av-fb">'+body+'</div></div>';
+    });
+    h+='<div class="av-fs x"><div class="av-fn">4</div><div class="av-fb"><span class="av-tag">'+t.tagExp+'</span><h3>'+t.x[0]+'</h3><p>'+t.x[1]+'</p><div class="av-pk" id="'+pkId+'"></div></div></div>';
+    return h;
+  }
+  document.getElementById('av-flow-emp').innerHTML=flow(t.f,false,'av-pk-emp-list');
+  document.getElementById('av-flow-kuk').innerHTML=flow(t.fK,true,'av-pk-kuk-list');
   (async function loadPackages(){
     try{
       var T=window.BBTax; if(!T) return;
       var me=await T.ready(); if(!me) return;
-      var rows=await T.get('tax_packages?select=slug,track,title_tr,title_de,description_tr,description_de&active=eq.true&order=sort_order.asc');
-      function card(p){return '<div class="av-pkc"><b>'+T.esc(T.pick(p,'title_tr','title_de'))+'</b><p>'+T.esc(T.pick(p,'description_tr','description_de'))+'</p><a class="av-btn alt" href="paket-checkout.html?paket='+encodeURIComponent(p.slug)+'">'+T.esc(t.pkGo)+'</a></div>';}
-      function fill(id,tracks){var el=document.getElementById(id);var list=rows.filter(function(p){return tracks.indexOf(p.track)>=0;});el.innerHTML=list.map(card).join('');if(!list.length){var h=document.getElementById(id.replace('-list','').replace('av-pk-','av-h-pk-'));if(h)h.style.display='none';}}
+      var rows=await T.get('tax_packages?select=id,slug,track,title_tr,title_de,description_tr,description_de,duration_tr,duration_de,content_tr,content_de,outcome_tr,outcome_de,bb_price_cents&active=eq.true&order=sort_order.asc');
+      var min={};
+      try{(await T.rpc('bb_tax_package_prices',{})||[]).forEach(function(r){min[r.package_id]=r.min_cents;});}catch(e){console.error('package prices failed:',e);}
+      function card(p){
+        var dur=T.pick(p,'duration_tr','duration_de'),cont=T.pick(p,'content_tr','content_de'),out=T.pick(p,'outcome_tr','outcome_de');
+        var h='<div class="av-pkc"><h4>'+T.esc(T.pick(p,'title_tr','title_de'))+'</h4>';
+        if(dur)h+='<div class="r"><b>'+t.lDur+'</b>'+T.esc(dur)+'</div>';
+        if(cont)h+='<div class="r"><b>'+t.lCont+'</b><ul>'+cont.split('\n').filter(Boolean).map(function(l){return '<li>'+T.esc(l)+'</li>';}).join('')+'</ul></div>';
+        if(out)h+='<div class="r"><b>'+t.lOut+'</b>'+T.esc(out)+'</div>';
+        var m=min[p.id];
+        h+='<div class="cost"><div><span>'+t.lBB+'</span><span>'+T.esc(T.eur(p.bb_price_cents))+'</span></div><div><span>'+t.lAdv+'</span><span>'+(m!=null?T.esc(T.eur(m)+t.lFrom):T.esc(t.lAdvSoon))+'</span></div>'+(m!=null?'<div class="t"><span>'+t.lTot+'</span><span>'+T.esc(T.eur(m+p.bb_price_cents)+t.lFrom)+'</span></div>':'')+'</div>';
+        h+='<a class="av-btn alt" href="paket-checkout.html?paket='+encodeURIComponent(p.slug)+'">'+T.esc(t.pkGo)+'</a></div>';
+        return h;
+      }
+      function fill(id,tracks){var list=rows.filter(function(p){return tracks.indexOf(p.track)>=0;});document.getElementById(id).innerHTML=list.length?list.map(card).join(''):'<p>'+T.esc(t.pkNone)+'</p>';}
       fill('av-pk-emp-list',['angestellte','alle']);
       fill('av-pk-kuk-list',['kleinunternehmer','alle']);
     }catch(e){console.error('packages load failed:',e);}

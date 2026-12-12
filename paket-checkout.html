@@ -491,7 +491,9 @@
     try { st.advisors = await T.rpc('bb_tax_advisors', { p_package: st.pkg.id }) || []; } catch (e) { st.advisors = []; }
     st.sel = st.advisors.length ? st.advisors[0].expert_id : null;
     var h = back() + '<h2 class="av-h2" style="margin-top:0;">' + T.esc(T.pick(st.pkg, 'title_tr', 'title_de')) + '</h2>' +
-      '<div class="av-box">' + T.esc(T.pick(st.pkg, 'description_tr', 'description_de')) + '</div>';
+      '<div class="av-box">' + T.esc(T.pick(st.pkg, 'description_tr', 'description_de')) +
+      (T.pick(st.pkg, 'duration_tr', 'duration_de') ? '<br><br>⏱ ' + T.esc(T.pick(st.pkg, 'duration_tr', 'duration_de')) : '') +
+      (T.pick(st.pkg, 'outcome_tr', 'outcome_de') ? '<br>🎯 ' + T.esc(T.pick(st.pkg, 'outcome_tr', 'outcome_de')) : '') + '</div>';
     if (!st.advisors.length) {
       h += '<div class="av-box warn">' + T.esc(X.none) + '</div><div class="av-err" id="ck-err"></div><button type="button" class="av-btn" id="ck-notify">' + T.esc(X.notify) + '</button>';
       root.innerHTML = h;
