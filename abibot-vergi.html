@@ -386,6 +386,11 @@
   .av-box{background:#fff;border:1px solid rgba(212,197,169,.6);border-left:3px solid var(--gold);border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.65;margin-bottom:14px;}
   .av-box b{display:block;margin-bottom:3px;}
   .av-box.warn{border-left-color:var(--red);background:#FFF8F6;}
+  .av-h2{font-family:'Playfair Display',serif;font-size:22px;margin:26px 0 12px;}
+  .av-list{background:#fff;border:1px solid rgba(212,197,169,.6);border-radius:14px;padding:16px 16px 16px 38px;font-size:13.5px;line-height:1.65;margin-bottom:14px;}
+  .av-list li{margin-bottom:8px;} .av-list li:last-child{margin-bottom:0;}
+  .av-prow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(212,197,169,.5);}
+  .av-prow:first-of-type{border-top:0;} .av-prow span{color:var(--muted);font-size:12.5px;display:block;}
   .av-links{font-size:13.5px;margin-top:6px;}
   .av-links a{color:#B5451B;font-weight:600;text-decoration:none;margin-right:14px;}
 </style>
@@ -406,6 +411,12 @@
   </div>
   <div class="av-steps" id="av-steps"></div>
   <div class="av-box" id="av-scope"></div>
+  <h2 class="av-h2" id="av-h-model"></h2>
+  <div class="av-steps" id="av-model"></div>
+  <div class="av-box" id="av-price"></div>
+  <h2 class="av-h2" id="av-h-kuk"></h2>
+  <div class="av-box" id="av-kuk-intro"></div>
+  <ol class="av-list" id="av-kuk"></ol>
   <div class="av-box warn" id="av-warn"></div>
   <div class="av-links" id="av-links"></div>
 </div>
@@ -422,6 +433,14 @@
       steps:[["1","Bilgilerini gir","Lohnsteuerbescheinigung'undaki birkaç bilgiyi gir: brüt ücret, kesilen vergi, medeni durum."],
              ["2","Tahmini iadeni gör","Tahmini vergi iaden veya ek ödemen hemen görünür. Bilgilerin vergi formuna da kaydedilir."],
              ["3","Türkçe sor","Anlamadığın bir terimi veya mektubu AbiBOT Vergi'ye sor; sana Türkçe açıklasın."]],
+      hModel:"Nasıl çalışıyor?",
+      model:[["🤖","Ön bilgi (KI)","AbiBOT Vergi genel ve bağlayıcı olmayan bilgi verir; terimleri ve mektupları Türkçe açıklar."],
+             ["📋","Hazırlık","Bilgilerini ve belgelerini düzenler; vergi danışmanın için kısa bir özet hazırlar."],
+             ["🤝","Vergi danışmanı bulma","Gerçek bir vergi danışmanına (Steuerberater) yönlendirilirsin. Vergi danışmanlığını yalnızca vergi danışmanı yapar."]],
+      price:"<b>Ücret nasıl oluşur?</b>Standart paketlerde toplam tutar iki ayrı kısımdan oluşur:<div class=\"av-prow\"><div>🤝 Vergi danışmanı hizmeti<span>Faturayı vergi danışmanı keser; sabit paket fiyatı</span></div></div><div class=\"av-prow\"><div>🤖 BizdenBize desteği (hazırlık ve özet)<span>Faturayı BizdenBize keser; sabit fiyat</span></div></div>Fiyatlar, hizmet başladığında burada yayınlanır.",
+      hKuk:"Küçük işletme (Kleinunternehmer) için rehber",
+      kukIntro:"<b>Almanya'da küçük işletme açmak mı istiyorsun?</b>Aşağıdakiler genel bilgidir ve zamanla değişebilir; kesin durumunu vergi danışmanınla netleştir. Vergi danışmanı bağlantısı Ocak 2027'den itibaren açılacak.",
+      kuk:["<b>İşi kaydet.</b> Ticari faaliyette Gewerbeamt'a Gewerbeanmeldung yapılır; serbest meslekte doğrudan Finanzamt'a bildirilir.","<b>Finanzamt'a bildir.</b> ELSTER üzerinden \"Fragebogen zur steuerlichen Erfassung\" doldurulur. Kleinunternehmerregelung (§ 19 UStG) orada seçilir.","<b>Sınırı bil.</b> 2025'ten itibaren: önceki yıl en fazla 25.000 € ve içinde bulunulan yıl en fazla 100.000 € ciro. Sınır aşılırsa KDV (Umsatzsteuer) başlar.","<b>Faturalar.</b> Kleinunternehmer olarak faturada KDV gösterilmez; \"gemäß § 19 UStG wird keine Umsatzsteuer berechnet\" notu eklenir.","<b>İlk günden kayıt tut.</b> Gelir, gider ve belgeleri düzenli sakla; yıl sonunda EÜR (Einnahmenüberschussrechnung) ve gelir vergisi beyannamesinde (Anlage G veya S) gerekir.","<b>Diğer kalemler.</b> Gewerbesteuer için 24.500 € kâr muafiyeti vardır. Sağlık sigortası primi kâra göre değişebilir; kasana bildir."],
       scope:"<b>Neler kapsanıyor?</b>Şu an çalışanlar (Arbeitnehmer, Anlage N) için gelir vergisi beyannamesi (Einkommensteuererklärung). Serbest çalışma, kira ve yurt dışı geliri gibi özel durumlar için Ocak 2027'den itibaren anlaşmalı vergi danışmanlarımız (Steuerberater) uzman olarak destek verecek.",
       warn:"<b>Önemli</b>AbiBOT Vergi bir doldurma yardımcısıdır (Ausfüllhilfe), vergi danışmanı değildir. Beyannamenizi ELSTER üzerinden kendiniz verirsiniz; kesin sonucu Finanzamt belirler.",
       links:'<a href="form-rehberi.html">📚 Form rehberleri</a><a href="abibot.html">🤖 AbiBOT\'a dön</a>'
@@ -433,6 +452,14 @@
       steps:[["1","Angaben eintragen","Trage ein paar Angaben aus deiner Lohnsteuerbescheinigung ein: Bruttolohn, einbehaltene Steuer, Familienstand."],
              ["2","Voraussichtliche Erstattung sehen","Deine voraussichtliche Erstattung oder Nachzahlung erscheint sofort. Deine Angaben werden auch im Steuerformular gespeichert."],
              ["3","Auf Türkisch fragen","Frage AbiBOT Vergi nach einem Begriff oder Schreiben, das du nicht verstehst; er erklärt es dir auf Türkisch."]],
+      hModel:"So funktioniert es",
+      model:[["🤖","Vorab-Info (KI)","AbiBOT Vergi gibt allgemeine, unverbindliche Informationen und erklärt Begriffe und Schreiben auf Türkisch."],
+             ["📋","Vorbereitung","Deine Angaben und Unterlagen werden geordnet; für den Steuerberater entsteht eine kurze Zusammenfassung."],
+             ["🤝","Steuerberater finden","Du wirst an einen echten Steuerberater vermittelt. Steuerberatung leistet ausschließlich der Steuerberater."]],
+      price:"<b>So setzt sich der Preis zusammen</b>Bei Standardpaketen besteht der Gesamtbetrag aus zwei getrennten Teilen:<div class=\"av-prow\"><div>🤝 Leistung des Steuerberaters<span>Rechnung vom Steuerberater; fester Paketpreis</span></div></div><div class=\"av-prow\"><div>🤖 BizdenBize-Unterstützung (Vorbereitung und Zusammenfassung)<span>Rechnung von BizdenBize; fester Preis</span></div></div>Die Preise werden hier veröffentlicht, sobald das Angebot startet.",
+      hKuk:"Leitfaden für Kleinunternehmer",
+      kukIntro:"<b>Du möchtest in Deutschland ein kleines Unternehmen gründen?</b>Das Folgende sind allgemeine Informationen, die sich ändern können; klär deinen Fall mit einem Steuerberater. Die Vermittlung an Steuerberater startet ab Januar 2027.",
+      kuk:["<b>Tätigkeit anmelden.</b> Bei einem Gewerbe meldest du dich beim Gewerbeamt an; bei freiberuflicher Tätigkeit direkt beim Finanzamt.","<b>Finanzamt informieren.</b> Über ELSTER füllst du den „Fragebogen zur steuerlichen Erfassung“ aus. Dort wählst du die Kleinunternehmerregelung (§ 19 UStG).","<b>Grenzen kennen.</b> Seit 2025: höchstens 25.000 € Umsatz im Vorjahr und höchstens 100.000 € im laufenden Jahr. Wird die Grenze überschritten, fällt Umsatzsteuer an.","<b>Rechnungen.</b> Als Kleinunternehmer weist du keine Umsatzsteuer aus und schreibst den Hinweis „gemäß § 19 UStG wird keine Umsatzsteuer berechnet“.","<b>Von Anfang an Buch führen.</b> Sammle Einnahmen, Ausgaben und Belege; am Jahresende brauchst du die EÜR (Einnahmenüberschussrechnung) und die Einkommensteuererklärung (Anlage G oder S).","<b>Weitere Punkte.</b> Bei der Gewerbesteuer gibt es einen Freibetrag von 24.500 € Gewinn. Der Krankenversicherungsbeitrag kann vom Gewinn abhängen; melde dich bei deiner Kasse."],
       scope:"<b>Was ist abgedeckt?</b>Aktuell die Einkommensteuererklärung für Arbeitnehmer (Anlage N). Für Sonderfälle wie Selbstständigkeit, Vermietung und Auslandseinkünfte unterstützen ab Januar 2027 Steuerberater unseres Netzwerks als Experten.",
       warn:"<b>Wichtig</b>AbiBOT Vergi ist eine Ausfüllhilfe und kein Steuerberater. Du gibst deine Erklärung selbst über ELSTER ab; das verbindliche Ergebnis legt das Finanzamt fest.",
       links:'<a href="form-rehberi.html">📚 Formularhilfen</a><a href="abibot.html">🤖 Zurück zu AbiBOT</a>'
@@ -447,6 +474,12 @@
   document.getElementById('av-b3').textContent=t.b3;
   document.getElementById('av-steps').innerHTML=t.steps.map(function(s){return '<div class="av-step"><i>'+s[0]+'</i><b>'+s[1]+'</b><p>'+s[2]+'</p></div>';}).join('');
   document.getElementById('av-scope').innerHTML=t.scope;
+  document.getElementById('av-h-model').textContent=t.hModel;
+  document.getElementById('av-model').innerHTML=t.model.map(function(m){return '<div class="av-step"><b>'+m[0]+' '+m[1]+'</b><p>'+m[2]+'</p></div>';}).join('');
+  document.getElementById('av-price').innerHTML=t.price;
+  document.getElementById('av-h-kuk').textContent=t.hKuk;
+  document.getElementById('av-kuk-intro').innerHTML=t.kukIntro;
+  document.getElementById('av-kuk').innerHTML=t.kuk.map(function(k){return '<li>'+k+'</li>';}).join('');
   document.getElementById('av-warn').innerHTML=t.warn;
   document.getElementById('av-links').innerHTML=t.links;
 })();
