@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ücretsiz PDF Rehberler – Dersimiz Almanya | BizdenBize</title>
-<meta name="description" content="Dersimiz Almanya videolarının PDF rehberleri ve kontrol listeleri. Ücretsiz indir.">
+<title>Ücretsiz PDF Rehberler | BizdenBize</title>
+<meta name="description" content="Almanya'da hayatı kolaylaştıran ücretsiz PDF rehberler: kısa, sade ve güvenilir kaynaklara dayalı. Ücretsiz indir.">
 <meta name="theme-color" content="#003399">
 <style>
   :root{--ink:#1A1208;--cream:#FAF7F2;--sand:#D4C5A9;--muted:#6B5E4E;--red:#D42B2B;--red2:#E8393A;--blue:#003399;--gold:#FFCC00;}
@@ -47,19 +47,19 @@
 
 <main class="wrap">
   <section class="hero">
-    <span class="kicker">Dersimiz Almanya · Ücretsiz PDF</span>
-    <h1 id="h1">Videolardaki bilgiler, yazdırabileceğin rehberler</h1>
-    <p class="sub" id="sub">Her videonun kontrol listesi ve özeti tek PDF'te. Adını ve e-postanı yaz, hemen indir.</p>
+    <span class="kicker">BizdenBize · Ücretsiz PDF rehber</span>
+    <h1 id="h1">Almanya'da işine yarayacak, yazdırabileceğin rehberler</h1>
+    <p class="sub" id="sub">Konuyu kısa ve sade anlatan, adım adım rehberler. Adını ve e-postanı yaz, onayla, indir.</p>
   </section>
 
   <section class="grid">
     <div class="card">
       <h2>PDF'in içinde ne var?</h2>
       <ul>
-        <li>Videonun kısa özeti</li>
-        <li>Adım adım kontrol listesi</li>
-        <li>Önemli Almanca terimler ve resmî kurumlar</li>
-        <li>Yazdırıp not alabileceğin düzen</li>
+        <li id="w1">Konunun kısa özeti</li>
+        <li id="w2">Adım adım yapılacaklar</li>
+        <li id="w3">Önemli Almanca terimler ve resmî kurumlar</li>
+        <li id="w4">Yazdırıp not alabileceğin düzen</li>
       </ul>
     </div>
     <div data-bb-handout data-slug="" data-title=""></div>
@@ -76,12 +76,15 @@
 </div></footer>
 
 <script>
-/* Yeni bir PDF yüklediğinde buraya bir satır ekle.
+/* Yeni bir PDF yüklediğinde buraya bir satır ekle (items: PDF'in içeriği, en fazla 4 madde; boşsa genel liste görünür).
    slug = Supabase Storage "handouts" klasöründeki dosya adı (slug + ".pdf").
    Video açıklamasına bağlantı: https://bizdenbize.com/handout.html?h=<slug> */
 var HANDOUTS = [
   { slug: 'almanyada-ilk-adimlar', title: "Almanya'da İlk Adımlar",
-    desc: "Almanya'da yeni başlayanlar için ilk adımlar rehberi." }
+    desc: "Almanya'da yeni başlayanlar için ilk adımlar rehberi." },
+  { slug: 'nachhilfe-destegi', title: "Almanya'da Nachhilfe için devlet desteği",
+    desc: "Özel ders masrafını devlet karşılayabilir: kimler yararlanabilir, nasıl başvurulur, önemli Almanca terimler.",
+    items: ["Kimler yararlanabilir (Bildung und Teilhabe)", "5 adımda başvuru", "Almanca–Türkçe terimler sözlüğü", "Dikkat edilecekler ve resmî kaynaklar"] }
 ];
 (function(){
   var q = new URLSearchParams(location.search).get('h');
@@ -91,7 +94,8 @@ var HANDOUTS = [
   if (q && cur.slug===q) {
     document.getElementById('h1').textContent = cur.title;
     document.getElementById('sub').textContent = cur.desc;
-    document.title = cur.title + ' – Dersimiz Almanya | BizdenBize';
+    document.title = cur.title + ' | BizdenBize';
+    if (cur.items) cur.items.forEach(function(t,i){ var li = document.getElementById('w'+(i+1)); if (li) li.textContent = t; });
   }
   var items = document.getElementById('items');
   HANDOUTS.forEach(function(h){

@@ -191,4 +191,13 @@
     boxes.forEach(attach);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+  // Kütüphane gibi sayfalar formu sonradan (ör. bir pencerede) açabilsin diye:
+  // box.dataset.slug ve box.dataset.title doldurulur, sonra window.bbHandoutMount(box) çağrılır.
+  window.bbHandoutMount = function (box) {
+    if (!box) return;
+    styles();
+    box.dataset.bbhReady = '';
+    attach(box);
+  };
 })();
