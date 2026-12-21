@@ -1944,6 +1944,7 @@
 "💬 Mesajlaş":"💬 Nachricht senden",
 "💬 WhatsApp İletişimi (opsiyonel)":"💬 WhatsApp-Kontakt (optional)",
 "💬 Yanıtla":"💬 Antworten",
+"💬 Yorum yaz":"💬 Kommentieren",
 "📝 {n} geçmiş takas deneyiminizi henüz değerlendirmediniz. Taleplerim'den değerlendirebilirsiniz.":"📝 Du hast {n} vergangene Tauscherfahrungen noch nicht bewertet. Du kannst sie unter „Meine Anfragen“ bewerten.",
 "📱 Telefon Doğrulama":"📱 Telefonbestätigung",
 "🔍 İnceleniyor":"🔍 Wird geprüft",

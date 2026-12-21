@@ -1308,13 +1308,14 @@
       ${tagsHtml ? `<div style="margin-bottom:12px;">${tagsHtml}</div>` : ''}
       <div class="post-actions">
         <button class="post-action ${liked?'liked':''}" onclick="window.togglePostLike('${p.id}', this)">👍 Beğen <span>${p.likes_count||0}</span></button>
-        <button class="post-action" onclick="window.toggleComments('${p.id}', this)">💬 Yanıtla <span>${p.comments_count||0}</span></button>
+        <button class="post-action" onclick="window.toggleComments('${p.id}', this)">💬 Yorum yaz <span>${p.comments_count||0}</span></button>
         <button class="post-action ${bookmarked?'liked':''}" onclick="window.togglePostBookmark('${p.id}', this)">🔖</button>
         <button class="post-action" onclick="window.sharePost('${p.id}')">📤</button>
         ${mhTranslateMenuHtml('.post-body')}
         ${p.author_id === user.id ? `<button class="post-action" onclick="window.startEditPost('${p.id}')" style="margin-left:auto;color:var(--muted);">✏️</button>` : ''}
         <button class="post-action" onclick="window.openReportModal('post','${p.id}','${p.author_id}')" style="${p.author_id === user.id ? '' : 'margin-left:auto;'}color:var(--muted);">🚩</button>
       </div>
+      <div id="preview-${p.id}"></div>
       <div class="post-comments" id="comments-${p.id}" style="display:none;margin-top:12px;border-top:1px solid var(--warm);padding-top:12px;"></div>
     </div>`;
   }
@@ -1543,7 +1544,45 @@
       return;
     }
     el.innerHTML = list.map(renderPostCard).join('');
+    loadCommentPreviews(list.map(p => p.id));
   }
+
+  // Vorschau: die zwei neuesten Kommentare direkt unter dem Beitrag.
+  // Eine Abfrage fuer alle sichtbaren Beitraege; schlaegt sie fehl, bleibt
+  // einfach der Knopf "Yorum yaz".
+  async function loadCommentPreviews(ids) {
+    if (!ids.length) return;
+    try {
+      const r = await fetch(`https://wxjudojlwksivhzjnmim.supabase.co/rest/v1/comments?post_id=in.(${ids.join(',')})&select=*&order=created_at.desc&limit=500`, { headers });
+      const rows = r.ok ? await r.json() : [];
+      if (!Array.isArray(rows)) return;
+      ids.forEach(id => showCommentPreview(id, rows.filter(c => c.post_id === id)));
+    } catch(e) { console.error('Comment preview error:', e); }
+  }
+
+  // neuesteZuerst: Kommentare eines Beitrags, neueste zuerst.
+  function showCommentPreview(postId, neuesteZuerst) {
+    const el = document.getElementById(`preview-${postId}`);
+    if (!el) return;
+    if (!neuesteZuerst.length) { el.innerHTML = ''; return; }
+    const de = window.BB_LANG === 'de';
+    const zeilen = neuesteZuerst.slice(0, 2).reverse().map(c => {
+      const a = window._profileMap[c.author_id] || {};
+      const name = `${a.first_name||''} ${a.last_name||''}`.trim() || 'Üye';
+      const text = (c.content || '').trim() || (de ? '📷 Foto' : '📷 Fotoğraf');
+      return `<div data-no-translate style="background:var(--warm);border-radius:10px;padding:7px 11px;margin-top:6px;font-size:12.5px;color:var(--ink);line-height:1.45;"><div style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;"><strong>${escapeHtmlPost(name)}</strong> ${escapeHtmlPost(text)}</div></div>`;
+    }).join('');
+    const n = neuesteZuerst.length;
+    const mehr = n > 2
+      ? `<div data-no-translate style="font-size:12px;font-weight:600;color:var(--muted);margin-top:6px;">${de ? `Alle ${n} Kommentare ansehen` : `${n} yorumun tümünü gör`}</div>`
+      : '';
+    el.innerHTML = `<div role="button" tabindex="0" style="cursor:pointer;margin-top:8px;" onclick="window.openComments('${postId}')" onkeydown="if(event.key==='Enter')window.openComments('${postId}')">${zeilen}${mehr}</div>`;
+  }
+
+  window.openComments = function(postId) {
+    const box = document.getElementById(`comments-${postId}`);
+    if (box && box.style.display === 'none') window.toggleComments(postId);
+  };
 
   // Das Land ist Freitext ("Almanya", "Deutschland", "Germany" ...) und
   // manchmal leer. Dann zaehlt das Land aus dem Profil des Autors; fehlt
@@ -2092,8 +2131,10 @@
 
   window.toggleComments = async function(postId, btnEl) {
     const box = document.getElementById(`comments-${postId}`);
+    const preview = document.getElementById(`preview-${postId}`);
     if (box.style.display === 'none') {
       box.style.display = 'block';
+      if (preview) preview.style.display = 'none';
       if (!box.dataset.loaded) {
         box.innerHTML = '<div style="font-size:12px;color:var(--muted);">Yükleniyor...</div>';
         try {
@@ -2105,6 +2146,8 @@
       }
     } else {
       box.style.display = 'none';
+      // Vorschau neu laden: inzwischen kann ein Kommentar dazugekommen sein.
+      if (preview) { preview.style.display = 'block'; loadCommentPreviews([postId]); }
     }
   };
 
