@@ -1545,6 +1545,18 @@
     el.innerHTML = list.map(renderPostCard).join('');
   }
 
+  // Das Land ist Freitext ("Almanya", "Deutschland", "Germany" ...) und
+  // manchmal leer. Dann zaehlt das Land aus dem Profil des Autors; fehlt
+  // auch das, die Stadt: wohnt dort laut Profilen jemand in Deutschland?
+  function istDE(land) { return /^\s*(almanya|germany|deutschland|de)\s*$/i.test(land || ''); }
+  function istInDeutschland(p) {
+    if ((p.country || '').trim()) return istDE(p.country);
+    const autor = (window._profileMap || {})[p.author_id];
+    if (autor && (autor.country || '').trim()) return istDE(autor.country);
+    const stadt = (p.city || (autor && autor.city) || '').trim().toLowerCase();
+    return !!stadt && (window._allProfiles || []).some(m => istDE(m.country) && (m.city || '').trim().toLowerCase() === stadt);
+  }
+
   async function loadFeed() {
     try {
       const r2 = await fetch(`https://wxjudojlwksivhzjnmim.supabase.co/rest/v1/post_likes?select=post_id&user_id=eq.${user.id}`, { headers });
@@ -1598,8 +1610,9 @@
     let query = `select=*&order=created_at.desc&limit=50`;
     if (window._feedTier === 'city' && city) {
       query += `&city=ilike.${encodeURIComponent(city)}`;
-    } else if (window._feedTier === 'germany' && country) {
-      query += `&country=ilike.${encodeURIComponent(country)}`;
+    } else if (window._feedTier === 'germany') {
+      // Gefiltert wird unten im Browser (istInDeutschland), darum mehr holen.
+      query = query.replace('limit=50', 'limit=500');
     } // europe tier = no location filter, everyone
     if (window._feedCategory) query += `&category=eq.${encodeURIComponent(window._feedCategory)}`;
 
@@ -1607,6 +1620,7 @@
       const r = await fetch(`https://wxjudojlwksivhzjnmim.supabase.co/rest/v1/posts?${query}`, { headers });
       window._allPosts = await r.json();
       if (!Array.isArray(window._allPosts)) window._allPosts = [];
+      if (window._feedTier === 'germany') window._allPosts = window._allPosts.filter(istInDeutschland).slice(0, 50);
     } catch(e) { console.error('Feed load error:', e); window._allPosts = []; }
     renderFeedFromCache();
 
