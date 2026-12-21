@@ -326,6 +326,8 @@
 "Önerin ekibimiz tarafından incelenip onaylandıktan sonra yayınlanır.":"Dein Vorschlag wird von unserem Team geprüft und nach der Freigabe veröffentlicht.",
 "Etkinlik Adı *":"Name der Veranstaltung *",
 "🎉 Genel Buluşma":"🎉 Allgemeines Treffen",
+"🎭 Komedi":"🎭 Comedy",
+"Komedi":"Comedy",
 "Etkinlik Türü *":"Art der Veranstaltung *",
 "🔗 Dış bağlantı (kayıt başka sitede)":"🔗 Externer Link (Anmeldung auf anderer Seite)",
 "🎟️ Ücretsiz — BizdenBize'de kayıt":"🎟️ Kostenlos – Anmeldung auf BizdenBize",
