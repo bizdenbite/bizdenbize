@@ -816,9 +816,9 @@
     <div class="sidebar-section">
       <div class="sidebar-label">Mahallelerim</div>
       <div class="mahalle-list" id="mahalle-list">
-        <div class="mahalle-item"><div class="mahalle-dot" style="background:#D42B2B"></div><span id="user-city-label">—</span><span class="mahalle-count" id="city-count">—</span></div>
-        <div class="mahalle-item"><div class="mahalle-dot" style="background:#185FA5"></div>Tüm Almanya<span class="mahalle-count" id="germany-count">—</span></div>
-        <div class="mahalle-item"><div class="mahalle-dot" style="background:#C9A84C"></div>Tüm Avrupa<span class="mahalle-count" id="europe-count">—</span></div>
+        <div class="mahalle-item" role="button" tabindex="0" data-tier="city"><div class="mahalle-dot" style="background:#D42B2B"></div><span id="user-city-label">—</span><span class="mahalle-count" id="city-count">—</span></div>
+        <div class="mahalle-item" role="button" tabindex="0" data-tier="germany"><div class="mahalle-dot" style="background:#185FA5"></div>Tüm Almanya<span class="mahalle-count" id="germany-count">—</span></div>
+        <div class="mahalle-item" role="button" tabindex="0" data-tier="europe"><div class="mahalle-dot" style="background:#C9A84C"></div>Tüm Avrupa<span class="mahalle-count" id="europe-count">—</span></div>
       </div>
     </div>
   </aside>
@@ -968,6 +968,17 @@
       this.classList.add('active');
       if (window.setFeedCategory) window.setFeedCategory(this.dataset.cat || '');
     });
+  });
+
+  // Kenar cubugundaki "Mahallelerim" satirlari, akisin ustundeki filtreyle
+  // ayni isi yapar. Onceden tiklanabilir gorunup hicbir sey yapmiyorlardi.
+  document.querySelectorAll('#mahalle-list .mahalle-item').forEach(item => {
+    const sec = () => {
+      const btn = document.querySelector(`#tier-filter .loc-btn[data-tier="${item.dataset.tier}"]`);
+      if (btn) { btn.click(); btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    };
+    item.addEventListener('click', sec);
+    item.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sec(); } });
   });
 
   function likePost(btn) { btn.classList.toggle('liked'); }
