@@ -49,8 +49,8 @@
   // Sayfada kendi favicon'u varsa dokunmaz. Dosyalar icons/ klasöründe.
   if (!document.querySelector('link[rel~="icon"]')) {
     var fi = document.createElement('link');
-    fi.rel = 'icon'; fi.type = 'image/png'; fi.sizes = '32x32';
-    fi.href = 'icons/bb-32.png';
+    fi.rel = 'icon'; fi.type = 'image/png'; fi.sizes = '96x96';
+    fi.href = 'icons/icon-96.png';
     document.head.appendChild(fi);
   }
   if (!document.querySelector('link[rel="apple-touch-icon"]')) {
@@ -59,7 +59,7 @@
     document.head.appendChild(ai);
   }
 
-  var YEAR = 2026;
+  var YEAR = new Date().getFullYear();
 
   var PLATFORM = [
     ['mahallem.html',    '🏘️ Mahallem'],
@@ -106,12 +106,12 @@
 
   function col(title, items) {
     return '<div><div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;' +
-      'color:rgba(255,255,255,.4);margin-bottom:14px;">' + title + '</div>' +
+      'color:rgba(255,255,255,.7);margin-bottom:14px;">' + title + '</div>' +
       items.map(function (l) {
-        return '<a href="' + l[0] + '" style="display:block;font-size:13px;color:rgba(255,255,255,.55);' +
+        return '<a href="' + l[0] + '" style="display:block;font-size:13px;color:rgba(255,255,255,.75);' +
           'text-decoration:none;margin-bottom:9px;line-height:1.4;" ' +
           'onmouseover="this.style.color=\'#fff\'" ' +
-          'onmouseout="this.style.color=\'rgba(255,255,255,.55)\'">' + l[1] + '</a>';
+          'onmouseout="this.style.color=\'rgba(255,255,255,.75)\'">' + l[1] + '</a>';
       }).join('') + '</div>';
   }
 
@@ -137,7 +137,7 @@
           '</a>' +
           // Germany-first: the old copy said "Avrupa'daki Türk topluluğu",
           // which promised a reach the platform doesn't have yet.
-          '<p style="font-size:13px;color:rgba(255,255,255,.55);line-height:1.7;max-width:320px;margin:0 0 18px;">' +
+          '<p style="font-size:13px;color:rgba(255,255,255,.75);line-height:1.7;max-width:320px;margin:0 0 18px;">' +
             'Almanya\'daki güvenilir Türklerin Dijital Mahallesi. ' +
             'Komşunla bağlan, bilgine ulaş, işini bul.</p>' +
           '<div style="display:flex;gap:8px;">' +
@@ -156,7 +156,7 @@
       '</div>' +
 
       '<div style="max-width:1160px;margin:36px auto 0;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);' +
-        'display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.35);">' +
+        'display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.7);">' +
         '<span>© ' + YEAR + ' BizdenBize · Almanya\'daki güvenilir Türklerin Dijital Mahallesi.</span>' +
         '<span>BizdenBize bu platformdaki üçüncü taraf içerik ve ilanlardan sorumlu değildir.</span>' +
       '</div>' +

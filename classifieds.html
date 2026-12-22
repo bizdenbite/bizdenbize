@@ -2,7 +2,9 @@
 <html lang="tr">
 <head>
   <script src="auth-gate.js"></script>
+  <script src="bb-ortak.js"></script>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
   <title>BizdenBize — İlanlar</title>
   <meta property="og:site_name" content="BizdenBize">
   <meta property="og:title" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
@@ -12,7 +14,6 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
   <meta property="og:url" content="https://bizdenbize.com">
-  <link rel="canonical" href="https://bizdenbize.com">
 <style>
     :root{--red:#D42B2B;--red2:#E8393A;--cream:#FAF7F2;--warm:#F0EAE0;--sand:#D4C5A9;--ink:#1A1208;--deep:#002266; --deep:#002266;--muted:#6B5E4E;--white:#FFFFFF;--gold:#C9A84C;--green:#1E7B4B;--navy:#003399;}
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -100,7 +101,6 @@
     @media (max-width:900px) { .nav-primary { display:none!important; } .bottom-tabbar { display:flex!important; } body{ padding-bottom:64px; } }
   </style>
 
-  <script src="i18n.js"></script>
   <script type="module">
     import { createClient } from '/supabase.js';
     const _authSb = createClient('https://wxjudojlwksivhzjnmim.supabase.co','sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303');
@@ -132,7 +132,7 @@
       <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
       <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
       <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
-      <a class="kesfet-tile" href="videolar.html"><span class="e">🎬</span>Videothek</a>
+      <a class="kesfet-tile" href="blog.html"><span class="e">✍️</span>Görüşler</a>
       <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
     </div>
   </div>
@@ -166,7 +166,7 @@
     <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
     <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
     <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
-    <a class="kesfet-tile" href="videolar.html"><span class="e">🎬</span>Videothek</a>
+    <a class="kesfet-tile" href="blog.html"><span class="e">✍️</span>Görüşler</a>
     <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
     <a class="kesfet-tile" href="messages.html"><span class="e">💬</span>Mesajlar</a>
   </div>
@@ -689,7 +689,7 @@
           // differ from the member's actual BizdenBize identity and would show
           // a different avatar here than on mahallem/abibot/profile.
           if (p.avatar_url) {
-            navAvatar.innerHTML = `<img src="${p.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+            navAvatar.innerHTML = `<img src="${escBB(bbUrl(p.avatar_url))}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
           } else {
             const initials = ((p.first_name?.[0]||'') + (p.last_name?.[0]||'')).toUpperCase() || '?';
             const colors = ['#D42B2B','#185FA5','#1E7B4B','#C9A84C','#534AB7'];

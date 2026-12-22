@@ -1,0 +1,50 @@
+# Every morning: is the live site up, and is it the version on main? One request after the other, read-only, no secrets.
+# When something is wrong, an issue is opened (GitHub sends an e-mail to everybody who watches the repo).
+# While that issue is open, no second one is created. When all is well again, it is closed.
+name: gunluk
+
+on:
+  schedule:
+    - cron: '17 5 * * *' # 06:17 in Germany in winter, 07:17 in summer
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  canli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Canlı siteyi dene
+        id: dene
+        run: |
+          set +e
+          node tests/live-smoke.mjs > sonuc.txt
+          code=$?
+          if [ $code -ne 0 ]; then sleep 120; node tests/live-smoke.mjs > sonuc.txt; code=$?; fi # a release may just be running
+          cat sonuc.txt
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Haber ver
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          CODE: ${{ steps.dene.outputs.code }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Canlı sitede sorun var"
+          open=$(gh issue list --repo "$REPO" --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ "$CODE" != "0" ] && [ -z "$open" ]; then
+            { echo "Günlük kontrol bir sorun buldu:"; echo; echo '```'; cat sonuc.txt; echo '```'; echo; echo "Ayrıntı: $RUN"; } > haber.md
+            gh issue create --repo "$REPO" --title "$title" --body-file haber.md
+          elif [ "$CODE" = "0" ] && [ -n "$open" ]; then
+            gh issue close "$open" --repo "$REPO" --comment "Bugünkü kontrolde her şey tamam."
+          fi

@@ -1,8 +1,8 @@
 // Opens one page of the site with the fake backend and writes down everything that goes wrong.
 import fs from 'node:fs';
-import { answer, session } from './fake-supabase.mjs';
+import { answer, session, expiredSession } from './fake-supabase.mjs';
 
-export const PORT = 8124;
+export const PORT = Number(process.env.BB_PORT) || 8124; // two test runs at the same time need two ports
 export const BASE = `http://127.0.0.1:${PORT}`;
 const { live } = JSON.parse(fs.readFileSync(new URL('../../sandbox/config.json', import.meta.url), 'utf8')); // never write the live id into this folder: make-sandbox.mjs would stop
 const SESSION_KEY = `sb-${live.ref}-auth-token`; // name of the login entry in localStorage
@@ -38,7 +38,8 @@ export function verdict(group, name, problems) {
 }
 
 // options: path, loggedIn, mode (see fake-supabase.mjs), lang, width, rejectWrites
-export async function visit(browser, { path, loggedIn = true, mode = 'normal', lang = 'tr', width = 1280, rejectWrites = false }) {
+//          expired: the page was open for more than an hour; the database refuses the old token with 401
+export async function visit(browser, { path, loggedIn = true, mode = 'normal', lang = 'tr', width = 1280, rejectWrites = false, expired = false }) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', locale: 'tr-TR' });
   await context.routeWebSocket(/.*/, () => {});
   await context.addInitScript(([key, value, language]) => {
@@ -49,10 +50,10 @@ export async function visit(browser, { path, loggedIn = true, mode = 'normal', l
     window.open = () => null;
     window.print = () => {};
     addEventListener('unhandledrejection', (e) => console.error('yakalanmayan hata: ' + ((e.reason && e.reason.message) || e.reason)));
-  }, [SESSION_KEY, loggedIn ? JSON.stringify(session) : '', lang]);
+  }, [SESSION_KEY, loggedIn ? JSON.stringify(expired ? expiredSession : session) : '', lang]);
 
   const page = await context.newPage();
-  const log = { problems: [], writes: [], dialogs: [], left: [] };
+  const log = { problems: [], writes: [], dialogs: [], left: [], refused: [] };
   const note = (text) => { if (!log.problems.includes(text)) log.problems.push(text); };
   let ready = false;
 
@@ -77,6 +78,10 @@ export async function visit(browser, { path, loggedIn = true, mode = 'normal', l
       if (rejectWrites && !/rpc\/(unread|mark_|bb_is)/.test(url)) {
         return route.fulfill({ status: 403, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: '42501', message: 'new row violates row-level security policy' }) });
       }
+    }
+    if (expired && /\/(rest|storage|functions)\/v1\//.test(url) && (req.headers().authorization || '').includes(expiredSession.access_token)) {
+      log.refused.push(new URL(url).pathname);
+      return route.fulfill({ status: 401, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: 'PGRST303', message: 'JWT expired' }) });
     }
     const res = answer(req, mode);
     return res ? route.fulfill(res) : route.abort();

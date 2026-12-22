@@ -27,6 +27,9 @@ export const session = {
   refresh_token: 'r', expires_in: 86400 * 300, expires_at: exp, token_type: 'bearer', user,
 };
 
+const over = Math.floor(Date.now() / 1000) - 600;
+export const expiredSession = { ...session, expires_at: over, access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: ME, role: 'authenticated', aud: 'authenticated', email: user.email, exp: over })}.sig` };
+
 // Columns a member can fill with any text
 const FREE_TEXT = new Set(('title name first_name last_name full_name user_name author_name author_note description body content bio expert_bio '
   + 'city location company message text comment review question answer expert_response abibot_answer organizer_name venue contact_name contact '

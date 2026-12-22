@@ -65,7 +65,6 @@
 "Çerez Politikası":"Cookie-Richtlinie",
 "İlan Kuralları":"Anzeigenregeln",
 "Dil:":"Sprache:",
-"© 2025 BizdenBize. Tüm hakları saklıdır.":"© 2025 BizdenBize. Alle Rechte vorbehalten.",
 "BizdenBize bu platformdaki üçüncü taraf içerik ve ilanlardan sorumlu değildir.":"BizdenBize ist für Inhalte und Anzeigen Dritter auf dieser Plattform nicht verantwortlich.",
 "Kategori":"Kategorie",
 "Şehir":"Stadt",
@@ -147,7 +146,6 @@
 "Adınız *":"Dein Name *",
 "E-posta *":"E-Mail *",
 "Konu":"Betreff",
-"Ayşe Yılmaz":"Max Mustermann",
 "Kullanım Şartları":"Nutzungsbedingungen",
 "İş İlanı":"Stellenanzeige",
 "💼 İş İlanı":"💼 Stellenanzeige",
@@ -207,13 +205,14 @@
 "Almanya'daki güvenilir Türklerin Dijital Mahallesi.":"Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland.",
 "BizdenBize — Almanya'daki güvenilir Türklerin Dijital Mahallesi":"BizdenBize — Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland",
 "BizdenBize — Almanya'daki güvenilir Türklerin Dijital Mahallesi.":"BizdenBize — Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland.",
-"© 2026 BizdenBize · Almanya'daki güvenilir Türklerin Dijital Mahallesi.":"© 2026 BizdenBize · Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland.",
+"© {n} BizdenBize. Tüm hakları saklıdır.":"© {n} BizdenBize. Alle Rechte vorbehalten.",
+"© {n} BizdenBize · Almanya'daki güvenilir Türklerin Dijital Mahallesi.":"© {n} BizdenBize · Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland.",
 "BizdenBize'ye katıl — Almanya'daki güvenilir Türklerin Dijital Mahallesi":"BizdenBize beitreten — Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland",
 "Almanya’daki güvenilir Türklerin Dijital Mahallesi":"Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland",
 "Almanya’daki güvenilir Türklerin Dijital Mahallesi.":"Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland.",
 "BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi":"BizdenBize — Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland",
 "BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi.":"BizdenBize — Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland.",
-"© 2026 BizdenBize · Almanya’daki güvenilir Türklerin Dijital Mahallesi.":"© 2026 BizdenBize · Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland.",
+"BizdenBize · Almanya’daki güvenilir Türklerin Dijital Mahallesi.":"BizdenBize · Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland.",
 "BizdenBize'ye katıl — Almanya’daki güvenilir Türklerin Dijital Mahallesi":"BizdenBize beitreten — Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland",
 "🔗 Paylaş":"🔗 Teilen",
 "🔗 Link kopyala":"🔗 Link kopieren",
@@ -351,7 +350,6 @@
 "Bu bağlantıyı yalnızca etkinliğe kaydolanlar görebilir.":"Diesen Link sehen nur Personen, die sich für die Veranstaltung angemeldet haben.",
 "Bağlantı (bilet/bilgi)":"Link (Tickets/Infos)",
 "Öneriyi Gönder →":"Vorschlag senden →",
-"© 2026 BizdenBize. Tüm hakları saklıdır.":"© 2026 BizdenBize. Alle Rechte vorbehalten.",
 "Ör: Türkçe Stand-Up Gecesi":"z. B. Türkischer Stand-up-Abend",
 "Ör: 15":"z. B. 15",
 "Ör: 50":"z. B. 50",
@@ -1122,10 +1120,8 @@
 "İsteğiniz yayınlandı!":"Dein Gesuch wurde veröffentlicht!",
 "Size uygun öğretmenler doğrudan iletişime geçecek.":"Passende Lehrkräfte melden sich direkt bei dir.",
 "🔍 Konu veya isim ara...":"🔍 Fach oder Name suchen …",
-"Ayşe Kaya":"Erika Mustermann",
 "Deneyim, eğitim geçmişi...":"Erfahrung, Ausbildung …",
 "email@example.com veya +49 ...":"email@example.com oder +49 …",
-"Mehmet Yılmaz":"Max Mustermann",
 "Çocuğun yaşı, hangi konuda zorlanıyor...":"Alter des Kindes, wobei es Schwierigkeiten hat …",
 "BizdenBize — Nachhilfe & Özel Ders":"BizdenBize — Nachhilfe & Privatunterricht",
 "Farklı filtreler deneyin ya da yukarıdaki butonları kullanın.":"Probiere andere Filter oder nutze die Schaltflächen oben.",
@@ -1310,7 +1306,6 @@
 "📝 Yarım kalan öneriniz geri getirildi.":"📝 Dein unvollständiger Vorschlag wurde wiederhergestellt.",
 "Öneriniz ekibimize iletildi.":"Dein Vorschlag wurde an unser Team weitergeleitet.",
 "Onaylandıktan sonra dizine eklenecek.":"Nach der Freigabe wird er ins Verzeichnis aufgenommen.",
-"Dr. Ayşe Kaya":"Dr. Erika Mustermann",
 "Türkçe konuşuyor, sabırlı, iyi muamele ediyor...":"Spricht Türkisch, geduldig, behandelt gut …",
 "BizdenBize — Sağlık":"BizdenBize — Gesundheit",
 "aile hekimi":"Hausarzt",
@@ -2046,9 +2041,7 @@
 "Hoş geldin!":"Willkommen!",
 "Hesabın başarıyla oluşturuldu. Şimdi topluluğuna katıl ve BizdenBize'yi keşfet.":"Dein Konto wurde erfolgreich erstellt. Werde jetzt Teil der Community und entdecke BizdenBize.",
 "Başlayalım →":"Los geht’s →",
-"© 2026 BizdenBize · Almanya'daki Türklerin Dijital Mahallesi.":"© 2026 BizdenBize · Die digitale Nachbarschaft der Türken in Deutschland.",
-"Ayşe":"Max",
-"Yılmaz":"Mustermann",
+"© {n} BizdenBize · Almanya'daki Türklerin Dijital Mahallesi.":"© {n} BizdenBize · Die digitale Nachbarschaft der Türken in Deutschland.",
 "En az 8 karakter":"Mindestens 8 Zeichen",
 "Örn. dil, iş, bürokrasi, yalnızlık…":"z. B. Sprache, Arbeit, Bürokratie, Einsamkeit …",
 "Bize kısaca anlat…":"Erzähl uns kurz …",
@@ -2448,7 +2441,6 @@
 "✦ Onaylı üye":"✦ Bestätigtes Mitglied",
 "Adım 1 / 3":"Schritt 1 / 3",
 "Hoş geldin,":"Willkommen,",
-"Ayşe!":"Max!",
 "BizdenBize ailesinin bir parçasısın artık. Birkaç adımda profilini kuralım ve seni mahallenle buluşturalım.":"Du gehörst jetzt zur BizdenBize-Familie. Lass uns in wenigen Schritten dein Profil einrichten und dich mit deiner Nachbarschaft zusammenbringen.",
 "Arkadaş davet et":"Freunde einladen",
 "Temel üyelik":"Basis-Mitgliedschaft",
@@ -2535,6 +2527,8 @@
   function doText(n) {
     if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
     if (skip(n.parentNode)) return;
+    // Ohne value speichert der Browser den sichtbaren Text: der türkische bleibt der gespeicherte Wert.
+    if (n.parentNode.nodeName === 'OPTION' && !n.parentNode.hasAttribute('value')) n.parentNode.setAttribute('value', nz(n.nodeValue));
     var t = tr(n.nodeValue); if (t !== null && t !== n.nodeValue) n.nodeValue = t;
   }
   function doEl(el) {

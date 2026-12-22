@@ -12,7 +12,10 @@
   document.documentElement.lang = lang;
   if (lang === 'de') {
     document.documentElement.style.visibility = 'hidden';
-    document.write('<script src="lang-de.js"><\/script>');
+    var show = function () { document.documentElement.style.visibility = ''; };
+    window.bbLangFailed = show;
+    setTimeout(show, 2500); // slow connection: better Turkish than an empty page
+    document.write('<script src="lang-de.js" onerror="bbLangFailed()"><\/script>');
   }
   function build() {
     if (document.querySelector('.hl-switch, .bb-lang-sw')) return;
@@ -34,7 +37,9 @@
       b.addEventListener('click', function () {
         if (b.getAttribute('data-l') === lang) return;
         set(b.getAttribute('data-l'));
-        location.reload();
+        var here = new URL(location.href);
+        if (here.searchParams.has('lang')) { here.searchParams.delete('lang'); location.replace(here.href); } // the address must not win over the button
+        else location.reload();
       });
     });
     var host = document.querySelector('.nav-right') || document.querySelector('nav .nav-links');

@@ -1,0 +1,98 @@
+// Tests for the shared file bb-ortak.js and for what every page gets from it.
+import { test, expect } from '@playwright/test';
+import { visit, pages } from './lib/visit.mjs';
+import fs from 'node:fs';
+
+const open = (browser, options = {}) => visit(browser, { path: 'sss.html', loggedIn: false, ...options });
+
+test('her sayfa bb-ortak.js dosyasını ilk sırada yüklüyor', () => {
+  for (const file of pages) {
+    if (file === 'offline.html') continue; // has to work without any other file
+    const scripts = [...fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1]);
+    expect(scripts.filter((s) => s !== 'auth-gate.js')[0], file).toBe('bb-ortak.js');
+  }
+});
+
+test('yazı, adres ve sayı yardımcıları doğru çalışıyor', async ({ browser }) => {
+  const { page, close } = await open(browser);
+  const got = await page.evaluate(() => ({
+    esc: escBB(`<img src=x onerror="f('1')">`), nothing: escBB(null) + escBB(undefined), zero: escBB(0),
+    url: ['https://a.de/x.png?b=1&c=2', ' https://a.de/ü ', 'javascript:alert(1)', 'http://a.de', 'data:text/html,x', '//a.de', '', null, `https://a.de/');f('"><b>`].map(bbUrl),
+    link: ['messages.html?conv=1-2', '/profil.html?id=ab', 'listing-detail.html#x', 'https://a.de/', 'javascript:alert(1)', '//evil.de/x', '/\\evil.de', 'http://a.de', 'a.html"onclick="x', 'JaVaScRiPt:alert(1)'].map(bbLink),
+    id: bbId(`3-a');alert('`),
+    num: ['45.000', '45.000,50', '1,200.50', '1.234.567', '12,5', '12.5', '1200', ' 1 200 € ', '0', '-5', 'yok', '1.2.3', '100.0000'].map(bbNum).map(String), empty: [bbNum(''), bbNum(null), bbNum(undefined)],
+    fold: ['İSTANBUL', 'ışık', 'Şule', 'Straße', 'Müller'].map(bbFold), date: [bbDate('2026-12-28T10:00:00Z', { month: 'short', day: 'numeric' }), bbDate('x')],
+    year: document.querySelector('footer').innerText.includes(String(new Date().getFullYear())),
+  }));
+  expect(got.esc).toBe('&lt;img src=x onerror=&quot;f(&#39;1&#39;)&quot;&gt;');
+  expect([got.nothing, got.zero]).toEqual(['', '0']);
+  expect(got.url.slice(0, 8)).toEqual(['https://a.de/x.png?b=1&c=2', 'https://a.de/%C3%BC', '', '', '', '', '', '']);
+  expect(got.url[8]).not.toMatch(/['"()<>]/);
+  expect(got.link).toEqual(['messages.html?conv=1-2', '/profil.html?id=ab', 'listing-detail.html#x', 'https://a.de/', '', '', '', '', '', '']);
+  expect(got.id).toBe('3-aalert');
+  expect(got.num).toEqual(['45000', '45000.5', '1200.5', '1234567', '12.5', '12.5', '1200', '1200', '0', '-5', 'NaN', 'NaN', '100']);
+  expect(got.empty).toEqual([null, null, null]);
+  expect(got.fold).toEqual(['istanbul', 'isik', 'sule', 'strasse', 'muller']);
+  expect(got.date).toEqual(['28 Ara', '']);
+  expect(got.year).toBe(true);
+  await close();
+});
+
+test('fotoğraf küçülüyor, konum bilgisi siliniyor, resim olmayan dosya açıklanıyor', async ({ browser }) => {
+  const { page, close } = await open(browser);
+  const got = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas'); canvas.width = 3000; canvas.height = 1500;
+    canvas.getContext('2d').fillRect(0, 0, 3000, 1500);
+    const jpeg = new Uint8Array(await (await new Promise((r) => canvas.toBlob(r, 'image/jpeg'))).arrayBuffer());
+    const place = new TextEncoder().encode('Exif\0\0GPS 52.5200 13.4050'); // a block like the one phones write into a photo
+    const withPlace = new Uint8Array([...jpeg.slice(0, 2), 0xff, 0xe1, 0, place.length + 2, ...place, ...jpeg.slice(2)]);
+    const small = await bbImage(new File([withPlace], 'Ev resmi.HEIC.jpeg', { type: 'image/jpeg' }));
+    const bytes = new TextDecoder('latin1').decode(await small.arrayBuffer());
+    const size = await createImageBitmap(small);
+    const error = await bbImage(new File(['%PDF-1.4'], 'a.pdf', { type: 'application/pdf' })).then(() => '', (e) => e.message);
+    return { before: new TextDecoder('latin1').decode(withPlace).includes('GPS 52.52'), after: /GPS|Exif/.test(bytes), w: size.width, h: size.height, name: small.name, type: small.type, error };
+  });
+  expect(got).toEqual({ before: true, after: false, w: 1600, h: 800, name: 'Ev resmi.HEIC.jpg', type: 'image/jpeg', error: 'Bu fotoğraf açılamadı. Lütfen JPG veya PNG seç.' });
+  await close();
+});
+
+test('bir saatten eski oturum kendiliğinden yenileniyor', async ({ browser }) => {
+  const { page, log, close } = await visit(browser, { path: 'sss.html', expired: true });
+  const got = await page.evaluate(async () => {
+    const old = JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith('sb-')))).access_token;
+    const address = `https://${Object.keys(localStorage).find((k) => k.startsWith('sb-')).split('-')[1]}.supabase.co/rest/v1/posts?select=id`;
+    const answer = await fetch(address, { headers: { apikey: 'x', Authorization: 'Bearer ' + old } });
+    const kept = JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith('sb-')))).access_token;
+    return { status: answer.status, renewed: kept !== old, banner: !!document.getElementById('bb-session-ended') };
+  });
+  expect(got).toEqual({ status: 200, renewed: true, banner: false });
+  expect(log.refused).toEqual([]);
+  await close();
+});
+
+test('çıkış yapınca kişisel bilgi silinir, dil seçimi kalır', async ({ browser }) => {
+  const { page, log, close } = await visit(browser, { path: 'sss.html', lang: 'de' });
+  await page.evaluate(() => { localStorage.setItem('bb_draft_1', 'gizli'); bbLogout('/index.html'); });
+  await expect.poll(() => log.left).toEqual(['/index.html']);
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['bb_lang']);
+  expect(await page.evaluate(() => localStorage.getItem('bb_lang'))).toBe('de');
+  await close();
+});
+
+test('Almanca: seçim kutusu Türkçe değeri kaydeder, üye adı değişmez, dil düğmesi adresten güçlüdür', async ({ browser }) => {
+  const { page, log, close } = await visit(browser, { path: 'sss.html?lang=de', loggedIn: false });
+  const got = await page.evaluate(async () => {
+    const box = document.createElement('div');
+    box.innerHTML = '<select id="t-s"><option>Yüz yüze</option><option>Her ikisi</option></select><b id="t-n">Ayşe Yılmaz</b><i data-no-translate id="t-m">Satıldı</i>';
+    document.body.appendChild(box);
+    await new Promise((r) => setTimeout(r, 200));
+    const s = document.getElementById('t-s'); s.selectedIndex = 1;
+    const shown = s.selectedOptions[0].text; const saved = s.value;
+    s.value = 'Yüz yüze';
+    return { shown, saved, again: s.selectedIndex, name: document.getElementById('t-n').textContent, own: document.getElementById('t-m').textContent };
+  });
+  expect(got).toEqual({ shown: 'Beides', saved: 'Her ikisi', again: 0, name: 'Ayşe Yılmaz', own: 'Satıldı' });
+  await page.click('.bb-lang-sw button[data-l="tr"]');
+  await expect.poll(() => log.left).toEqual(['/sss.html']);
+  await close();
+});

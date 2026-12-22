@@ -26,13 +26,16 @@ Pages have up to 3,000 lines. Never read one as a whole.
 | Listings | `emlak`, `classifieds`, `is-guc`, `ev-takasi`, `nachhilfe`, `saglik`, `business` |
 | AbiBOT and tax | `abibot.html`, `vergi-formu.html`, `paket-checkout.html`, `uzman-paket-fiyatlari.html`, `tax-api.js` |
 | Admin | `admin.html`, `blog-admin.html`, `admin-steuer.html` |
+| Shared by all pages | `bb-ortak.js` (first script in `<head>`; its head comment lists all helpers) |
 | Shared by many pages | `lang.js` + `lang-de.js` (German), `auth-gate.js`, `site-footer.js`, `nav-msg-badge.js`, `legal-footer.js` |
 | Server functions | `abibot-chat.new.ts`, `notify-user (5).ts`, `estimate-price.ts`, `newsletter-function-brevo.ts`. Deployed by hand in Supabase: the live version can be newer, ask for it |
 | Database | `*.sql` in the root. The live database can differ: ask for the result of `sandbox/schema-export.sql` |
 
 ## Code rules
-- **What comes from the database or from a member is text, never HTML.** Use `textContent` or `escBB(...)`. Never build an `onclick="..."` from it: use `data-` attributes and `addEventListener`. Accept links and picture addresses only if they start with `https://`.
+- **What comes from the database or from a member is text, never HTML.** Use `textContent` or `escBB(...)`, for links and pictures `escBB(bbUrl(...))`. Never build an `onclick="..."` from it: use `data-` attributes and `addEventListener`; for an id alone `bbId(...)` is enough.
 - **Hiding a button protects nothing.** What a member may do is decided by the database rules, never by the page.
+- Use the helpers of `bb-ortak.js`: `bbNum` for typed numbers ("45.000"), `bbDate` for dates, `bbFold` for a search, `bbImage` before every photo upload, `bbLogout` to log out. An old login is renewed by itself.
+- Text a member wrote gets `data-no-translate` on its element, otherwise German mode translates it.
 - After every write look at `res.ok`; show success only then. On an error say what the person can do.
 - Menu, header and login code is copied into about 26 pages. When you fix a copy, search for the others and fix them too, or say which are left.
 - Turkish text stands in the page, German comes from `lang-de.js`: a new text needs both. Every `<option>` needs a `value`.
@@ -49,6 +52,7 @@ Pages have up to 3,000 lines. Never read one as a whole.
 node --test tests/files.test.mjs                                   # seconds: wrong file name, secret key, missing file
 npm ci --prefix tools && node tools/seiten-pruefung.mjs .          # dead buttons, duplicate ids, syntax errors
 npm ci --prefix tests && cd tests && npx playwright test           # about 2 minutes, all pages; one page: add -g mahallem
+                                                                   # two runs at the same time: BB_PORT=8301 in front
 ```
 The browser tests use invented data and never reach the internet. `tests/known-failures.json` lists old problems: when you fix one, delete its line.
 

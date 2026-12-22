@@ -1,17 +1,14 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+  <script src="bb-ortak.js"></script>
   <script>
-    // Smart routing: logged-in users go straight to dashboard
-    (function() {
-      try {
-        const token = localStorage.getItem('bb_auth_token');
-        const user  = localStorage.getItem('bb_user');
-        if (token && user) {
-          window.location.replace('/mahallem.html');
-        }
-      } catch(e) {}
-    })();
+    // A member who is logged in goes on to the feed. Visitors stay here, and so does a member whose login has ended.
+    try {
+      var login = JSON.parse(localStorage.getItem('sb-wxjudojlwksivhzjnmim-auth-token') || 'null');
+      login = login && (login.currentSession || login);
+      if (login && login.access_token && (login.refresh_token || login.expires_at * 1000 > Date.now())) location.replace('/mahallem.html');
+    } catch (e) { /* no login */ }
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -819,7 +816,6 @@
 </style>
 
   <!-- PWA -->
-  <script src="platform-config.js"></script>
   <link rel="manifest" href="manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -840,7 +836,6 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-96.png">
   <link rel="shortcut icon" href="icons/icon-96.png">
-  <script src="i18n.js"></script>
   <link rel="stylesheet" href="brand.css">
 </head>
 <body>
@@ -1080,116 +1075,6 @@
   </div>
 </section>
 
-
-
-
-
-
-
-
-
-
-
-<script type="module">
-  // Maskiert HTML-Sonderzeichen. Eingefuegt beim Sicherheits-Audit 10.10.2026:
-  // Mitgliedertexte (Namen, Titel, Beschreibungen) gingen vorher unveraendert
-  // in die Seite und konnten dort eigenes HTML/JS mitbringen.
-  function escBB(v) {
-    return String(v ?? '')
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
-  import { createClient } from '/supabase.js';
-  const sb = createClient(
-    'https://wxjudojlwksivhzjnmim.supabase.co',
-    'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303'
-  );
-  // Wrapped in an async IIFE: this block uses `return` for its early
-  // exits, and a top-level `return` inside <script type="module"> is a
-  // SyntaxError — which stopped the whole script from ever running.
-  (async () => {
-    // Icons AND Turkish labels come from platform-config.js — the page
-    // previously printed the raw id ('legal', 'tax') on a Turkish-only site.
-    const CAT_ICONS = (window.BB_CONFIG && window.BB_CONFIG.categoryIcons) || {};
-    const CAT_NAMES = (window.BB_CONFIG && window.BB_CONFIG.categoryLabels) || {};
-    const COLORS = ['#D42B2B','#003399','#1E7B4B','#C9A84C','#185FA5'];
-
-    const grid = document.getElementById('hp-experts-grid');
-    const section = document.getElementById('uzmanlar');
-
-    // Three outcomes, all handled: previously any failure (or a render error)
-    // left the two grey skeleton boxes on the page forever, and an empty
-    // result left the heading advertising an expert team with nothing under it.
-    let data = null, error = null;
-    try {
-      const res = await sb.from('expert_cards_public').select('*').eq('is_active', true).limit(3);
-      data = res.data; error = res.error;
-    } catch (e) { error = e; }
-
-    if (error) {
-      console.error('Landing experts load error:', error);
-      if (grid) grid.innerHTML = '<div style="grid-column:1/-1;padding:24px;text-align:center;font-size:13px;color:rgba(255,255,255,.55);">Uzmanlar şu anda yüklenemedi.</div>';
-      return;
-    }
-  
-    if (!data || !data.length) {
-      // The nav links to #uzmanlar, so this section must always exist —
-      // hiding it left that link pointing at nothing. Honest empty state
-      // instead: say the team is being built and invite experts to apply.
-      if (grid) grid.innerHTML = `
-        <div style="grid-column:1/-1;text-align:center;padding:48px 24px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;">
-          <div style="font-size:34px;margin-bottom:12px;">🎓</div>
-          <div style="font-family:'Playfair Display',serif;font-size:20px;color:#fff;margin-bottom:8px;">Uzman ekibimizi kuruyoruz</div>
-          <p style="font-size: 13px;color:rgba(255,255,255,.6);line-height:1.7;max-width:460px;margin:0 auto 20px;">Hukuk, sağlık, finans ve vize alanlarında Türkçe konuşan uzmanları aramıza katıyoruz. Siz de bu alanlarda çalışıyorsanız başvurabilirsiniz.</p>
-          <a href="uzman-basvuru.html" style="display:inline-flex;align-items:center;gap:8px;padding:12px 26px;background:var(--red,#D42B2B);color:#fff;border-radius:9px;font-size:14px;font-weight:700;text-decoration:none;font-family:'Instrument Sans',sans-serif;">🎓 Uzman Olarak Kayıt Ol →</a>
-        </div>`;
-      return;
-    }
-
-
-    try {
-    grid.innerHTML = data.map(e => {
-      const name = `${escBB(e.first_name||'')} ${escBB(e.last_name||'')}`.trim() || 'Uzman';
-      const initials = ((e.first_name?.[0]||'')+(e.last_name?.[0]||'')).toUpperCase()||'U';
-      const color = COLORS[name.charCodeAt(0) % COLORS.length];
-      const avg = e.avg_rating ? parseFloat(e.avg_rating).toFixed(1) : null;
-      const stars = avg ? '⭐'.repeat(Math.round(parseFloat(avg))) + '☆'.repeat(5 - Math.round(parseFloat(avg))) : '☆☆☆☆☆';
-      const cats = (e.categories||[]).slice(0,3).map(c=>`<span style="font-size:10px;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.6);">${CAT_ICONS[c]||''} ${CAT_NAMES[c]||c}</span>`).join('');
-      return `
-        <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:22px;transition:all .2s;"
-             onmouseover="this.style.background='rgba(255,255,255,.09)';this.style.borderColor='rgba(255,255,255,.2)'"
-             onmouseout="this.style.background='rgba(255,255,255,.05)';this.style.borderColor='rgba(255,255,255,.1)'">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-            <div style="width:46px;height:46px;border-radius:50%;background:${color};display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:#fff;flex-shrink:0;">${initials}</div>
-            <div>
-              <div style="font-size:14px;font-weight:700;color:#fff;">${name}</div>
-              <div style="font-size:11px;color:rgba(255,255,255,.45);margin-top:1px;">${escBB(e.title||'Uzman')}</div>
-            </div>
-            ${e.is_verified ? '<span style="margin-left:auto;font-size:10px;font-weight:600;padding:3px 8px;border-radius:10px;background:rgba(30,123,75,.2);color:#4ADE80;flex-shrink:0;">✓ Doğrulandı</span>' : ''}
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px;">${cats}</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <div>
-              <div style="font-size:14px;line-height:1;">${stars}</div>
-              <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:3px;">${avg ? avg+'/5 · '+e.total_rated+' değerlendirme' : 'Henüz değerlendirilmedi'}</div>
-            </div>
-            <a href="expert-profile.html?id=${e.expert_id}" style="font-size:12px;font-weight:600;color:rgba(255,255,255,.7);text-decoration:none;padding:6px 12px;border:1px solid rgba(255,255,255,.15);border-radius:7px;transition:all .15s;"
-               onmouseover="this.style.background='rgba(255,255,255,.1)';this.style.color='#fff'"
-               onmouseout="this.style.background='';this.style.color='rgba(255,255,255,.7)'">
-              👤 Profil
-            </a>
-          </div>
-        </div>`;
-    }).join('');
-    } catch (e) {
-      // A render failure used to leave the skeletons in place indefinitely.
-      console.error('Landing experts render error:', e);
-      if (grid) grid.innerHTML = '<div style="grid-column:1/-1;padding:24px;text-align:center;font-size:13px;color:rgba(255,255,255,.55);">Uzmanlar şu anda yüklenemedi.</div>';
-    }
-  })();
-</script>
-
 <!-- JOIN CTA -->
 <section class="qa-section">
   <div class="qa-grid">
@@ -1336,7 +1221,12 @@
     if (q) set(cur);
     if (cur === 'de') apply('de'); else apply('tr');
     [].forEach.call(document.querySelectorAll('.hl-btn'), function (b) {
-      b.addEventListener('click', function () { var l = b.getAttribute('data-l'); set(l); apply(l); });
+      b.addEventListener('click', function () {
+        var l = b.getAttribute('data-l'), here = new URL(location.href);
+        if (l === cur) return;
+        set(l); here.searchParams.delete('lang'); // neu laden, damit auch die Fußzeile die Sprache wechselt
+        if (here.href === location.href) location.reload(); else location.replace(here.href);
+      });
     });
   })();
 </script>
@@ -1396,15 +1286,6 @@
 
 </script>
 
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js', { scope: '/' })
-          .then(reg => console.log('[BizdenBize] SW registered:', reg.scope))
-          .catch(err => console.warn('[BizdenBize] SW failed:', err));
-      });
-    }
-  </script>
 
 
 <script>

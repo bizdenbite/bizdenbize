@@ -8,11 +8,15 @@ const root = path.resolve(process.argv[2] || '..');
 const port = Number(process.argv[3] || 8123);
 const TYPE = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json',
-  '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
+  '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
 };
-const SHORT = { '/': '/index.html', '/dashboard': '/mahallem.html' };
-for (const p of ['mahallem', 'abibot', 'login', 'profile', 'legal', 'premium']) SHORT[`/${p}`] = `/${p}.html`;
-const isPublished = (p) => /^\/[^/]+\.(html|js|css|json|png|ico|woff2)$/.test(p) || /^\/icons\/[^/]+$/.test(p);
+const SHORT = { '/': '/index.html' };
+const vercel = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+for (const r of vercel.routes) { // /login → /login.html, /(sss|blog) → /sss.html, /blog.html
+  const names = /^\/\(?([a-z|-]+)\)?$/.exec(r.src || '');
+  if (names && r.dest) for (const n of names[1].split('|')) SHORT[`/${n}`] = r.dest.replace('$1', n);
+}
+const isPublished = (p) => /^\/[^/]+\.(html|js|css|json|png|ico|woff2)$/.test(p) || /^\/(icons\/[^/]+|robots\.txt|sitemap\.xml)$/.test(p);
 
 http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
