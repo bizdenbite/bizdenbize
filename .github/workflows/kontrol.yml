@@ -1,0 +1,123 @@
+# Checks every pull request to main (main = live site). A direct upload to main is checked too: it is
+# already online then, but a failed check opens an issue, so that somebody notices within minutes.
+# Uploads to "sandbox" have their own workflow.
+#   kontrol   page check, file check, old-file alarm, browser tests. Read-only, uses no secrets.
+#   onizleme  after a green check: a copy that talks only to the sandbox database goes to the
+#             branch "sandbox-deploy"; Vercel builds the preview with the red SANDBOX bar from it.
+#             There is one preview: the last pull request that was updated.
+#   haber     only after a direct upload to main that failed the check: opens the issue.
+name: kontrol
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer update of the same pull request replaces the older run. Uploads to main are all checked:
+# with a shared group, the second of two quick uploads would cancel the check of the first one.
+concurrency:
+  group: kontrol-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  kontrol:
+    name: kontrol
+    # What came to main through a pull request has been checked there.
+    if: github.event_name == 'pull_request' || !(startsWith(github.event.head_commit.message, 'Merge pull request') || contains(github.event.head_commit.message, '(#'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Dosya kontrolü (yanlış ad, gizli anahtar, eksik dosya)
+        run: node --test tests/files.test.mjs
+
+      - name: Eski dosya alarmı
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'eski-dosya-tamam') }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node tests/stale-upload.mjs "$BASE_SHA" "$HEAD_SHA"
+
+      - name: Sayfa kontrolü (ölü düğme, çift id, yazım hatası)
+        run: |
+          npm ci --prefix tools
+          node tools/seiten-pruefung.mjs .
+          node tools/paare.mjs legal.html
+          node tools/taxcalc.test.mjs
+
+      - name: Tarayıcı testleri
+        working-directory: tests
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+          npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-raporu
+          path: tests/playwright-report
+          retention-days: 7
+          if-no-files-found: ignore
+
+  onizleme:
+    needs: kontrol
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref != 'sandbox'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: sandbox-deploy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node sandbox/make-sandbox.mjs . _out
+      - name: Write the copy to the branch sandbox-deploy
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd _out
+          git init -q -b sandbox-deploy
+          git add -A
+          git -c user.name="sandbox-bot" -c user.email="sandbox-bot@users.noreply.github.com" commit -q -m "Sandbox copy of ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${REPO}.git" sandbox-deploy
+
+  haber:
+    needs: kontrol
+    if: failure() && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+        run: |
+          gh issue create --repo "$REPO" --title "Son yükleme kontrolden geçmedi (${GITHUB_SHA:0:7})" --body "Doğrudan main'e yapılan son yükleme şu anda canlıda, ama kontrolden geçmedi.
+
+          - Ne bulundu: $RUN
+          - Değişiklik: $COMMIT
+
+          Eski bir dosya yüklendiyse: dosyanın önceki hâli değişiklik sayfasında duruyor, geri alınabilir."

@@ -1,0 +1,62 @@
+# BizdenBize
+
+Community site for Turkish speakers in Germany. Plain HTML pages, no framework, no build step: each page carries its own CSS and JavaScript. Supabase holds the data, Vercel serves the files.
+
+**`main` is the live site.** Whatever lands there is online about a minute later, and real members use it.
+
+Answer in Turkish, in simple words. The people here may not know git: do the git work yourself and say in one sentence what happened.
+
+## Every task
+1. Start from the newest live version: `git fetch origin && git switch -c is/<topic> origin/main`. Never build on an older copy or on a file from a chat.
+2. One task, one branch, one pull request. First look at the open ones: `gh api repos/bizdenbite/bizdenbize/pulls --jq '.[]|[.number,.title,.head.ref]|@tsv'`. If one of them changes the same page, finish that one first.
+3. Before you write code, say what "done" means. Then test exactly that.
+4. Finish with the skill `is-bitir`. Never push to `main`, never merge a pull request, never deploy: a person looks at the preview and presses Merge.
+
+## Read little
+Pages have up to 3,000 lines. Never read one as a whole.
+- `node tools/harita.mjs mahallem.html [word]` lists the functions with their lines and tables. Then read only those lines.
+- `node tools/harita.mjs --tablo profiles` shows who uses a table, `--site` gives one line per page.
+- Needs `npm ci --prefix tools` once. Search in `lang-de.js`, don't read it. `supabase.js` is a library: leave it alone.
+
+## Where things are
+| What | Where |
+| --- | --- |
+| Feed, messages, groups | `mahallem.html`, `messages.html`, `gruppen.html`, `gruppe.html` |
+| **My own** page / **another member's** page | `profile.html` / `profil.html` (mixed up before: check the name twice) |
+| Listings | `emlak`, `classifieds`, `is-guc`, `ev-takasi`, `nachhilfe`, `saglik`, `business` |
+| AbiBOT and tax | `abibot.html`, `vergi-formu.html`, `paket-checkout.html`, `uzman-paket-fiyatlari.html`, `tax-api.js` |
+| Admin | `admin.html`, `blog-admin.html`, `admin-steuer.html` |
+| Shared by many pages | `lang.js` + `lang-de.js` (German), `auth-gate.js`, `site-footer.js`, `nav-msg-badge.js`, `legal-footer.js` |
+| Server functions | `abibot-chat.new.ts`, `notify-user (5).ts`, `estimate-price.ts`, `newsletter-function-brevo.ts`. Deployed by hand in Supabase: the live version can be newer, ask for it |
+| Database | `*.sql` in the root. The live database can differ: ask for the result of `sandbox/schema-export.sql` |
+
+## Code rules
+- **What comes from the database or from a member is text, never HTML.** Use `textContent` or `escBB(...)`. Never build an `onclick="..."` from it: use `data-` attributes and `addEventListener`. Accept links and picture addresses only if they start with `https://`.
+- **Hiding a button protects nothing.** What a member may do is decided by the database rules, never by the page.
+- After every write look at `res.ok`; show success only then. On an error say what the person can do.
+- Menu, header and login code is copied into about 26 pages. When you fix a copy, search for the others and fix them too, or say which are left.
+- Turkish text stands in the page, German comes from `lang-de.js`: a new text needs both. Every `<option>` needs a `value`.
+- Prices, legal and privacy texts: a person has to check them. Say so.
+- File names: lowercase, no spaces, no "(1)".
+
+## Database, functions, keys
+- Every database change is an SQL file in this repo, with a way back. First the sandbox project, then a person runs it in live. Use the agent `db-manager`.
+- This repo is **public**. Never write a secret key, member data or the description of an open security problem into code, a commit or a pull request.
+- A page opened locally talks to the **live** database. To try something out use the sandbox copy: `node sandbox/make-sandbox.mjs . _out && node tests/lib/server.mjs _out 8125`.
+
+## Checks
+```
+node --test tests/files.test.mjs                                   # seconds: wrong file name, secret key, missing file
+npm ci --prefix tools && node tools/seiten-pruefung.mjs .          # dead buttons, duplicate ids, syntax errors
+npm ci --prefix tests && cd tests && npx playwright test           # about 2 minutes, all pages; one page: add -g mahallem
+```
+The browser tests use invented data and never reach the internet. `tests/known-failures.json` lists old problems: when you fix one, delete its line.
+
+## How much checking
+| Size | What | How |
+| --- | --- | --- |
+| Small | text, style, a simple fix in one file | do it yourself, run the checks, open the page |
+| Medium | new feature, logic in several files | agent `coder`, then `reviewer` and `tester` at the same time |
+| Big | personal data, login, mail, payment, database, server functions, deleting | plan first (built-in Plan agent), then `coder` / `db-manager`, then `reviewer` and `tester` in depth |
+
+When unsure, take the bigger size. Fix only what blocks the release, once. The rest goes on a list for the next small pull request.

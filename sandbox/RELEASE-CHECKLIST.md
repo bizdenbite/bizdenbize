@@ -6,7 +6,7 @@ Copy this into the pull request description for each release and tick it off. Fi
 **Type:** content / front end / database or function
 
 ## In the sandbox
-- [ ] Uploaded to branch `sandbox` (not `main`)
+- [ ] Uploaded to a branch of its own with a pull request, or to `sandbox` (not to `main`)
 - [ ] GitHub Action is green
 - [ ] Sandbox preview shows the red SANDBOX bar
 - [ ] Opened the changed page on a phone and on a computer
@@ -27,4 +27,5 @@ Copy this into the pull request description for each release and tick it off. Fi
 - [ ] Write one post and delete it
 - [ ] One AbiBOT question
 - [ ] Handout form (if touched)
+- [ ] Supabase dashboard: no new error spike in the logs in the first 15 minutes
 - [ ] Anything wrong: revert the commit on GitHub first, investigate afterwards
