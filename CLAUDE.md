@@ -37,7 +37,7 @@ Pages have up to 3,000 lines. Never read one as a whole.
 - Use the helpers of `bb-ortak.js`: `bbNum` for typed numbers ("45.000"), `bbDate` for dates, `bbFold` for a search, `bbImage` before every photo upload, `bbLogout` to log out. An old login is renewed by itself.
 - Text a member wrote gets `data-no-translate` on its element, otherwise German mode translates it.
 - After every write look at `res.ok`; show success only then. On an error say what the person can do.
-- Menu, header and login code is copied into about 26 pages. When you fix a copy, search for the others and fix them too, or say which are left.
+- Menu, header and login code is copied into about 26 pages. When you fix a copy, search for the others and fix them too, or say which are left. Better: move it into `bb-ortak.js`.
 - Turkish text stands in the page, German comes from `lang-de.js`: a new text needs both. Every `<option>` needs a `value`.
 - Prices, legal and privacy texts: a person has to check them. Say so.
 - File names: lowercase, no spaces, no "(1)".
@@ -51,6 +51,7 @@ Pages have up to 3,000 lines. Never read one as a whole.
 ```
 node --test tests/files.test.mjs                                   # seconds: wrong file name, secret key, missing file
 npm ci --prefix tools && node tools/seiten-pruefung.mjs .          # dead buttons, duplicate ids, syntax errors
+node tools/almanca.mjs mahallem.html                               # texts without a German version
 npm ci --prefix tests && cd tests && npx playwright test           # about 2 minutes, all pages; one page: add -g mahallem
                                                                    # two runs at the same time: BB_PORT=8301 in front
 ```

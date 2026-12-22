@@ -1,0 +1,33 @@
+// How every page looks on a phone: nothing sticks out at the side, every text can be read (contrast),
+// every field, list and picture has a name for a screen reader, everything clickable is reachable with the keyboard.
+import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import { address, pages, verdict, visit } from './lib/visit.mjs';
+
+const AXE = fs.readFileSync(new URL('./node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
+
+for (const file of pages) {
+  test(`${file}: telefonda taşmıyor, okunuyor, klavyeyle kullanılıyor`, async ({ browser }) => {
+    const { page, close } = await visit(browser, { path: address(file), loggedIn: !/^(index|login)\.html$/.test(file), width: 375 });
+    const wide = await page.evaluate(() => {
+      const W = document.documentElement.clientWidth;
+      if (document.documentElement.scrollWidth <= W + 1) return [];
+      const inBox = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX)) return true; return false; };
+      const out = [...document.querySelectorAll('body *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.right > W + 1 && getComputedStyle(e).position !== 'fixed' && !inBox(e); });
+      return [`sayfa yana kayıyor (${document.documentElement.scrollWidth - W} px): ${out.slice(0, 3).map((e) => e.tagName.toLowerCase() + (e.id ? `#${e.id}` : '') + (typeof e.className === 'string' && e.className ? `.${e.className.split(' ')[0]}` : '')).join(', ')}`];
+    });
+    await page.evaluate(AXE);
+    const found = await page.evaluate(async () => {
+      const r = await axe.run(document, { resultTypes: ['violations'], runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] });
+      return r.violations.flatMap((v) => v.nodes.map((n) => {
+        const c = v.id === 'color-contrast' ? n.any[0]?.data : null;
+        return `${v.id}: ${n.html.replace(/\s+/g, ' ').slice(0, 110)}${c ? ` (${c.fgColor} / ${c.bgColor} = ${c.contrastRatio})` : ''}`;
+      }));
+    });
+    const dead = await page.evaluate(() => [...document.querySelectorAll('[onclick]')]
+      .filter((e) => !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY|OPTION|BODY)$/.test(e.tagName) && e.tabIndex < 0 && !/overlay|backdrop|modal/i.test(`${e.id} ${e.className}`) && !/^\s*event\.stopPropagation/.test(e.getAttribute('onclick')))
+      .map((e) => `klavyeyle ulaşılamıyor: ${e.outerHTML.slice(0, 90)}`));
+    await close();
+    expect(verdict('gorunum', file, [...wide, ...found, ...dead])).toEqual([]);
+  });
+}

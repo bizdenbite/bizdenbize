@@ -17,10 +17,16 @@
      bbToken()   the valid token, or ''
      bbClear()   forgets everything personal in this browser, keeps the language
      bbLogout(to, everywhere)
+   Robots
+     var r = bbRobot(element)   shows the check of Cloudflare Turnstile in this element (nothing while ROBOT_KEY is empty)
+     r.token()                  promise of the ticket for one request ('' without a key); r.reset() after every use
    Errors
      JavaScript errors of a page are written to the table client_errors, without personal data.
    Year
-     <span data-bb-year>2026</span> shows the current year. */
+     <span data-bb-year>2026</span> shows the current year.
+   Keyboard
+     An element with onclick="…" that is no button or link gets into the Tab order; Enter and Space press it.
+     Better still: write a <button>. */
 (function () {
   'use strict';
   var REF = 'wxjudojlwksivhzjnmim';
@@ -171,10 +177,63 @@
       .then(function () { window.bbClear(); location.replace(to || '/login.html'); });
   };
 
+  // ── Keyboard ──
+  // Many cards and tabs are a <div onclick="…">, which only a mouse can press.
+  var NATIVE = /^(A|BUTTON|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY|OPTION|BODY)$/;
+  function reachable(root) {
+    var list = Array.prototype.slice.call(root.querySelectorAll('[onclick]'));
+    if (root.hasAttribute && root.hasAttribute('onclick')) list.push(root);
+    list.forEach(function (e) {
+      if (NATIVE.test(e.tagName) || e.hasAttribute('tabindex')) return;
+      if (/overlay|backdrop|modal/i.test(e.id + ' ' + e.getAttribute('class')) || /^\s*event\.stopPropagation\(\);?\s*$/.test(e.getAttribute('onclick'))) return; // the dark area around a window
+      e.tabIndex = 0;
+      if (!e.hasAttribute('role') && !e.querySelector('a,button,input,select,textarea,[onclick]')) e.setAttribute('role', 'button');
+    });
+  }
+  document.addEventListener('keydown', function (event) {
+    var e = event.target;
+    if ((event.key !== 'Enter' && event.key !== ' ') || !e.hasAttribute || !e.hasAttribute('onclick') || NATIVE.test(e.tagName) || e.isContentEditable) return;
+    event.preventDefault(); // Space would scroll the page
+    e.click();
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    reachable(document);
+    new MutationObserver(function (changes) {
+      changes.forEach(function (c) { c.addedNodes.forEach(function (n) { if (n.nodeType === 1) reachable(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+
   // ── Year ──
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-bb-year]').forEach(function (e) { e.textContent = new Date().getFullYear(); });
   });
+
+  // ── Robots ──
+  var ROBOT_KEY = ''; // public "site key" from Cloudflare; the secret one belongs only into Supabase
+  var robotScript = null;
+  window.bbRobot = function (box) {
+    var ticket = '', id = null, waiting = [];
+    function give(t) { ticket = t || ''; waiting.splice(0).forEach(function (f) { f(ticket); }); }
+    if (ROBOT_KEY && box) {
+      robotScript = robotScript || new Promise(function (ok, no) {
+        var s = document.createElement('script');
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        s.onload = ok; s.onerror = no;
+        document.head.appendChild(s);
+      });
+      robotScript.then(function () {
+        id = window.turnstile.render(box, { sitekey: ROBOT_KEY, language: window.BB_LANG || 'tr', callback: give,
+          'expired-callback': function () { ticket = ''; window.turnstile.reset(id); }, 'error-callback': function () { give(''); } });
+      }).catch(function () { give(''); });
+    }
+    return {
+      token: function () {
+        if (!ROBOT_KEY || ticket) return Promise.resolve(ticket);
+        return new Promise(function (ok) { waiting.push(ok); setTimeout(function () { ok(ticket); }, 15000); });
+      },
+      reset: function () { ticket = ''; if (id !== null) window.turnstile.reset(id); },
+    };
+  };
 
   // ── Errors ──
   var reported = {}, count = 0;

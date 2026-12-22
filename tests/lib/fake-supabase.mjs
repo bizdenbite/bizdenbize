@@ -7,6 +7,15 @@
 //       empty   no rows
 //       error   every request fails with 500
 
+//
+// Answers of single database functions stand in lib/answers/*.mjs, one file per group of pages.
+import fs from 'node:fs';
+
+const folder = new URL('./answers/', import.meta.url);
+const more = await Promise.all(fs.readdirSync(folder).map((f) => import(new URL(f, folder))));
+const RPC = Object.assign({}, ...more.map((m) => m.rpc || {})); // name: ({ text, url, mode, row, body }) => answer
+const VALUE = more.map((m) => m.value).filter(Boolean); // (column, i, table, { text, url, mode }) => value, or undefined for the usual one
+
 export const ME = '11111111-1111-4111-8111-111111111111';
 export const OTHER = '22222222-2222-4222-8222-222222222222';
 
@@ -55,13 +64,14 @@ const FIXED = {
 const CONTACT = new Set(['email', 'phone', 'whatsapp', 'source']);
 const CHOICE = new Set('category language type kind tip country condition delivery job_type currency event_type post_type host_type'.split(' '));
 const STATUS = {
-  profiles: 'approved', experts: 'approved', businesses: 'approved', events: 'approved', events_public: 'approved', webinars: 'approved',
+  profiles: 'approved', profiles_public: 'approved', experts: 'approved', businesses: 'approved', events: 'approved', events_public: 'approved', webinars: 'approved',
   blog_submissions: 'new', contact_messages: 'new', suggestions: 'new', expert_reviews: 'pending', emlak_listings: 'aktif',
   swap_bookings: 'requested', verification_documents: 'submitted', reports: 'open', tax_orders: 'paid',
 };
 const NUMERIC_ID = new Set('blog_posts blog_comments resources campaigns community_groups community_news tax_facts blog_submissions videos'.split(' '));
 
 function value(col, i, mode, table) {
+  for (const own of VALUE) { const v = own(col, i, table, { mode, text: (c) => freeText(c, mode), url: (c) => (mode === 'attack' ? attackUrl(c) : 'https://example.com/a.png') }); if (v !== undefined) return v; }
   if (table === 'resources') {
     if (col === 'category') return 'tax';
     if (col === 'type') return 'link';
@@ -130,7 +140,7 @@ function row(table, select, i, mode, filters) {
       const head = p.slice(0, k);
       const alias = head.includes(':') ? head.split(':')[0] : head.split('!')[0];
       const target = (head.includes(':') ? head.split(':')[1] : head).split('!')[0];
-      r[alias] = row(/_id$|author|user|profile/.test(target) ? 'profiles' : target, p.slice(k + 1, -1), i, mode, {});
+      r[alias] = row(/_id$|author|user|profile/.test(target) ? 'profiles_public' : target, p.slice(k + 1, -1), i, mode, {});
     } else if (p === '*') {
       for (const c of ALL_COLUMNS) r[c] = value(c, i, mode, table);
     } else {
@@ -141,7 +151,7 @@ function row(table, select, i, mode, filters) {
   for (const [k, v] of Object.entries(filters)) {
     if (k in r || !select || select === '*') r[k] = /^\d+$/.test(v) ? +v : v === 'true' ? true : v === 'false' ? false : v;
   }
-  if (table === 'profiles') {
+  if (table === 'profiles' || table === 'profiles_public') {
     if ('status' in r) r.status = 'approved';
     if ('is_admin' in r) r.is_admin = true;
     if (!filters.id && 'id' in r) r.id = i === 0 ? ME : OTHER;
@@ -150,7 +160,8 @@ function row(table, select, i, mode, filters) {
   return r;
 }
 
-function rpc(name, mode) {
+function rpc(name, mode, body) {
+  if (name in RPC) return RPC[name]({ mode, body, text: (c) => freeText(c, mode), url: (c) => (mode === 'attack' ? attackUrl(c) : 'https://example.com/a.png'), row: (table, i = 0) => row(table, '*', i, mode, {}) });
   if (/academy_counts/.test(name)) return [];
   if (/is_admin|approved|consume/.test(name)) return true;
   if (/count/.test(name)) return 2;
@@ -173,7 +184,11 @@ export function answer(req, mode = 'normal') {
   if (u.pathname.startsWith('/rest/v1/')) {
     const table = u.pathname.slice('/rest/v1/'.length);
     if (mode === 'error') return reply(500, { code: 'XX000', message: 'fake failure' });
-    if (table.startsWith('rpc/')) return reply(200, rpc(table.slice(4), mode));
+    if (table.startsWith('rpc/')) {
+      let body = {};
+      try { body = JSON.parse(req.postData() || '{}'); } catch { /* no parameters */ }
+      return reply(200, rpc(table.slice(4), mode, body));
+    }
     const single = /pgrst\.object/.test(req.headers().accept || '');
     const select = u.searchParams.get('select') || '*';
     const filters = {};
@@ -191,8 +206,8 @@ export function answer(req, mode = 'normal') {
     const wanted = /^in\.\((.+)\)$/.exec(u.searchParams.get('id') || ''); // id=in.(a,b): exactly these rows
     const ids = wanted ? wanted[1].split(',').map((x) => x.replace(/"/g, '')).slice(0, 3) : null;
     const n = ids ? ids.length : one ? 1 : Math.min(Number(u.searchParams.get('limit')) || 3, 3);
-    const rows = Array.from({ length: n }, (_, i) => row(table, select, one && table !== 'profiles' ? 1 : i, mode, filters));
-    if (ids && table !== 'profiles') rows.forEach((r, i) => { r.id = /^\d+$/.test(ids[i]) ? +ids[i] : ids[i]; });
+    const rows = Array.from({ length: n }, (_, i) => row(table, select, one && !/^profiles/.test(table) ? 1 : i, mode, filters));
+    if (ids) rows.forEach((r, i) => { r.id = /^\d+$/.test(ids[i]) ? +ids[i] : ids[i]; });
     return reply(200, single ? rows[0] : rows, { 'content-range': `0-${n - 1}/${n}` });
   }
   if (u.pathname.startsWith('/auth/v1/')) {

@@ -22,7 +22,7 @@ test('yazı, adres ve sayı yardımcıları doğru çalışıyor', async ({ brow
     id: bbId(`3-a');alert('`),
     num: ['45.000', '45.000,50', '1,200.50', '1.234.567', '12,5', '12.5', '1200', ' 1 200 € ', '0', '-5', 'yok', '1.2.3', '100.0000'].map(bbNum).map(String), empty: [bbNum(''), bbNum(null), bbNum(undefined)],
     fold: ['İSTANBUL', 'ışık', 'Şule', 'Straße', 'Müller'].map(bbFold), date: [bbDate('2026-12-28T10:00:00Z', { month: 'short', day: 'numeric' }), bbDate('x')],
-    year: document.querySelector('footer').innerText.includes(String(new Date().getFullYear())),
+    robot: typeof bbRobot(document.body).token, year: document.querySelector('footer').innerText.includes(String(new Date().getFullYear())),
   }));
   expect(got.esc).toBe('&lt;img src=x onerror=&quot;f(&#39;1&#39;)&quot;&gt;');
   expect([got.nothing, got.zero]).toEqual(['', '0']);
@@ -35,6 +35,7 @@ test('yazı, adres ve sayı yardımcıları doğru çalışıyor', async ({ brow
   expect(got.fold).toEqual(['istanbul', 'isik', 'sule', 'strasse', 'muller']);
   expect(got.date).toEqual(['28 Ara', '']);
   expect(got.year).toBe(true);
+  expect(await page.evaluate(() => bbRobot(document.body).token())).toBe(''); // no key: no check, and the forms still work
   await close();
 });
 
@@ -94,5 +95,21 @@ test('Almanca: seçim kutusu Türkçe değeri kaydeder, üye adı değişmez, di
   expect(got).toEqual({ shown: 'Beides', saved: 'Her ikisi', again: 0, name: 'Ayşe Yılmaz', own: 'Satıldı' });
   await page.click('.bb-lang-sw button[data-l="tr"]');
   await expect.poll(() => log.left).toEqual(['/sss.html']);
+  await close();
+});
+
+test('tıklanan her yer klavyeyle de çalışıyor', async ({ browser }) => {
+  const { page, close } = await visit(browser, { path: 'sss.html', loggedIn: false });
+  const got = await page.evaluate(async () => {
+    window.pressed = [];
+    document.body.insertAdjacentHTML('beforeend', `<div id="k1" onclick="pressed.push(1)">Kart</div><div id="k2" onclick="pressed.push(2)">Kart <a href="#">bağlantı</a></div>
+      <div id="k3" class="modal-overlay" onclick="pressed.push(3)"></div><button id="k4" onclick="pressed.push(4)">Düğme</button>`);
+    await new Promise((r) => setTimeout(r, 50));
+    return ['k1', 'k2', 'k3', 'k4'].map((id) => { const e = document.getElementById(id); return [e.tabIndex, e.getAttribute('role')]; });
+  });
+  expect(got).toEqual([[0, 'button'], [0, null], [-1, null], [0, null]]);
+  await page.focus('#k1'); await page.keyboard.press('Enter'); await page.keyboard.press('Space');
+  await page.focus('#k4'); await page.keyboard.press('Enter');
+  expect(await page.evaluate(() => window.pressed)).toEqual([1, 1, 4]);
   await close();
 });
