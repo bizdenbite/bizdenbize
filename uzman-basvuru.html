@@ -136,6 +136,15 @@
           <div class="field-hint">Onaylandığında herkese açık uzman profilinizde gösterilir.</div>
         </div>
         <div class="field">
+          <label class="field-label">Ücretsiz hizmet <span style="font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;">(isteğe bağlı)</span></label>
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="app-free" style="margin-top:3px;">
+            <span>İlk görüşmem / ön değerlendirmem ücretsiz</span>
+          </label>
+          <input type="text" class="text-input" id="app-free-note" maxlength="120" placeholder="Örn: ilk 15 dakika ücretsiz" style="margin-top:8px;">
+          <div class="field-hint">Profilinizde “Ücretsiz” rozeti olarak gösterilir. Yalnızca gerçekten ücretsiz sunduğunuz hizmeti işaretleyin.</div>
+        </div>
+        <div class="field">
           <label class="field-label">Adres</label>
           <input type="text" class="text-input" id="app-address" placeholder="Sokak, Posta Kodu, Şehir">
           <div class="field-hint">Herkese açık profilinizde gösterilmez.</div>
@@ -288,6 +297,8 @@
     const phone = document.getElementById('app-phone').value.trim();
     const address = document.getElementById('app-address').value.trim();
     const whatsappConsent = document.getElementById('app-whatsapp-consent').checked;
+    const freeConsult = !!document.getElementById('app-free')?.checked;
+    const freeNote = (document.getElementById('app-free-note')?.value || '').trim();
     let website = document.getElementById('app-website').value.trim();
     if (website && !/^https?:\/\//i.test(website)) website = 'https://' + website;
     if (website && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(website)) { alert('Web sitesi adresi geçerli görünmüyor (örn: https://www.ornek.de).'); return; }
@@ -317,6 +328,8 @@
         title, bio,
         phone, address,
         website: website || null,
+        // Nur mitsenden, wenn angehakt: so bleibt das Formular auch vor der Migration nutzbar
+        ...(freeConsult ? { free_consult: true, free_consult_note: freeNote || null } : {}),
         phone_verified: true,
         phone_verified_at: new Date().toISOString(),
         whatsapp_consent: whatsappConsent,

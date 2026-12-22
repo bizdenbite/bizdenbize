@@ -362,6 +362,13 @@
         const w = await supabase.from('experts').select('website').eq('id', id).maybeSingle();
         if (w && w.data && typeof w.data.website === 'string') summaryRes.data.website = w.data.website;
       } catch (e2) { console.error('website load failed:', e2); }
+      try {
+        const fr = await supabase.from('experts').select('free_consult, free_consult_note').eq('id', id).maybeSingle();
+        if (fr && fr.data) {
+          summaryRes.data.free_consult = !!fr.data.free_consult;
+          summaryRes.data.free_consult_note = fr.data.free_consult_note || '';
+        }
+      } catch (e3) { console.error('free flag load failed:', e3); }
       renderProfile(summaryRes.data, reviewsRes.data || []);
       renderOwnerPanelIfApplicable(summaryRes.data.expert_id);
     } catch(e) {
@@ -545,6 +552,14 @@
         <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Web sitesi</div>
         <input id="exp-website" type="url" value="${escUz(e.website || '')}" maxlength="200" placeholder="https://www.ornek.de" style="width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;">
       </div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Ücretsiz hizmet</div>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer;margin-bottom:8px;">
+          <input type="checkbox" id="exp-free" ${e.free_consult ? 'checked' : ''} style="margin-top:3px;">
+          <span>İlk görüşmem / ön değerlendirmem ücretsiz</span>
+        </label>
+        <input id="exp-free-note" type="text" value="${escUz(e.free_consult_note || '')}" maxlength="120" placeholder="Örn: ilk 15 dakika ücretsiz" style="width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;">
+      </div>
       <div id="exp-msg" style="display:none;font-size:12px;margin-bottom:8px;"></div>
       <div style="display:flex;gap:8px;">
         <button id="exp-save" onclick="saveExpertise()" style="padding:9px 18px;background:var(--navy,#003399);color:#fff;border:none;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Kaydet</button>
@@ -578,7 +593,9 @@
     if (btn) { btn.disabled = true; btn.textContent = 'Kaydediliyor...'; }
     try {
       const { error } = await supabase.from('experts')
-        .update({ categories, languages, title, bio, website: website || null })
+        .update({ categories, languages, title, bio, website: website || null,
+                  free_consult: !!document.getElementById('exp-free')?.checked,
+                  free_consult_note: (document.getElementById('exp-free-note')?.value || '').trim() || null })
         .eq('id', myExpertId);
       if (error) throw error;
       show('Kaydedildi. Sayfa yenileniyor...', true);
@@ -1034,9 +1051,11 @@
           <div class="hero-title">${escBB(expert.title || 'Uzman')}</div>
           <div class="hero-badges">
             ${verifiedBadge}
+            ${expert.free_consult ? `<span class="badge" style="background:rgba(30,123,75,.12);color:#1E7B4B;border:1px solid rgba(30,123,75,.25);">💚 Ücretsiz ilk görüşme</span>` : ''}
             ${categories}
             ${languages}
           </div>
+          ${expert.free_consult && expert.free_consult_note ? `<div class="hero-bio" style="margin-top:6px;color:#1E7B4B;font-weight:600;">💚 ${escUz(expert.free_consult_note)} <span style="font-weight:500;color:var(--muted);">(Uzmanın beyanı)</span></div>` : ''}
           ${expert.expert_bio ? `<div class="hero-bio">${escBB(expert.expert_bio)}</div>` : ''}
           ${/^https?:\/\/[^\s]+$/i.test(expert.website || '') ? `<div class="hero-bio" style="margin-top:6px;">🌐 <a href="${escUz(expert.website)}" target="_blank" rel="noopener nofollow ugc" style="color:var(--navy,#003399);font-weight:600;">${escUz(String(expert.website).replace(/^https?:\/\//i, '').replace(/\/$/, ''))}</a></div>` : ''}
           <div class="hero-cta" id="hero-cta-row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">

@@ -466,6 +466,15 @@
 
     allExperts = data;
 
+    // Kostenlos-Kennzeichen (Expertenangabe) liegt in der Tabelle experts, nicht in der Sicht
+    try {
+      const fr = await supabase.from('experts').select('id').eq('free_consult', true);
+      if (!fr.error && fr.data) {
+        const freeIds = new Set(fr.data.map(x => x.id));
+        allExperts.forEach(x => { x.free_consult = freeIds.has(x.expert_id); });
+      }
+    } catch (eFree) { console.error('free flag load failed:', eFree); }
+
     // Hero stats
     const totalAnswered = data.reduce((s, e) => s + (e.total_responses || 0), 0);
     const ratedExperts = data.filter(e => e.avg_rating != null);
@@ -529,6 +538,9 @@
       const verifiedBadge = e.is_verified
         ? `<span class="badge badge-verified">✓ Doğrulandı</span>` : '';
 
+      const freeBadge = e.free_consult
+        ? `<span class="badge" style="background:rgba(30,123,75,.12);color:#1E7B4B;border:1px solid rgba(30,123,75,.25);">💚 Ücretsiz ilk görüşme</span>` : '';
+
       const avgResponseText = e.avg_response_hours
         ? `${e.avg_response_hours}s` : '24-48s';
 
@@ -544,6 +556,7 @@
             </div>
             <div class="ec-badges">
               ${verifiedBadge}
+              ${freeBadge}
               ${categories}
             </div>
             ${e.expert_bio ? `<div class="ec-bio">${escBB(e.expert_bio)}</div>` : ''}
