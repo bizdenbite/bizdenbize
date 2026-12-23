@@ -101,7 +101,7 @@ begin
   if new.content = '' and (tg_table_name = 'posts' or coalesce(cardinality(new.image_urls), 0) = 0) then raise exception 'Önce bir şey yaz.'; end if;
   if length(new.content) > longest then raise exception 'Metin en fazla % karakter olabilir.', longest; end if;
   if (tg_op = 'INSERT' or new.image_urls is distinct from old.image_urls) and (coalesce(cardinality(new.image_urls), 0) > 4 -- the text of an old post can always be edited
-    or exists (select 1 from unnest(new.image_urls) u where u is null or u !~ '^https://[a-z0-9-]+\.supabase\.co/storage/v1/object/public/post-images/[A-Za-z0-9_./-]+$')) then
+    or exists (select 1 from unnest(new.image_urls) u where auth.uid() is not null and not public.bb_own_file(u, 'post-images', auth.uid()::text) and not (tg_op = 'UPDATE' and coalesce(u = any (old.image_urls), false)))) then -- yalnız kendi klasöründen; eski adresler kalabilir
     raise exception 'Bu fotoğraf eklenemedi. Lütfen yeniden seç.';
   end if;
   if tg_table_name = 'posts' then

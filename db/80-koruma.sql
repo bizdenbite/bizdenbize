@@ -1,7 +1,7 @@
 -- BizdenBize 80: üyenin kendisi yazamayacağı alanlar
 --
 -- NE YAPAR   Onay durumu, rozet, puan, sayaç ve süre gibi alanları yalnız yönetici ve sunucu değiştirir. Üye başka bir değer
---            gönderirse eski değer kalır, kayıt yine de yapılır. Onaylı bir ilan veya etkinlik önemli bir yeri değişince yeniden onaya düşer.
+--            gönderirse eski değer kalır, kayıt yine de yapılır. Onaylı ya da reddedilmiş bir ilan veya etkinlik önemli bir yeri değişince yeniden onaya düşer.
 -- NE YAPMAZ  Var olan hiçbir satırı değiştirmez. Eski sayfalar çalışmaya devam eder.
 -- SIRA       10-temel.sql'den sonra. Önce sandbox, sonra canlı. Birden çok kez çalıştırılabilir.
 -- GERİ ALMA  db/80-koruma-geri-al.sql
@@ -9,7 +9,7 @@
 begin;
 
 -- Genel koruma. Yazılış:  'alan=değer' yeni kayıtta bu değer, değişiklikte eskisi kalır  ·  'alan' değişiklikte eskisi kalır
---                         '?a,b,c'     bunlardan biri değişirse onaylı kayıt yeniden 'pending' olur
+--                         '?a,b,c'     bunlardan biri değişirse onaylı ya da reddedilmiş kayıt yeniden 'pending' olur
 --                         '+a,b,c'     değişiklikte yalnız bunlar değişebilir, listede olmayan her alan eskisi gibi kalır
 create or replace function public.bb_guard() returns trigger
 language plpgsql set search_path = '' as $$
@@ -30,14 +30,14 @@ begin
     c := split_part(a, '=', 1);
     if not n ? c then continue; end if; -- bu veritabanında böyle bir alan yok
     if tg_op = 'UPDATE' then
-      if c = 'status' and o ->> c in ('approved', 'pending') and n ->> c in ('pending', 'removed') then continue; end if; -- onaya geri göndermek ve yayından çekmek serbest
+      if c = 'status' and o ->> c in ('approved', 'pending', 'rejected') and n ->> c in ('pending', 'removed') then continue; end if; -- onaya (yeniden) göndermek ve yayından çekmek serbest
       n := jsonb_set(n, array[c], o -> c);
     elsif position('=' in a) > 0 then n := jsonb_set(n, array[c], coalesce(to_jsonb(nullif(split_part(a, '=', 2), 'null')), 'null'));
     elsif c = 'created_at' then n := jsonb_set(n, array[c], to_jsonb(now()));
     elsif c = 'expires_at' then n := jsonb_set(n, array[c], to_jsonb(now() + interval '60 days')); end if;
   end loop;
   if tg_op = 'UPDATE' and o ? 'id' then n := jsonb_set(n, '{id}', o -> 'id'); end if;
-  if again and o ->> 'status' = 'approved' then n := jsonb_set(n, '{status}', '"pending"'); end if;
+  if again and o ->> 'status' in ('approved', 'rejected') then n := jsonb_set(n, '{status}', '"pending"'); end if;
   return jsonb_populate_record(new, n);
 end $$;
 
@@ -52,7 +52,7 @@ begin
   return new;
 end $$;
 
--- Ad, şehir ve tanıtım: işaretler temizlenir, çok uzunu kısaltılır, kimse bunun için geri çevrilmez. Profil resmi yalnız kendi depomuzdan.
+-- Ad, şehir ve tanıtım: işaretler temizlenir, çok uzunu kısaltılır, kimse bunun için geri çevrilmez. Profil resmi yalnız üyenin kendi klasöründen.
 create or replace function public.bb_check_profile() returns trigger
 language plpgsql set search_path = '' as $$
 begin
@@ -66,7 +66,7 @@ begin
     new.username := nullif(left(regexp_replace(new.username, '[<>"@[:space:]]', '', 'g'), 40), '');
   end if;
   if new.avatar_url is not null and (tg_op = 'INSERT' or new.avatar_url is distinct from old.avatar_url)
-     and new.avatar_url !~ '^https://[a-z0-9-]+\.supabase\.co/storage/v1/object/public/avatars/[A-Za-z0-9_./-]+(\?[A-Za-z0-9_=&.-]*)?$' then
+     and not public.bb_own_file(new.avatar_url, 'avatars', new.id::text) then
     raise exception 'Bu fotoğraf eklenemedi. Lütfen yeniden seç.';
   end if;
   return new;
@@ -97,7 +97,7 @@ begin
        'daily_prompts_used=0', 'daily_prompts_date=null', 'daily_prompts_reset_at=null', 'email=null']),
     ('experts', array['+title,bio,field,categories,languages,website,address,phone,phone_verified,phone_verified_at,whatsapp_enabled,whatsapp_number,whatsapp_consent,offers_probono,probono_slots_total,free_consult,free_consult_note,updated_at', 'status=pending', 'is_active=false', 'is_verified=false', 'rating=0', 'response_count=0', 'avg_response_hours=null', 'probono_slots_used=0', 'stripe_ready=false', 'stripe_account_id=null', '?title,categories']),
     ('businesses', array['status=pending', 'is_verified=false', 'is_featured=false', 'rating=0', 'review_count=0', 'claim_status=null', 'claim_user=null', 'claimed_at=null', 'source=null', 'created_by', 'created_at', '?name,address,phone,website']),
-    ('events', array['status=pending', 'is_featured=false', 'rsvp_count=0', 'created_at', '?title,description,venue,city,event_date,event_note,registration_url,link_url,organizer_name']),
+    ('events', array['status=pending', 'is_featured=false', 'rsvp_count=0', 'created_at', '?title,description,venue,city,event_date,event_note,registration_url,link_url,organizer_name,organizer_info,contact_info,agenda,target_audience']),
     ('webinars', array['status=pending', 'host_type=community', 'kind=upcoming', 'is_featured=false', 'recording_url=null', 'created_at', '?title,description,topic,host_name,event_date,event_time']),
     ('jobs', array['status=pending', 'is_featured=false', 'expires_at', 'created_at', '?title,description,company,contact_name,salary,email,whatsapp,website']),
     ('tutors', array['status=pending', 'verified=false', 'featured=false', 'expires_at', 'created_at', '?name,subject,description,city,contact,price_label']),
@@ -192,6 +192,21 @@ end $$;
 drop trigger if exists bb_photo_changed on public.businesses;
 create trigger bb_photo_changed after update on public.businesses for each row
   when (old.image_url is distinct from new.image_url or old.logo_url is distinct from new.logo_url) execute function public.bb_photo_changed();
+
+-- İşletme fotoğrafı yalnız kaydedenin kendi klasöründen (ya da eski sayfanın koyduğu <işletme kimliği>.jpg)
+create or replace function public.bb_check_business() returns trigger
+language plpgsql set search_path = '' as $$
+declare o jsonb := '{}'; f record;
+begin
+  if current_user not in ('authenticated', 'anon') or coalesce(public.bb_is_admin(), false) then return new; end if;
+  if tg_op = 'UPDATE' then o := to_jsonb(old); end if;
+  for f in select * from jsonb_each_text(to_jsonb(new)) x (k, v) where x.k in ('image_url', 'logo_url') and x.v <> '' and x.v is distinct from o ->> x.k loop
+    if not (public.bb_own_file(f.v, 'business-photos', auth.uid()::text) or public.bb_own_file(f.v, 'business-photos', new.id::text)) then raise exception 'Bu fotoğraf eklenemedi. Lütfen yeniden seç.'; end if;
+  end loop;
+  return new;
+end $$;
+drop trigger if exists bb_check_business on public.businesses;
+create trigger bb_check_business before insert or update on public.businesses for each row execute function public.bb_check_business();
 
 -- Yeni işletme: kendi işletmesi (sahibi yazılı) ya da öneri (sahipsiz, yalnız "öneren" yazılı). Aynı anda en fazla on öneri bekler, onaylanınca önerene haber gider.
 drop policy if exists bb_new_business on public.businesses;

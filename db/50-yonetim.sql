@@ -62,7 +62,8 @@ begin
     where p_status = 'all' or (coalesce(r.status, 'pending') in ('pending', 'open')) = (p_status = 'open') order by r.created_at desc limit 300;
 end $$;
 
--- Siler, sebebi kaydeder, yazana haber verir. Cevap: silinen içeriğin resimleri (sayfa onları dosya deposundan siler)
+-- Siler, sebebi kaydeder, yazana haber verir. Cevap: silinen içeriğin resimleri (sayfa onları dosya deposundan siler). Yalnız yazanın kendi dosyaları:
+-- kayda elle yazılmış bir adres başka bir üyenin resmini sildiremez.
 create or replace function public.bb_admin_remove_content(p_type text, p_id text, p_reason text) returns text[]
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := public.bb_admin(); x record; v record; pics text[];
@@ -72,7 +73,10 @@ begin
   if x.t is null then raise exception 'Bu tür buradan kaldırılamaz: %', p_type using errcode = '22023'; end if;
   select * into v from public.bb_target(p_type, p_id);
   if not v.present then raise exception 'Bu içerik zaten yok.'; end if;
-  if x.img is not null then execute format('select array_remove(%s, null) from public.%I where id::text = $1', x.img, x.t) into pics using p_id; end if;
+  if x.img is not null then 
+    execute format('select array(select u from unnest(%s) u where exists (select 1 from unnest(array[q.%I::text, to_jsonb(q) ->> ''created_by'', q.id::text, $2::text]) w where public.bb_own_file(u, ''[a-z-]+'', w))) from public.%I q where q.id::text = $1', x.img, x.o, x.t)
+      into pics using p_id, me;
+  end if;
   execute format('delete from public.%I where id::text = $1', x.t) using p_id;
   insert into public.moderation_actions (user_id, action, reason_code, reason_text, legal_basis, created_by, target_type, target_id, target_text)
     values (v.owner, 'remove_content', 'rules_violation', left(trim(p_reason), 500), 'terms', me, p_type, p_id, left(v.body, 2000));
@@ -164,7 +168,7 @@ begin
     where p_user is not null and (o.name like '%' || p_user || '%' or to_jsonb(o) ->> 'owner_id' = p_user::text or to_jsonb(o) ->> 'owner' = p_user::text) and o.bucket_id not in ('podcasts', 'blog-images', 'group-images');
 end $$;
 
--- Hesaba bağlı olmayan kayıtları siler: gönderilen okur yazıları ve iletişim mesajları (yayınlanmış yazı kalır)
+-- Hesaba bağlı olmayan kayıtları siler: gönderilen okur yazıları, iletişim mesajları, bekleme listesindeki adres (yayınlanmış yazı kalır)
 create or replace function public.bb_admin_forget_user(p_user uuid) returns integer
 language plpgsql security definer set search_path = '' as $$
 declare mail text; n int; m int;
@@ -173,6 +177,7 @@ begin
   select lower(u.email) into mail from auth.users u where u.id = p_user;
   delete from public.blog_submissions b where b.user_id = p_user or lower(b.author_email) = mail; get diagnostics n = row_count;
   delete from public.contact_messages c where lower(c.email) = mail; get diagnostics m = row_count;
+  delete from public.waitlist w where lower(w.email) = mail;
   update public.suggestions s set submitted_by = null where s.submitted_by::text = p_user::text; -- öneri kalır, kimden geldiği kalmaz
   return n + m;
 end $$;
@@ -185,24 +190,64 @@ begin
     where e.day > current_date - p_days group by e.page, e.message, e.place order by sum(e.count) desc limit 200;
 end $$;
 
--- Hesap silinince üye hakkındaki kararlar, şikayetler ve silme talebi de gider (legal.html böyle söylüyor). Başkası hakkında yazdığı şikayet kalır, kimden geldiği kalmaz.
+-- Hesap silinince üyenin yazdıkları, hakkındaki kararlar, şikayetler ve silme talebi de gider (legal.html böyle söylüyor). Başkası hakkında yazdığı şikayet kalır, kimden geldiği kalmaz.
+-- BEFORE olmalı: sonra çalışırsa tablolar arasındaki bağlar silmeyi durdurur ya da satırdan üyeyi önce çıkarır, o satır bulunmaz.
 alter table public.reports alter column reporter_id drop not null;
+alter table public.moderation_actions alter column user_id drop not null; -- sahibi olmayan içerik de kaldırılabilir
 create or replace function public.bb_account_gone() returns trigger
 language plpgsql security definer set search_path = '' as $$
+declare x record;
 begin
   delete from public.moderation_actions m where m.user_id = old.id;
   delete from public.deletion_requests d where d.user_id = old.id;
   delete from public.reports r where r.reported_user_id = old.id;
   update public.reports r set reporter_id = null where r.reporter_id = old.id;
-  return null;
+  -- Uzmandı: soru soranda kalır. Ekibe bırakılan soru yeniden havuza girer. Doğrudan ona sorulan başka uzmana gösterilmez: kapanır, sorana haber gider.
+  for x in with own as (select r.id, r.claim_status is null and r.status not in ('answered', 'closed') as direct from public.expert_reviews r join public.experts e on e.id = r.expert_id where e.profile_id = old.id)
+      update public.expert_reviews r set expert_id = null, claim_status = null, status = case when own.direct then 'closed' when r.status in ('assigned', 'in_review') then 'pending' else r.status end
+      from own where r.id = own.id returning r.id, r.user_id, r.is_probono, own.direct loop
+    continue when not x.direct;
+    perform public.bb_notify(x.user_id, 'expert_assigned', 'Sorduğun uzman artık burada değil', 'Sorun cevaplanmadan kapandı. İstersen başka bir uzmana sorabilirsin.', 'abibot.html?review=' || x.id);
+    if x.is_probono then update public.profiles p set last_probono_at = null where p.id = x.user_id; end if; -- gönüllü destek hakkı geri gelir
+  end loop;
+  -- İşletme sahipsiz kalır, bekleyen sahiplik talebi düşer
+  update public.businesses b set owner_id = null, is_verified = false, claim_status = null where b.owner_id = old.id;
+  update public.businesses b set claim_user = null, claim_status = null where b.claim_user = old.id;
+  update public.profiles p set invited_by = null where p.invited_by = old.id and p.id <> old.id; -- silinen satırın kendisi burada değiştirilemez
+  -- Geri kalan her şey: gone = satır silinir, değilse yalnız üyenin numarası çıkar. Tablo ya da sütun yoksa atlanır.
+  for x in select y.t, y.o as c, true as gone from public.bb_types() y where y.k not in ('user', 'expert', 'business', 'doctor')
+      union all select * from (values ('job_seekers', 'user_id', true), ('event_registrations', 'user_id', true), ('webinar_registrations', 'user_id', true), ('academy_registrations', 'user_id', true),
+        ('group_members', 'user_id', true), ('follows', 'follower_id', true), ('follows', 'following_id', true), ('post_bookmarks', 'user_id', true), ('swap_reviews', 'reviewer_id', true), ('swap_reviews', 'reviewee_id', true),
+        ('businesses', 'created_by', false), ('doctors', 'created_by', false), ('campaigns', 'created_by', false), ('community_groups', 'created_by', false), ('group_reports', 'reporter_id', false),
+        ('invite_codes', 'used_by', false)) v loop
+    continue when not exists (select 1 from pg_catalog.pg_attribute a where a.attrelid = to_regclass('public.' || x.t) and a.attname = x.c and not a.attisdropped);
+    execute format(case when x.gone then 'delete from public.%1$I where %2$I::text = $1' else 'update public.%1$I set %2$I = null where %2$I::text = $1' end, x.t, x.c) using old.id::text;
+  end loop;
+  return old;
 end $$;
 drop trigger if exists bb_account_gone on public.profiles;
-create trigger bb_account_gone after delete on public.profiles for each row execute function public.bb_account_gone();
+create trigger bb_account_gone before delete on public.profiles for each row execute function public.bb_account_gone();
+
+-- Hesap silme provası: siler ve hepsini geri alır. Cevap boşsa hesap silinebilir, doluysa silmeyi durduran tablonun adı ya da hata numarası gelir. Sayfa bunu, geri alınamayan ilk adımdan önce sorar.
+create or replace function public.bb_admin_try_delete(p_user uuid) returns text
+language plpgsql security definer set search_path = '' as $$
+declare v_stop text;
+begin
+  perform public.bb_admin();
+  begin
+    perform public.admin_delete_user(p_user);
+    if exists (select 1 from public.profiles p where p.id = p_user) then v_stop := 'profiles'; end if;
+    raise exception 'prova' using errcode = 'BB001'; -- her şeyi geri alır
+  exception
+    when sqlstate 'BB001' then return v_stop;
+    when others then get stacked diagnostics v_stop = table_name; return coalesce(nullif(v_stop, ''), sqlstate);
+  end;
+end $$;
 
 do $$ declare f text; begin
   revoke all on function public.bb_count(text, text), public.bb_account_gone() from public, anon, authenticated;
   foreach f in array array['bb_admin_counts()', 'bb_admin_reports(text)', 'bb_admin_remove_content(text, text, text)', 'bb_admin_documents(text)', 'bb_admin_decide_document(uuid, boolean, text)',
-    'claim_business(uuid)', 'bb_admin_decide_claim(uuid, boolean, text)', 'bb_admin_notify(text, text, text, uuid, text)', 'bb_admin_errors(integer)', 'bb_admin_user_files(uuid)', 'bb_admin_forget_user(uuid)'] loop
+    'claim_business(uuid)', 'bb_admin_decide_claim(uuid, boolean, text)', 'bb_admin_notify(text, text, text, uuid, text)', 'bb_admin_errors(integer)', 'bb_admin_user_files(uuid)', 'bb_admin_forget_user(uuid)', 'bb_admin_try_delete(uuid)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon';
     execute 'grant execute on function public.' || f || ' to authenticated, service_role';
   end loop;
@@ -210,5 +255,5 @@ end $$;
 
 commit;
 
--- KONTROL (yalnız okur): 12 satır gelmeli
+-- KONTROL (yalnız okur): 13 satır gelmeli
 select proname from pg_proc where pronamespace = 'public'::regnamespace and (proname like 'bb\_admin\_%' or proname in ('bb_count', 'claim_business'));

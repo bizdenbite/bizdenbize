@@ -139,6 +139,19 @@ create or replace view public.expert_ratings_public with (security_barrier = tru
   from public.expert_reviews x
   where x.rating is not null and x.expert_id is not null and (select public.bb_is_approved());
 
+-- Doktor listesi: kimin önerdiğini ve adresi üyeler görmez, onları yalnız ekip okur
+create or replace view public.doctors_public with (security_barrier = true) as
+  select d.id, d.name, d.city, d.specialty, d.phone, d.insurance, d.description, d.languages, d.verified
+  from public.doctors d where d.active and (select public.bb_is_approved());
+
+-- Üyenin kendi yüklediği dosya mı? Kayda yazılan bir resim adresi başka bir üyenin dosyasını, başka bir siteyi ya da "../" ile başka bir yeri gösteremez.
+-- p_who: üyenin (eski sayfalarda işletmenin) kimliği. Kabul edilen yerler: <kimlik>/<ad>, eski sayfalardan <kimlik>.jpg ve avatars/<kimlik>.jpg
+create or replace function public.bb_own_file(p_url text, p_bucket text, p_who text) returns boolean
+language sql immutable set search_path = '' as $$
+  select coalesce(p_url ~ ('^https://[a-z0-9-]+\.supabase\.co/storage/v1/object/public/' || p_bucket || '/(avatars/)?' || p_who
+    || '(/[A-Za-z0-9_-][A-Za-z0-9_.-]*|\.[A-Za-z0-9]+)(\?[A-Za-z0-9_=&.-]*)?$'), false)
+$$;
+
 create or replace function public.bb_search_members(p_text text)
 returns table (id uuid, first_name text, last_name text, username text, avatar_url text, city text, country text)
 language plpgsql stable security definer set search_path = '' as $$
@@ -288,10 +301,10 @@ do $$ declare f text; begin
     execute 'revoke all on function public.' || f || ' from public, anon';
     execute 'grant execute on function public.' || f || ' to authenticated, service_role';
   end loop;
-  foreach f in array array['bb_fold(text)', 'bb_log_error(text, text, text, text)'] loop
+  foreach f in array array['bb_fold(text)', 'bb_own_file(text, text, text)', 'bb_log_error(text, text, text, text)'] loop
     execute 'grant execute on function public.' || f || ' to anon, authenticated, service_role';
   end loop;
-  foreach f in array array['profiles_public', 'experts_public', 'expert_ratings_public', 'bb_seeker_requests'] loop
+  foreach f in array array['profiles_public', 'experts_public', 'expert_ratings_public', 'doctors_public', 'bb_seeker_requests'] loop
     execute 'revoke all on public.' || f || ' from public, anon, authenticated';
     execute 'grant select on public.' || f || ' to authenticated, service_role';
   end loop;

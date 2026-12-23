@@ -7,6 +7,7 @@
 begin;
 
 drop index if exists public.bb_one_review;
+alter table public.swap_reviews drop constraint if exists bb_review_limits;
 drop view if exists public.swap_review_status;
 select bb_yedek.geri('confirm_swap_completion'), bb_yedek.geri('finalize_due_swap_bookings');
 drop function if exists public.bb_swap_settle(uuid);

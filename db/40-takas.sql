@@ -128,6 +128,10 @@ do $$ begin
   else create unique index if not exists bb_one_review on public.swap_reviews (booking_id, reviewer_id); end if;
 end $$;
 
+-- Yıldız 1 ile 5 arasında, yorum en çok 1000 harf. "not valid": eski satırlara bakılmaz
+alter table public.swap_reviews drop constraint if exists bb_review_limits;
+alter table public.swap_reviews add constraint bb_review_limits check (coalesce(rating, 0) between 1 and 5 and length(coalesce(comment, '')) <= 1000) not valid;
+
 -- Biten konaklamayı kim henüz değerlendirmedi? Sayfa bunu soruyor, ama bu görünüm canlıda hiç yoktu. Herkes yalnız kendi konaklamalarını görür.
 drop view if exists public.swap_review_status;
 create view public.swap_review_status with (security_barrier = true) as
