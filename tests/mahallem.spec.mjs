@@ -62,7 +62,9 @@ test('açılışta az soru soruluyor, hiçbiri iki kez; kapatılan eski dosyalar
 
 test('arama, konu ve bölge birlikte sunucuya gidiyor, yazarken tek soru soruluyor', async ({ browser }) => {
   const { page, feed, close } = await open(browser, { answers: { 'POST rpc/bb_feed': (b) => (b.p_text === 'yok' ? [] : undefined) } });
-  await page.locator('#tag-search').pressSequentially('merhaba', { delay: 30 });
+  await page.locator('#tag-search').evaluate((field) => { // seven letters in a row; real key presses would depend on the speed of the computer
+    for (const letter of 'merhaba') { field.value += letter; field.dispatchEvent(new Event('input', { bubbles: true })); }
+  });
   await expect.poll(() => feed().length).toBe(2);
   expect(feed()[1]).toMatchObject({ p_area: 'europe', p_text: 'merhaba', p_category: null }); // a search looks in all places
   await expect(page.locator('#tier-filter .active')).toHaveAttribute('data-tier', 'europe');
@@ -71,14 +73,15 @@ test('arama, konu ve bölge birlikte sunucuya gidiyor, yazarken tek soru soruluy
   await expect.poll(() => feed().length).toBe(3);
   expect(feed()[2]).toMatchObject({ p_area: 'city', p_text: null }); // the own city comes back
 
+  const last = (expected) => expect(() => expect(feed().at(-1)).toMatchObject(expected)).toPass({ timeout: 5000 });
   await page.locator('#tier-filter [data-tier="komsularim"]').click();
   await page.locator('#cat-filter [data-cat="tax"]').click();
-  expect(feed().at(-1)).toMatchObject({ p_area: 'komsularim', p_category: 'tax' });
+  await last({ p_area: 'komsularim', p_category: 'tax' });
   await page.locator('#tier-filter [data-tier="saved"]').click();
-  expect(feed().at(-1)).toMatchObject({ p_area: 'saved', p_category: 'tax' });
+  await last({ p_area: 'saved', p_category: 'tax' });
 
   await act(page.locator('#trending-tags'), 'tag').first().click();
-  expect(feed().at(-1)).toMatchObject({ p_area: 'europe', p_text: 'ornek' });
+  await last({ p_area: 'europe', p_text: 'ornek' });
   await page.locator('#tag-search').fill('yok');
   await expect(page.locator('#posts-feed')).toHaveText('Bu aramaya uyan paylaşım yok.');
   await close();

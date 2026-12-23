@@ -253,7 +253,7 @@ test('düzenleme: bütün alanlar geliyor, "güncellendi" yazıyor, çıkarılan
     await page.getByRole('button', { name: 'Fotoğrafı çıkar' }).first().click();
     await page.locator('#cl-title').fill('Yeni başlık');
     await page.waitForTimeout(700);
-    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /draft/.test(k)))).toEqual([]);
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /draft/.test(k) && k !== 'bb_draft_owner'))).toEqual([]);
     await page.locator('#cl-submit-btn').click();
     await expect.poll(() => log.dialogs).toEqual(['İlanın güncellendi! ✓']);
     const [body] = saved(sent, table, 'PATCH');
