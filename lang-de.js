@@ -3485,6 +3485,8 @@
 "BizdenBize — Danışman paneli":"BizdenBize — Berater-Bereich",
 "🧑‍💼 Danışman paneli":"🧑‍💼 Berater-Bereich",
 "BizdenBize — Vergi paketleri (Admin)":"BizdenBize — Steuer-Pakete (Admin)",
+"💡 Önerin kütüphaneye eklendi":"💡 Dein Vorschlag steht jetzt in der Bibliothek",
+"\"{n}\" artık Kütüphane'de. Paylaştığın için teşekkürler!":"„{n}“ steht jetzt in der Bibliothek. Danke fürs Teilen!",
 };
   var exact = Object.create(null), pats = [];
   function nz(s) { return s.replace(/\s+/g, ' ').trim(); }

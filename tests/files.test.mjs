@@ -181,7 +181,7 @@ test('veritabanının ve sunucunun üyeye gösterdiği her cümlenin Almancası 
     if (!fs.existsSync(path.join(root, file))) continue;
     for (const [, t] of read(file).matchAll(/(?:\bno\(\d+, |error: )(?:"|')([^"'\n]*[çğışöüÇĞİŞÖÜ][^"'\n]*)(?:"|')/g)) add(t, f);
   }
-  const technical = /^(Saklanmış eski hali yok|Bu tür bilinmiyor)/; // stops an SQL file, no member sees it
+  const technical = /^(Saklanmış eski hali yok|Bu tür bilinmiyor|Önce şu kaynakların bağlantısını düzelt)/; // stops an SQL file, no member sees it
   assert.ok(texts.size > 90, `yalnız ${texts.size} cümle bulundu`);
   assert.deepEqual([...texts].filter(([t]) => !technical.test(t) && !german.has(t.replace(/\s+/g, ' '))).map(([t, f]) => `${f}: ${t}`), []);
 });
