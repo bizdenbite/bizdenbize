@@ -102,6 +102,14 @@ alter table public.seeker_requests add column if not exists user_id uuid default
 -- Önerilen doktor: öneren üyeyi veritabanı yazar, sayfalar göndermez
 alter table public.doctors add column if not exists created_by uuid references public.profiles (id) on delete set null;
 alter table public.doctors alter column created_by set default auth.uid();
+alter table public.doctors add column if not exists languages text[];
+-- Önerilen işletme: sahibi değil, öneren. Kaynak: ekibin dışarıdan eklediği kayıtlarda dolu
+alter table public.businesses
+  add column if not exists created_by uuid references public.profiles (id) on delete set null,
+  add column if not exists source text,
+  add column if not exists source_name text,
+  add column if not exists source_url text;
+alter table public.businesses alter column created_by set default auth.uid();
 -- Davet kodu: dört harf yetmiyordu, iki üyeye aynı kod düşünce kayıt yarım kalıyordu. Var olan kodlar değişmez.
 do $$ begin
   if exists (select 1 from pg_attribute where attrelid = 'public.profiles'::regclass and attname = 'invite_code' and not attisdropped) then

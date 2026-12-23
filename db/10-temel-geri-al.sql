@@ -2,7 +2,7 @@
 --
 -- NE YAPAR   10-temel.sql ile gelen her şeyi kaldırır, eski hali geri getirir.
 -- NE YAPMAZ  Hiçbir satırı silmez. Görünümlerin yalnız okunması ve uzun davet kodu bilerek kalır. Yeni sütunlar, client_errors tablosu ve bb_yedek kalır: veri taşırlar, eski sayfaları bozmazlar.
--- SIRA       Dosyalar ters sırayla geri alınır: 90, 85, 80, 65, 60, 55, 50, 40, 30, 25, 20, 10. Yeni sayfalar yayındayken geri alma: önce sayfaları geri al.
+-- SIRA       Dosyalar ters sırayla geri alınır: 90, 87, 85, 80, 65, 60, 55, 50, 40, 30, 25, 20, 10. Yeni sayfalar yayındayken geri alma: önce sayfaları geri al.
 
 begin;
 
@@ -16,6 +16,7 @@ drop view if exists public.bb_seeker_requests, public.expert_ratings_public, pub
 drop function if exists public.bb_log_error(text, text, text, text);
 drop function if exists public.bb_renew_listing(text, text);
 alter table public.doctors alter column created_by drop default;
+alter table public.businesses alter column created_by drop default;
 drop function if exists public.bb_report(text, text, text, text);
 drop function if exists public.bb_target(text, text);
 drop function if exists public.bb_types();

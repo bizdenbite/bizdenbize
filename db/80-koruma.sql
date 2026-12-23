@@ -96,7 +96,7 @@ begin
     ('profiles', array['+first_name,last_name,username,bio,city,country,avatar_url,languages,interests,onboarding_completed,updated_at,status', 'is_admin=false', 'is_premium=false', 'is_verified=false', 'expert_credits=0', 'abibot_credits=0', 'total_credits_purchased=0', 'free_review_used=false', 'last_probono_at=null',
        'daily_prompts_used=0', 'daily_prompts_date=null', 'daily_prompts_reset_at=null', 'email=null']),
     ('experts', array['+title,bio,field,categories,languages,website,address,phone,phone_verified,phone_verified_at,whatsapp_enabled,whatsapp_number,whatsapp_consent,offers_probono,probono_slots_total,free_consult,free_consult_note,updated_at', 'status=pending', 'is_active=false', 'is_verified=false', 'rating=0', 'response_count=0', 'avg_response_hours=null', 'probono_slots_used=0', 'stripe_ready=false', 'stripe_account_id=null', '?title,categories']),
-    ('businesses', array['status=pending', 'is_verified=false', 'is_featured=false', 'rating=0', 'review_count=0', 'claim_status=null', 'claim_user=null', 'claimed_at=null', 'source=null', 'created_at', '?name,address,phone,website']),
+    ('businesses', array['status=pending', 'is_verified=false', 'is_featured=false', 'rating=0', 'review_count=0', 'claim_status=null', 'claim_user=null', 'claimed_at=null', 'source=null', 'created_by', 'created_at', '?name,address,phone,website']),
     ('events', array['status=pending', 'is_featured=false', 'rsvp_count=0', 'created_at', '?title,description,venue,city,event_date,event_note,registration_url,link_url,organizer_name']),
     ('webinars', array['status=pending', 'host_type=community', 'kind=upcoming', 'is_featured=false', 'recording_url=null', 'created_at', '?title,description,topic,host_name,event_date,event_time']),
     ('jobs', array['status=pending', 'is_featured=false', 'expires_at', 'created_at', '?title,description,company,contact_name,salary,email,whatsapp,website']),
@@ -193,6 +193,28 @@ drop trigger if exists bb_photo_changed on public.businesses;
 create trigger bb_photo_changed after update on public.businesses for each row
   when (old.image_url is distinct from new.image_url or old.logo_url is distinct from new.logo_url) execute function public.bb_photo_changed();
 
+-- Yeni işletme: kendi işletmesi (sahibi yazılı) ya da öneri (sahipsiz, yalnız "öneren" yazılı). Aynı anda en fazla on öneri bekler, onaylanınca önerene haber gider.
+drop policy if exists bb_new_business on public.businesses;
+create policy bb_new_business on public.businesses for insert to authenticated with check (created_by = (select auth.uid()) and (owner_id is null or owner_id = (select auth.uid())) and (select public.bb_is_approved()));
+create or replace function public.bb_suggestion() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op = 'UPDATE' then
+    perform public.bb_notify(new.created_by, 'verification', 'Önerdiğin işletme yayında', new.name, 'business-detail.html?id=' || new.id);
+    return null;
+  end if;
+  if auth.uid() is null or coalesce(public.bb_is_admin(), false) then return new; end if; -- sunucu, yönetici
+  if (select count(*) from public.businesses b where b.created_by = auth.uid() and b.owner_id is null and b.status = 'pending') >= 10 then
+    raise exception 'İncelenmeyi bekleyen on önerin var. Önce onların sonucunu bekle.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists bb_suggestion on public.businesses;
+create trigger bb_suggestion before insert on public.businesses for each row when (new.owner_id is null) execute function public.bb_suggestion();
+drop trigger if exists bb_suggestion_online on public.businesses;
+create trigger bb_suggestion_online after update of status on public.businesses for each row
+  when (old.status = 'pending' and new.status = 'approved' and new.owner_id is null and new.created_by is not null) execute function public.bb_suggestion();
+
 -- Engellenen üyenin açık oturumları biter. Yeniden giriş yapınca engelin sebebini görür.
 create or replace function public.bb_member_banned() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -282,7 +304,7 @@ create trigger bb_check before insert on public.follows for each row execute fun
 revoke all on function public.bb_check_follow() from public, anon, authenticated;
 
 revoke all on function public.bb_check_pair(uuid), public.bb_check_conversation(), public.bb_check_message() from public, anon, authenticated;
-revoke all on function public.bb_guard(), public.bb_guard_profile(), public.bb_check_profile(), public.bb_guard_expert(), public.bb_event_changed(), public.bb_link_changed(), public.bb_photo_changed(), public.bb_member_banned() from public, anon, authenticated;
+revoke all on function public.bb_guard(), public.bb_guard_profile(), public.bb_check_profile(), public.bb_guard_expert(), public.bb_event_changed(), public.bb_link_changed(), public.bb_photo_changed(), public.bb_suggestion(), public.bb_member_banned() from public, anon, authenticated;
 revoke all on function public.bb_phone_confirmed(text) from public, anon;
 grant execute on function public.bb_phone_confirmed(text) to authenticated;
 

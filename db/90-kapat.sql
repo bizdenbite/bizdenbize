@@ -49,7 +49,7 @@ begin
     ('post_bookmarks',         'user_id = {me}',                                              'user_id = {me} and {ok}',                        null,                                 'user_id = {me}'),
     ('reports',                '{adm}',                                                       null,                                             '{adm}',                              '{adm}'),
     ('moderation_actions',     '{adm}',                                                       '{adm}',                                          null,                                 null),
-    ('businesses',             'owner_id = {me} or {adm} or ({ok} and coalesce(status, ''approved'') = ''approved'')', 'owner_id = {me} and {ok}', '(owner_id = {me} and {ok}) or {adm}', '{adm}'),
+    ('businesses',             'owner_id = {me} or created_by = {me} or {adm} or ({ok} and coalesce(status, ''approved'') = ''approved'')', 'created_by = {me} and (owner_id is null or owner_id = {me}) and {ok}', '(owner_id = {me} and {ok}) or {adm}', '{adm}'),
     ('business_reviews',       '{ok} or {adm}',                                               'author_id = {me} and {ok} and not exists (select 1 from public.businesses b where b.id = business_id and b.owner_id = {me})',
                                                                                                                                                 'author_id = {me} and {ok}',          'author_id = {me} or {adm}'),
     ('classified_listings',    'created_by = {me} or {adm} or ({ok} and active and coalesce(expires_at, ''infinity'') > now())', 'created_by = {me} and {ok}', '(created_by = {me} and {ok}) or {adm}', 'created_by = {me} or {adm}'),
