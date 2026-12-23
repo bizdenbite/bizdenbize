@@ -183,8 +183,22 @@ begin
     where e.day > current_date - p_days group by e.page, e.message, e.place order by sum(e.count) desc limit 200;
 end $$;
 
+-- Hesap silinince üye hakkındaki kararlar, şikayetler ve silme talebi de gider (legal.html böyle söylüyor). Başkası hakkında yazdığı şikayet kalır, kimden geldiği kalmaz.
+alter table public.reports alter column reporter_id drop not null;
+create or replace function public.bb_account_gone() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.moderation_actions m where m.user_id = old.id;
+  delete from public.deletion_requests d where d.user_id = old.id;
+  delete from public.reports r where r.reported_user_id = old.id;
+  update public.reports r set reporter_id = null where r.reporter_id = old.id;
+  return null;
+end $$;
+drop trigger if exists bb_account_gone on public.profiles;
+create trigger bb_account_gone after delete on public.profiles for each row execute function public.bb_account_gone();
+
 do $$ declare f text; begin
-  revoke all on function public.bb_count(text, text) from public, anon, authenticated;
+  revoke all on function public.bb_count(text, text), public.bb_account_gone() from public, anon, authenticated;
   foreach f in array array['bb_admin_counts()', 'bb_admin_reports(text)', 'bb_admin_remove_content(text, text, text)', 'bb_admin_documents(text)', 'bb_admin_decide_document(uuid, boolean, text)',
     'claim_business(uuid)', 'bb_admin_decide_claim(uuid, boolean, text)', 'bb_admin_notify(text, text, text, uuid, text)', 'bb_admin_errors(integer)', 'bb_admin_user_files(uuid)', 'bb_admin_forget_user(uuid)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon';

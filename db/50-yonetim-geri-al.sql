@@ -7,6 +7,8 @@
 begin;
 
 select bb_yedek.geri('claim_business');
+drop trigger if exists bb_account_gone on public.profiles;
+drop function if exists public.bb_account_gone();
 drop function if exists public.bb_admin_errors(integer);
 drop function if exists public.bb_admin_forget_user(uuid);
 drop function if exists public.bb_admin_user_files(uuid);
