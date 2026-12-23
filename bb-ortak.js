@@ -33,6 +33,8 @@
      JavaScript errors of a page are written to the table client_errors, without personal data.
    Year
      <span data-bb-year>2026</span> shows the current year.
+   Language
+     <body data-yalniz-turkce>  this page has no German version: German mode says so at the top.
    Keyboard
      An element with onclick="…" that is no button or link gets into the Tab order; Enter and Space press it.
      Better still: write a <button>.
@@ -393,6 +395,16 @@
       reset: function () { ticket = ''; if (id !== null) window.turnstile.reset(id); },
     };
   };
+
+  // ── Language ──
+  document.addEventListener('DOMContentLoaded', function () {
+    if (document.body.hasAttribute('data-yalniz-turkce') && localStorage.getItem('bb_lang') === 'de') {
+      var note = document.createElement('p');
+      note.lang = 'de'; note.textContent = 'Diese Seite gibt es zurzeit nur auf Türkisch.';
+      note.style.cssText = 'margin:0;padding:10px 16px;background:#FFF4D6;color:#5C4400;font:14px/1.5 sans-serif;text-align:center';
+      document.body.prepend(note);
+    }
+  });
 
   // ── Errors ──
   var reported = {}, count = 0;

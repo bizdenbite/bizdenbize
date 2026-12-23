@@ -1,6 +1,6 @@
 // Tests for the shared file bb-ortak.js and for what every page gets from it.
 import { test, expect } from '@playwright/test';
-import { visit, pages } from './lib/visit.mjs';
+import { visit, pages, lines } from './lib/visit.mjs';
 import fs from 'node:fs';
 
 const open = (browser, options = {}) => visit(browser, { path: 'sss.html', loggedIn: false, ...options });
@@ -212,5 +212,16 @@ test('dil düğmesi başka bir bağlantının üstünü örtmüyor', async ({ br
       expect(covered, `${path} ${width}`).toEqual([]);
       await close();
     }
+  }
+});
+
+test('Almanca modunda: metin kutusunun ipucu Almanca, yalnız Türkçe olan sayfa bunu söylüyor', async ({ browser }) => {
+  const form = await visit(browser, { path: 'iletisim.html', loggedIn: false, lang: 'de' });
+  expect(await form.page.locator('#c-message').getAttribute('placeholder')).toBe('Schreib deine Nachricht hier …');
+  await form.close();
+  for (const lang of ['de', 'tr']) {
+    const guide = await visit(browser, { path: 'form-rehberi.html', loggedIn: false, lang });
+    expect((await lines(guide.page)).includes('Diese Seite gibt es zurzeit nur auf Türkisch.')).toBe(lang === 'de');
+    await guide.close();
   }
 });

@@ -20,7 +20,7 @@ const known = (s) => s in DICT || patterns.some((p) => p.test(s));
 const words = (s) => s.toLocaleLowerCase('tr').match(/\p{L}{2,}/gu) || [];
 const german = new Set(Object.values(DICT).flatMap(words));
 const turkish = new Set([...Object.keys(DICT).flatMap(words), 've', 'ile', 'için', 'bir', 'bu', 'çok', 'daha', 'yok', 'var', 'yeni'].filter((w) => !german.has(w)));
-const isTurkish = (s) => !/^(BizdenBize|Bizden|Bize)$/.test(s) && !/[{}]|=>|;$|:not\(|[a-z-]:[^;]+;|\dpx|\w=\w+\.|^[a-z][\w-]*$|^[#.\/](?! )/.test(s) && (/[ğışİĞŞ]/.test(s) || words(s).some((w) => turkish.has(w)));
+const isTurkish = (s) => !/^(BizdenBize|Bizden|Bize)$/.test(s) && !/[{}]|=>|;$|:not\(|[a-z-]:[^;]+;|\dpx|\w=\w+\.|^[a-z][\w-]*$|^[#.\/](?! )|^https?:|^[\w-]+\.(html|js|css|png)\b/.test(s) && (/[ğışİĞŞ]/.test(s) || words(s).some((w) => turkish.has(w)));
 
 const SKIP = 'script,style,textarea,code,pre,noscript,[data-no-translate],[data-de]';
 function textsOf(node, window) {
@@ -28,11 +28,11 @@ function textsOf(node, window) {
   const walk = (n) => {
     if (n.nodeType === 3) { if (n.nodeValue.trim()) out.push(n.nodeValue); return; }
     if (n.nodeType === 1) {
-      if (n.matches(SKIP)) return;
+      if (n.matches(SKIP) && !(n.tagName === 'TEXTAREA' && !n.closest('[data-no-translate],[data-de]'))) return;
       for (const a of ['placeholder', 'title', 'aria-label', 'alt']) if (n.hasAttribute(a)) out.push(n.getAttribute(a));
       if (n.tagName === 'INPUT' && /^(button|submit)$/.test(n.type)) out.push(n.value);
     }
-    n.childNodes.forEach(walk);
+    if (n.tagName !== 'TEXTAREA') n.childNodes.forEach(walk);
   };
   walk(node);
   return out;

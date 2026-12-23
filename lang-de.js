@@ -2745,7 +2745,7 @@
     var t = tr(n.nodeValue); if (t !== null && t !== n.nodeValue) n.nodeValue = t;
   }
   function doEl(el) {
-    if (el.nodeType !== 1 || SKIPTAG[el.tagName]) return;
+    if (el.nodeType !== 1 || (SKIPTAG[el.tagName] && el.tagName !== 'TEXTAREA')) return; // of a textarea only the hint, never the text
     ATTRS.forEach(function (a) {
       if (el.hasAttribute(a)) { var t = tr(el.getAttribute(a)); if (t !== null) el.setAttribute(a, t); }
     });
