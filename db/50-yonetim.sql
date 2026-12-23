@@ -171,6 +171,7 @@ begin
   select lower(u.email) into mail from auth.users u where u.id = p_user;
   delete from public.blog_submissions b where b.user_id = p_user or lower(b.author_email) = mail; get diagnostics n = row_count;
   delete from public.contact_messages c where lower(c.email) = mail; get diagnostics m = row_count;
+  update public.suggestions s set submitted_by = null where s.submitted_by::text = p_user::text; -- öneri kalır, kimden geldiği kalmaz
   return n + m;
 end $$;
 
