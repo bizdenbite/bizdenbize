@@ -11,12 +11,21 @@
      bbDate(d,o) date in the language of the page
      bbFold(v)   for comparing in a search: İ/i/ı, ş/s, capital letters are all the same
    Photos
-     bbImage(f)  smaller copy (longest side 1600 px) as JPEG; the place where it was taken is gone
+     bbImage(f)                 smaller copy (longest side 1600 px) as JPEG; the place where it was taken is gone
+     bbUpload('avatars', f, px) smaller copy into the own folder under a new name → { path, url }; also takes a PDF
+     bbRemoveUpload(url)        deletes an own picture that is no longer used
+   Database. The promise fails with an Error whose message can be shown to the member as it is.
+     bbRpc('bb_…', {p_…: …})    calls a database function → its answer
+     bbDelete('posts', id)      deletes an own row; fails when nothing was deleted
    Login
      Every request to the database leaves with a valid token: an old one is renewed first.
-     bbToken()   the valid token, or ''
+     bbToken()   promise of the valid token, or ''
+     bbLogin()   to the login page and back to this address afterwards
      bbClear()   forgets everything personal in this browser, keeps the language
      bbLogout(to, everywhere)
+   Report
+     bbReport('post', id)       window "report this"; types: post, comment, group_post, blog_comment, message (id of the conversation),
+                                user, expert, listing, emlak, job, job_seeker, tutor, seeker, swap, event, webinar, business, doctor
    Robots
      var r = bbRobot(element)   shows the check of Cloudflare Turnstile in this element (nothing while ROBOT_KEY is empty)
      r.token()                  promise of the ticket for one request ('' without a key); r.reset() after every use
@@ -26,7 +35,10 @@
      <span data-bb-year>2026</span> shows the current year.
    Keyboard
      An element with onclick="…" that is no button or link gets into the Tab order; Enter and Space press it.
-     Better still: write a <button>. */
+     Better still: write a <button>.
+   Windows (.modal-overlay, .kesfet-sheet or data-bb-dialog)
+     Escape presses the close button (class modal-close, data-bb-close or onclick="close…"), Tab stays inside,
+     afterwards the focus is back where it was. Name for screen readers: the heading of the window. */
 (function () {
   'use strict';
   var REF = 'wxjudojlwksivhzjnmim';
@@ -101,6 +113,55 @@
     });
   };
 
+  window.bbUpload = function (bucket, file, longest) {
+    var pdf = file.type === 'application/pdf';
+    return Promise.all([pdf ? file : window.bbImage(file, longest), token(false)]).then(function (r) {
+      var small = r[0], jwt = r[1];
+      if (small.size > (pdf ? 10 : 5) * 1048576) throw new Error(say('Dosya çok büyük. En fazla {n} MB olabilir.', 'Die Datei ist zu groß. Höchstens {n} MB.').replace('{n}', pdf ? 10 : 5));
+      if (!jwt) throw new Error(say('Yüklemek için giriş yap.', 'Bitte melde dich zum Hochladen an.'));
+      var path = inside(jwt).sub + '/' + crypto.randomUUID() + (pdf ? '.pdf' : '.jpg');
+      return window.fetch(BASE + '/storage/v1/object/' + bucket + '/' + path, {
+        method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': small.type, 'Cache-Control': 'max-age=31536000' }, body: small,
+      }).catch(function () { return { ok: false }; }).then(function (answer) {
+        if (!answer.ok) throw new Error(say('Dosya yüklenemedi. İnternetini kontrol edip tekrar dene.', 'Die Datei konnte nicht hochgeladen werden. Prüfe deine Verbindung und versuche es noch einmal.'));
+        return { path: path, url: BASE + '/storage/v1/object/public/' + bucket + '/' + path };
+      });
+    });
+  };
+  window.bbRemoveUpload = function (url) {
+    var at = String(url || '').split(BASE + '/storage/v1/object/public/')[1];
+    if (!at) return Promise.resolve();
+    return token(false).then(function (jwt) {
+      return window.fetch(BASE + '/storage/v1/object/' + at, { method: 'DELETE', headers: { apikey: KEY, Authorization: 'Bearer ' + jwt } });
+    }).catch(function () { /* the picture stays behind; nothing the member could do */ });
+  };
+
+  // ── Database ──
+  function say(tr, de) { return window.BB_LANG === 'de' ? de : tr; }
+  function ask(path, method, body, prefer) {
+    return token(false).then(function (jwt) {
+      var headers = { apikey: KEY, 'Content-Type': 'application/json' };
+      if (jwt) headers.Authorization = 'Bearer ' + jwt;
+      if (prefer) headers.Prefer = prefer;
+      return window.fetch(BASE + '/rest/v1/' + path, { method: method, headers: headers, body: body && JSON.stringify(body) });
+    }).then(function (answer) {
+      return answer.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { /* no JSON: an error page */ }
+        if (answer.ok) return data;
+        throw Object.assign(new Error((data && data.code === 'P0001' && data.message) || ''), { code: data && data.code });
+      });
+    }).catch(function (e) {
+      throw Object.assign(new Error((e.code === 'P0001' && e.message) || say('Şu an olmadı. İnternetini kontrol edip tekrar dene.', 'Das hat gerade nicht geklappt. Prüfe deine Verbindung und versuche es noch einmal.')), { code: e.code });
+    });
+  }
+  window.bbRpc = function (name, params) { return ask('rpc/' + name, 'POST', params || {}); };
+  window.bbDelete = function (table, id) {
+    return ask(table + '?id=eq.' + encodeURIComponent(id) + '&select=id', 'DELETE', null, 'return=representation').then(function (rows) {
+      if (!rows || !rows.length) throw new Error(say('Silinemedi. Sayfayı yenileyip tekrar dene.', 'Konnte nicht gelöscht werden. Lade die Seite neu und versuche es noch einmal.'));
+    });
+  };
+
   // ── Login ──
   // Pages read the token once, when they open. It is valid for one hour, so a page that stays open would send
   // an old one. Here an old token is replaced on the way out, for all pages at once.
@@ -115,10 +176,14 @@
       .then(function (r) { return (r.data && r.data.session && r.data.session.access_token) || ''; })
       .catch(function () { return ''; });
   }
+  function inside(jwt) { return JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); }
   function isOld(jwt) {
-    try { return JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000 < Date.now() + 15000; } catch (e) { return false; }
+    try { return inside(jwt).exp * 1000 < Date.now() + 15000; } catch (e) { return false; }
   }
   window.bbToken = function () { return token(false); };
+  window.bbLogin = function () {
+    location.href = '/login.html?redirect=' + encodeURIComponent(location.pathname.slice(1) + location.search);
+  };
 
   window.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : input instanceof URL ? input.href : '';
@@ -196,12 +261,106 @@
     event.preventDefault(); // Space would scroll the page
     e.click();
   });
+
+  // ── Windows ──
+  var WINDOW = '.modal-overlay,.report-modal-overlay,.bez-overlay,.abz-overlay,.kesfet-sheet,[data-bb-dialog]';
+  var CLOSE = '.modal-close,.detail-close,.close-btn,[data-bb-close],[onclick^="close"],[onclick^="window.close"]';
+  var FIELDS = 'a[href],button:not([disabled]),input:not([type=hidden]):not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]';
+  var opened = []; // [window, element that had the focus before]
+  var seen = new WeakSet();
+  function visible(e) { return e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }
+  function check(box) {
+    var at = opened.findIndex(function (o) { return o[0] === box; });
+    if (box.isConnected && visible(box)) {
+      if (at >= 0) return;
+      opened.push([box, document.activeElement]);
+      var close = box.querySelector(CLOSE), title = box.querySelector('h1,h2,h3,h4,.modal-title,.kesfet-sheet-title');
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      if (!box.hasAttribute('aria-label') && !box.hasAttribute('aria-labelledby')) box.setAttribute('aria-label', (title && title.textContent.trim()) || say('Pencere', 'Fenster'));
+      if (close && !close.hasAttribute('aria-label') && !/\p{L}{2}/u.test(close.textContent)) close.setAttribute('aria-label', say('Kapat', 'Schließen'));
+      if (!box.contains(document.activeElement)) { box.tabIndex = -1; box.style.outline = 'none'; box.focus({ preventScroll: true }); }
+    } else if (at >= 0) {
+      var before = opened.splice(at, 1)[0][1];
+      if (before && before.isConnected && (box.contains(document.activeElement) || document.activeElement === document.body)) before.focus({ preventScroll: true });
+    }
+  }
+  var watcher = new MutationObserver(function (changes) { changes.forEach(function (c) { check(c.target); }); });
+  function windows(root) {
+    var list = Array.prototype.slice.call(root.querySelectorAll(WINDOW));
+    if (root.matches && root.matches(WINDOW)) list.push(root);
+    list.forEach(function (box) {
+      if (seen.has(box)) return;
+      seen.add(box);
+      watcher.observe(box, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+      check(box);
+    });
+  }
+  document.addEventListener('keydown', function (event) {
+    while (opened.length && !(opened[opened.length - 1][0].isConnected && visible(opened[opened.length - 1][0]))) opened.pop();
+    var box = opened.length && opened[opened.length - 1][0];
+    if (!box || document.querySelector('dialog[open]')) return; // a real <dialog> does all this itself
+    if (event.key === 'Escape') {
+      var close = box.querySelector(CLOSE);
+      if (close) close.click(); else box.click(); // a click on the dark area closes most windows
+    } else if (event.key === 'Tab') {
+      var fields = Array.prototype.filter.call(box.querySelectorAll(FIELDS), function (e) { return e.getClientRects().length > 0; });
+      if (!fields.length) return;
+      var edge = event.shiftKey ? fields[0] : fields[fields.length - 1];
+      if (document.activeElement === edge || !box.contains(document.activeElement) || document.activeElement === box) {
+        event.preventDefault();
+        (event.shiftKey ? fields[fields.length - 1] : fields[0]).focus();
+      }
+    }
+  });
+
   document.addEventListener('DOMContentLoaded', function () {
     reachable(document);
+    windows(document);
     new MutationObserver(function (changes) {
-      changes.forEach(function (c) { c.addedNodes.forEach(function (n) { if (n.nodeType === 1) reachable(n); }); });
+      changes.forEach(function (c) { c.addedNodes.forEach(function (n) { if (n.nodeType === 1) { reachable(n); windows(n); } }); });
     }).observe(document.body, { childList: true, subtree: true });
   });
+
+  // ── Report ──
+  var REASONS = [
+    ['fake', 'Sahte hesap veya ilan', 'Falsches Konto oder Inserat'], ['scam', 'Dolandırıcılık', 'Betrug'],
+    ['harassment', 'Taciz, hakaret veya tehdit', 'Belästigung, Beleidigung oder Drohung'], ['inappropriate', 'Uygunsuz içerik', 'Unpassender Inhalt'],
+    ['spam', 'Spam veya reklam', 'Spam oder Werbung'], ['wrong', 'Yanlış bilgi', 'Falsche Angaben'], ['other', 'Başka bir sebep', 'Anderer Grund'],
+  ];
+  window.bbReport = function (type, id) {
+    return token(false).then(function (jwt) {
+      if (!jwt) return window.bbLogin();
+      var d = document.createElement('dialog');
+      d.setAttribute('data-no-translate', '');
+      d.setAttribute('aria-labelledby', 'bb-report-title');
+      d.style.cssText = 'width:min(420px,calc(100vw - 32px));margin:auto;padding:24px;border:0;border-radius:18px;background:#fff;color:#1A1208;font:400 14px/1.5 "Instrument Sans",system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3)';
+      var field = 'display:block;width:100%;margin:4px 0 14px;padding:10px 12px;border:1.5px solid #C9BFB0;border-radius:9px;background:#fff;color:#1A1208;font:inherit;font-size:16px;box-sizing:border-box';
+      var button = 'padding:11px 18px;border:0;border-radius:9px;font:inherit;font-weight:600;cursor:pointer;';
+      var title = '<h2 id="bb-report-title" style="margin:0 0 4px;font-size:18px">' + say('Bildir', 'Melden') + '</h2>';
+      d.innerHTML = '<form method="dialog">' + title
+        + '<p style="margin:0 0 16px;color:#5C5142">' + say('Ekibimiz inceler. Bildirdiğin kişi kim olduğunu öğrenmez.', 'Unser Team prüft das. Die gemeldete Person erfährt nicht, wer sie gemeldet hat.') + '</p>'
+        + '<label>' + say('Sebep', 'Grund') + '<select required style="' + field + '"><option value="">' + say('Seç…', 'Auswählen …') + '</option>'
+        + REASONS.map(function (r) { return '<option value="' + r[0] + '">' + say(r[1], r[2]) + '</option>'; }).join('') + '</select></label>'
+        + '<label>' + say('Ne oldu? (isteğe bağlı)', 'Was ist passiert? (freiwillig)') + '<textarea rows="4" maxlength="1000" style="' + field + 'resize:vertical"></textarea></label>'
+        + '<p role="alert" style="margin:0 0 12px;color:#B00020;font-weight:600"></p><div style="display:flex;gap:10px;justify-content:flex-end">'
+        + '<button type="button" style="' + button + 'background:#EFE9DF;color:#1A1208">' + say('Vazgeç', 'Abbrechen') + '</button>'
+        + '<button type="submit" style="' + button + 'background:#B00020;color:#fff">' + say('Gönder', 'Senden') + '</button></div></form>';
+      var form = d.querySelector('form'), cancel = d.querySelector('button[type=button]'), submit = d.querySelector('button[type=submit]'), note = d.querySelector('[role=alert]');
+      cancel.addEventListener('click', function () { d.close(); });
+      d.addEventListener('close', function () { d.remove(); });
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        submit.disabled = true; note.textContent = '';
+        window.bbRpc('bb_report', { p_type: type, p_id: String(id), p_reason: d.querySelector('select').value, p_details: d.querySelector('textarea').value.trim() || null }).then(function () {
+          form.innerHTML = title + '<p role="status" style="margin:0 0 16px">' + say('Teşekkürler, bildirimin ulaştı.', 'Danke, deine Meldung ist angekommen.') + '</p><button style="' + button + 'background:#1A1208;color:#fff">' + say('Tamam', 'OK') + '</button>';
+          form.querySelector('button').addEventListener('click', function () { d.close(); });
+        }).catch(function (e) { note.textContent = e.message; submit.disabled = false; });
+      });
+      document.body.appendChild(d);
+      d.showModal();
+    });
+  };
 
   // ── Year ──
   document.addEventListener('DOMContentLoaded', function () {

@@ -41,4 +41,5 @@ export const rpc = {
   bb_admin_errors: (a) => some(a, (i) => ({ page: '/mahallem.html', message: a.text('message'), place: '/mahallem.html:12', browser: 'Chrome/140', count: 3 + i, last_seen: when(-i) })),
   bb_tax_save: ({ body }) => ({ ...(body.p_set || {}) }),
   bb_log_error: () => null,
+  bb_report: () => id(9),
 };

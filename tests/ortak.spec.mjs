@@ -103,7 +103,7 @@ test('tıklanan her yer klavyeyle de çalışıyor', async ({ browser }) => {
   const got = await page.evaluate(async () => {
     window.pressed = [];
     document.body.insertAdjacentHTML('beforeend', `<div id="k1" onclick="pressed.push(1)">Kart</div><div id="k2" onclick="pressed.push(2)">Kart <a href="#">bağlantı</a></div>
-      <div id="k3" class="modal-overlay" onclick="pressed.push(3)"></div><button id="k4" onclick="pressed.push(4)">Düğme</button>`);
+      <div id="k3" class="modal-overlay" style="display:none" onclick="pressed.push(3)"></div><button id="k4" onclick="pressed.push(4)">Düğme</button>`);
     await new Promise((r) => setTimeout(r, 50));
     return ['k1', 'k2', 'k3', 'k4'].map((id) => { const e = document.getElementById(id); return [e.tabIndex, e.getAttribute('role')]; });
   });
@@ -111,5 +111,72 @@ test('tıklanan her yer klavyeyle de çalışıyor', async ({ browser }) => {
   await page.focus('#k1'); await page.keyboard.press('Enter'); await page.keyboard.press('Space');
   await page.focus('#k4'); await page.keyboard.press('Enter');
   expect(await page.evaluate(() => window.pressed)).toEqual([1, 1, 4]);
+  await close();
+});
+
+test('pencere Esc ile kapanıyor, odak içeride kalıyor ve geri dönüyor', async ({ browser }) => {
+  const { page, close } = await visit(browser, { path: 'sss.html', loggedIn: false });
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML('beforeend', `<button id="ac">Aç</button><div class="modal-overlay" id="pencere" style="display:none;position:fixed;inset:0">
+      <div><h3>İlan ver</h3><button class="modal-close">✕</button><input id="ilk" aria-label="Başlık"><button id="son">Gönder</button></div></div>`);
+    document.getElementById('ac').onclick = () => { document.getElementById('pencere').style.display = 'flex'; };
+    document.querySelector('#pencere .modal-close').onclick = () => { document.getElementById('pencere').style.display = 'none'; };
+  });
+  await page.focus('#ac'); await page.keyboard.press('Enter');
+  const box = page.locator('#pencere');
+  await expect(box).toHaveAttribute('role', 'dialog');
+  await expect(box).toHaveAttribute('aria-label', 'İlan ver');
+  await expect(box.locator('.modal-close')).toHaveAttribute('aria-label', 'Kapat');
+  await expect(box).toBeFocused();
+  await page.focus('#son'); await page.keyboard.press('Tab');
+  await expect(box.locator('.modal-close')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('#son')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(box).toBeHidden();
+  await expect(page.locator('#ac')).toBeFocused();
+  await close();
+});
+
+test('bildirme penceresi gönderiyor, hatada yazılanı saklıyor', async ({ browser }) => {
+  for (const rejectWrites of [false, true]) {
+    const { page, log, close } = await visit(browser, { path: 'profil.html?id=33333331-3333-4333-8333-333333333331', rejectWrites });
+    await page.evaluate(() => { window.bbReport('user', 'u-1'); });
+    const box = page.getByRole('dialog', { name: 'Bildir' });
+    await box.getByLabel('Sebep').selectOption('spam');
+    await box.getByLabel(/Ne oldu/).fill('Aynı mesajı üç kez yazdı');
+    await box.getByRole('button', { name: 'Gönder' }).click();
+    await expect.poll(() => log.writes.join()).toContain('"p_type":"user","p_id":"u-1","p_reason":"spam","p_details":"Aynı mesajı üç kez yazdı"');
+    if (rejectWrites) {
+      await expect(box.getByRole('alert')).toContainText('Şu an olmadı');
+      await expect(box.getByLabel(/Ne oldu/)).toHaveValue('Aynı mesajı üç kez yazdı');
+      await expect(box.getByRole('button', { name: 'Gönder' })).toBeEnabled();
+    } else {
+      await expect(box.getByRole('status')).toContainText('Teşekkürler');
+      await box.getByRole('button', { name: 'Tamam' }).click();
+      await expect(page.locator('dialog')).toHaveCount(0);
+    }
+    await close();
+  }
+});
+
+test('fotoğraf küçülüp kendi klasörüne gidiyor, silme sonucu kontrol ediliyor', async ({ browser }) => {
+  const { page, log, close } = await visit(browser, { path: 'sss.html' });
+  const got = await page.evaluate(async () => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 3000, height: 1000 });
+    const photo = await new Promise((ok) => canvas.toBlob((b) => ok(new File([b], 'tatil.png', { type: 'image/png' })), 'image/png'));
+    const small = await bbImage(photo, 400);
+    const size = await createImageBitmap(small);
+    const first = await bbUpload('avatars', photo, 400), second = await bbUpload('avatars', photo, 400);
+    const broken = await bbUpload('avatars', new File(['x'], 'a.png', { type: 'image/png' })).catch((e) => e.message);
+    return { size: [size.width, size.height, small.type], first, other: first.path !== second.path, broken, gone: await bbDelete('posts', 'x').then(() => 'silindi', (e) => e.message) };
+  });
+  expect(got.size).toEqual([400, 133, 'image/jpeg']);
+  expect(got.first.path).toMatch(/^11111111-1111-4111-8111-111111111111\/[0-9a-f-]{36}\.jpg$/);
+  expect(got.first.url).toContain(`/object/public/avatars/${got.first.path}`);
+  expect(got.other).toBe(true);
+  expect(got.broken).toContain('fotoğraf açılamadı');
+  expect(log.writes.some((w) => w.startsWith('DELETE /rest/v1/posts'))).toBe(true);
+  expect(got.gone).toBe('silindi');
   await close();
 });
