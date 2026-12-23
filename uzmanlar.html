@@ -35,7 +35,7 @@
     .hero-banner{background:var(--deep, #002266);padding:56px 24px 48px;text-align:center;}
     .hero-eyebrow{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
     .hero-title{font-family:'Playfair Display',serif;font-size:38px;font-weight:900;color:var(--white);line-height:1.15;margin-bottom:12px;}
-    .hero-title em{color:var(--red);font-style:normal;}
+    .hero-title em{color:var(--red2);font-style:normal;}
     .hero-sub{font-size:15px;color:rgba(255,255,255,.55);max-width:480px;margin:0 auto 28px;line-height:1.65;}
     .hero-cta-alt{background:transparent;color:var(--white);border:1.5px solid rgba(255,255,255,.45);}
     .hero-cta-alt:hover{background:rgba(255,255,255,.12);}
@@ -44,7 +44,7 @@
     .hero-stats{display:flex;gap:32px;justify-content:center;margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,.1);}
     .hs-item{text-align:center;}
     .hs-val{font-family:'Playfair Display',serif;font-size:26px;font-weight:900;color:var(--white);}
-    .hs-label{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px;}
+    .hs-label{font-size:11px;color:rgba(255,255,255,.6);margin-top:2px;}
 
     /* FILTER BAR */
     .filter-bar{padding:16px 24px;background:var(--white);border-bottom:1px solid rgba(212,197,169,.3);display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:sticky;top:58px;z-index:50;}
@@ -77,7 +77,7 @@
     .ec-stat-label{font-size:10px;color:var(--muted);margin-top:2px;}
     .ec-rating{display:flex;align-items:center;gap:6px;}
     .ec-stars{font-size:14px;}
-    .ec-rating-val{font-size:13px;font-weight:700;color:var(--gold);}
+    .ec-rating-val{font-size:13px;font-weight:700;color:#80661F;}
     .ec-rating-count{font-size:11px;color:var(--muted);}
     .ec-actions{display:flex;gap:6px;}
     .btn-profile{flex:1;padding:9px 14px;background:var(--deep, #002266);color:var(--white);border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;font-family:'Instrument Sans',sans-serif;transition:background .15s;text-align:center;}
@@ -191,11 +191,7 @@
     window._authReady=_authSb.auth.getSession().then(({data:{session}})=>{window._currentSession=session||null;});
     // Invite-only soft launch: the expert directory carries member-facing
     // detail, so it gates like mahallem/messages rather than being public.
-    window._authReady.then(() => {
-      if (!window._currentSession) {
-        window.location.replace('login.html?redirect=uzmanlar.html');
-      }
-    });
+    window._authReady.then(() => { if (!window._currentSession) bbLogin(); });
   </script>
   <link rel="stylesheet" href="brand.css">
 <script src="lang.js"></script>
@@ -233,13 +229,12 @@
     <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
       <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
       <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
-      <button onclick="doLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+      <button onclick="bbLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
     </div>
   </div>
   <script>
     function toggleAvatarMenu() { const menu = document.getElementById('avatar-menu'); menu.style.display = menu.style.display === 'none' ? 'block' : 'none'; }
     document.addEventListener('click', function(e) { if (!e.target.closest('#nav-avatar') && !e.target.closest('#avatar-menu')) { const menu = document.getElementById('avatar-menu'); if (menu) menu.style.display = 'none'; } });
-    async function doLogout() { const { createClient } = await import('/supabase.js'); const sb = createClient('https://wxjudojlwksivhzjnmim.supabase.co', 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303'); await sb.auth.signOut(); Object.keys(localStorage).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); window.location.replace('/login.html'); }
 
     // NOTE: window._authReady is created inside a deferred module script, which
     // browsers DEFER until after all regular scripts run. Checking for it
@@ -393,11 +388,10 @@
   <button class="filter-pill" onclick="setFilter('school',this)">🎓 Okul & Yardımlar</button>
   <button class="filter-pill" onclick="setFilter('insurance',this)">🚗 Sigorta</button>
   <button class="filter-pill" onclick="setFilter('migration',this)">✈️ Göç</button>
-  <button class="filter-pill" onclick="setFilter('other',this)">📝 Diğer</button>
   <div style="display:flex;align-items:center;gap:8px;background:var(--white);border:2px solid var(--ink);border-radius:20px;padding:7px 16px;min-width:200px;transition:box-shadow .2s;"
        onfocusin="this.style.boxShadow='0 0 0 3px rgba(26,18,8,.1)'" onfocusout="this.style.boxShadow='none'">
     <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="var(--ink)" stroke-width="2.5" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-    <input id="expert-search" type="text" placeholder="Uzman ara..." oninput="window._renderExperts()"
+    <input id="expert-search" type="text" placeholder="Uzman ara..." aria-label="Uzman ara" oninput="window._renderExperts()"
       style="border:none;background:none;outline:none;font-family:'Instrument Sans',sans-serif;font-size:13px;font-weight:500;color:var(--ink);width:100%;">
   </div>
 </div>
@@ -410,15 +404,6 @@
 </div>
 
 <script type="module">
-  // Maskiert HTML-Sonderzeichen. Eingefuegt beim Sicherheits-Audit 10.10.2026:
-  // Mitgliedertexte (Namen, Titel, Beschreibungen) gingen vorher unveraendert
-  // in die Seite und konnten dort eigenes HTML/JS mitbringen.
-  function escBB(v) {
-    return String(v ?? '')
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
   import { createClient } from '/supabase.js';
 
   const SUPABASE_URL  = 'https://wxjudojlwksivhzjnmim.supabase.co';
@@ -442,6 +427,7 @@
   let activeFilter = 'all';
 
   window._renderExperts = renderExperts;
+  window._loadExperts = loadExperts;
 
   window.setFilter = function(cat, btn) {
     activeFilter = cat;
@@ -451,37 +437,31 @@
   };
 
   async function loadExperts() {
+    const grid = document.getElementById('experts-grid');
+    grid.innerHTML = '<div class="loading">⏳ Uzmanlar yükleniyor...</div>';
     const { data, error } = await supabase
-      .from('expert_rating_summary')
-      .select('*')
-      .eq('is_active', true);
+      .from('experts_public')
+      .select('id,first_name,last_name,title,bio,categories,is_verified,free_consult,rating,review_count,response_count,avg_response_hours')
+      .order('created_at');
 
     if (error || !data) {
-      document.getElementById('experts-grid').innerHTML = `
+      grid.innerHTML = `
         <div class="empty">
           <div class="empty-icon">⚠️</div>
           <div class="empty-title">Yüklenemedi</div>
-          <div class="empty-sub">Lütfen sayfayı yenileyin.</div>
+          <div class="empty-sub" style="margin-bottom:14px;">İnternetini kontrol edip tekrar dene.</div>
+          <button class="btn-primary" onclick="window._loadExperts()">Tekrar dene</button>
         </div>`;
       return;
     }
 
     allExperts = data;
 
-    // Kostenlos-Kennzeichen (Expertenangabe) liegt in der Tabelle experts, nicht in der Sicht
-    try {
-      const fr = await supabase.from('experts').select('id').eq('free_consult', true);
-      if (!fr.error && fr.data) {
-        const freeIds = new Set(fr.data.map(x => x.id));
-        allExperts.forEach(x => { x.free_consult = freeIds.has(x.expert_id); });
-      }
-    } catch (eFree) { console.error('free flag load failed:', eFree); }
-
     // Hero stats
-    const totalAnswered = data.reduce((s, e) => s + (e.total_responses || 0), 0);
-    const ratedExperts = data.filter(e => e.avg_rating != null);
+    const totalAnswered = data.reduce((s, e) => s + (e.response_count || 0), 0);
+    const ratedExperts = data.filter(e => e.rating != null);
     const globalAvg = ratedExperts.length
-      ? (ratedExperts.reduce((s, e) => s + parseFloat(e.avg_rating), 0) / ratedExperts.length).toFixed(1)
+      ? (ratedExperts.reduce((s, e) => s + Number(e.rating), 0) / ratedExperts.length).toFixed(1)
       : '—';
 
     document.getElementById('hs-experts').textContent = data.length;
@@ -496,28 +476,21 @@
     if (activeFilter !== 'all') {
       experts = experts.filter(e => (e.categories || []).includes(activeFilter));
     }
-    // Search filter
-    const q = (document.getElementById('expert-search')?.value || '').toLowerCase().trim();
+    // Search filter: name, title, text and categories (key and Turkish name)
+    const typed = document.getElementById('expert-search').value.trim();
+    const q = bbFold(typed);
     if (q) {
-      experts = experts.filter(e => {
-        const name = `${e.first_name||''} ${e.last_name||''}`.toLowerCase();
-        const title = (e.title || '').toLowerCase();
-        const bio = (e.expert_bio || '').toLowerCase();
-        // Match both English keys AND Turkish names
-        const catKeys = (e.categories || []).join(' ').toLowerCase();
-        const catTr = (e.categories || []).map(c => CAT_NAMES[c] || c).join(' ').toLowerCase();
-        return name.includes(q) || title.includes(q) || bio.includes(q) || catKeys.includes(q) || catTr.includes(q);
-      });
+      experts = experts.filter(e => bbFold([e.first_name, e.last_name, e.title, e.bio,
+        ...(e.categories || []).flatMap(c => [c, CAT_NAMES[c]])].join(' ')).includes(q));
     }
 
     const grid = document.getElementById('experts-grid');
 
     if (!experts.length) {
-      const q = (document.getElementById('expert-search')?.value || '').trim();
       grid.innerHTML = `
         <div class="empty">
           <div class="empty-icon">🔍</div>
-          <div class="empty-title">${q ? `"${escBB(q)}" için uzman bulunamadı` : 'Bu kategoride uzman yok'}</div>
+          <div class="empty-title">${q ? `"${escBB(typed)}" için uzman bulunamadı` : 'Bu kategoride uzman yok'}</div>
           <div class="empty-sub">${q ? 'Farklı bir arama deneyin.' : 'Başka bir kategori deneyin.'}</div>
         </div>`;
       return;
@@ -529,31 +502,33 @@
       const colorIdx = name.charCodeAt(0) % AVATAR_COLORS.length;
       const avatarColor = AVATAR_COLORS[colorIdx];
 
-      const avgRating = e.avg_rating ? parseFloat(e.avg_rating) : null;
+      const avgRating = e.rating ? Number(e.rating) : null;
       const starCount = avgRating ? Math.round(avgRating) : 0;
       const starDisplay = '⭐'.repeat(starCount) + '☆'.repeat(5 - starCount);
 
       const categories = (e.categories || []).slice(0, 3).map(c =>
-        `<span class="badge badge-cat">${CAT_ICONS[c] || ''} ${CAT_NAMES[c] || c}</span>`
+        `<span class="badge badge-cat">${CAT_ICONS[c] || ''} ${escBB(CAT_NAMES[c] || c)}</span>`
       ).join('');
 
       const verifiedBadge = e.is_verified
         ? `<span class="badge badge-verified">✓ Doğrulandı</span>` : '';
 
       const freeBadge = e.free_consult
-        ? `<span class="badge" style="background:rgba(30,123,75,.12);color:#1E7B4B;border:1px solid rgba(30,123,75,.25);">💚 Ücretsiz ilk görüşme</span>` : '';
+        ? `<span class="badge" style="background:rgba(30,123,75,.12);color:#19673F;border:1px solid rgba(30,123,75,.25);">💚 Ücretsiz ilk görüşme</span>` : '';
 
-      const avgResponseText = e.avg_response_hours
-        ? `${e.avg_response_hours}s` : '24-48s';
+      // Measured by the database. Nothing answered yet: nothing is shown.
+      const h = e.avg_response_hours;
+      const answerTime = h == null ? '' : h < 1 ? '1 saatten az' : h < 48 ? `${Math.round(h)} saat` : `${Math.round(h / 24)} gün`;
+      const id = bbId(e.id);
 
       return `
         <div class="expert-card">
           <div class="ec-top">
             <div class="ec-head">
-              <div class="ec-avatar" style="background:${avatarColor};">${initials}</div>
+              <div class="ec-avatar" style="background:${avatarColor};">${escBB(initials)}</div>
               <div>
-                <div class="ec-name">${name}</div>
-                <div class="ec-title">${escBB(e.title || 'Uzman')}</div>
+                <div class="ec-name" data-no-translate>${name}</div>
+                <div class="ec-title"${e.title ? ' data-no-translate' : ''}>${escBB(e.title || 'Uzman')}</div>
               </div>
             </div>
             <div class="ec-badges">
@@ -561,7 +536,7 @@
               ${freeBadge}
               ${categories}
             </div>
-            ${e.expert_bio ? `<div class="ec-bio">${escBB(e.expert_bio)}</div>` : ''}
+            ${e.bio ? `<div class="ec-bio" data-no-translate>${escBB(e.bio)}</div>` : ''}
           </div>
           <div class="ec-bottom">
             <div class="ec-stats">
@@ -570,27 +545,43 @@
                   <span class="ec-stars">${starDisplay}</span>
                 </div>
                 <div class="ec-rating-val">${avgRating ? avgRating.toFixed(1) : '—'} / 5</div>
-                <div class="ec-stat-label">${e.total_rated || 0} değerlendirme</div>
+                <div class="ec-stat-label">${e.review_count || 0} değerlendirme</div>
               </div>
               <div class="ec-stat">
-                <div class="ec-stat-val">${e.total_responses || 0}</div>
+                <div class="ec-stat-val">${e.response_count || 0}</div>
                 <div class="ec-stat-label">yanıt</div>
               </div>
-              <div class="ec-stat">
-                <div class="ec-stat-val" style="font-size:14px;">${avgResponseText}</div>
+              ${answerTime ? `<div class="ec-stat">
+                <div class="ec-stat-val" style="font-size:14px;">${answerTime}</div>
                 <div class="ec-stat-label">ort. süre</div>
-              </div>
+              </div>` : ''}
             </div>
             <div class="ec-actions">
-              <a href="expert-profile.html?id=${e.expert_id}" class="btn-profile">👤 Profili Gör</a>
-              <a href="expert-profile.html?id=${e.expert_id}&ask=1" class="btn-ask">✉️ Soru Sor →</a>
+              <a href="expert-profile.html?id=${id}" class="btn-profile">👤 Profili Gör</a>
+              <a href="expert-profile.html?id=${id}&ask=1" class="btn-ask">✉️ Soru Sor →</a>
             </div>
           </div>
         </div>`;
     }).join('');
   }
 
+  // Somebody who already applied needs no "sign up as an expert"; an approved expert gets the way to the own panel.
+  async function showOwnPanelLink() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return;
+    const { data } = await supabase.from('experts').select('id,status').eq('profile_id', session.user.id).limit(1);
+    if (!data?.length) return;
+    const cta = document.getElementById('expert-signup-cta');
+    if ((data[0].status || 'approved') === 'approved') {
+      cta.textContent = '⚙️ Uzman Panelim →';
+      cta.setAttribute('href', 'expert-profile.html?id=' + bbId(data[0].id));
+    } else {
+      cta.style.display = 'none';
+    }
+  }
+
   loadExperts();
+  showOwnPanelLink();
 </script>
 <script>
   function toggleDropdown(id,btn){const d=document.getElementById(id),o=d.classList.contains('open');document.querySelectorAll('.nav-dropdown').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.nav-item-btn').forEach(x=>x.classList.remove('open'));if(!o){d.classList.add('open');btn.classList.add('open');}}
@@ -609,32 +600,6 @@
 </script>
   <script type="module" src="nav-msg-badge.js"></script>
   <script src="smart-email.js"></script>
-</body>
-</html>
-<script>
-// Hide/repoint the signup CTA for people who already have an experts row —
-// sending an approved expert to a page that only says "zaten onaylı bir
-// uzmansınız" is a dead end.
-(async function hideExpertCtaIfExpert(){
-  try {
-    await (window._authReady || Promise.resolve());
-    const session = window._currentSession;
-    if (!session) return;
-    const r = await fetch(`https://wxjudojlwksivhzjnmim.supabase.co/rest/v1/experts?select=id,status&profile_id=eq.${session.user.id}&limit=1`, {
-      headers: { apikey: 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303', Authorization: `Bearer ${session.access_token}` }
-    });
-    const rows = await r.json();
-    const cta = document.getElementById('expert-signup-cta');
-    if (!cta || !Array.isArray(rows) || !rows.length) return;
-    if (rows[0].status === 'approved') {
-      cta.textContent = '\u2699\uFE0F Uzman Panelim \u2192';
-      cta.href = 'expert-profile.html?id=' + rows[0].id;
-    } else {
-      cta.style.display = 'none';
-    }
-  } catch(e) { console.error('Expert CTA check failed:', e); }
-})();
-</script>
   <script src="legal-footer.js" defer></script>
   <script src="site-footer.js" defer></script>
 </body>
