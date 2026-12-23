@@ -23,11 +23,14 @@ Pages have up to 3,000 lines. Never read one as a whole.
 | --- | --- |
 | Feed, messages, groups | `mahallem.html`, `messages.html`, `gruppen.html`, `gruppe.html` |
 | **My own** page / **another member's** page | `profile.html` / `profil.html` (mixed up before: check the name twice) |
-| Listings | `emlak`, `classifieds`, `is-guc`, `ev-takasi`, `nachhilfe`, `saglik`, `business` |
+| Listings | `emlak`, `classifieds`, `is-guc`, `ev-takasi`, `nachhilfe`, `saglik`, `business`, `events`, `webinar` |
+| Experts | `uzmanlar.html` (list), `expert-profile.html` (one expert), `expert-panel.html` (their own work), `uzman-basvuru.html` (application) |
 | AbiBOT and tax | `abibot.html`, `vergi-formu.html`, `paket-checkout.html`, `uzman-paket-fiyatlari.html`, `tax-api.js` |
 | Admin | `admin.html`, `blog-admin.html`, `admin-steuer.html` |
-| Shared by all pages | `bb-ortak.js` (first script in `<head>`; its head comment lists all helpers) |
-| Shared by the pages with listings | `ilan-ortak.js` (own entries, saving, long lists, phone and e-mail links; its head comment lists all helpers) |
+| Shared by all pages | `bb-ortak.js` (first script in `<head>`; its head comment lists all helpers): login, menu, photos, reports, windows |
+| Shared by the pages with listings, events, businesses, doctors, profiles | `ilan-ortak.js` (own entries, saving, long lists, prices, photos, drafts, links; its head comment lists all helpers) |
+| Menu | the entries stand in the page; "Keşfet" is built by `site-kesfet.js`, the picture and its menu by `bb-ortak.js` |
+| Single topics | `bb-places.js` (city field), `charta.js` (role and consent texts in both languages), `verification-banner.js` (reminder for documents), `popular.js` + `kampanya.js` + `gundem-spotlight.js` (cards on Mahallem) |
 | Shared by many pages | `lang.js` + `lang-de.js` (German), `auth-gate.js`, `site-footer.js`, `nav-msg-badge.js`, `legal-footer.js` |
 | E-mails | `emails/*.html`: templates, pasted by hand into Supabase (01–04) and Brevo; not part of the site |
 | Server functions | `supabase/functions/<name>/index.ts`, shared parts in `_shared/ortak.ts`, tests in `tests/functions.test.mjs`. Deployed by hand in Supabase: the live version can be newer, ask for it |
@@ -39,7 +42,7 @@ Pages have up to 3,000 lines. Never read one as a whole.
 - Use the helpers of `bb-ortak.js`: `bbNum` for typed numbers ("45.000"), `bbDate` for dates, `bbFold` for a search, `bbImage` before every photo upload, `bbLogout` to log out. An old login is renewed by itself.
 - Text a member wrote gets `data-no-translate` on its element, otherwise German mode translates it.
 - After every write look at `res.ok`; show success only then. On an error say what the person can do.
-- Menu, header and login code is copied into about 26 pages. When you fix a copy, search for the others and fix them too, or say which are left. Better: move it into `bb-ortak.js`.
+- Code that several pages need stands once, in a shared file. When you find a copy, fix all copies or move it into the shared file.
 - Turkish text stands in the page, German comes from `lang-de.js`: a new text needs both. Every `<option>` needs a `value`.
 - Prices, legal and privacy texts: a person has to check them. Say so.
 - File names: lowercase, no spaces, no "(1)".
