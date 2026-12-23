@@ -699,6 +699,7 @@ test('yönetim, okur yazısı: reddetme ve silme gerçekten olduysa söyleniyor;
   await button(item(4), 'Reddet').click();
   await expect.poll(() => log.dialogs.pop()).toContain('Gönderi reddedildi.');
   await expect(item(4)).toHaveCount(0);
+  await expect(item(5)).toBeVisible(); // the list has been loaded again
   tables.blog_submissions.find((s) => s.id === 5).status = 'accepted';
   await button(item(5), 'Reddet').click();
   await expect.poll(() => log.dialogs.pop()).toContain('Değişmedi');
