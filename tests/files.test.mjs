@@ -59,6 +59,11 @@ test('Almanca sözlük: hiçbir çeviri dönüp aynı metne gelmiyor, {n} yerler
   assert.deepEqual(problems.filter((t) => !isKnown(t)), []);
 });
 
+test('üst menünün kodu tek yerde: sayfalarda kopyası yok', () => {
+  const copies = pages.filter((f) => /function (toggleAvatarMenu|toggleKesfet|initNavAvatar)\b|\b(toggleAvatarMenu|toggleKesfet|initNavAvatar)\s*=/.test(read(f)));
+  assert.deepEqual(copies, [], 'menü bb-ortak.js ve site-kesfet.js içinde');
+});
+
 test('dosyalarda gizli anahtar yok', () => {
   const SECRETS = [
     ['Supabase gizli anahtarı', /sb_secret_[A-Za-z0-9_-]{20,}/],

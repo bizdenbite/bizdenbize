@@ -92,7 +92,8 @@
   .av-fb h3{font-size:16px;margin:0 0 4px;} .av-fb p{font-size:13.5px;line-height:1.55;color:#3a2f20;margin:0 0 10px;}
   .av-fb .av-list{border:0;padding:0 0 0 20px;margin:0 0 10px;background:none;}
   .av-fb .av-btn{display:inline-block;}
-  .av-pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin:8px 0 0;}
+  .av-pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:12px;margin:8px 0 0;}
+  .av-pk>p{grid-column:1/-1;}
   .av-pkc{background:#faf6ee;border:1px solid rgba(212,197,169,.8);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;}
   .av-pkc h4{font-size:15px;line-height:1.3;margin:0;}
   .av-pkc .r{font-size:13px;line-height:1.5;color:#3a2f20;} .av-pkc .r b{display:block;font-size:12px;letter-spacing:.02em;color:#6b5b3e;margin-bottom:1px;}
@@ -194,6 +195,7 @@
 </div>
 
 <script src="tax-api.js"></script>
+<script src="ilan-ortak.js"></script>
 <script>
 (function(){
   var de=false;
@@ -202,64 +204,44 @@
     tr:{
       title:"BizdenBize — AbiBOT Vergi",
       sub:"Almanya'da vergi işlerini Türkçe destekle hazırla: maaşlı çalışan olarak veya küçük işletme sahibi olarak.",
-      b1:"🧮 Vergimi hesapla",b2:"💬 Vergi sorusu sor",b3:"📝 Vergi formuna git",
-      steps:[["1","Bilgilerini gir","Lohnsteuerbescheinigung'undaki birkaç bilgiyi gir: brüt ücret, kesilen vergi, medeni durum."],
-             ["2","Tahmini iadeni gör","Tahmini vergi iaden veya ek ödemen hemen görünür. Bilgilerin vergi formuna da kaydedilir."],
-             ["3","Türkçe sor","Anlamadığın bir terimi veya mektubu AbiBOT Vergi'ye sor; sana Türkçe açıklasın."]],
       pEmp:"👷 Maaşlı Çalışan Gelir Vergisi",pEmpS:"Gelir vergisi beyannamesi (Einkommensteuererklärung, Anlage N)",
       pKuk:"🏪 Küçük İşletmeler için Vergi",pKukS:"Kleinunternehmer: ticari işletme ve serbest meslek",
-      b4:"💬 Vergi sorusu sor",
       flowH:"4 adımda vergi süreci",
       tagFree:"🤖 AbiBOT · ücretsiz",tagExp:"🤝 Uzman desteği · ücretli",
       f:[["AbiBOT ile hesapla","Lohnsteuerbescheinigung'undaki birkaç bilgiyi gir; tahmini iade veya ek ödemeni hemen gör.","🧮 Vergimi hesapla","abibot.html?cat=tax&calc=1"],
          ["AbiBOT'a Türkçe sor","Anlamadığın bir terimi veya mektubu sor; AbiBOT Vergi sana Türkçe açıklasın.","💬 Vergi sorusu sor","abibot.html?cat=tax"],
-         ["Formu ve belgeleri hazırla","Bilgilerin vergi formuna kaydedilir; belgelerini düzenle ve danışmanın için kısa bir özet hazırla.","📝 Vergi formuna git","vergi-formu.html"]],
+         ["Formu doldur","Bilgilerin vergi formuna kaydedilir. ELSTER'e aktarma rehberi, hangi değeri nereye yazacağını adım adım gösterir.","📝 Vergi formuna git","vergi-formu.html"]],
       fK:[["Rehberi oku","Küçük işletme açarken sırasıyla yapılacaklar (genel bilgi):",null,null],
           ["AbiBOT'a Türkçe sor","Aklına takılan her şeyi sor; AbiBOT Vergi Türkçe açıklasın.","💬 Vergi sorusu sor","abibot.html?cat=tax"],
           ["Belgelerini hazırla","Form rehberlerinden gereken belgeleri ve adımları gör.","📚 Form rehberleri","form-rehberi.html"]],
-      x:["Vergi danışmanından destek iste","Kendi başına ilerleyemiyorsan veya emin olmak istiyorsan: gerçek bir vergi danışmanı (Steuerberater) hazırlığını kontrol eder ve işi sabit ücretle üstlenir. Paketini seç:"],
-      lDur:"⏱ Süre",lCont:"📋 İçerik",lOut:"🎯 Sonuç",lBB:"BizdenBize desteği",lAdv:"Vergi danışmanı (sabit ücret)",lFrom:"'dan",lTot:"Toplam",lAdvSoon:"Ocak 2027'den itibaren",lAdvPick:"danışmana göre",pkNone:"Paketler yakında burada.",
+      x:["Vergi danışmanından destek iste","Kendi başına ilerleyemiyorsan veya emin olmak istiyorsan: gerçek bir vergi danışmanı (Steuerberater) hazırlığını kontrol eder ve işi sabit ücretle üstlenir."],
+      lDur:"⏱ Süre",lCont:"📋 İçerik",lOut:"🎯 Sonuç",lBB:"BizdenBize desteği",lAdv:"Vergi danışmanı (sabit ücret)",lTot:"Toplam",pkPick:"Paketini seç:",pkNone:"Paketler ve fiyatları, hizmet başladığında burada yayınlanır.",
       pkGo:"Paketi seç",
-      hModel:"Nasıl çalışıyor?",
-      model:[["🤖","Ön bilgi (KI)","AbiBOT Vergi genel ve bağlayıcı olmayan bilgi verir; terimleri ve mektupları Türkçe açıklar."],
-             ["📋","Hazırlık","Bilgilerini ve belgelerini düzenler; vergi danışmanın için kısa bir özet hazırlar."],
-             ["🤝","Vergi danışmanı bulma","Gerçek bir vergi danışmanına (Steuerberater) yönlendirilirsin. Vergi danışmanlığını yalnızca vergi danışmanı yapar."]],
-      price:"<b>Ücret nasıl oluşur?</b>Standart paketlerde toplam tutar iki ayrı kısımdan oluşur:<div class=\"av-prow\"><div>🤝 Vergi danışmanı hizmeti<span>Faturayı vergi danışmanı keser; sabit paket fiyatı</span></div></div><div class=\"av-prow\"><div>🤖 BizdenBize desteği (hazırlık ve özet)<span>Faturayı BizdenBize keser; sabit fiyat</span></div></div>Fiyatlar, hizmet başladığında burada yayınlanır.",
-      hKuk:"Küçük işletme (Kleinunternehmer) için rehber",
+      price:"<b>Ücret nasıl oluşur?</b>Standart paketlerde toplam tutar iki ayrı kısımdan oluşur:<div class=\"av-prow\"><div>🤝 Vergi danışmanı hizmeti<span>Faturayı vergi danışmanı keser; sabit paket fiyatı</span></div></div><div class=\"av-prow\"><div>🤖 BizdenBize desteği<span>Faturayı BizdenBize keser; sabit fiyat</span></div></div>",
       kukIntro:"<b>Almanya'da küçük işletme açmak mı istiyorsun?</b>Aşağıdakiler genel bilgidir ve zamanla değişebilir; kesin durumunu vergi danışmanınla netleştir. Vergi danışmanı bağlantısı Ocak 2027'den itibaren açılacak.",
       kuk:["<b>İşi kaydet.</b> Ticari faaliyette Gewerbeamt'a Gewerbeanmeldung yapılır; serbest meslekte doğrudan Finanzamt'a bildirilir.","<b>Finanzamt'a bildir.</b> ELSTER üzerinden \"Fragebogen zur steuerlichen Erfassung\" doldurulur. Kleinunternehmerregelung (§ 19 UStG) orada seçilir.","<b>Sınırı bil.</b> 2025'ten itibaren: önceki yıl en fazla 25.000 € ve içinde bulunulan yıl en fazla 100.000 € ciro. Sınır aşılırsa KDV (Umsatzsteuer) başlar.","<b>Faturalar.</b> Kleinunternehmer olarak faturada KDV gösterilmez; \"gemäß § 19 UStG wird keine Umsatzsteuer berechnet\" notu eklenir.","<b>İlk günden kayıt tut.</b> Gelir, gider ve belgeleri düzenli sakla; yıl sonunda EÜR (Einnahmenüberschussrechnung) ve gelir vergisi beyannamesinde (Anlage G veya S) gerekir.","<b>Diğer kalemler.</b> Gewerbesteuer için 24.500 € kâr muafiyeti vardır. Sağlık sigortası primi kâra göre değişebilir; sağlık sigortana (Krankenkasse) bildir."],
       scope:"<b>Neler kapsanıyor?</b>Şu an çalışanlar (Arbeitnehmer, Anlage N) için gelir vergisi beyannamesi (Einkommensteuererklärung). Serbest çalışma, kira ve yurt dışı geliri gibi özel durumlar için Ocak 2027'den itibaren anlaşmalı vergi danışmanlarımız (Steuerberater) uzman olarak destek verecek.",
       warnK:"<b>Önemli</b>AbiBOT Vergi küçük işletmeler için genel bilgi verir ve hazırlık yapar; vergi danışmanlığı yapmaz. Kararlarını kendi durumuna göre ver ve gerekirse bir vergi danışmanına danış.",
-      warn:"<b>Önemli</b>AbiBOT Vergi bir doldurma yardımcısıdır (Ausfüllhilfe), vergi danışmanı değildir. Beyannamenizi ELSTER üzerinden kendiniz verirsiniz; kesin sonucu Finanzamt belirler.",
+      warn:"<b>Önemli</b>AbiBOT Vergi bir doldurma yardımcısıdır (Ausfüllhilfe), vergi danışmanı değildir. Beyannameni ELSTER üzerinden kendin verirsin; kesin sonucu Finanzamt belirler.",
       links:'<a href="paket-checkout.html">🧾 Siparişlerim</a><a href="uzman-paket-fiyatlari.html">🧑‍💼 Vergi danışmanı girişi</a><a href="form-rehberi.html">📚 Form rehberleri</a><a href="abibot.html">🤖 AbiBOT\'a dön</a>'
     },
     de:{
       title:"BizdenBize — AbiBOT Vergi",
       sub:"Bereite deine Steuerthemen in Deutschland mit Hilfe auf Türkisch vor: als Angestellter oder als Kleinunternehmer.",
-      b1:"🧮 Steuer berechnen",b2:"💬 Steuerfrage stellen",b3:"📝 Zum Steuerformular",
-      steps:[["1","Angaben eintragen","Trage ein paar Angaben aus deiner Lohnsteuerbescheinigung ein: Bruttolohn, einbehaltene Steuer, Familienstand."],
-             ["2","Voraussichtliche Erstattung sehen","Deine voraussichtliche Erstattung oder Nachzahlung erscheint sofort. Deine Angaben werden auch im Steuerformular gespeichert."],
-             ["3","Auf Türkisch fragen","Frage AbiBOT Vergi nach einem Begriff oder Schreiben, das du nicht verstehst; er erklärt es dir auf Türkisch."]],
       pEmp:"👷 Einkommensteuer für Angestellte",pEmpS:"Lohnsteuer · Einkommensteuererklärung (Anlage N)",
       pKuk:"🏪 Steuern für Kleinunternehmen",pKukS:"Kleinunternehmer · Gewerbe & Freiberuf",
-      b4:"💬 Steuerfrage stellen",
       flowH:"Der Steuerprozess in 4 Schritten",
       tagFree:"🤖 AbiBOT · kostenlos",tagExp:"🤝 Expertenhilfe · kostenpflichtig",
       f:[["Mit AbiBOT berechnen","Trage ein paar Angaben aus deiner Lohnsteuerbescheinigung ein; deine voraussichtliche Erstattung oder Nachzahlung erscheint sofort.","🧮 Steuer berechnen","abibot.html?cat=tax&calc=1"],
          ["AbiBOT auf Türkisch fragen","Frage nach einem Begriff oder Schreiben, das du nicht verstehst; AbiBOT Vergi erklärt es dir auf Türkisch.","💬 Steuerfrage stellen","abibot.html?cat=tax"],
-         ["Formular und Unterlagen vorbereiten","Deine Angaben werden im Steuerformular gespeichert; ordne deine Unterlagen und erstelle eine kurze Zusammenfassung für den Steuerberater.","📝 Zum Steuerformular","vergi-formu.html"]],
+         ["Formular ausfüllen","Deine Angaben werden im Steuerformular gespeichert. Der ELSTER-Leitfaden zeigt dir Schritt für Schritt, welcher Wert wohin gehört.","📝 Zum Steuerformular","vergi-formu.html"]],
       fK:[["Leitfaden lesen","Die Reihenfolge beim Start eines kleinen Unternehmens (allgemeine Information):",null,null],
           ["AbiBOT auf Türkisch fragen","Frage alles, was dir unklar ist; AbiBOT Vergi erklärt es dir auf Türkisch.","💬 Steuerfrage stellen","abibot.html?cat=tax"],
           ["Unterlagen vorbereiten","Sieh in den Formularhilfen, welche Unterlagen und Schritte nötig sind.","📚 Formularhilfen","form-rehberi.html"]],
-      x:["Hilfe vom Steuerberater anfordern","Wenn du nicht allein weiterkommst oder sicher sein willst: Ein echter Steuerberater prüft deine Vorbereitung und übernimmt die Arbeit zum Festpreis. Wähle dein Paket:"],
-      lDur:"⏱ Dauer",lCont:"📋 Inhalt",lOut:"🎯 Ergebnis",lBB:"BizdenBize-Unterstützung",lAdv:"Steuerberater (Festpreis)",lFrom:" ab",lTot:"Gesamt",lAdvSoon:"ab Januar 2027",lAdvPick:"je nach Berater",pkNone:"Die Pakete erscheinen hier in Kürze.",
+      x:["Hilfe vom Steuerberater anfordern","Wenn du nicht allein weiterkommst oder sicher sein willst: Ein echter Steuerberater prüft deine Vorbereitung und übernimmt die Arbeit zum Festpreis."],
+      lDur:"⏱ Dauer",lCont:"📋 Inhalt",lOut:"🎯 Ergebnis",lBB:"BizdenBize-Unterstützung",lAdv:"Steuerberater (Festpreis)",lTot:"Gesamt",pkPick:"Wähle dein Paket:",pkNone:"Die Pakete und ihre Preise werden hier veröffentlicht, sobald das Angebot startet.",
       pkGo:"Paket wählen",
-      hModel:"So funktioniert es",
-      model:[["🤖","Vorab-Info (KI)","AbiBOT Vergi gibt allgemeine, unverbindliche Informationen und erklärt Begriffe und Schreiben auf Türkisch."],
-             ["📋","Vorbereitung","Deine Angaben und Unterlagen werden geordnet; für den Steuerberater entsteht eine kurze Zusammenfassung."],
-             ["🤝","Steuerberater finden","Du wirst an einen echten Steuerberater vermittelt. Steuerberatung leistet ausschließlich der Steuerberater."]],
-      price:"<b>So setzt sich der Preis zusammen</b>Bei Standardpaketen besteht der Gesamtbetrag aus zwei getrennten Teilen:<div class=\"av-prow\"><div>🤝 Leistung des Steuerberaters<span>Rechnung vom Steuerberater; fester Paketpreis</span></div></div><div class=\"av-prow\"><div>🤖 BizdenBize-Unterstützung (Vorbereitung und Zusammenfassung)<span>Rechnung von BizdenBize; fester Preis</span></div></div>Die Preise werden hier veröffentlicht, sobald das Angebot startet.",
-      hKuk:"Leitfaden für Kleinunternehmer",
+      price:"<b>So setzt sich der Preis zusammen</b>Bei Standardpaketen besteht der Gesamtbetrag aus zwei getrennten Teilen:<div class=\"av-prow\"><div>🤝 Leistung des Steuerberaters<span>Rechnung vom Steuerberater; fester Paketpreis</span></div></div><div class=\"av-prow\"><div>🤖 BizdenBize-Unterstützung<span>Rechnung von BizdenBize; fester Preis</span></div></div>",
       kukIntro:"<b>Du möchtest in Deutschland ein kleines Unternehmen gründen?</b>Das Folgende sind allgemeine Informationen, die sich ändern können; klär deinen Fall mit einem Steuerberater. Die Vermittlung an Steuerberater startet ab Januar 2027.",
       kuk:["<b>Tätigkeit anmelden.</b> Bei einem Gewerbe meldest du dich beim Gewerbeamt an; bei freiberuflicher Tätigkeit direkt beim Finanzamt.","<b>Finanzamt informieren.</b> Über ELSTER füllst du den „Fragebogen zur steuerlichen Erfassung“ aus. Dort wählst du die Kleinunternehmerregelung (§ 19 UStG).","<b>Grenzen kennen.</b> Seit 2025: höchstens 25.000 € Umsatz im Vorjahr und höchstens 100.000 € im laufenden Jahr. Wird die Grenze überschritten, fällt Umsatzsteuer an.","<b>Rechnungen.</b> Als Kleinunternehmer weist du keine Umsatzsteuer aus und schreibst den Hinweis „gemäß § 19 UStG wird keine Umsatzsteuer berechnet“.","<b>Von Anfang an Buch führen.</b> Sammle Einnahmen, Ausgaben und Belege; am Jahresende brauchst du die EÜR (Einnahmenüberschussrechnung) und die Einkommensteuererklärung (Anlage G oder S).","<b>Weitere Punkte.</b> Bei der Gewerbesteuer gibt es einen Freibetrag von 24.500 € Gewinn. Der Krankenversicherungsbeitrag kann vom Gewinn abhängen; melde dich bei deiner Krankenkasse."],
       scope:"<b>Was ist abgedeckt?</b>Aktuell die Einkommensteuererklärung für Arbeitnehmer (Anlage N). Für Sonderfälle wie Selbstständigkeit, Vermietung und Auslandseinkünfte unterstützen ab Januar 2027 Steuerberater unseres Netzwerks als Experten.",
@@ -305,9 +287,10 @@
   }
   document.getElementById('av-flow-emp').innerHTML=flow(t.f,false,'av-pk-emp-list');
   document.getElementById('av-flow-kuk').innerHTML=flow(t.fK,true,'av-pk-kuk-list');
-  (async function loadPackages(){
+  async function loadPackages(){
+    var boxes=['av-pk-emp-list','av-pk-kuk-list'];
     try{
-      var T=window.BBTax; if(!T) return;
+      var T=window.BBTax;
       var me=await T.ready(); if(!me) return;
       var rows=await T.get('tax_packages?select=id,slug,track,title_tr,title_de,description_tr,description_de,duration_tr,duration_de,content_tr,content_de,outcome_tr,outcome_de,bb_price_cents,advisor_price_cents&active=eq.true&order=sort_order.asc');
       function card(p){
@@ -320,93 +303,15 @@
         h+='<a class="av-btn alt" href="paket-checkout.html?paket='+encodeURIComponent(p.slug)+'">'+T.esc(t.pkGo)+'</a></div>';
         return h;
       }
-      function fill(id,tracks){var list=rows.filter(function(p){return tracks.indexOf(p.track)>=0;});document.getElementById(id).innerHTML=list.length?list.map(card).join(''):'<p>'+T.esc(t.pkNone)+'</p>';}
+      function fill(id,tracks){var list=rows.filter(function(p){return tracks.indexOf(p.track)>=0;});document.getElementById(id).innerHTML='<p>'+(list.length?t.pkPick:t.pkNone)+'</p>'+list.map(card).join('');}
       fill('av-pk-emp-list',['angestellte','alle']);
       fill('av-pk-kuk-list',['kleinunternehmer','alle']);
-    }catch(e){console.error('packages load failed:',e);}
-  })();
+    }catch(e){boxes.forEach(function(id){bbLoadFailed(document.getElementById(id),loadPackages);});}
+  }
+  loadPackages();
 })();
 </script>
 
-<!-- SITE FOOTER -->
-<footer style="background:var(--deep, #002266);color:rgba(255,255,255,.55);font-family:'Instrument Sans',sans-serif;padding:56px 24px 32px;margin-top:auto;">
-  <div style="max-width:1100px;margin:0 auto;">
-
-    <!-- Top row -->
-    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.08);">
-
-      <!-- Brand -->
-      <div>
-        <div class="bb-logo bb-logo--plain">Bizden<span>Bize</span></div>
-        <p style="font-size:13px;line-height:1.7;max-width:280px;margin-bottom:16px;">Avrupa'daki Türk topluluğu için güvenilir dijital platform. Mahallenle bağlan, bilgine ulaş, işini bul.</p>
-        <!-- Social -->
-        <div style="display:flex;gap:10px;margin-top:4px;">
-          <a href="https://instagram.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="Instagram">📸</a>
-          <a href="https://twitter.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="X / Twitter">𝕏</a>
-          <a href="https://facebook.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="Facebook">👤</a>
-          <a href="https://wa.me/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="WhatsApp">💬</a>
-        </div>
-      </div>
-
-      <!-- Platform -->
-      <div>
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Platform</div>
-        <div style="display:flex;flex-direction:column;gap:9px;">
-          <a href="mahallem.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🏘️ Mahallem</a>
-          <a href="classifieds.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🛍️ İlanlar</a>
-          <a href="events.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🎉 Etkinlikler</a>
-          <a href="business.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🏢 İşletmeler</a>
-          <a href="is-ver-bul.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">💼 İş Ver & Bul</a>
-          <a href="ogrenim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🎓 Öğrenim</a>
-          <a href="library.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">📚 Kütüphane</a>
-          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🤖 AbiBOT</a>
-        </div>
-      </div>
-
-      <!-- Destek -->
-      <div>
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Destek</div>
-        <div style="display:flex;flex-direction:column;gap:9px;">
-          <a href="hakkimizda.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Hakkımızda</a>
-          <a href="sss.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">SSS</a>
-          <a href="iletisim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">İletişim</a>
-          <a href="mailto:support@bizdenbize.com" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">support@bizdenbize.com</a>
-          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🤖 AbiBOT'a Sor</a>
-        </div>
-      </div>
-
-      <!-- Yasal -->
-      <div>
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Yasal</div>
-        <div style="display:flex;flex-direction:column;gap:9px;">
-          <a href="legal.html#privacy" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Gizlilik Politikası</a>
-          <a href="legal.html#terms" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Kullanım Koşulları</a>
-          <a href="legal.html#cookies" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Çerez Politikası</a>
-          <a href="legal.html#impressum" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Impressum</a>
-          <a href="legal.html#section-listings" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">İlan Kuralları</a>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Bottom bar -->
-    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:20px;flex-wrap:wrap;gap:10px;">
-      <div style="font-size:12px;color:rgba(255,255,255,.25);">© <span data-bb-year>2026</span> BizdenBize. Tüm hakları saklıdır.</div>
-      <div style="font-size:11px;color:rgba(255,255,255,.2);">BizdenBize bu platformdaki üçüncü taraf içerik ve ilanlardan sorumlu değildir.</div>
-    </div>
-
-  </div>
-
-  <style>
-    @media (max-width: 768px) {
-      footer > div > div:first-child { grid-template-columns: 1fr 1fr !important; gap: 28px !important; }
-      footer > div > div:first-child > div:first-child { grid-column: 1 / -1; }
-    }
-    @media (max-width: 480px) {
-      footer > div > div:first-child { grid-template-columns: 1fr !important; }
-    }
-  </style>
-</footer>
   <script type="module" src="nav-msg-badge.js"></script>
   <script src="site-footer.js" defer></script>
 </body>
