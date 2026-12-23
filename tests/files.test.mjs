@@ -86,21 +86,24 @@ test('klasör dışında yeni yedek dosya yok ("(1)" gibi adlar)', () => {
   assert.deepEqual(inRoot.filter((f) => /\(\d+\)|\.(jpg|png)\.(jpg|png)$| copy|kopya/i.test(f)).filter((f) => !isKnown(f)), []);
 });
 
+// Splits at the commas that are not inside brackets or a text
+function split(text) {
+  const out = [''];
+  let depth = 0, quoted = false;
+  for (const c of text) {
+    if (c === "'") quoted = !quoted;
+    else if (!quoted && '([{'.includes(c)) depth += 1;
+    else if (!quoted && ')]}'.includes(c)) depth -= 1;
+    if (c === ',' && !depth && !quoted) out.push(''); else out[out.length - 1] += c;
+  }
+  return out.map((x) => x.trim()).filter(Boolean);
+}
+
 // These exist only in the live database so far. When their SQL comes into db/, delete the name here.
 const LIVE_ONLY = ['admin_delete_user', 'admin_user_email', 'bb_academy_counts', 'bb_create_tax_order', 'bb_group_counts', 'bb_is_admin', 'bb_is_news_editor', 'bb_tax_advisors',
   'bb_tax_order_set_status', 'bb_tax_slots', 'get_admin_user_list', 'mark_conversation_read', 'record_user_deletion', 'register_webinar', 'start_business_verification', 'unread_message_count'];
 
 test('sayfaların çağırdığı veritabanı fonksiyonları db/ içinde var, alan adları doğru', () => {
-  const split = (text) => { // at the commas that are not inside brackets
-    const out = [''];
-    let depth = 0;
-    for (const c of text) {
-      if ('([{'.includes(c)) depth += 1;
-      if (')]}'.includes(c)) depth -= 1;
-      if (c === ',' && !depth) out.push(''); else out[out.length - 1] += c;
-    }
-    return out.map((x) => x.trim()).filter(Boolean);
-  };
   const inside = (text) => { // what stands between the { at the start and its }
     let depth = 0;
     for (let i = 0; i < text.length; i++) {
@@ -132,4 +135,26 @@ test('sayfaların çağırdığı veritabanı fonksiyonları db/ içinde var, al
     }
   }
   assert.deepEqual(wrong.filter((w) => !isKnown(w)), []);
+});
+
+test('veritabanının ve sunucunun üyeye gösterdiği her cümlenin Almancası var', () => {
+  const german = new Set([...read('lang-de.js').matchAll(/^\s*("(?:[^"\\]|\\.)*")\s*:\s*"/gm)].map((m) => JSON.parse(m[1])));
+  const texts = new Map(); // sentence → where it stands
+  const add = (text, where) => { const t = text.replace(/''/g, "'").replace(/%/g, '{n}').trim(); if (/\p{L}{2,} .*\p{L}/u.test(t) || /^\p{Lu}\p{L}+ .*[.!?]$/u.test(t)) texts.set(t, where); };
+  for (const f of fs.readdirSync(path.join(root, 'db')).filter((x) => x.endsWith('.sql') && !x.includes('geri-al'))) {
+    const sql = read(`db/${f}`);
+    for (const [, t] of sql.matchAll(/raise exception '((?:[^']|'')*)'/g)) add(t, f);
+    for (const [, args] of sql.matchAll(/perform public\.bb_notify(?:_admins)?\(((?:[^()']|'(?:[^']|'')*'|\((?:[^()']|'(?:[^']|'')*'|\([^()]*\))*\))*)\)/g)) {
+      // a text put together from parts: what is not written here becomes {n}
+      for (const p of split(args).filter((a) => /'[^']* [^']*'/.test(a) && !/to_char|\bcase\b/.test(a))) add(p.replace(/E'\\n/g, "' ").split(/\|\|/).map((x) => (/^\s*'/.test(x) ? x.trim().slice(1, -1) : '{n}')).join(''), f);
+    }
+  }
+  for (const f of fs.readdirSync(path.join(root, 'supabase/functions'))) {
+    const file = `supabase/functions/${f}/index.ts`;
+    if (!fs.existsSync(path.join(root, file))) continue;
+    for (const [, t] of read(file).matchAll(/(?:\bno\(\d+, |error: )(?:"|')([^"'\n]*[çğışöüÇĞİŞÖÜ][^"'\n]*)(?:"|')/g)) add(t, f);
+  }
+  const technical = /^(Saklanmış eski hali yok|Bu tür bilinmiyor)/; // stops an SQL file, no member sees it
+  assert.ok(texts.size > 90, `yalnız ${texts.size} cümle bulundu`);
+  assert.deepEqual([...texts].filter(([t]) => !technical.test(t) && !german.has(t.replace(/\s+/g, ' '))).map(([t, f]) => `${f}: ${t}`), []);
 });
