@@ -8,7 +8,7 @@ import { ME, id, ago, rows, attackRows, database, refuse } from './lib/answers/p
 
 const FAIL = refuse('fake failure', 'XX000', 500);
 const NOTHING = { json: [] }; // the database let the request through but changed no row
-const READS = /^(GET|HEAD) |rpc\/(bb_is_admin|bb_admin_(counts|errors|documents|reports|user_files)|admin_user_email|bb_search_members)$/;
+const READS = /^(GET|HEAD) |rpc\/(bb_is_admin|bb_admin_(counts|errors|documents|reports|user_files|try_delete)|admin_user_email|bb_search_members)$/;
 
 // Opens the panel at one of its addresses ("#events"). The rows of answers/panel.mjs stand behind it and are really changed.
 // answers: { 'PATCH events': (query, body) => FAIL, NOTHING, … or undefined for the usual answer }
@@ -660,6 +660,21 @@ test('iletişim mesajları: yeni ve cevaplanan ayrı, cevap e-postası hazır, i
   await close();
 });
 
+test('iletişim mesajı silinebiliyor: önce soruyor, sonra gerçekten gidiyor', async ({ browser }) => {
+  const { page, tables, close } = await open(browser, '#messages');
+  const id = tables.contact_messages[0].id, ask = page.getByRole('dialog');
+  await press(row(page, 'messages', 'Burak'), '🗑 Sil');
+  await expect(ask).toContainText('Mesaj silinsin mi?');
+  await press(ask, 'Vazgeç');
+  expect(tables.contact_messages.some((m) => m.id === id)).toBe(true);
+  await press(row(page, 'messages', 'Burak'), '🗑 Sil');
+  await press(ask, '🗑 Sil');
+  await expect(toast(page)).toHaveText('Mesaj silindi.');
+  expect(tables.contact_messages.some((m) => m.id === id)).toBe(false);
+  await expect(box(page, 'messages')).toContainText('Burada mesaj yok.');
+  await close();
+});
+
 test('bildirim: üye adıyla bulunuyor, gönderim tek istek, kaç kişiye gittiği yazıyor', async ({ browser }) => {
   let nobody = false;
   const { page, sent, close } = await open(browser, '#notifications', { answers: { 'POST rpc/bb_admin_notify': () => (nobody ? refuse('Bu seçime uyan üye yok. Bildirim gönderilmedi.') : undefined) } });
@@ -789,6 +804,21 @@ test('üye silme talebini geri aldıysa hesap silinmiyor, liste yenileniyor', as
   await close();
 });
 
+test('veritabanı hesabı silemeyecekse bu önce sorulur: hiçbir şey silinmez, sebebi yazar', async ({ browser }) => {
+  for (const [answers, functions, text] of [[{}, { bb_admin_try_delete: () => 'blog_posts' }, 'ona bağlı bir kayıt var (blog_posts)'], [{ 'POST rpc/bb_admin_try_delete': () => FAIL }, {}, 'Hesap silinmedi;']]) {
+    const { page, asked, sent, tables, close } = await open(browser, '#deletions', { answers, functions });
+    await startDeletion(page);
+    await press(ask(page), '🗑️ Kalıcı olarak sil');
+    await expect(ask(page).getByRole('alert')).toContainText('Durdu: “Durum kontrolü” olmadı.');
+    await expect(ask(page).getByRole('alert')).toContainText(text);
+    expect(asked.filter((a) => a.name.endsWith('try_delete')).map((a) => a.body)).toEqual([{ p_user: id(2) }]);
+    expect(sent).toEqual([]);
+    expect(tables.profiles.some((p) => p.id === id(2))).toBe(true);
+    expect(tables.files.some((f) => f.user_id === id(2))).toBe(true);
+    await close();
+  }
+});
+
 test('silme talebi bu arada reddedildiyse hesap silinmiyor; okunamazsa da silinmiyor', async ({ browser }) => {
   let broken = false;
   const { page, sent, tables, close } = await open(browser, '#deletions', { answers: { 'GET deletion_requests': (q) => (broken && q.has('id') ? FAIL : undefined) } });
@@ -820,7 +850,7 @@ for (const [call, step, answer, done] of [
     broken = true;
     await press(ask(page), '🗑️ Kalıcı olarak sil');
     await expect(ask(page).getByRole('alert')).toContainText(`Durdu: “${step}” olmadı.`);
-    await expect(ask(page).getByRole('alert')).toContainText(done > 3 ? 'Hesap silinmedi, ama dosyaları silindi;' : 'Hesap silinmedi;'); // what cannot be taken back is said
+    await expect(ask(page).getByRole('alert')).toContainText({ 3: 'Hesap silinmedi, ama dosyalarının bir kısmı silinmiş olabilir;' }[done] || (done > 3 ? 'Hesap silinmedi, ama dosyaları silindi;' : 'Hesap silinmedi;')); // what cannot be taken back is said
     expect(names(sent)).toEqual(DELETE_STEPS.slice(0, done));
     expect(tables.profiles.some((p) => p.id === id(2))).toBe(true);
     await expect(page.locator('#notices')).toBeEmpty();

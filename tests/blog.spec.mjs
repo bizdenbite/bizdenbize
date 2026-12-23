@@ -573,7 +573,7 @@ test('yönetim: kaydedilemeyen yazı "kaydedildi" demiyor, sebebini yazıyor; me
     await expect(body).toHaveValue('Benim metnim');
     await expect(publish).toBeEnabled();
   }
-  expect(await drafts(page)).toHaveLength(1);
+  await expect.poll(() => drafts(page)).toHaveLength(1); // written half a second after the last key
   await close();
 });
 

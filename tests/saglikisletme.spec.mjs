@@ -301,6 +301,16 @@ test('işletme sayfasında fotoğraf: yenisi kendi klasörüme gidiyor, eskisi s
   }
 });
 
+test('işletme fotoğrafı değişince başka bir üyenin klasöründeki dosya silinmiyor', async ({ browser }) => {
+  const row = business(1, { owner_id: ME, image_url: stored(`${OTHER}/foto.jpg`) });
+  const { page, log, sent, close } = await open(browser, DETAIL, { 'GET businesses': table([row]), 'PATCH businesses': (query, b) => table([Object.assign(row, b)])(query) });
+  await page.locator('#biz-photo-input').setInputFiles(PNG);
+  await expect.poll(() => log.dialogs.join()).toContain('Fotoğraf güncellendi');
+  await page.waitForTimeout(300);
+  expect(names(sent)).toEqual(['POST photo', 'PATCH businesses']);
+  await close();
+});
+
 test('işletme yorumu: ilk yorum ekleniyor, sonraki aynı yorumu değiştiriyor; sahibi kendi işletmesine yazamıyor; ayrılan üye "Eski üye"', async ({ browser }) => {
   const rows = [review(2, uid(7))];
   const { page, asked, sent, close } = await open(browser, DETAIL, {
@@ -394,7 +404,7 @@ test('işletmeyi paylaşmak: "kopyalandı" yalnız gerçekten kopyalanınca; bil
 // ── Health ──
 test('doktor listesi: iki sigortayı da kabul eden iki seçimde de var; liste bir kez isteniyor, üstteki sayı değişmiyor', async ({ browser }) => {
   const rows = [doctor(1), doctor(2, { insurance: 'Her İkisi', city: 'Köln', specialty: 'Kadın Doğum' }), doctor(3, { insurance: 'PKV (Özel Sigorta)' }), doctor(4, { insurance: 'Beides', specialty: 'Frauenarzt' })];
-  const { page, asked, close } = await open(browser, 'saglik.html', { 'GET doctors': table(rows) });
+  const { page, asked, close } = await open(browser, 'saglik.html', { 'GET doctors_public': table(rows) });
   const found = () => page.locator('.doctor-name').allTextContents();
   await expect(page.locator('.doctor-card')).toHaveCount(4);
   await page.getByRole('combobox', { name: 'Sigorta' }).selectOption('GKV');
@@ -406,15 +416,15 @@ test('doktor listesi: iki sigortayı da kabul eden iki seçimde de var; liste bi
   await page.getByRole('textbox', { name: 'Şehir' }).pressSequentially('KÖL');
   expect(await found()).toEqual(['Dr. 2']);
   await expect(page.locator('#stat-doctors')).toHaveText('4');
-  expect(asked.filter((a) => a.name === 'GET doctors')).toHaveLength(1);
-  expect(asked.find((a) => a.name === 'GET doctors').query.get('select')).not.toMatch(/\*|address|created_by/);
+  expect(asked.filter((a) => a.name === 'GET doctors_public')).toHaveLength(1);
+  expect(asked.find((a) => a.name === 'GET doctors_public').query.get('select')).not.toMatch(/\*|address|created_by/);
   await close();
 });
 
 test('doktor penceresi: numara varsa arama bağlantısı, yoksa düğme yok; yüklenemeyen liste boş liste gibi görünmüyor', async ({ browser }) => {
   const rows = [doctor(1, { description: 'Güler yüzlü' }), doctor(2, { phone: null, city: null })];
   let ok = false;
-  const { page, close } = await open(browser, 'saglik.html', { 'GET doctors': (query) => (ok ? table(rows)(query) : FAIL) });
+  const { page, close } = await open(browser, 'saglik.html', { 'GET doctors_public': (query) => (ok ? table(rows)(query) : FAIL) });
   await expect(page.getByText('Bu liste topluluğumuzla birlikte büyüyor')).toHaveCount(0);
   ok = true;
   await page.getByRole('button', { name: 'Tekrar dene' }).click();
@@ -433,7 +443,7 @@ test('doktor penceresi: numara varsa arama bağlantısı, yoksa düğme yok; yü
 
 test('doktor önerisi: seçenekler iki dilde aynı değeri kaydediyor, onay bilgisi gönderilmiyor, gitmezse yazılan kalıyor', async ({ browser }) => {
   let ok = false;
-  const { page, sent, close } = await open(browser, 'saglik.html', { 'GET doctors': table([]), 'POST doctors': () => (ok ? [] : FAIL) }, { lang: 'de' });
+  const { page, sent, close } = await open(browser, 'saglik.html', { 'GET doctors_public': table([]), 'POST doctors': () => (ok ? [] : FAIL) }, { lang: 'de' });
   await page.evaluate(() => openAddModal());
   await page.locator('#a-name').fill('Dr. Kaya');
   await page.locator('#a-city').fill('Bonn');
@@ -451,7 +461,7 @@ test('doktor önerisi: seçenekler iki dilde aynı değeri kaydediyor, onay bilg
 
 test('sağlık konuları: kartlar kütüphanedeki gerçek kayıtlar; ruh sağlığı doktor listesine götürüyor', async ({ browser }) => {
   const entry = { category: 'medical', is_published: true, title: 'Krankenkasse', source: 'Bakanlık', description: 'Resmî sayfa', url: 'https://example.com/kk', caution: null };
-  const doctors = { 'GET doctors': table([doctor(1), doctor(2, { specialty: 'Psychiatrie und Psychotherapie' })]) };
+  const doctors = { 'GET doctors_public': table([doctor(1), doctor(2, { specialty: 'Psychiatrie und Psychotherapie' })]) };
   const { page, close } = await open(browser, 'saglik.html?section=kranken', { ...doctors, 'GET resources': table([entry, { ...entry, category: 'family', title: 'Kindergeld' }]) });
   const cards = () => page.locator('.guide-card').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
   await expect(page.locator('.guide-card')).toHaveCount(2);

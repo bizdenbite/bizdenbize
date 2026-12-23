@@ -877,7 +877,7 @@
         const open = (m.status || 'new') === 'new', to = bbMail(m.email), subject = CONTACT[m.subject] || m.subject || 'Genel';
         return h`<div class="entry-head"><div class="user-cell"><div><strong>${m.name || '—'}</strong><div class="section-text">${m.email || '—'}</div></div></div><div>${badge(subject, 'navy')}${open ? badge('⏳ Yeni', 'gold') : badge('✓ Cevaplandı', 'green')}</div></div>
           <div class="entry-text">${m.message || '—'}</div><div class="section-text">${dayTime(m.created_at)}</div>
-          <div class="actions">${to && h`<a class="btn btn-sm btn-navy" href="mailto:${to}?subject=${encodeURIComponent('BizdenBize: ' + subject)}">✉️ Cevap yaz</a>`}${button('answered', open ? '✓ Cevaplandı' : '↩︎ Yeniden aç', 'muted')}</div>`;
+          <div class="actions">${to && h`<a class="btn btn-sm btn-navy" href="mailto:${to}?subject=${encodeURIComponent('BizdenBize: ' + subject)}">✉️ Cevap yaz</a>`}${button('answered', open ? '✓ Cevaplandı' : '↩︎ Yeniden aç', 'muted')}${button('messageDelete', '🗑 Sil', 'red')}</div>`;
       },
     },
 
@@ -1223,7 +1223,11 @@
     let email = '';
     const files = () => bbRpc('bb_admin_user_files', { p_user: id });
     const list = [
-      ['Durum kontrolü', check],
+      ['Durum kontrolü', async () => {
+        await check();
+        const stuck = await bbRpc('bb_admin_try_delete', { p_user: id }); // a rehearsal: the database deletes the account and takes it back
+        if (stuck) throw stop(`Veritabanı bu hesabı silemiyor, ona bağlı bir kayıt var (${stuck}). Dosyaları duruyor.`);
+      }],
       ['E-posta adresini okuma', async () => { email = (await bbRpc('admin_user_email', { p_user_id: id })) || ''; }],
       ['Bülten listesinden çıkarma', async () => {
         if (!email) return; // without an address there is nothing to look for
@@ -1248,7 +1252,7 @@
       say(`${i + 1}/${list.length} · ${name}…`);
       try { await run(); } catch (e) {
         console.error(name, e.code || e.message);
-        throw e.reload || e.whole ? e : stop(`Durdu: “${name}” olmadı. ${why(e)} Hesap silinmedi${i > 3 ? ', ama dosyaları silindi' : ''}; tekrar denersen baştan başlar.`);
+        throw e.reload || e.whole ? e : stop(`Durdu: “${name}” olmadı. ${why(e)} Hesap silinmedi${i > 3 ? ', ama dosyaları silindi' : i === 3 ? ', ama dosyalarının bir kısmı silinmiş olabilir' : ''}; tekrar denersen baştan başlar.`);
       }
     }
     return email;
@@ -1504,6 +1508,7 @@
 
     // Messages, Gündem, reports
     answered: (m, b) => act(b, () => change('contact_messages', m.id, { status: (m.status || 'new') === 'new' ? 'answered' : 'new' }), (m.status || 'new') === 'new' ? 'Mesaj cevaplandı ✓' : 'Mesaj yeniden açıldı.'),
+    messageDelete: (m) => sure('Mesaj silinsin mi?', `“${LISTS.messages.title(m)}” adlı kişinin mesajı kalıcı olarak silinir. Senin yazdığın cevap e-posta kutunda kalır.`, '🗑 Sil', () => bbDelete('contact_messages', m.id), 'Mesaj silindi.'),
     editNews,
     pinNews: (n, b) => act(b, () => change('community_news', n.id, { pinned: !n.pinned }), n.pinned ? 'Sabitleme kaldırıldı.' : 'Sabitlendi 📌'),
     endNews: (n) => sure('Şimdi yayından kalksın mı?', `“${LISTS.gundem.title(n)}” silinmez, “Süresi dolmuş” altında kalır.`, '⏹ Şimdi bitir', () => bbSave('community_news', { expires_at: new Date().toISOString() }, n.id, 'id').then(() => ''), 'Yayından kaldırıldı.'),

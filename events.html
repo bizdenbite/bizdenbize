@@ -259,6 +259,7 @@
       <select id="ev-type" onchange="evTypeChanged()">
         <option value="external">🔗 Dış bağlantı (kayıt başka sitede)</option>
         <option value="hosted_free">🎟️ Ücretsiz — BizdenBize'de kayıt</option>
+        <option value="hosted_paid" hidden>Ücretli</option>
       </select>
     </div>
     <div class="form-group" id="ev-capacity-wrap" hidden><label for="ev-capacity">Kontenjan (boş = sınırsız)</label><input type="number" id="ev-capacity" min="1" max="100000" placeholder="Ör: 50"></div>
@@ -488,7 +489,7 @@
   const evDraft=bbDraft('bb_draft_event', ['title','category','type','capacity','date','note','venue','city','desc','audience','agenda','org-name','org-info','contact','meeting','link'].map(id=>'ev-'+id), ()=>evEditId===null);
 
   function evTypeChanged(){
-    const hosted=evField('type').value==='hosted_free';
+    const hosted=evField('type').value!=='external';
     evField('capacity-wrap').hidden=!hosted;
     evField('meeting-wrap').hidden=!hosted;
     evField('link-wrap').hidden=hosted;
@@ -501,7 +502,8 @@
     evMeeting=meeting||'';
     set('title',v.title);
     set('category', v.category!=='webinar' && Object.hasOwn(EV_CAT,v.category) ? v.category : 'genel');
-    set('type', v.event_type==='hosted_free' ? 'hosted_free' : 'external');
+    set('type', /^hosted_(free|paid)$/.test(v.event_type) ? v.event_type : 'external');
+    evField('type').disabled=v.event_type==='hosted_paid'; // from the old site: stays as it is, with its places and its link
     set('capacity',v.capacity); set('date',v.event_date); set('note',v.event_note); set('venue',v.venue); set('city',v.city); set('desc',v.description);
     set('audience',v.target_audience); set('agenda',v.agenda); set('org-name',v.organizer_name); set('org-info',v.organizer_info); set('contact',v.contact_info);
     set('meeting',evMeeting); set('link',v.registration_url||v.link_url);
@@ -556,7 +558,7 @@
     if(button.disabled) return;
     err.style.display='none';
 
-    const hosted=val('type')==='hosted_free', address=val(hosted?'meeting':'link'), url=bbWeb(address), meeting=hosted?url:'';
+    const hosted=val('type')!=='external', address=val(hosted?'meeting':'link'), url=bbWeb(address), meeting=hosted?url:'';
     if(!val('title')) return show('Etkinlik adı gerekli.');
     if(!val('city')) return show('Şehir gerekli.');
     if(!val('date')) return show('Tarih gerekli.');
@@ -590,7 +592,8 @@
       await loadEvents();
       alert(isNew ? 'Teşekkürler! Etkinlik önerin alındı. İncelendikten sonra yayınlanacak.'
         : saved.status==='approved' ? 'Değişiklikler kaydedildi.'
-        : 'Değişiklikler kaydedildi. Etkinliğin tekrar onaya düştü; onaylandığında yayında olacak.');
+        : saved.status==='pending' ? 'Değişiklikler kaydedildi. Etkinliğin tekrar onaya düştü; onaylandığında yayında olacak.'
+        : 'Değişiklikler kaydedildi. Şu an yayında değil.');
     }catch(e){
       if(isNew && evEditId!==null) loadEvents(); // it is stored, only the link is missing
       show(isNew && evEditId!==null ? 'Etkinliğin bize ulaştı, ama online bağlantı kaydedilemedi. Tekrar dene.'

@@ -22,7 +22,7 @@ export function value(col, i, table, { mode, text }) {
     if (col === 'review_count') return [0, 12, 1][i];
     if (col === 'avg_rating') return [null, 4.3333, 5][i];
   }
-  if (table === 'doctors' && !attack) {
+  if (table === 'doctors_public' && !attack) {
     if (col === 'specialty') return ['Allgemeinmedizin', 'Kadın Doğum', 'Psychiatrie und Psychotherapie'][i];
     if (col === 'insurance') return ['GKV (Yasal Sigorta)', 'Her İkisi', 'PKV (Özel Sigorta)'][i];
     if (col === 'phone') return ['069 123456', null, '+49 30 654321'][i];

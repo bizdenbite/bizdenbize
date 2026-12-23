@@ -167,6 +167,7 @@ export function database(tables, functions = {}) {
     bb_admin_user_files: ({ p_user }) => all('files').filter((f) => f.user_id === p_user).map(({ bucket, path }) => ({ bucket, path })),
     bb_admin_forget_user: () => 2,
     record_user_deletion: () => null,
+    bb_admin_try_delete: () => null, // the table that stands in the way, or nothing
     admin_delete_user: ({ p_user_id }) => { remove('profiles', [person(p_user_id)]); remove('deletion_requests', all('deletion_requests').filter((d) => d.user_id === p_user_id)); return null; },
   };
   const fits = (row, column, rule) => {

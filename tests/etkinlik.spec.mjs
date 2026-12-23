@@ -187,6 +187,32 @@ test('etkinlik düzenleme: yalnız formdaki alanlar gidiyor, bağlantı adresi t
   await edit.click();
   await save.click();
   await expect.poll(() => log.dialogs[1]).toBe('Değişiklikler kaydedildi.');
+
+  state = 'rejected'; // nothing the team has to look at was changed: the page must not promise a new look
+  await edit.click();
+  await save.click();
+  await expect.poll(() => log.dialogs[2]).toBe('Değişiklikler kaydedildi. Şu an yayında değil.');
+  await close();
+});
+
+test('eski bir ücretli etkinlikte yazım hatası düzeltilince türü, kontenjanı ve online bağlantısı kalıyor', async ({ browser }) => {
+  const { page, log, sent, close } = await open(browser, 'events.html', {
+    'GET events': table([event(1, { created_by: ME, event_type: 'hosted_paid', price: 12.5, capacity: 30 })]), 'GET event_meeting_links': table([{ event_id: uid(1), meeting_url: 'https://zoom.us/j/1' }]),
+    'PATCH events': () => [{ id: uid(1), status: 'approved' }],
+  });
+  await page.getByRole('button', { name: '✏️ Düzenle' }).click();
+  await expect(page.getByLabel('Etkinlik Türü *')).toBeDisabled();
+  await expect(page.getByLabel('Etkinlik Türü *')).toHaveValue('hosted_paid');
+  await expect(page.getByLabel('Kontenjan (boş = sınırsız)')).toHaveValue('30');
+  await page.getByLabel('Etkinlik Adı *').fill('Düzeltilmiş ad');
+  await page.getByRole('button', { name: 'Değişiklikleri Kaydet →' }).click();
+  await expect.poll(() => log.dialogs[0]).toBe('Değişiklikler kaydedildi.');
+  expect(names(sent)).toEqual(['PATCH events']);
+  expect(sent[0].body).toMatchObject({ title: 'Düzeltilmiş ad', event_type: 'hosted_paid', capacity: 30 });
+  expect(sent[0].body).not.toHaveProperty('price');
+  await page.getByRole('button', { name: '+ Etkinlik Oluştur' }).click(); // the next new event starts free again
+  await expect(page.getByLabel('Etkinlik Türü *')).toBeEnabled();
+  await expect(page.getByLabel('Etkinlik Türü *')).toHaveValue('external');
   await close();
 });
 
@@ -250,7 +276,7 @@ test('ücretli etkinlik türü formda yok; eski ücretli etkinliğin fiyatı kur
     const { page, close } = await open(browser, path, { 'GET events': table([paid]) });
     await expect(page.getByText('€12,50')).toBeVisible();
     await expect(page.getByText('Bu etkinliğe buradan kayıt olunmuyor.')).toBeVisible();
-    if (path === 'events.html') expect(await page.locator('#ev-type option').evaluateAll((all) => all.map((o) => o.value))).toEqual(['external', 'hosted_free']);
+    if (path === 'events.html') expect(await page.locator('#ev-type option').evaluateAll((all) => all.filter((o) => !o.hidden).map((o) => o.value))).toEqual(['external', 'hosted_free']);
     await close();
   }
 });
@@ -475,7 +501,12 @@ test('webinar düzenleme: kaydedilmeyen değişiklik "kaydedildi" demiyor, silin
   answer = [{ id: uid(1), status: 'pending' }];
   await save.click();
   await expect(page.locator('#host-success')).toContainText('Ekibimiz yeniden onaylayınca');
-  expect(names(sent)).toEqual(['DELETE webinar_links', 'PATCH webinars', 'PATCH webinars']);
+  await page.evaluate(() => closeHostModal());
+  answer = [{ id: uid(1), status: 'rejected' }]; // nothing the team has to look at was changed
+  await page.getByRole('button', { name: '✏️ Düzenle' }).click();
+  await save.click();
+  await expect(page.locator('#host-success')).toContainText('Değişiklikler kaydedildi. Şu an yayında değil.');
+  expect(names(sent).slice(0, 3)).toEqual(['DELETE webinar_links', 'PATCH webinars', 'PATCH webinars']);
   for (const field of ['status', 'price', 'kind', 'host_type', 'created_by']) expect(sent.at(-1).body).not.toHaveProperty(field);
   await close();
 });

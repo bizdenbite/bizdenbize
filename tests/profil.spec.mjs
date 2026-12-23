@@ -146,6 +146,15 @@ test('kendi listeleri: hiçbiri yoksa tek cümle, yüklenemezse sıfır yerine "
   await close();
 });
 
+test('uzman soruları: cevapsız kapanan soru "Yanıtlandı" sayılmıyor', async ({ browser }) => {
+  const at = '2026-12-01T10:00:00Z', rows = [['answered', at], ['closed', at], ['closed', null], ['pending', null], ['assigned', null]].map(([status, answered_at]) => ({ category: 'tax', status, created_at: at, answered_at }));
+  const { page, close } = await open(browser, 'profile.html', { 'GET expert_reviews': () => rows });
+  await expect(page.locator('#activity-list .activity-text')).toContainText(['✅ Yanıtlandı', '✅ Yanıtlandı', '✖️ Kapatıldı', '⏳ Bekliyor', '🔍 İnceleniyor']);
+  await expect(page.locator('#stat-questions')).toHaveText('5');
+  await expect(page.locator('#stat-reviews')).toHaveText('2');
+  await close();
+});
+
 // ── profile.html: changing the profile ──
 test('kaydet: ad, diller ve ilgi alanları tek seferde; boş kullanıcı adı boş kalır; kaydedilen gösterilir', async ({ browser }) => {
   const { page, to, close } = await open(browser, 'profile.html', {
@@ -393,6 +402,15 @@ test('başka üye: yalnız herkese açık bilgiler; ilan sayısı doğru, ilanla
   expect(asked.filter((q) => q.name === 'GET profiles' && (q.query.get('id') || '').includes(OTHER))).toEqual([]);
   expect(asked.filter((q) => /listings$/.test(q.name)).every((q) => q.query.get('created_by') === `eq.${OTHER}` && q.query.get('active') === 'is.true' && q.query.has('or'))).toBe(true);
   await close();
+});
+
+test('başka üye: beklenmeyen bir puan sayfayı bozmuyor', async ({ browser }) => {
+  for (const [value, stars] of [[50, '★★★★★'], [-3, '☆☆☆☆☆'], [3.5, '★★★★☆']]) {
+    const { page, close } = await open(browser, `profil.html?id=${OTHER}`, { 'GET profiles_public': () => them(), 'GET swap_user_ratings': () => [{ avg_rating: value, review_count: 1 }] });
+    await expect(page.locator('.hero-name')).toHaveText('Mehmet Öztürk');
+    await expect(page.locator('body')).toContainText(stars);
+    await close();
+  }
 });
 
 test('başka üye: takip ve engel; reddedilince düğme değişmiyor ve sebep yazıyor', async ({ browser }) => {

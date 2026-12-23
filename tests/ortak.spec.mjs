@@ -256,6 +256,27 @@ test('fotoğraf küçülüp kendi klasörüne gidiyor, silme sonucu kontrol edil
   await close();
 });
 
+test('silinecek dosyanın adresi bir kayıttan gelir: yalnız depodaki düz bir adres siliniyor, istenirse yalnız belli klasörden', async ({ browser }) => {
+  const { page, log, close } = await visit(browser, { path: 'sss.html' });
+  const store = await page.evaluate(async () => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 2, height: 2 });
+    const photo = await new Promise((ok) => canvas.toBlob((b) => ok(new File([b], 'a.png', { type: 'image/png' })), 'image/png'));
+    return (await bbUpload('avatars', photo)).url.split('avatars/')[0];
+  });
+  const gone = async (name, who) => {
+    const before = log.writes.length;
+    await page.evaluate(([url, w]) => bbRemoveUpload(url, w), [store + name, who]);
+    return log.writes.slice(before).map((w) => w.split(' ').slice(0, 2).join(' '));
+  };
+  const FILE = 'DELETE /storage/v1/object/business-photos/';
+  expect(await gone('business-photos/abc/1.jpg')).toEqual([FILE + 'abc/1.jpg']);
+  expect(await gone('business-photos/abc/1.jpg?t=12', ['x', 'abc'])).toEqual([FILE + 'abc/1.jpg']);
+  expect(await gone('business-photos/abc.jpg', ['abc'])).toEqual([FILE + 'abc.jpg']); // "<entry>.jpg" from the first version of the site
+  expect(await gone('business-photos/abc/1.jpg', ['x', null])).toEqual([]);
+  for (const name of ['../../../../rest/v1/posts?id=eq.1', 'business-photos/abc/../../../../../rest/v1/posts', 'business-photos/%2e%2e/%2e%2e/x/1.jpg', 'business-photos/abc/..%2f..%2f1.jpg', 'business-photos', '']) expect(await gone(name), name).toEqual([]);
+  await close();
+});
+
 test('ana sayfa Almanca: alt bölüm de Almanca, sayfanın kendi çevirisi değişmiyor', async ({ browser }) => {
   const read = async (without) => {
     const { page, close } = await visit(browser, { path: 'index.html', loggedIn: false, lang: 'de', without });

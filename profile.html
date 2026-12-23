@@ -539,13 +539,13 @@
     const el = $('activity-list');
     let rows;
     try {
-      rows = await bbGet('expert_reviews', `select=category,status,created_at&user_id=eq.${me}&order=created_at.desc`);
+      rows = await bbGet('expert_reviews', `select=category,status,created_at,answered_at&user_id=eq.${me}&order=created_at.desc`);
     } catch (e) {
       console.error('Questions:', e);
       bbLoadFailed(el, loadQuestions);
       return;
     }
-    const answered = (r) => r.status === 'answered' || r.status === 'closed';
+    const answered = (r) => r.status === 'answered' || (r.status === 'closed' && r.answered_at); // closed without an answer: the expert left
     $('stat-questions').textContent = rows.length;
     $('stat-reviews').textContent = rows.filter(answered).length;
     el.innerHTML = rows.slice(0, 6).map((r) => {
@@ -554,7 +554,7 @@
         <div class="activity-item">
           <div class="activity-icon" style="background:var(--warm);">${topic.icon}</div>
           <div>
-            <div class="activity-text"><span>${answered(r) ? '✅ Yanıtlandı' : r.status === 'pending' ? '⏳ Bekliyor' : '🔍 İnceleniyor'}</span> — <span>${escBB(topic.label)}</span></div>
+            <div class="activity-text"><span>${answered(r) ? '✅ Yanıtlandı' : r.status === 'closed' ? '✖️ Kapatıldı' : r.status === 'pending' ? '⏳ Bekliyor' : '🔍 İnceleniyor'}</span> — <span>${escBB(topic.label)}</span></div>
             <div class="activity-time">${bbDate(r.created_at, { day: '2-digit', month: 'short', year: 'numeric' })}</div>
           </div>
         </div>`;

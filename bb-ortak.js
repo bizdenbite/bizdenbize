@@ -13,7 +13,7 @@
    Photos
      bbImage(f)                 smaller copy (longest side 1600 px) as JPEG; the place where it was taken is gone
      bbUpload('avatars', f, px) smaller copy into the own folder under a new name → { path, url }; also takes a PDF
-     bbRemoveUpload(url)        deletes an own picture that is no longer used
+     bbRemoveUpload(url, who)   deletes a picture that is no longer used; who: only when it lies in the folder of one of these ids
    Database. The promise fails with an Error whose message can be shown to the member as it is.
      bbRpc('bb_…', {p_…: …})    calls a database function → its answer
      bbDelete('posts', id)      deletes an own row; fails when nothing was deleted
@@ -136,9 +136,12 @@
       });
     });
   };
-  window.bbRemoveUpload = function (url) {
-    var at = String(url || '').split(BASE + '/storage/v1/object/public/')[1];
-    if (!at) return Promise.resolve();
+  // The address comes from a row, so it decides nothing alone: bbUrl resolves every "../", the rest has to be <bucket>/<folder>/<name>.
+  // Pages where an administrator changes the entry of a member say in whose folder the file may lie: an administrator may delete every file.
+  window.bbRemoveUpload = function (url, who) {
+    var at = (window.bbUrl(url).split(BASE + '/storage/v1/object/public/')[1] || '').split(/[?#]/)[0];
+    if (!/^[\w-]+(\/[\w-][\w.-]*)+$/.test(at)) return Promise.resolve();
+    if (Array.isArray(who) && who.indexOf(at.split('/')[1].split('.')[0]) < 0) return Promise.resolve();
     return token(false).then(function (jwt) {
       return window.fetch(BASE + '/storage/v1/object/' + at, { method: 'DELETE', headers: { apikey: KEY, Authorization: 'Bearer ' + jwt } });
     }).catch(function () { /* the picture stays behind; nothing the member could do */ });
