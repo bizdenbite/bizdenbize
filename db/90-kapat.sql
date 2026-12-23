@@ -82,7 +82,7 @@ begin
     ('invite_codes',           'owner_id = {me} or {adm}',                                    null,                                             null,                                 null),
     ('waitlist',               '{adm}',                                                       null,                                             null,                                 '{adm}'),
     ('event_rsvps',            'user_id = {me}',                                              null,                                             null,                                 'user_id = {me}'),
-    ('listings',               'seller_id = {me} or {adm}',                                   null,                                             null,                                 'seller_id = {me} or {adm}'),
+    ('listings',               '{adm}',                                                       null,                                             null,                                 '{adm}'),
     ('listing_saves',          'user_id = {me}',                                              null,                                             null,                                 'user_id = {me}')
   ) as x(t, s, i, u, d) loop
     if to_regclass('public.' || r.t) is null then raise notice 'tablo yok: %', r.t; continue; end if;

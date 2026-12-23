@@ -15,6 +15,8 @@ alter table public.moderation_actions
   add column if not exists target_type text,
   add column if not exists target_id text,
   add column if not exists target_text text;
+alter table public.contact_messages
+  add column if not exists status text not null default 'new'; -- 'new' veya 'answered'
 alter table public.businesses
   add column if not exists claim_status text,
   add column if not exists claim_user uuid references public.profiles (id) on delete set null,
