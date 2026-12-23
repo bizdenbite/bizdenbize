@@ -779,8 +779,8 @@ const swapById = id => (window._swaps || []).find(s => String(s.id) === String(i
 const isCountry = code => /^[a-z]{2}$/i.test(code || '');
 const regions = new Intl.DisplayNames([window.BB_LANG === 'de' ? 'de' : 'tr'], { type: 'region' });
 const countryName = code => regions.of(code.toUpperCase());
-const countryFlag = code => isCountry(code)
-  ? `<img src="https://flagcdn.com/20x15/${code.toLowerCase()}.png" alt="${escBB(countryName(code))}" style="width:20px;height:15px;border-radius:2px;vertical-align:middle;">` : '';
+const countryFlag = code => isCountry(code) // two special letters make a flag; Windows shows them as "DE"
+  ? `<span role="img" aria-label="${escBB(countryName(code))}" title="${escBB(countryName(code))}">${[...code.toUpperCase()].map(c => String.fromCodePoint(127397 + c.charCodeAt(0))).join('')}</span>` : '';
 
 async function renderSwaps() {
   const grid = document.getElementById('swap-grid');
