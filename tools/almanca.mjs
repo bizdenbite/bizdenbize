@@ -20,7 +20,7 @@ const known = (s) => s in DICT || patterns.some((p) => p.test(s));
 const words = (s) => s.toLocaleLowerCase('tr').match(/\p{L}{2,}/gu) || [];
 const german = new Set(Object.values(DICT).flatMap(words));
 const turkish = new Set([...Object.keys(DICT).flatMap(words), 've', 'ile', 'için', 'bir', 'bu', 'çok', 'daha', 'yok', 'var', 'yeni'].filter((w) => !german.has(w)));
-const isTurkish = (s) => !/^(BizdenBize|Bizden|Bize)$/.test(s) && !/[;{}]|=>|\dpx|\w=\w+\.|^[a-z][\w-]*$|^[#.\/]/.test(s) && (/[ğışİĞŞ]/.test(s) || words(s).some((w) => turkish.has(w)));
+const isTurkish = (s) => !/^(BizdenBize|Bizden|Bize)$/.test(s) && !/[{}]|=>|;$|[a-z-]:[^;]+;|\dpx|\w=\w+\.|^[a-z][\w-]*$|^[#.\/](?! )/.test(s) && (/[ğışİĞŞ]/.test(s) || words(s).some((w) => turkish.has(w)));
 
 const SKIP = 'script,style,textarea,code,pre,noscript,[data-no-translate],[data-de]';
 function textsOf(node, window) {

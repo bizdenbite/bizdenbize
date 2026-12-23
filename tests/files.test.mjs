@@ -28,6 +28,15 @@ test('hiçbir sayfa başka bir sayfanın kopyası değil (yanlış adla yükleme
   assert.deepEqual(twins.filter((t) => !isKnown(t)), []);
 });
 
+test('kullanılan her renk değişkeni sayfada tanımlı (yoksa yazı görünmez)', () => {
+  const missing = pages.flatMap((f) => {
+    const html = read(f);
+    const defined = new Set([...html.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+    return [...new Set([...html.matchAll(/var\((--[\w-]+)\)/g)].map((m) => m[1]))].filter((v) => !defined.has(v)).map((v) => `${f}: ${v}`);
+  });
+  assert.deepEqual(missing.filter((t) => !isKnown(t)), []);
+});
+
 test('dosyalarda gizli anahtar yok', () => {
   const SECRETS = [
     ['Supabase gizli anahtarı', /sb_secret_[A-Za-z0-9_-]{20,}/],
