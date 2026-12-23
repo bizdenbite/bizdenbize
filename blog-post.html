@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <script src="bb-ortak.js"></script>
+  <script src="ilan-ortak.js"></script>
+  <script src="blog-ortak.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Görüşler — BizdenBize</title>
   <meta name="description" content="BizdenBize Görüşler — Almanya'daki hayat, uyum, iş, eğitim ve yaşam üzerine yazılar.">
@@ -41,6 +43,11 @@
     .p-embed { position: relative; aspect-ratio: 16/9; background: #000; border-radius: 14px; overflow: hidden; }
     .p-embed.vertical { aspect-ratio: 9/16; max-width: 340px; margin: 0 auto; }
     .p-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .p-play { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(135deg, #002266, #1B3A8C); color: #fff; font-family: inherit; cursor: pointer; }
+    .p-play img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .p-play span { position: relative; padding: 5px 12px; border-radius: 999px; background: rgba(0,0,0,.72); font-size: 12.5px; }
+    .p-play .sign { display: flex; align-items: center; justify-content: center; width: 58px; height: 58px; border-radius: 50%; font-size: 22px; }
+    .p-play .what { font-size: 14.5px; font-weight: 600; }
     .p-audio { width: 100%; }
     .p-audio-box { background: var(--white); border: 1px solid var(--sand); border-radius: 14px; padding: 18px; }
     .p-body { font-size: 17px; line-height: 1.75; color: #2b2114; }
@@ -62,8 +69,8 @@
       background: var(--white); border-radius: 10px; padding: 9px 15px; font-family: inherit;
       font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer; text-decoration: none; }
     .sbtn:hover { background: var(--warm); border-color: var(--muted); }
-    .sbtn.wa { background: #25D366; border-color: #25D366; color: #fff; }
-    .sbtn.wa:hover { background: #1FAF52; border-color: #1FAF52; }
+    .sbtn.wa { background: #25D366; border-color: #25D366; color: #083D1D; }
+    .sbtn.wa:hover { background: #4ADE80; border-color: #4ADE80; }
     .sbtn .e { font-size: 15px; line-height: 1; }
 
     .c-sec { margin-top: 48px; padding-top: 30px; border-top: 1px solid var(--sand); }
@@ -73,7 +80,7 @@
 
     .c-form textarea { width: 100%; min-height: 96px; padding: 13px 14px; border: 1px solid var(--sand); border-radius: 11px; font-family: inherit; font-size: 15px; line-height: 1.55; resize: vertical; background: var(--white); color: var(--ink); }
     .c-form textarea:focus { outline: none; border-color: var(--red); }
-    .c-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+    .c-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
     .c-count { font-size: 12px; color: var(--muted); }
     .btn { border: none; border-radius: 9px; padding: 11px 20px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; background: var(--red); color: var(--white); }
     .btn:hover { background: var(--red2); }
@@ -95,6 +102,7 @@
     .c-body { font-size: 14.5px; line-height: 1.65; color: #2b2114; white-space: pre-wrap; word-wrap: break-word; }
     .c-mod { display: flex; gap: 8px; margin-top: 11px; padding-top: 10px; border-top: 1px dashed rgba(212,197,169,.7); flex-wrap: wrap; align-items: center; }
     .c-flag { font-size: 12px; color: var(--red); font-weight: 600; }
+    .c-act { margin-left: auto; padding: 4px; border: 0; background: none; font-family: inherit; font-size: 12px; color: var(--muted); text-decoration: underline; cursor: pointer; }
 
     .empty { text-align: center; color: var(--muted); font-size: 14px; padding: 40px 20px; }
     .empty .big { font-size: 30px; margin-bottom: 10px; }
@@ -146,94 +154,49 @@
     const SB_KEY = 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303';
     const sb = createClient(SB_URL, SB_KEY);
     const MAX = 2000;
+    const $ = (id) => document.getElementById(id);
 
-    let POST = null, ME = null, IS_APPROVED = false, IS_ADMIN = false, SHOW_HIDDEN = false;
+    let POST = null, ME = null, STATUS = '', IS_ADMIN = false, SHOW_HIDDEN = false;
 
-    const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-
-    function trDate(iso, withTime) {
-      if (!iso) return '';
-      try {
-        const o = { day: 'numeric', month: 'long', year: 'numeric' };
-        if (withTime) { o.hour = '2-digit'; o.minute = '2-digit'; }
-        return new Date(iso).toLocaleDateString('tr-TR', o);
-      } catch (e) { return ''; }
-    }
-
-    // Yazı gövdesi: ÖNCE kaçırılır, SONRA biçimlendirilir. Sıra
-    // önemli — tersi olsaydı yazıya HTML enjekte edilebilirdi.
+    // An article is plain text with a few signs. Everything in it is escaped; the only tags that come out are
+    // h2, h3, p, ul, li, blockquote, strong, br and a link to an https address.
     function renderBody(raw) {
-      const blocks = esc(raw).split(/\n{2,}/);
-      return blocks.map(b => {
-        b = b.trim();
+      return String(raw || '').replace(/\r/g, '').split(/\n{2,}/).map((block) => {
+        const b = block.trim();
         if (!b) return '';
-        if (b.startsWith('### ')) return `<h3>${b.slice(4)}</h3>`;
-        if (b.startsWith('## '))  return `<h2>${b.slice(3)}</h2>`;
-        if (b.startsWith('&gt; ')) return `<blockquote>${b.slice(5).replace(/\n&gt; ?/g, '<br>')}</blockquote>`;
-        if (/^[-*] /.test(b)) {
-          const items = b.split('\n').filter(l => /^[-*] /.test(l)).map(l => `<li>${inline(l.slice(2))}</li>`);
-          return `<ul>${items.join('')}</ul>`;
+        if (b.startsWith('### ')) return `<h3>${inline(b.slice(4))}</h3>`;
+        if (b.startsWith('## '))  return `<h2>${inline(b.slice(3))}</h2>`;
+        if (b.startsWith('> '))   return `<blockquote>${inline(b.replace(/^> ?/gm, ''))}</blockquote>`;
+        if (/^[-*] /.test(b)) { // a line without "- " goes on with the entry before it
+          return `<ul>${b.split(/\n(?=[-*] )/).map((entry) => `<li>${inline(entry.slice(2))}</li>`).join('')}</ul>`;
         }
-        return `<p>${inline(b).replace(/\n/g, '<br>')}</p>`;
+        return `<p>${inline(b)}</p>`;
       }).join('');
     }
 
-    function inline(t) {
-      return t
-        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-        .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener nofollow">$1</a>');
+    // Bold, links and line breaks
+    function inline(text) {
+      return text.split(/(https:\/\/[^\s<>"]+)/).map((part, i) => {
+        if (i % 2 === 0) return escBB(part);
+        // "(https://ornek.de/a)." → the bracket and the full stop belong to the sentence, not to the address
+        const end = /[.,;:!?'’”»…*\]]+$/;
+        let url = part.replace(end, '');
+        while (url.endsWith(')') && url.split(')').length > url.split('(').length) url = url.slice(0, -1).replace(end, '');
+        return (bbUrl(url) ? `<a href="${escBB(bbUrl(url))}" target="_blank" rel="noopener nofollow">${escBB(url)}</a>` : escBB(url)) + escBB(part.slice(url.length));
+      }).join('').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
     }
 
     function initials(p) {
       return ((p?.first_name?.[0] || '') + (p?.last_name?.[0] || '')).toUpperCase() || '?';
     }
-    const AVCOLORS = ['#D42B2B','#185FA5','#1E7B4B','#C9A84C','#534AB7'];
+    const AVCOLORS = ['#D42B2B','#185FA5','#1E7B4B','#897234','#534AB7'];
 
+    // What the member can do now. P0001: the database refused with such a sentence of its own. Without a code there was no answer.
     function friendlyError(e) {
-      const code = e?.code || '';
-      if (code === '42501' || /row-level security/i.test(e?.message || '')) {
-        return 'Bu işlem için yetkin yok. Hesabın henüz onaylanmadıysa yorum yazamazsın — onaylandığında sana e-posta geliyor.';
-      }
-      if (code === '23514') return 'Yorum boş olamaz ve 2000 karakteri geçemez.';
-      return 'İşlem tamamlanamadı. Lütfen biraz sonra tekrar dene.';
-    }
-
-    // Tanınan podcast platformları. Buraya olmayan bir adres
-    // gömülmez — rastgele bir siteyi iframe'e almak, sayfayı
-    // o sitenin insafına bırakmak demektir.
-    const EMBED_HOSTS = [
-      { host: /^open\.spotify\.com$/,        height: 232, name: 'Spotify' },
-      { host: /^embed\.podcasts\.apple\.com$/, height: 175, name: 'Apple Podcasts' },
-      { host: /^(www\.)?buzzsprout\.com$/,   height: 200, name: 'Buzzsprout' },
-      { host: /^share\.transistor\.fm$/,     height: 180, name: 'Transistor' },
-      { host: /^player\.captivate\.fm$/,     height: 170, name: 'Captivate' },
-      { host: /^(www\.)?podbean\.com$/,      height: 150, name: 'Podbean' },
-      { host: /^player\.redcircle\.com$/,    height: 180, name: 'RedCircle' },
-      { host: /^w\.soundcloud\.com$/,        height: 166, name: 'SoundCloud' },
-      { host: /^(www\.)?youtube-nocookie\.com$/, height: 200, name: 'YouTube' }
-    ];
-
-    // Paylaş bağlantısı ile gömme bağlantısı aynı şey değil.
-    // Kullanıcı hangisini yapıştırırsa yapıştırsın çalışsın diye
-    // yaygın olanları burada çeviriyoruz.
-    function toEmbed(raw) {
-      const s = String(raw || '').trim();
-      if (!s) return null;
-      let u;
-      try { u = new URL(s); } catch (e) { return null; }
-      if (u.protocol !== 'https:') return null;
-
-      // open.spotify.com/episode/ID → /embed/episode/ID
-      if (/^open\.spotify\.com$/.test(u.hostname) && !u.pathname.startsWith('/embed/')) {
-        u.pathname = '/embed' + u.pathname;
-      }
-      // podcasts.apple.com/... → embed.podcasts.apple.com/...
-      if (/^(www\.)?podcasts\.apple\.com$/.test(u.hostname)) {
-        u.hostname = 'embed.podcasts.apple.com';
-      }
-      const match = EMBED_HOSTS.find(h => h.host.test(u.hostname));
-      if (!match) return null;
-      return { url: u.toString(), height: match.height, name: match.name };
+      if (e?.code === 'P0001') return e.message;
+      if (e?.code === '23514') return 'Yorum boş olamaz ve 2000 karakteri geçemez.';
+      if (e?.code) return 'Yorumun kabul edilmedi. Sayfayı yenileyip tekrar dene; yine olmazsa support@bizdenbize.com adresine yaz.';
+      return 'Yorumun gönderilemedi. İnternetini kontrol edip tekrar dene.';
     }
 
     // Teilen. Die Adresse wird IMMER aus BB_SITE gebaut, nie aus
@@ -300,17 +263,12 @@
     }
 
     // Beitragsbezogene Meta-Angaben. Google rendert JavaScript und
-    // liest das hier — WhatsApp und Facebook NICHT. Deren Vorschau
-    // bleibt die allgemeine, bis die Meta-Tags serverseitig kommen.
+    // liest das hier. WhatsApp und Facebook bekommen sie von api/gorus.js.
     function setMeta(p) {
       const desc = (p.excerpt || String(p.body || '').replace(/\s+/g, ' ').trim()).slice(0, 200);
-      const img = p.cover_url
-        || (p.media_type === 'video' && p.youtube_id
-              ? `https://i.ytimg.com/vi/${encodeURIComponent(p.youtube_id)}/maxresdefault.jpg`
-              : 'https://bizdenbize.com/og-image.png');
-      // Paylaşılabilir adres: sunucu bu adreste meta etiketlerini
-      // hazır gönderiyor, WhatsApp önizlemesi buradan çalışıyor.
-      const url = `https://bizdenbize.com/gorus/${encodeURIComponent(p.slug)}`;
+      const video = p.media_type === 'video' && bbYoutube(p.youtube_id);
+      const img = bbUrl(p.cover_url) || (video ? `https://i.ytimg.com/vi/${video}/hqdefault.jpg` : 'https://bizdenbize.com/og-image.png');
+      const url = shareUrl(p);
 
       const set = (sel, attr, val) => {
         let el = document.head.querySelector(sel);
@@ -337,35 +295,40 @@
 
     // Üç tür içerik, tek sayfa. Video ve ses için gövde zorunlu değil —
     // o zaman özet metni gövde yerine geçer.
+    // The player of another company is loaded when the reader opens it, not before: legal.html says so.
+    const podcastOf = (p) => p.media_type === 'audio' ? bbPodcast(p.embed_url) : null;
     function mediaBlock(p) {
-      if (p.media_type === 'video' && p.youtube_id) {
-        return `<div class="p-media"><div class="p-embed${p.is_vertical ? ' vertical' : ''}">
-          <iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(p.youtube_id)}"
-            title="${esc(p.title)}" loading="lazy" allowfullscreen
-            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
-        </div></div>`;
+      const video = p.media_type === 'video' && bbYoutube(p.youtube_id), podcast = podcastOf(p), cover = bbOwnPicture(p.cover_url);
+      if (video || podcast) {
+        return `<div class="p-media"><div class="p-embed${video && p.is_vertical ? ' vertical' : ''}"${podcast ? ` style="aspect-ratio:auto;height:${podcast.height}px"` : ''}>
+          <button type="button" class="p-play" id="p-play">
+            ${cover ? `<img src="${escBB(cover)}" alt="">` : ''}
+            <span class="sign" aria-hidden="true">▶</span>
+            <span class="what">${video ? 'Videoyu oynat' : 'Bölümü dinle'}</span>
+            <span>Oynatınca ${video ? 'YouTube' : podcast.name} açılır</span>
+          </button></div></div>`;
       }
-      if (p.media_type === 'audio' && p.embed_url) {
-        const em = toEmbed(p.embed_url);
-        if (em) {
-          return `<div class="p-media"><iframe src="${esc(em.url)}" height="${em.height}"
-            style="width:100%;border:0;border-radius:12px;" loading="lazy"
-            title="${esc(p.title)} — ${esc(em.name)}"
-            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"></iframe></div>`;
-        }
-        // Tanınmayan adres gömülmez; bağlantı olarak veriyoruz.
+      if (p.media_type === 'audio' && bbUrl(p.embed_url)) { // a service we do not know: only a link
         return `<div class="p-media"><div class="p-audio-box">
-          <a href="${esc(p.embed_url)}" target="_blank" rel="noopener">🎧 Bölümü dinle →</a>
+          <a href="${escBB(bbUrl(p.embed_url))}" target="_blank" rel="noopener">🎧 Bölümü dinle →</a>
         </div></div>`;
       }
-      if (p.media_type === 'audio' && p.audio_url) {
+      if (p.media_type === 'audio' && bbUrl(p.audio_url)) {
+        const n = Number(p.duration_seconds);
         return `<div class="p-media"><div class="p-audio-box">
-          <audio class="p-audio" controls preload="none" src="${esc(p.audio_url)}"></audio>
-          ${(() => { const n = Number(p.duration_seconds);
-            return n > 0 ? `<div style="font-size:12.5px;color:var(--muted);margin-top:9px;">🎧 ${n < 60 ? n + ' sn' : Math.round(n / 60) + ' dk'}</div>` : ''; })()}
+          <audio class="p-audio" controls preload="none" src="${escBB(bbUrl(p.audio_url))}"></audio>
+          ${n > 0 ? `<div style="font-size:12.5px;color:var(--muted);margin-top:9px;">🎧 ${n < 60 ? n + ' sn' : Math.round(n / 60) + ' dk'}</div>` : ''}
         </div></div>`;
       }
-      return p.cover_url ? `<img class="p-cover" src="${esc(p.cover_url)}" alt="">` : '';
+      return cover ? `<img class="p-cover" src="${escBB(cover)}" alt="">` : '';
+    }
+    function openPlayer() {
+      const podcast = podcastOf(POST), frame = document.createElement('iframe');
+      frame.title = POST.title;
+      frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      frame.src = podcast ? podcast.url : `https://www.youtube-nocookie.com/embed/${bbYoutube(POST.youtube_id)}?autoplay=1&rel=0`;
+      $('p-play').replaceWith(frame);
+      frame.focus();
     }
 
     async function loadPost() {
@@ -375,104 +338,112 @@
         || (document.querySelector('meta[name="bb-slug"]')?.content || '').trim()
         || (location.pathname.match(/\/gorus\/([A-Za-z0-9-]+)/) || [])[1]
         || '';
-      const area = document.getElementById('post-area');
-      if (!slug) { area.innerHTML = '<div class="empty"><div class="big">🔍</div>İçerik bulunamadı.</div>'; return; }
-
-      const res = await sb.from('blog_posts')
+      const area = $('post-area');
+      area.innerHTML = '<div class="empty"><div class="big">⏳</div>İçerik yükleniyor…</div>';
+      const ask = () => sb.from('blog_posts')
         .select('id,slug,title,excerpt,body,cover_url,category,published_at,is_published,media_type,youtube_id,audio_url,embed_url,is_vertical,duration_seconds,tags,author_name,author_note,is_guest')
-        .eq('slug', slug).maybeSingle();
+        .eq('slug', slug);
+      let res = await ask().eq('is_published', true).maybeSingle();
+      // "Önizle" in blog-admin.html: an administrator sees a draft, too
+      if (!res.error && !res.data && (await session, IS_ADMIN)) res = await ask().maybeSingle();
 
-      if (res.error || !res.data) {
+      if (res.error) {
+        console.error('post load failed:', res.error);
+        bbLoadFailed(area, loadPost);
+        return;
+      }
+      if (!res.data) {
         area.innerHTML = '<div class="empty"><div class="big">🔍</div>Bu içerik bulunamadı ya da yayından kaldırıldı.</div>';
         return;
       }
       POST = res.data;
       document.title = `${POST.title} — BizdenBize`;
 
+      const author = POST.author_name && `<strong style="color:var(--ink);">${escBB(POST.author_name)}</strong>`;
+      const date = POST.published_at && bbDate(POST.published_at, { day: 'numeric', month: 'long', year: 'numeric' });
       area.innerHTML = `
-        <div class="p-cat">${esc(POST.category || 'Genel')}${POST.is_published ? '' : ' · TASLAK'}</div>
-        <h1 class="p-title">${esc(POST.title)}</h1>
-        <div class="p-meta">${POST.author_name
-          ? `<strong style="color:var(--ink);">${esc(POST.author_name)}</strong>${POST.author_note ? ' · ' + esc(POST.author_note) : ''} · ` : ''}${esc(trDate(POST.published_at))}</div>
+        <div class="p-cat"><span>${escBB(POST.category || 'Genel')}</span>${POST.is_published ? '' : ' · <span>TASLAK</span>'}</div>
+        <h1 class="p-title" data-no-translate>${escBB(POST.title)}</h1>
+        <div class="p-meta" data-no-translate>${[author, author && escBB(POST.author_note), date].filter(Boolean).join(' · ')}</div>
         ${mediaBlock(POST)}
-        ${POST.body ? `<div class="p-body">${renderBody(POST.body)}</div>`
-                    : (POST.excerpt ? `<div class="p-body"><p>${esc(POST.excerpt)}</p></div>` : '')}
+        ${POST.body || POST.excerpt ? `<div class="p-body" data-no-translate>${renderBody(POST.body || POST.excerpt)}</div>` : ''}
         ${POST.is_guest ? `<div style="margin-top:26px;padding:13px 16px;background:var(--white);border:1px solid var(--sand);border-radius:11px;font-size:13px;color:var(--muted);line-height:1.6;">
           Bu bir konuk yazısıdır. Görüşler yazara aittir.</div>` : ''}
-        ${(POST.tags && POST.tags.length) ? `<div class="tags">${POST.tags.map(t =>
-            `<a class="tag" href="blog.html?tag=${encodeURIComponent(t)}">#${esc(t)}</a>`).join('')}</div>` : ''}
-        ${shareBlock()}`;
+        ${POST.tags?.length ? `<div class="tags" data-no-translate>${POST.tags.map(t =>
+            `<a class="tag" href="blog.html?tag=${encodeURIComponent(t)}">#${escBB(t)}</a>`).join('')}</div>` : ''}
+        ${POST.is_published ? shareBlock() : ''}`;
 
+      $('p-play')?.addEventListener('click', openPlayer);
       wireShare(POST);
       setMeta(POST);
 
-      document.getElementById('c-sec').hidden = false;
+      if (!POST.is_published) return; // comments begin when it is published
+      $('c-sec').hidden = false;
+      await session;
+      renderGate();
       loadComments();
     }
 
+    // Who is looking? STATUS stays null when that could not be found out.
     async function loadSession() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) return;
-      ME = session.user.id;
-      const p = await sb.from('profiles').select('status,is_admin,first_name,last_name,avatar_url').eq('id', ME).maybeSingle();
-      if (p.data) {
-        IS_APPROVED = p.data.status === 'approved';
-        IS_ADMIN = !!p.data.is_admin;
-        const av = document.getElementById('nav-avatar');
-        if (av) {
-          if (p.data.avatar_url) av.innerHTML = `<img src="${esc(p.data.avatar_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-          else {
-            const i = initials(p.data);
-            av.textContent = i;
-            av.style.background = AVCOLORS[i.charCodeAt(0) % AVCOLORS.length];
-          }
-        }
-      }
-      if (!ME) return;
+      const { data } = await sb.auth.getSession();
+      if (!data.session) return;
+      ME = data.session.user.id;
+      const p = await sb.from('profiles').select('status,is_admin').eq('id', ME).maybeSingle();
+      STATUS = p.error ? null : p.data?.status || '';
+      IS_ADMIN = !!p.data?.is_admin;
     }
 
     function renderGate() {
-      const g = document.getElementById('c-gate');
+      const g = $('c-gate');
       if (!ME) {
         g.innerHTML = `<div class="c-note">Yorum yazmak ve okumak için üye girişi gerekiyor.
-          <a href="login.html">Giriş yap</a> ya da katılım isteği gönder.</div>`;
+          <a href="${escBB(bbLoginLink())}">Giriş yap ya da kayıt ol</a></div>`;
         return;
       }
-      if (!IS_APPROVED) {
-        // Elle onay kaldırıldı: eksik olan tek şey e-posta doğrulaması.
-        g.innerHTML = `<div class="c-note">Yorum yazabilmek için e-posta adresini doğrulaman gerekiyor.
-          Kayıt olurken gönderdiğimiz e-postadaki bağlantıya bas — gelmediyse spam klasörüne bak.</div>`;
+      if (STATUS === null) {
+        bbLoadFailed(g, async () => { session = loadSession(); await session; renderGate(); loadComments(); });
+        return;
+      }
+      if (STATUS !== 'approved') {
+        g.innerHTML = `<div class="c-note">${/^(banned|suspended)$/.test(STATUS)
+          ? 'Hesabın kapatılmış. Bu karara itiraz etmek istersen support@bizdenbize.com adresine yaz.'
+          : 'Hesabın şu an aktif değil. Bir yanlışlık varsa iletişim sayfasından bize yaz.'}
+          <a href="iletisim.html">İletişim</a></div>`;
         return;
       }
       g.innerHTML = `
         <div class="c-form">
-          <textarea id="c-input" maxlength="${MAX}" placeholder="Görüşünü yaz… Saygılı ve konuya dair olsun."></textarea>
+          <textarea id="c-input" maxlength="${MAX}" aria-label="Yorumun" placeholder="Görüşünü yaz… Saygılı ve konuya dair olsun."></textarea>
           <div class="c-row">
-            <button class="btn" id="c-send">Yorumu Gönder</button>
-            <span class="c-count" id="c-count">0 / ${MAX}</span>
+            <button type="button" class="btn" id="c-send">Yorumu gönder</button>
+            <span class="c-count" id="c-count"></span>
             ${IS_ADMIN ? `<span style="flex:1"></span>
-              <button class="btn btn-sm btn-ghost" id="c-toggle-hidden">${SHOW_HIDDEN ? 'Gizlenenleri gizle' : 'Gizlenenleri göster'}</button>` : ''}
+              <button type="button" class="btn btn-sm btn-ghost" id="c-toggle-hidden">Gizlenenleri göster</button>` : ''}
           </div>
-          <div class="msg" id="c-msg"></div>
+          <div class="msg" id="c-msg" role="status"></div>
         </div>`;
 
-      const input = document.getElementById('c-input');
-      const count = document.getElementById('c-count');
-      input.addEventListener('input', () => { count.textContent = `${input.value.length} / ${MAX}`; });
-      document.getElementById('c-send').addEventListener('click', submitComment);
-      const t = document.getElementById('c-toggle-hidden');
-      if (t) t.addEventListener('click', () => { SHOW_HIDDEN = !SHOW_HIDDEN; renderGate(); loadComments(); });
+      const input = $('c-input'), count = () => { $('c-count').textContent = `${input.value.length} / ${MAX}`; };
+      const draft = bbDraft('bb_draft_yorum_' + POST.id, ['c-input'], () => true);
+      draft.restore();
+      count();
+      input.addEventListener('input', count);
+      $('c-send').addEventListener('click', async () => {
+        if (await submitComment()) { input.value = ''; draft.clear(); count(); loadComments(); }
+      });
+      $('c-toggle-hidden')?.addEventListener('click', (e) => {
+        SHOW_HIDDEN = !SHOW_HIDDEN;
+        e.target.textContent = SHOW_HIDDEN ? 'Gizlenenleri gizle' : 'Gizlenenleri göster';
+        loadComments();
+      });
     }
 
+    // → was it published?
     async function submitComment() {
-      const input = document.getElementById('c-input');
-      const btn = document.getElementById('c-send');
-      const msg = document.getElementById('c-msg');
-      const body = (input.value || '').trim();
+      const btn = $('c-send'), msg = $('c-msg'), body = $('c-input').value.trim();
       msg.className = 'msg'; msg.textContent = '';
-
-      if (!body) { msg.className = 'msg err'; msg.textContent = 'Önce bir şeyler yaz.'; return; }
-      if (body.length > MAX) { msg.className = 'msg err'; msg.textContent = `En fazla ${MAX} karakter.`; return; }
+      if (!body) { msg.className = 'msg err'; msg.textContent = 'Önce bir şeyler yaz.'; $('c-input').focus(); return false; }
 
       btn.disabled = true; btn.textContent = 'Gönderiliyor…';
       try {
@@ -481,28 +452,23 @@
           .insert({ post_id: POST.id, user_id: ME, body })
           .select('id').single();
         if (res.error) throw res.error;
-        if (!res.data?.id) throw new Error('no row returned');
-
-        input.value = '';
-        document.getElementById('c-count').textContent = `0 / ${MAX}`;
         msg.className = 'msg ok'; msg.textContent = 'Yorumun yayınlandı.';
-        loadComments();
+        return true;
       } catch (e) {
         console.error('comment insert failed:', e);
         msg.className = 'msg err'; msg.textContent = friendlyError(e);
+        return false;
       } finally {
-        btn.disabled = false; btn.textContent = 'Yorumu Gönder';
+        btn.disabled = false; btn.textContent = 'Yorumu gönder';
       }
     }
 
     async function loadComments() {
-      const list = document.getElementById('c-list');
-      renderGate();
-
-      if (!ME || !IS_APPROVED) { list.innerHTML = ''; return; }
+      const list = $('c-list');
+      if (STATUS !== 'approved') { list.innerHTML = ''; return; }
 
       let q = sb.from('blog_comments')
-        .select('id,user_id,body,status,created_at,hidden_at')
+        .select('id,user_id,body,status,created_at')
         .eq('post_id', POST.id)
         .order('created_at', { ascending: false });
       if (!(IS_ADMIN && SHOW_HIDDEN)) q = q.eq('status', 'visible');
@@ -510,12 +476,11 @@
       const res = await q;
       if (res.error) {
         console.error('comment load failed:', res.error);
-        list.innerHTML = '<div class="empty">Yorumlar yüklenemedi.</div>';
+        bbLoadFailed(list, loadComments);
         return;
       }
-      const rows = res.data || [];
-      document.getElementById('c-head').textContent =
-        `Yorumlar (${rows.filter(r => r.status === 'visible').length})`;
+      const rows = res.data;
+      $('c-head').textContent = `Yorumlar (${rows.filter(r => r.status === 'visible').length})`;
 
       if (!rows.length) {
         list.innerHTML = '<div class="empty"><div class="big">💬</div>Henüz yorum yok. İlk sen yaz.</div>';
@@ -524,72 +489,63 @@
 
       // İsimler ayrı sorguda — yorum tablosunda isim tutmuyoruz,
       // üye adını değiştirirse eski ad yorumda kalmasın diye.
-      const ids = Array.from(new Set(rows.map(r => r.user_id)));
-      const pr = await sb.from('profiles').select('id,first_name,last_name,avatar_url').in('id', ids);
-      const people = {};
-      (pr.data || []).forEach(p => { people[p.id] = p; });
+      const pr = await sb.from('profiles_public').select('id,first_name,last_name,avatar_url').in('id', [...new Set(rows.map(r => r.user_id))]);
+      const people = new Map((pr.data || []).map(p => [p.id, p]));
 
       list.innerHTML = rows.map(r => {
-        const p = people[r.user_id] || {};
-        const name = [p.first_name, p.last_name].filter(Boolean).join(' ') || 'Üye';
-        const i = initials(p);
-        const isHidden = r.status === 'hidden';
+        const p = people.get(r.user_id);
+        const name = [p?.first_name, p?.last_name].filter(Boolean).join(' ');
+        const picture = bbOwnPicture(p?.avatar_url), i = initials(p);
+        const own = r.user_id === ME, isHidden = r.status === 'hidden';
+        const button = (act, text, look = 'btn btn-sm btn-ghost') => `<button type="button" class="${look}" data-act="${act}" data-id="${bbId(r.id)}">${text}</button>`;
         return `
           <div class="c-item${isHidden ? ' hidden-c' : ''}">
             <div class="c-top">
-              <div class="c-av" style="background:${p.avatar_url ? 'transparent' : AVCOLORS[i.charCodeAt(0) % AVCOLORS.length]}">
-                ${p.avatar_url ? `<img src="${esc(p.avatar_url)}" style="width:100%;height:100%;object-fit:cover;">` : esc(i)}
+              <div class="c-av" data-no-translate style="background:${picture ? 'transparent' : AVCOLORS[i.charCodeAt(0) % AVCOLORS.length]}">
+                ${picture ? `<img src="${escBB(picture)}" alt="" style="width:100%;height:100%;object-fit:cover;">` : escBB(i)}
               </div>
-              <span class="c-name">${esc(name)}</span>
-              <span class="c-date">${esc(trDate(r.created_at, true))}</span>
+              ${name ? `<span class="c-name" data-no-translate>${escBB(name)}</span>` : `<span class="c-name">${p || pr.error ? 'Üye' : 'Eski üye'}</span>`}
+              <span class="c-date">${bbDate(r.created_at, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
               ${isHidden ? '<span class="c-flag">· gizlendi</span>' : ''}
+              ${own ? button('del', 'Sil', 'c-act') : IS_ADMIN ? '' : button('report', 'Bildir', 'c-act')}
             </div>
-            <div class="c-body">${esc(r.body)}</div>
+            <div class="c-body" data-no-translate>${escBB(r.body)}</div>
             ${IS_ADMIN ? `
               <div class="c-mod">
-                ${isHidden
-                  ? `<button class="btn btn-sm btn-ghost" data-act="show" data-id="${r.id}">↩︎ Geri getir</button>`
-                  : `<button class="btn btn-sm btn-ghost" data-act="hide" data-id="${r.id}">🚫 Gizle</button>`}
-                <button class="btn btn-sm btn-ghost" data-act="del" data-id="${r.id}">🗑 Kalıcı sil</button>
+                ${isHidden ? button('show', '↩︎ Geri getir') : button('hide', '🚫 Gizle')}
+                ${own ? '' : button('remove', '🗑 Kaldır')}
               </div>` : ''}
           </div>`;
       }).join('');
-
-      list.querySelectorAll('[data-act]').forEach(b => {
-        b.addEventListener('click', () => moderate(b.dataset.act, b.dataset.id, b));
-      });
+      bbPaged(list);
     }
 
-    async function moderate(act, id, btn) {
-      if (act === 'del' && !confirm('Bu yorum kalıcı olarak silinecek ve geri getirilemeyecek.\n\nSadece gizlemek genelde daha iyidir — gizlenen yorum kayıtta kalır.\n\nYine de silinsin mi?')) return;
+    // Members delete their own comments and report others. Administrators hide them for the time being
+    // or remove them for good; then the database tells the author why.
+    $('c-list').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const { act, id } = btn.dataset;
+      if (act === 'report') { bbReport('blog_comment', id); return; }
+      if (act === 'del' && !confirm('Yorumun silinsin mi? Geri alınamaz.')) return;
+      const reason = act === 'remove' && (prompt('Neden kaldırılıyor? Yazan kişi bu açıklamayı görür.') || '').trim();
+      if (act === 'remove' && !reason) return;
 
-      const original = btn.textContent;
-      btn.disabled = true; btn.textContent = '…';
+      btn.disabled = true;
       try {
-        let res;
-        if (act === 'del') {
-          res = await sb.from('blog_comments').delete().eq('id', id).select('id');
-        } else {
-          res = await sb.from('blog_comments')
-            .update({ status: act === 'hide' ? 'hidden' : 'visible' })
-            .eq('id', id).select('id');
-        }
-        if (res.error) throw res.error;
-        // RLS 200 + sıfır satır döndürebilir: "başarılı" görünüp
-        // hiçbir şey yapmamış olur. Satır saymadan güvenmiyoruz.
-        if (!res.data || !res.data.length) throw Object.assign(new Error('no rows affected'), { code: '42501' });
+        if (act === 'del') await bbDelete('blog_comments', id);
+        else if (act === 'remove') await bbRpc('bb_admin_remove_content', { p_type: 'blog_comment', p_id: id, p_reason: reason });
+        else await bbSave('blog_comments', { status: act === 'hide' ? 'hidden' : 'visible' }, id);
         loadComments();
-      } catch (e) {
-        console.error('moderation failed:', e);
-        alert(friendlyError(e));
-        btn.disabled = false; btn.textContent = original;
+      } catch (err) {
+        alert(err.message);
+        btn.disabled = false;
       }
-    }
+    });
 
-    (async function init() {
-      await loadSession();
-      await loadPost();
-    })();
+    let session = loadSession();
+    bbBlogMenu();
+    loadPost();
   </script>
   <script type="module" src="nav-msg-badge.js"></script>
   <script src="legal-footer.js" defer></script>
