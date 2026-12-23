@@ -1,8 +1,8 @@
 -- BizdenBize 10: geri alma
 --
 -- NE YAPAR   10-temel.sql ile gelen her şeyi kaldırır, eski hali geri getirir.
--- NE YAPMAZ  Hiçbir satırı silmez. Yeni sütunlar, client_errors tablosu ve bb_yedek kalır: veri taşırlar, eski sayfaları bozmazlar.
--- SIRA       Dosyalar ters sırayla geri alınır: 90, 80, 65, 60, 50, 40, 30, 25, 20, 10. Yeni sayfalar yayındayken geri alma: önce sayfaları geri al.
+-- NE YAPMAZ  Hiçbir satırı silmez. Görünümlerin yalnız okunması ve uzun davet kodu bilerek kalır. Yeni sütunlar, client_errors tablosu ve bb_yedek kalır: veri taşırlar, eski sayfaları bozmazlar.
+-- SIRA       Dosyalar ters sırayla geri alınır: 90, 85, 80, 65, 60, 55, 50, 40, 30, 25, 20, 10. Yeni sayfalar yayındayken geri alma: önce sayfaları geri al.
 
 begin;
 
@@ -14,7 +14,8 @@ drop policy if exists bb_files_own_insert on storage.objects;
 drop policy if exists bb_files_own_delete on storage.objects;
 drop view if exists public.bb_seeker_requests, public.expert_ratings_public, public.experts_public, public.profiles_public;
 drop function if exists public.bb_log_error(text, text, text, text);
-drop function if exists public.bb_renew_listing(text, uuid);
+drop function if exists public.bb_renew_listing(text, text);
+alter table public.doctors alter column created_by drop default;
 drop function if exists public.bb_report(text, text, text, text);
 drop function if exists public.bb_target(text, text);
 drop function if exists public.bb_types();
@@ -26,5 +27,11 @@ drop function if exists public.bb_fold(text);
 drop function if exists public.bb_admin();
 drop function if exists public.bb_member();
 select bb_yedek.geri('bb_is_approved', false);
+
+do $$ declare r record; begin -- eskiden kapalı olan satır kuralı ve eskiden olmayan izinler
+  for r in select k.tablo from bb_yedek.kuralsiz k where k.dosya = '10' and to_regclass('public.' || quote_ident(k.tablo)) is not null loop execute format('alter table public.%I disable row level security', r.tablo); end loop;
+  for r in select y.tablo, y.izin from bb_yedek.yeni_izinler y where to_regclass('public.' || quote_ident(y.tablo)) is not null loop execute format('revoke %s on public.%I from authenticated', r.izin, r.tablo); end loop;
+  delete from bb_yedek.kuralsiz k where k.dosya = '10'; delete from bb_yedek.yeni_izinler;
+end $$;
 
 commit;

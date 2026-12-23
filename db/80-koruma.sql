@@ -29,9 +29,14 @@ begin
     end if;
     c := split_part(a, '=', 1);
     if not n ? c then continue; end if; -- bu veritabanında böyle bir alan yok
-    if tg_op = 'UPDATE' then n := jsonb_set(n, array[c], o -> c);
-    elsif position('=' in a) > 0 then n := jsonb_set(n, array[c], coalesce(to_jsonb(nullif(split_part(a, '=', 2), 'null')), 'null')); end if;
+    if tg_op = 'UPDATE' then
+      if c = 'status' and o ->> c in ('approved', 'pending') and n ->> c in ('pending', 'removed') then continue; end if; -- onaya geri göndermek ve yayından çekmek serbest
+      n := jsonb_set(n, array[c], o -> c);
+    elsif position('=' in a) > 0 then n := jsonb_set(n, array[c], coalesce(to_jsonb(nullif(split_part(a, '=', 2), 'null')), 'null'));
+    elsif c = 'created_at' then n := jsonb_set(n, array[c], to_jsonb(now()));
+    elsif c = 'expires_at' then n := jsonb_set(n, array[c], to_jsonb(now() + interval '60 days')); end if;
   end loop;
+  if tg_op = 'UPDATE' and o ? 'id' then n := jsonb_set(n, '{id}', o -> 'id'); end if;
   if again and o ->> 'status' = 'approved' then n := jsonb_set(n, '{status}', '"pending"'); end if;
   return jsonb_populate_record(new, n);
 end $$;
@@ -85,11 +90,11 @@ do $$
 declare r record;
 begin
   for r in select * from (values
-    ('profiles', array['+first_name,last_name,username,bio,city,country,avatar_url,languages,interests,onboarding_completed,welcome_email_sent,updated_at,status', 'is_admin=false', 'is_premium=false', 'is_verified=false', 'expert_credits=0', 'abibot_credits=0', 'total_credits_purchased=0', 'free_review_used=false', 'last_probono_at=null',
+    ('profiles', array['+first_name,last_name,username,bio,city,country,avatar_url,languages,interests,onboarding_completed,updated_at,status', 'is_admin=false', 'is_premium=false', 'is_verified=false', 'expert_credits=0', 'abibot_credits=0', 'total_credits_purchased=0', 'free_review_used=false', 'last_probono_at=null',
        'daily_prompts_used=0', 'daily_prompts_date=null', 'daily_prompts_reset_at=null', 'email=null']),
-    ('experts', array['+title,bio,field,categories,languages,website,address,phone,phone_verified,phone_verified_at,whatsapp_enabled,whatsapp_number,whatsapp_consent,offers_probono,probono_slots_total,free_consult,free_consult_note,updated_at', 'status=pending', 'is_active=false', 'is_verified=false', 'rating=0', 'response_count=0', 'avg_response_hours=null', 'probono_slots_used=0', '?title,categories']),
+    ('experts', array['+title,bio,field,categories,languages,website,address,phone,phone_verified,phone_verified_at,whatsapp_enabled,whatsapp_number,whatsapp_consent,offers_probono,probono_slots_total,free_consult,free_consult_note,updated_at', 'status=pending', 'is_active=false', 'is_verified=false', 'rating=0', 'response_count=0', 'avg_response_hours=null', 'probono_slots_used=0', 'stripe_ready=false', 'stripe_account_id=null', '?title,categories']),
     ('businesses', array['status=pending', 'is_verified=false', 'is_featured=false', 'rating=0', 'review_count=0', 'claim_status=null', 'claim_user=null', 'claimed_at=null', 'source=null', 'created_at', '?name,address,phone,website']),
-    ('events', array['status=pending', 'is_featured=false', 'rsvp_count=0', 'created_at', '?title,description,venue,city,event_date,registration_url,link_url,organizer_name']),
+    ('events', array['status=pending', 'is_featured=false', 'rsvp_count=0', 'created_at', '?title,description,venue,city,event_date,event_note,registration_url,link_url,organizer_name']),
     ('webinars', array['status=pending', 'is_featured=false', 'recording_url=null', 'created_at', '?title,description,topic,host_name,event_date']),
     ('jobs', array['status=pending', 'is_featured=false', 'expires_at', 'created_at', '?title,description,company,contact_name,salary,email,whatsapp,website']),
     ('tutors', array['status=pending', 'verified=false', 'featured=false', 'expires_at', 'created_at', '?name,subject,description,city,contact,price_label']),
@@ -126,10 +131,14 @@ begin
 end $$;
 drop trigger if exists bb_event_changed on public.events;
 create trigger bb_event_changed after update on public.events for each row
-  when (old.event_date is distinct from new.event_date or old.event_time is distinct from new.event_time or old.venue is distinct from new.venue or old.city is distinct from new.city)
+  when (old.event_date is distinct from new.event_date or old.event_note is distinct from new.event_note or old.venue is distinct from new.venue or old.city is distinct from new.city)
   execute function public.bb_event_changed();
 
--- Onaylı etkinlik veya webinarın toplantı linki değişirse yeniden onaya düşer; işletme fotoğrafı değişince yöneticiye haber gider
+-- Üye kendi etkinliğini her zaman kaydedebilir: durumunu yukarıdaki koruma belirler
+drop policy if exists bb_events_own on public.events;
+create policy bb_events_own on public.events for update to authenticated using (created_by = (select auth.uid())) with check (created_by = (select auth.uid()));
+
+-- Onaylı etkinlik veya webinarın toplantı linki değişirse ya da sonradan eklenirse yeniden onaya düşer; işletme fotoğrafı değişince yöneticiye haber gider
 create or replace function public.bb_link_changed() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -143,6 +152,10 @@ begin
 end $$;
 drop trigger if exists bb_link_changed on public.webinar_links;
 create trigger bb_link_changed after update on public.webinar_links for each row when (old.meeting_link is distinct from new.meeting_link) execute function public.bb_link_changed();
+drop trigger if exists bb_link_added on public.webinar_links;
+create trigger bb_link_added after insert on public.webinar_links for each row execute function public.bb_link_changed();
+drop trigger if exists bb_link_added on public.event_meeting_links;
+create trigger bb_link_added after insert on public.event_meeting_links for each row execute function public.bb_link_changed();
 drop trigger if exists bb_link_changed on public.event_meeting_links;
 create trigger bb_link_changed after update on public.event_meeting_links for each row when (old.meeting_url is distinct from new.meeting_url) execute function public.bb_link_changed();
 
@@ -195,6 +208,7 @@ begin
   end if;
   new.participant_2 := case when new.participant_1 = me then new.participant_2 else new.participant_1 end;
   new.participant_1 := me; -- açan her zaman birinci: günlük sınır buna bakar
+  new.created_at := now(); new.last_message := null; new.last_message_at := now();
   return new;
 end $$;
 
@@ -212,10 +226,38 @@ begin
   return new;
 end $$;
 
+-- Konuşma listesindeki son mesaj: sunucu yazar, üye konuşmayı kendisi değiştiremez
+create or replace function public.bb_last_message() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.conversations c set last_message = left(new.content, 200), last_message_at = new.created_at where c.id = new.conversation_id;
+  return null;
+end $$;
+revoke all on function public.bb_last_message() from public, anon, authenticated;
+drop trigger if exists bb_last_message on public.messages;
+create trigger bb_last_message after insert on public.messages for each row execute function public.bb_last_message();
+
 drop trigger if exists bb_check on public.conversations;
 create trigger bb_check before insert on public.conversations for each row execute function public.bb_check_conversation();
 drop trigger if exists bb_check on public.messages;
 create trigger bb_check before insert on public.messages for each row execute function public.bb_check_message();
+
+-- Günde en fazla 20 yeni takip: mahallem.html bu sınırı 42501 koduyla anlatıyor
+create or replace function public.bb_check_follow() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid();
+begin
+  if me is null or coalesce(public.bb_is_admin(), false) then return new; end if; -- sunucu ve yönetici
+  perform pg_advisory_xact_lock(hashtext('takip:' || me)); -- aynı anda gelen istekler sırayla sayılır
+  new.created_at := now();
+  if (select count(*) from public.follows f where f.follower_id = me and f.created_at > now() - interval '1 day') >= 20 then
+    raise exception 'Bir günde en fazla 20 kişiyi takip edebilirsin.' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+drop trigger if exists bb_check on public.follows;
+create trigger bb_check before insert on public.follows for each row execute function public.bb_check_follow();
+revoke all on function public.bb_check_follow() from public, anon, authenticated;
 
 revoke all on function public.bb_check_pair(uuid), public.bb_check_conversation(), public.bb_check_message() from public, anon, authenticated;
 revoke all on function public.bb_guard(), public.bb_guard_profile(), public.bb_check_profile(), public.bb_guard_expert(), public.bb_event_changed(), public.bb_link_changed(), public.bb_photo_changed(), public.bb_member_banned() from public, anon, authenticated;

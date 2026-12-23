@@ -70,7 +70,7 @@ $$;
 create or replace function public.bb_notify(p_user uuid, p_type text, p_title text, p_body text default null, p_link text default null) returns void
 language sql security definer set search_path = '' as $$
   insert into public.notifications (user_id, type, title, body, link)
-  select p_user, p_type, left(p_title, 200), left(p_body, 1000), p_link where p_user is not null
+  select p_user, p_type, left(p_title, 200), left(p_body, 1000), p_link where exists (select 1 from public.profiles p where p.id = p_user) -- silinmiş hesap kimseyi durdurmasın
 $$;
 
 create or replace function public.bb_notify_admins(p_type text, p_title text, p_body text default null, p_link text default 'admin.html') returns void
@@ -99,6 +99,15 @@ alter table public.experts
 alter table public.expert_reviews add column if not exists is_probono boolean not null default false;
 -- Öğretmen arayanlar: ilanın sahibi (eski ilanlarda boş kalır), hesapla birlikte silinir
 alter table public.seeker_requests add column if not exists user_id uuid default auth.uid() references public.profiles (id) on delete cascade;
+-- Önerilen doktor: öneren üyeyi veritabanı yazar, sayfalar göndermez
+alter table public.doctors add column if not exists created_by uuid references public.profiles (id) on delete set null;
+alter table public.doctors alter column created_by set default auth.uid();
+-- Davet kodu: dört harf yetmiyordu, iki üyeye aynı kod düşünce kayıt yarım kalıyordu. Var olan kodlar değişmez.
+do $$ begin
+  if exists (select 1 from pg_attribute where attrelid = 'public.profiles'::regclass and attname = 'invite_code' and not attisdropped) then
+    alter table public.profiles alter column invite_code set default 'BZB' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12));
+  end if;
+end $$;
 
 -- Onaylanmış ve açık uzmanlar. is_verified yalnız "Doğrulandı" rozeti. offers_probono: bu ay gönüllü yeri kaldıysa.
 create or replace view public.experts_public with (security_barrier = true) as
@@ -216,14 +225,15 @@ do $$ declare t text; begin
   end loop;
 end $$;
 
-create or replace function public.bb_renew_listing(p_table text, p_id uuid) returns timestamptz
+drop function if exists public.bb_renew_listing(text, uuid);
+create or replace function public.bb_renew_listing(p_table text, p_id text) returns timestamptz
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := public.bb_member(); o text; until timestamptz := now() + interval '60 days'; n int;
 begin
   o := case p_table when 'emlak_listings' then 'created_by' when 'classified_listings' then 'created_by' when 'jobs' then 'author_id'
     when 'tutors' then 'user_id' when 'seeker_requests' then 'user_id' when 'swap_offers' then 'user_id' end;
   if o is null then raise exception 'Bu tür bilinmiyor: %', p_table using errcode = '22023'; end if;
-  execute format('update public.%I set expires_at = $1 where id = $2 and %I = $3', p_table, o) using until, p_id, me;
+  execute format('update public.%I set expires_at = $1 where id::text = $2 and %I = $3', p_table, o) using until, p_id, me;
   get diagnostics n = row_count;
   if n = 0 then raise exception 'Bu ilan bulunamadı ya da sana ait değil.'; end if;
   return until;
@@ -266,7 +276,7 @@ do $$ declare f text; begin
   foreach f in array array['bb_notify(uuid, text, text, text, text)', 'bb_notify_admins(text, text, text, text)', 'bb_types()', 'bb_target(text, text)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon, authenticated'; -- yalnız diğer fonksiyonlar
   end loop;
-  foreach f in array array['bb_is_approved()', 'bb_member()', 'bb_admin()', 'bb_search_members(text)', 'bb_member_stats(text)', 'bb_report(text, text, text, text)', 'bb_renew_listing(text, uuid)'] loop
+  foreach f in array array['bb_is_approved()', 'bb_member()', 'bb_admin()', 'bb_search_members(text)', 'bb_member_stats(text)', 'bb_report(text, text, text, text)', 'bb_renew_listing(text, text)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon';
     execute 'grant execute on function public.' || f || ' to authenticated, service_role';
   end loop;
@@ -280,20 +290,29 @@ do $$ declare f text; begin
 end $$;
 
 -- Üye kendi kayıtlarını her zaman görür ve silebilir; dosyaları kendi klasörüne (<kimliği>/…) yükler ve siler
+create table if not exists bb_yedek.kuralsiz (tablo text, dosya text, primary key (tablo, dosya)); -- geri alma için: satır kuralı bugün kapalı olan tablolar
+create table if not exists bb_yedek.yeni_izinler (tablo text, izin text, primary key (tablo, izin)); -- ve bu dosyanın verdiği, eskiden olmayan izinler
+insert into bb_yedek.kuralsiz select c.relname, '10' from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and not c.relrowsecurity
+  and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.policyname = 'bb_read_own') on conflict do nothing;
 do $$
 declare r record;
 begin
   for r in select * from (values ('posts', 'author_id'), ('comments', 'author_id'), ('group_posts', 'author_id'), ('blog_comments', 'user_id'), ('classified_listings', 'created_by'), ('emlak_listings', 'created_by'),
       ('jobs', 'author_id'), ('job_seekers', 'user_id'), ('tutors', 'user_id'), ('seeker_requests', 'user_id'), ('swap_offers', 'user_id'), ('event_registrations', 'user_id'),
       ('events', 'created_by'), ('webinars', 'created_by'), ('businesses', 'owner_id'), ('experts', 'profile_id'), ('doctors', 'created_by'), ('blog_submissions', 'user_id')) as x(t, o) loop
+    if to_regclass('public.' || r.t) is null then raise notice 'tablo yok: %', r.t; continue; end if;
     execute format('alter table public.%I enable row level security', r.t);
     execute format('drop policy if exists bb_read_own on public.%I', r.t);
     execute format('create policy bb_read_own on public.%I for select to authenticated using (%I = (select auth.uid()))', r.t, r.o);
-    execute format('grant select on public.%I to authenticated', r.t);
+    if not has_any_column_privilege('authenticated', 'public.' || r.t, 'select') then -- yalnız bazı sütunlar açıksa öyle kalır
+      execute format('grant select on public.%I to authenticated', r.t); insert into bb_yedek.yeni_izinler values (r.t, 'select') on conflict do nothing;
+    end if;
     if r.t in ('businesses', 'experts', 'doctors', 'webinars', 'blog_submissions') then continue; end if; -- bunları yönetici kaldırır
     execute format('drop policy if exists bb_delete_own on public.%I', r.t);
     execute format('create policy bb_delete_own on public.%I for delete to authenticated using (%I = (select auth.uid()))', r.t, r.o);
-    execute format('grant delete on public.%I to authenticated', r.t);
+    if not has_table_privilege('authenticated', 'public.' || r.t, 'delete') then
+      execute format('grant delete on public.%I to authenticated', r.t); insert into bb_yedek.yeni_izinler values (r.t, 'delete') on conflict do nothing;
+    end if;
   end loop;
 end $$;
 drop policy if exists bb_files_own_read on storage.objects;
@@ -303,6 +322,13 @@ create policy bb_files_own_insert on storage.objects for insert to authenticated
   and (bucket_id = 'verification-docs' or (bucket_id in ('avatars', 'listing-photos', 'post-images', 'business-photos') and (select public.bb_is_approved())))));
 drop policy if exists bb_files_own_delete on storage.objects;
 create policy bb_files_own_delete on storage.objects for delete to authenticated using ((select public.bb_is_admin()) or ((storage.foldername(name))[1] = (select auth.uid())::text and bucket_id <> 'verification-docs'));
+
+-- Görünümler yalnız okunur
+do $$ declare v text; begin
+  for v in select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('v', 'm') loop
+    execute format('revoke insert, update, delete, truncate, references, trigger on public.%I from public, anon, authenticated', v);
+  end loop;
+end $$;
 
 commit;
 

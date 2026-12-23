@@ -22,13 +22,14 @@ $$;
 create or replace function public.bb_swap_balance() returns integer
 language sql stable security definer set search_path = '' as $$ select public.bb_swap_points(public.bb_member()) $$;
 
-create or replace function public.bb_swap_request(p_offer uuid, p_check_in date, p_check_out date, p_message text,
+drop function if exists public.bb_swap_request(uuid, date, date, text, text, text);
+create or replace function public.bb_swap_request(p_offer text, p_check_in date, p_check_out date, p_message text,
   p_offer_city text default null, p_offer_destination text default null) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := public.bb_member(); o public.swap_offers; nights int := p_check_out - p_check_in; v_id uuid;
 begin
-  perform 1 from public.profiles p where p.id = me for update; -- iki pencereden aynı anda istenirse puan iki kez harcanmaz
-  select x.* into o from public.swap_offers x where x.id = p_offer and coalesce(x.active, true) and coalesce(x.status, 'approved') = 'approved'
+  perform 1 from public.profiles p where p.id = me for no key update; -- iki pencereden aynı anda istenirse puan iki kez harcanmaz
+  select x.* into o from public.swap_offers x where x.id::text = p_offer and coalesce(x.active, true) and coalesce(x.status, 'approved') = 'approved'
     and coalesce(x.expires_at, 'infinity') > now();
   if not found or o.user_id is null then raise exception 'Bu ilan artık yayında değil.'; end if;
   if o.user_id = me then raise exception 'Kendi ilanın için talep gönderemezsin.'; end if;
@@ -41,14 +42,14 @@ begin
   if exists (select 1 from public.blocked_users b where (b.blocker_id = o.user_id and b.blocked_id = me) or (b.blocker_id = me and b.blocked_id = o.user_id)) then
     raise exception 'Bu üyeye talep gönderemezsin.';
   end if;
-  if exists (select 1 from public.swap_bookings b where b.offer_id = p_offer::text and b.guest_user_id = me and b.status in ('requested', 'accepted') and b.check_out > current_date) then
+  if exists (select 1 from public.swap_bookings b where b.offer_id = p_offer and b.guest_user_id = me and b.status in ('requested', 'accepted') and b.check_out > current_date) then
     raise exception 'Bu ilan için açık bir talebin var.';
   end if;
   if public.bb_swap_points(me) < nights then raise exception 'Puanın yetmiyor: % gece için % puan gerekli, sende % puan var.', nights, nights, public.bb_swap_points(me); end if;
   insert into public.swap_points_ledger (user_id, amount, type, note) select me, 5, 'welcome_bonus', 'Hoş geldin bonusu'
     where not exists (select 1 from public.swap_points_ledger l where l.user_id = me and l.type = 'welcome_bonus');
   insert into public.swap_bookings (offer_id, host_user_id, guest_user_id, offer_city, offer_destination, check_in, check_out, points_needed, guest_message, status)
-    values (p_offer::text, o.user_id, me, left(coalesce(p_offer_city, o.city), 120), left(coalesce(p_offer_destination, o.destination), 120), p_check_in, p_check_out, nights, nullif(trim(p_message), ''), 'requested')
+    values (p_offer, o.user_id, me, left(coalesce(p_offer_city, o.city), 120), left(coalesce(p_offer_destination, o.destination), 120), p_check_in, p_check_out, nights, nullif(trim(p_message), ''), 'requested')
     returning id into v_id;
   perform public.bb_notify(o.user_id, 'swap_request', 'Evin için bir konaklama talebi var', nights || ' gece, ' || to_char(p_check_in, 'DD.MM.YYYY') || ' – ' || to_char(p_check_out, 'DD.MM.YYYY'), 'ev-takasi.html?talepler=gelen');
   return v_id;
@@ -63,7 +64,7 @@ begin
   if b.status <> 'requested' then raise exception 'Bu talep zaten cevaplandı ya da iptal edildi.'; end if;
   if p_accept then
     if b.check_out <= current_date then raise exception 'Bu tarihler geçti. Talebi reddedebilirsin.'; end if;
-    perform 1 from public.profiles p where p.id = b.guest_user_id for update;
+    perform 1 from public.profiles p where p.id = b.guest_user_id for no key update;
     if public.bb_swap_points(b.guest_user_id) < b.points_needed then raise exception 'Misafirin puanı artık yetmiyor.'; end if;
     if exists (select 1 from public.swap_bookings x where x.offer_id = b.offer_id and x.host_user_id = me and x.status = 'accepted' and x.check_in < b.check_out and x.check_out > b.check_in) then
       raise exception 'Bu tarihlerde başka bir misafiri kabul ettin.';
@@ -139,7 +140,7 @@ do $$ declare f text; begin
   foreach f in array array['bb_swap_points(uuid)', 'bb_swap_settle(uuid)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon, authenticated';
   end loop;
-  foreach f in array array['bb_swap_balance()', 'bb_swap_request(uuid, date, date, text, text, text)', 'bb_swap_decide(uuid, boolean)', 'bb_swap_cancel(uuid)', 'confirm_swap_completion(uuid)', 'finalize_due_swap_bookings()'] loop
+  foreach f in array array['bb_swap_balance()', 'bb_swap_request(text, date, date, text, text, text)', 'bb_swap_decide(uuid, boolean)', 'bb_swap_cancel(uuid)', 'confirm_swap_completion(uuid)', 'finalize_due_swap_bookings()'] loop
     execute 'revoke all on function public.' || f || ' from public, anon';
     execute 'grant execute on function public.' || f || ' to authenticated, service_role';
   end loop;

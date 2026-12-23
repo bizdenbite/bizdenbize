@@ -25,7 +25,7 @@ create or replace function public.bb_ask_expert(p_category text, p_question text
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := public.bb_member(); q text := trim(coalesce(p_question, '')); v_id uuid; v_to uuid;
 begin
-  perform 1 from public.profiles p where p.id = me for update; -- iki pencereden aynı anda sorulursa sınır yine geçerli
+  perform 1 from public.profiles p where p.id = me for no key update; -- iki pencereden aynı anda sorulursa sınır yine geçerli
   if length(q) < 20 then raise exception 'Sorunu biraz daha ayrıntılı yaz (en az 20 harf).'; end if;
   if length(q) > 4000 then raise exception 'Soru çok uzun. En fazla 4000 harf olabilir.'; end if;
   if coalesce(p_category, '') !~ '^[a-z_]{2,40}$' then raise exception 'Lütfen bir konu seç.'; end if;

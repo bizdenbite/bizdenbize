@@ -62,7 +62,7 @@ create or replace function public.bb_count_reactions() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare post uuid := case tg_op when 'DELETE' then old.post_id else new.post_id end;
 begin
-  perform 1 from public.posts p where p.id = post for update;
+  perform 1 from public.posts p where p.id = post for no key update;
   update public.posts p set
     likes_count = (select count(*) from public.post_likes l where l.post_id = post),
     comments_count = (select count(*) from public.comments c where c.post_id = post)
