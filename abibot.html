@@ -1387,7 +1387,7 @@ ${format(text)}
     button.disabled = true;
     const r = await post('abibot-verify', { question: about.question, answer: plain(about.answer) });
     button.disabled = false;
-    if (!r.ok) { box.textContent = r.status === 401 ? whyNot(r)[0] : 'Kontrol şu an yapılamadı. Biraz sonra tekrar dene.'; return; }
+    if (!r.ok) { box.textContent = [401, 429].includes(r.status) ? whyNot(r)[0] : 'Kontrol şu an yapılamadı. Biraz sonra tekrar dene.'; return; }
     const verdict = VERDICTS[r.data.verdict] ? r.data.verdict : 'partial';
     box.classList.add(verdict);
     box.innerHTML = `<div class="vb-head"><span class="vb-dot"></span><span>${VERDICTS[verdict]}</span></div>

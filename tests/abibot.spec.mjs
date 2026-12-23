@@ -336,6 +336,18 @@ test('2. Kontrol: Google\'a gideceği önceden yazıyor, basmadan hiçbir şey g
   await close();
 });
 
+test('2. Kontrol olmazsa: günlük sınır dolduysa "yarın", başka hatada "biraz sonra" yazıyor', async ({ browser }) => {
+  let error = { status: 429, data: { error: 'request_limit', limit: 15 } };
+  const { page, close } = await open(browser, 'abibot.html', { 'abibot-verify': () => error });
+  const answer = await ask(page, 'Bir soru'), button = answer.getByRole('button', { name: /2. Kontrol/ }), box = answer.locator('.verify-box');
+  await button.click();
+  await expect(box).toHaveText('Bugün en fazla 15 istek gönderebilirsin ve bu sayıya ulaştın. Yarın yeniden sorabilirsin.');
+  error = { status: 502, data: { error: 'check_failed' } };
+  await button.click();
+  await expect(box).toHaveText('Kontrol şu an yapılamadı. Biraz sonra tekrar dene.');
+  await close();
+});
+
 test('tarayıcı yazdırma penceresini engellerse ne yapılacağı yazıyor', async ({ browser }) => {
   const { page, close } = await open(browser);
   const answer = await ask(page, 'Bir soru');

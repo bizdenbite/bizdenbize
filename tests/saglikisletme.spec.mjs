@@ -127,7 +127,7 @@ test('işletme listesi: onaylılar ve kendi bekleyenim, gereken sütunlar, önce
   await expect(cards.filter({ hasText: 'Onay bekliyor' })).toHaveText(/Benimki/);
   await expect(page.getByText('Başkasınınki')).toHaveCount(0);
   const { query } = asked.find((a) => a.name === 'GET businesses');
-  expect(query.get('select')).not.toMatch(/\*|email|claim_user/);
+  expect(query.get('select')).not.toMatch(/\*|email|claimed_by/);
   expect(query.get('limit')).toBe('1000');
   await close();
 });

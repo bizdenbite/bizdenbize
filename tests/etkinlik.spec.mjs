@@ -441,7 +441,7 @@ test('webinara kaydolunca bağlantı görünüyor ya da nerede görüneceği yaz
   let link = [];
   const { page, sent, close } = await open(browser, 'webinar.html', {
     'GET webinars': table([webinar(1, { capacity: 10 })]), ...counts(1, 9), 'GET webinar_links': (q) => table(link)(q),
-    'POST rpc/register_webinar': () => ({ status: 200, json: 'registered' }), 'DELETE webinar_registrations': () => [{ webinar_id: uid(1) }],
+    'POST rpc/register_webinar': () => ({ status: 200, json: 'ok' }), 'DELETE webinar_registrations': () => [{ webinar_id: uid(1) }],
   });
   const box = page.locator('#register-modal');
   await card(page, 'Webinar 1').getByRole('button', { name: 'Kayıt Ol →' }).click();
@@ -467,8 +467,11 @@ test('webinar kaydında "dolu", "kapalı" ve "giriş gerekli" cevapları doğru 
   const { page, log, close } = await open(browser, 'webinar.html', { 'GET webinars': table([webinar(1, { capacity: 10 })]), 'POST rpc/register_webinar': () => ({ status: 200, json: answer }) });
   const box = page.locator('#register-modal'), join = box.getByRole('button', { name: 'Kayıt Ol →' });
   await card(page, 'Webinar 1').getByRole('button').click();
-  await join.click();
-  await expect(box.getByRole('alert')).toHaveText('Bu webinar şu anda kayıda kapalı.');
+  for (answer of ['not_available', 'not_found', null]) { // only "ok" and "already" mean a seat
+    await join.click();
+    await expect(box.getByRole('alert')).toHaveText('Bu webinar şu anda kayıda kapalı.');
+    await expect(box).not.toContainText('Kaydın alındı');
+  }
   answer = 'auth_required';
   await join.click();
   await expect.poll(() => log.left).toEqual(['/login.html?redirect=webinar.html']);

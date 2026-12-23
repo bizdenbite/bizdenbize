@@ -54,9 +54,9 @@ export function rows() {
     ],
     webinar_links: [{ webinar_id: id(51), meeting_link: 'https://zoom.example.com/j/1' }],
     businesses: [
-      { id: id(61), owner_id: null, created_by: id(2), status: 'pending', name: 'Lezzet Lokantası', category: 'restoran', description: 'Ev yemekleri.', address: 'Weidengasse 1', city: 'Köln', phone: '0221 98765', email: 'lezzet@example.com', website: 'lezzet.example.com', hours: '10–22', languages: ['tr'], image_url: `${STORAGE}post-images/${id(2)}/l.jpg`, logo_url: null, is_verified: false, claim_status: null, claim_user: null, created_at: ago(1) },
-      { id: id(62), owner_id: null, created_by: null, status: 'approved', name: 'Usta Oto', category: 'usta', city: 'Bonn', source: 'public', source_name: 'Rehber', source_url: 'https://example.com', is_verified: false, claim_status: 'pending', claim_user: id(9), claimed_at: ago(2), created_at: ago(40) },
-      { id: id(63), owner_id: id(7), created_by: null, status: 'approved', name: 'Kuaför Deniz', category: 'berber', city: 'Köln', is_verified: true, claim_status: null, claim_user: null, created_at: ago(50) },
+      { id: id(61), owner_id: null, created_by: id(2), status: 'pending', name: 'Lezzet Lokantası', category: 'restoran', description: 'Ev yemekleri.', address: 'Weidengasse 1', city: 'Köln', phone: '0221 98765', email: 'lezzet@example.com', website: 'lezzet.example.com', hours: '10–22', languages: ['tr'], image_url: `${STORAGE}post-images/${id(2)}/l.jpg`, logo_url: null, is_verified: false, claim_status: null, claimed_by: null, created_at: ago(1) },
+      { id: id(62), owner_id: null, created_by: null, status: 'approved', name: 'Usta Oto', category: 'usta', city: 'Bonn', source: 'public', source_name: 'Rehber', source_url: 'https://example.com', is_verified: false, claim_status: 'pending', claimed_by: id(9), claimed_at: ago(2), created_at: ago(40) },
+      { id: id(63), owner_id: id(7), created_by: null, status: 'approved', name: 'Kuaför Deniz', category: 'berber', city: 'Köln', is_verified: true, claim_status: null, claimed_by: null, created_at: ago(50) },
     ],
     jobs: [
       { id: id(71), author_id: id(2), status: 'pending', listing_type: 'is_ilani', title: 'Garson aranıyor', company: 'Lezzet Lokantası', contact_name: 'Ali Bey', category: 'gastronomi', worktype: 'onsite', city: 'Köln', country: 'Almanya', salary: '14 €/saat', description: 'Akşam vardiyası.', website: 'www.example.com', email: 'is@example.com', whatsapp: '0176 1234567', created_at: ago(1) },
@@ -119,7 +119,7 @@ export function rows() {
 
 // The same rows, but every free text and every address carries a script
 export function attackRows({ text, url }) {
-  const kept = /^(id|type|.*_id|.*_at|.*_by|owner|author|claim_user|target_user|status|claim_status|kind|event_date|available_from|available_to|last_verified|verification_deadline|account_role|verification_status|target_type|target_post|rating|action|bucket|last_seen)$/;
+  const kept = /^(id|type|.*_id|.*_at|.*_by|owner|author|target_user|status|claim_status|kind|event_date|available_from|available_to|last_verified|verification_deadline|account_role|verification_status|target_type|target_post|rating|action|bucket|last_seen)$/;
   const change = (row) => Object.fromEntries(Object.entries(row).map(([column, v]) => [column, kept.test(column) || v === null || /^(number|boolean|undefined)$/.test(typeof v) ? v
     : Array.isArray(v) ? v.map(() => (column === 'photos' ? url(column) : text(column))) : /(_url|_link|^url|^link|^website)$/.test(column) ? url(column) : text(column)]));
   return Object.fromEntries(Object.entries(rows()).map(([table, list]) => [table, list.map(change)]));
@@ -158,7 +158,7 @@ export function database(tables, functions = {}) {
     },
     bb_admin_decide_claim: ({ p_business, p_accept }) => {
       const b = all('businesses').find((x) => x.id === p_business);
-      Object.assign(b, p_accept ? { owner_id: b.claim_user, is_verified: true, claim_status: 'verified' } : { claim_status: null }, { claim_user: null });
+      Object.assign(b, p_accept ? { owner_id: b.claimed_by, is_verified: true, claim_status: 'verified' } : { claim_status: null }, { claimed_by: null });
       return null;
     },
     bb_admin_notify: ({ p_user }) => (p_user ? 1 : 5),

@@ -430,6 +430,17 @@ test('takas ilanı: elle yazılan şehir için ülke seçiliyor, geçmiş tarih 
   await close();
 });
 
+test('takas ilanı: listede olmayan ülke boş yazı olarak gidiyor, düzenlerken "Başka bir ülke" seçili geliyor', async ({ browser }) => {
+  const { page, sent, close } = await open(browser, 'ev-takasi.html', { 'GET swap_offers': (q) => (mine(q) ? [swap(1, { user_id: ME, city: 'Tokyo', country: '', status: 'approved', expires_at: when(30) })] : []) });
+  await page.locator('#own-listings').getByRole('button', { name: 'Düzenle' }).click();
+  await expect(page.locator('#p-city')).toHaveValue('Tokyo');
+  await expect(page.locator('#p-country')).toHaveValue('other');
+  await page.getByRole('button', { name: 'Değişiklikleri Kaydet' }).click();
+  await expect(page.locator('#post-success')).toContainText('Değişiklikler kaydedildi!');
+  expect(sent.find((s) => s.name === 'PATCH swap_offers').body.country).toBe(''); // the column may not be null
+  await close();
+});
+
 test('takas ilanını düzenlemek taslağa dokunmuyor ve eski değeri boşaltmıyor', async ({ browser }) => {
   const own = swap(1, { user_id: ME, destination: null, rooms: '3+1', family_size: '👨‍👩‍👧 Familie (3–5)' }); // a value that is not in the list any more
   const { page, sent, close } = await open(browser, 'ev-takasi.html', { 'GET swap_offers': (q) => (mine(q) ? [{ ...own, status: 'approved', expires_at: when(30) }] : [own]) });

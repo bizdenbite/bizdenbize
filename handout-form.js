@@ -12,7 +12,7 @@
       ?h=<slug>&t=<token> ile geri yönlendirir.
    3) Bu dosya token'ı fonksiyona gönderir → 10 dakika geçerli,
       imzalı bir indirme bağlantısı gelir. PDF'ler özel (private) durur.
-   Adres Brevo'da zaten kayıtlıysa onay e-postası gitmez, indirme hemen gelir.
+   Adres bültende zaten kayıtlıysa indirme bağlantısı yine e-postayla gelir; form bunu belli etmez.
    ============================================================ */
 (function () {
   'use strict';

@@ -536,7 +536,7 @@ async function submitRegister(){
   catch(e){ problem=e.message; }
   if(answer==='auth_required'){ bbLogin(); return; }
   if(answer==='full'){ taken[w.id]=w.capacity; problem='Kontenjan doldu. Biri kaydını iptal ederse yeniden yer açılır.'; }
-  if(answer==='not_available') problem='Bu webinar şu anda kayıda kapalı.';
+  else if(!problem && answer!=='ok' && answer!=='already') problem='Bu webinar şu anda kayıda kapalı.';
   if(!problem){ registered.add(w.id); taken[w.id]=(taken[w.id]||0)+1; }
   render();
   if(w!==currentWebinar) return;

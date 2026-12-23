@@ -53,7 +53,7 @@ const field = (where, name) => where.getByRole('textbox', { name, exact: true })
 const ask = (page) => page.getByRole('dialog');
 const toast = (page) => page.locator('#toast');
 const go = (page, hash) => page.evaluate((h) => { location.hash = h; }, hash);
-const day = (days) => new Date(Date.now() + days * 864e5).toLocaleDateString('sv');
+const day = (days) => new Date(Date.now() + days * 864e5).toLocaleDateString('sv', { timeZone: 'Europe/Berlin' }); // the browser of these tests stands in Germany, the computer may not
 
 // ── Who gets in ──
 test('kimin yönetici olduğunu veritabanı söylüyor; başkası yalnız bir cümle görüyor, hiçbir liste sorulmuyor', async ({ browser }) => {
@@ -472,7 +472,7 @@ test('sahiplik talepleri talep eden üye ve belgeleriyle; onay ve ret veritaban�
   await ask(page).getByRole('textbox').fill('Belge başka bir işletmenin.');
   await press(ask(page), '✕ Talebi reddet');
   await expect(box(page, 'businesses')).toContainText('İşletme yok.');
-  Object.assign(tables.businesses[1], { claim_status: 'pending', claim_user: id(9) });
+  Object.assign(tables.businesses[1], { claim_status: 'pending', claimed_by: id(9) });
   await box(page, 'businesses').getByRole('button', { name: 'Tümü' }).click();
   await press(shop, '✓ Talebi onayla');
   await expect(ask(page)).toContainText('Derya Aksoy işletmenin sahibi olur');
@@ -550,6 +550,7 @@ test('takas değerlendirmesi: kayıt, silme ve haber sırayla; silinemezse bu ya
   await press(ask(page), '🗑 Kaldır');
   await expect(box(page, 'reviews')).toContainText('Değerlendirme bulunamadı.');
   expect(names(sent)).toEqual(['POST moderation_actions', 'DELETE swap_reviews', 'DELETE swap_reviews', 'POST rpc/bb_admin_notify']);
+  expect(sent[0].body).toMatchObject({ action: 'content_removed', reason_code: 'rules_violation' }); // the words the database allows
   expect(sent[3].body.p_user).toBe(id(2));
   await close();
 });

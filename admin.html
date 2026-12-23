@@ -797,15 +797,15 @@
         [edit('webinar.html?edit=' + encodeURIComponent(w.id)), button('webinar', '⭐ Öne çıkar / kayıt', 'gold')]),
     },
     businesses: {
-      table: 'businesses', order: NEWEST, none: 'İşletme yok.', type: 'business', title: (b) => b.name, steps: APPROVAL, people: (b) => [b.owner_id, b.created_by, b.claim_user],
+      table: 'businesses', order: NEWEST, none: 'İşletme yok.', type: 'business', title: (b) => b.name, steps: APPROVAL, people: (b) => [b.owner_id, b.created_by, b.claimed_by],
       tabs: { pending: ['⏳ Onay Bekleyen', 'status=eq.pending', 'pending_businesses'], claims: ['🏷️ Sahiplik Talepleri', 'claim_status=eq.pending', 'pending_claims'], approved: ['✓ Yayında', ONLINE], all: ['Tümü', ''] },
-      also: (rows) => readPapers(rows.map((b) => b.claim_user)),
+      also: (rows) => readPapers(rows.map((b) => b.claimed_by)),
       card: (b) => {
         const claim = b.claim_status === 'pending';
         const details = facts(b, 'category description address city phone email website hours languages image_url logo_url source source_name source_url', [['Sahibi', member(b.owner_id)], ['Öneren', !b.owner_id && member(b.created_by)]], claim || waiting('businesses', b));
         const more = [b.owner_id && button('noOwner', 'Sahibini boşalt', 'muted'), stateOf('businesses', b) === 'approved' && button('verified', b.is_verified ? 'Doğrulamayı kaldır' : '✓ Doğrulandı yap', 'navy')];
         return h`${entry('businesses', b.name, h`${[WORD[b.category] || b.category, b.city].filter(Boolean).join(' · ')} ${b.is_verified && badge('Doğrulandı', 'navy')}`, b, details, more)}
-          ${claim && h`<div class="notice" style="margin:12px 0 0"><strong>🏷️ Sahiplik talebi</strong> · ${b.claim_user ? member(b.claim_user) : 'Talep eden üye bulunamadı'} · ${day(b.claimed_at)}<br>Belgeleri: ${papers(b.claim_user)}
+          ${claim && h`<div class="notice" style="margin:12px 0 0"><strong>🏷️ Sahiplik talebi</strong> · ${b.claimed_by ? member(b.claimed_by) : 'Talep eden üye bulunamadı'} · ${day(b.claimed_at)}<br>Belgeleri: ${papers(b.claimed_by)}
             <div class="actions">${button('acceptClaim', '✓ Talebi onayla', 'green')}${button('refuseClaim', '✕ Talebi reddet', 'red')}</div></div>`}`;
       },
     },
@@ -1447,13 +1447,13 @@
       title: 'Belge reddedilsin mi?', text: `${PAPER_QUESTION(d)}\n\nÜye notunu görür ve yeni bir belge yükleyebilir.`, body: area('note', 'Neden kabul edilmedi? (üye görür)', '', h`required minlength="3" maxlength="500"`),
       button: '✕ Reddet', danger: true, done: 'Belge reddedildi, üyeye haber gitti.', run: (v) => bbRpc('bb_admin_decide_document', { p_id: d.id, p_accept: false, p_note: v.note }).then(() => ''),
     }),
-    acceptClaim: (r) => sure(`“${r.name}” bu üyeye verilsin mi?`, `${NAMES[r.claim_user] || 'Üye'} işletmenin sahibi olur, bilgilerini değiştirebilir ve bildirim alır.`, '✓ Talebi onayla', () => bbRpc('bb_admin_decide_claim', { p_business: r.id, p_accept: true, p_note: null }).then(() => ''), 'Talep onaylandı ✓', false),
+    acceptClaim: (r) => sure(`“${r.name}” bu üyeye verilsin mi?`, `${NAMES[r.claimed_by] || 'Üye'} işletmenin sahibi olur, bilgilerini değiştirebilir ve bildirim alır.`, '✓ Talebi onayla', () => bbRpc('bb_admin_decide_claim', { p_business: r.id, p_accept: true, p_note: null }).then(() => ''), 'Talep onaylandı ✓', false),
     refuseClaim: (r) => ask({
-      title: `“${r.name}”: talep reddedilsin mi?`, text: `${NAMES[r.claim_user] || 'Üye'} sahibi olmaz. İşletme yeniden sahiplenilebilir.`, body: area('note', 'Neden? (isteğe bağlı, üye görür)', '', h`maxlength="500"`),
+      title: `“${r.name}”: talep reddedilsin mi?`, text: `${NAMES[r.claimed_by] || 'Üye'} sahibi olmaz. İşletme yeniden sahiplenilebilir.`, body: area('note', 'Neden? (isteğe bağlı, üye görür)', '', h`maxlength="500"`),
       button: '✕ Talebi reddet', danger: true, done: 'Talep reddedildi.', run: (v) => bbRpc('bb_admin_decide_claim', { p_business: r.id, p_accept: false, p_note: v.note || null }).then(() => ''),
     }),
     noOwner: (r) => sure(`“${r.name}”: sahibi boşaltılsın mı?`, `${NAMES[r.owner_id] || 'Üye'} artık bu işletmeyi düzenleyemez, “Doğrulandı” yazısı kalkar. Sonra gerçek sahibi işletmeyi sahiplenebilir.`, 'Sahibini boşalt',
-      () => change('businesses', r.id, { owner_id: null, is_verified: false, claim_status: null, claim_user: null, ...('created_by' in r && !r.created_by && { created_by: r.owner_id }) }), 'İşletmenin artık sahibi yok.'),
+      () => change('businesses', r.id, { owner_id: null, is_verified: false, claim_status: 'unclaimed', claimed_by: null, ...('created_by' in r && !r.created_by && { created_by: r.owner_id }) }), 'İşletmenin artık sahibi yok.'),
     webinar: (w) => ask({
       title: w.title, button: '💾 Kaydet', done: 'Kaydedildi ✓',
       body: h`<div class="ticks">${tick('is_featured', '⭐ Öne çıkan', w.is_featured)}${tick('ours', '⭐ BizdenBize düzenliyor', w.host_type === 'bizdenbize')}</div>
@@ -1473,7 +1473,7 @@
         title: 'Değerlendirme kaldırılsın mı?', text: `${NAMES[r.reviewer_id] || 'Üye'} → ${NAMES[r.reviewee_id] || 'Üye'}: “${LISTS.reviews.title(r)}”\n\nKalıcı olarak silinir, geri alınamaz. Sebep yazan kişiye bildirilir ve kayda geçer.`,
         body: REASON_FIELD, button: '🗑 Kaldır', danger: true, done: 'Kaldırıldı. Sebep kayda geçti.',
         run: async (v) => {
-          if (!noted) await logged({ user_id: r.reviewer_id, action: 'remove_content', reason_code: 'rules_violation', reason_text: v.reason, target_type: 'swap_review', target_id: String(r.id), target_text: r.comment || null });
+          if (!noted) await logged({ user_id: r.reviewer_id, action: 'content_removed', reason_code: 'rules_violation', reason_text: v.reason, target_type: 'swap_review', target_id: String(r.id), target_text: r.comment || null });
           noted = true;
           await bbDelete('swap_reviews', r.id).catch((e) => { throw stop(`Sebep kayda geçti, ama değerlendirme silinemedi. ${why(e)}`); });
           try { await bbRpc('bb_admin_notify', { p_title: 'Bir içeriğin kaldırıldı', p_body: `Sebep: ${v.reason}\nKatılmıyorsan iletişim sayfasından bize yazabilirsin.`, p_link: 'iletisim.html', p_user: r.reviewer_id }); } catch (e) { return 'Kaldırıldı ve kayda geçti, ama yazan kişiye haber gönderilemedi.'; }

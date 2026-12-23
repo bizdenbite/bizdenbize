@@ -999,6 +999,7 @@ function openEditSwap(s) {
   const set = (id, value) => { document.getElementById(id).value = value == null ? '' : value; };
   set('p-city', s.city);
   setCountry(s.country);
+  if (!countrySelect.value) countrySelect.value = 'other'; // saved as "Başka bir ülke"
   set('p-dest', s.destination);
   set('p-type', s.home_type);
   set('p-rooms', s.rooms);
@@ -1127,7 +1128,7 @@ async function submitPost() {
 
   const listing = {
     city,
-    country:        country === 'other' ? null : country,
+    country:        country === 'other' ? '' : country, // may not be null
     destination:    dest || null,
     description:    desc,
     listing_kind:   listingKind,
