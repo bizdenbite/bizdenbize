@@ -155,7 +155,7 @@ for (const [name, path, table, show, box] of [
     expect(await typed()).toEqual(before);
     answer = undefined;
     await press();
-    await expect(page.locator(box)).toContainText(/alındı|kaydedildi/i);
+    await expect(page.locator(box).getByText(/alındı|kaydedildi/i).filter({ visible: true }).first()).toBeVisible();
     expect(saves().length).toBe(2); // the refused one and the saved one
     for (const own of ['status', 'verified', 'featured', 'is_featured', 'created_at', 'expires_at']) expect(saves()[1].body).not.toHaveProperty(own); // decided by the database
     expect(saves()[1].body.user_id || saves()[1].body.author_id).toBe(ME);
@@ -211,7 +211,7 @@ test('bütün pencereler üyenin yazısını olduğu gibi gösteriyor', async ({
     const { page, close } = await open(browser, path, {}, { mode: 'attack' }); // the texts of security.spec.mjs
     await windows(page);
     await page.waitForTimeout(500);
-    expect(await page.locator('.own-row').count(), path).toBeGreaterThan(0);
+    await expect.poll(() => page.locator('.own-row').count(), path).toBeGreaterThan(0);
     expect(await page.evaluate(() => [window.__ran, document.querySelectorAll('[data-xq]').length]), path).toEqual([[], 0]);
     await close();
   }

@@ -41,13 +41,14 @@ const FORMS = [
 const SUCCESS = /iletildi|gönderildi|yayınlandı|kaydedildi|alındı|teşekkür|bize ulaştı/i;
 const FAILURE = /edilemedi|yapılamadı|gönderilemedi|kaydedilemedi|ters gitti|hata|tekrar dene|izniniz yok|sorun|kabul edilmedi|aktif değil|sınırına ulaş/i;
 
-async function send(browser, [name, path, open, submit, , member = true], rejectWrites) {
+async function send(browser, [name, path, open, submit, saves, member = true], rejectWrites) {
   const v = await visit(browser, { path, loggedIn: member, rejectWrites });
   if (open) { await open(v.page); await v.page.waitForTimeout(400); }
   await fillForm(v.page);
   await v.page.waitForTimeout(200);
   const before = new Set(await lines(v.page));
   await submit(v.page);
+  for (let n = 0; n < 40 && !v.log.writes.some((w) => saves.test(w)); n++) await v.page.waitForTimeout(250); // a slow computer needs longer
   await v.page.waitForTimeout(1500);
   const toast = await v.page.evaluate(() => [...document.querySelectorAll('[id*=toast],[class*=toast],[id*=error],[class*=error],[id*=msg]')]
     .filter((e) => e.offsetParent !== null || getComputedStyle(e).position === 'fixed').map((e) => e.innerText));

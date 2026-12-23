@@ -88,8 +88,7 @@ test('okunmamış mesaj sayısı bir kez soruluyor ve düğmenin adında yazıyo
   await page.waitForTimeout(300);
   expect(count('POST rpc/unread_message_count')).toBe(1);
   await comeBack(page, 6);
-  await page.waitForTimeout(300);
-  expect(count('POST rpc/unread_message_count')).toBe(2);
+  await expect.poll(() => count('POST rpc/unread_message_count')).toBe(2);
   await close();
 });
 
@@ -425,7 +424,7 @@ test('kişi arama: geç gelen cevap yenisinin yerine geçmiyor, seçilen kişiyl
   });
   await page.locator('.new-msg-btn').click();
   await page.fill('#user-search-input', 'ze');
-  await page.waitForTimeout(400);
+  await expect.poll(() => asked.filter((q) => q.name === 'POST rpc/bb_search_members').length).toBe(1);
   await page.fill('#user-search-input', 'zey');
   await page.waitForTimeout(1200);
   await expect(page.locator('.ur-name')).toHaveText(['Zeynep Demir']);
@@ -444,8 +443,8 @@ test('mesajlardaki bildirim yalnız bu sitenin sayfalarını açıyor', async ({
   });
   await page.locator('#notif-bell-btn').click();
   for (let i = 0; i < links.length; i++) { await page.locator('#notif-list .notif-item').nth(i).click(); await page.waitForTimeout(200); }
-  expect(log.left).toEqual(['/gruppe.html?id=2']);
-  expect(sent.map((s) => s.name)).toEqual(links.map(() => 'PATCH notifications')); // read
+  await expect.poll(() => log.left).toEqual(['/gruppe.html?id=2']);
+  await expect.poll(() => sent.map((s) => s.name)).toEqual(links.map(() => 'PATCH notifications')); // read
   await close();
 });
 

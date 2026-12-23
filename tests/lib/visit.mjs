@@ -59,7 +59,11 @@ export async function visit(browser, { path, loggedIn = true, mode = 'normal', l
   const page = await context.newPage();
   const log = { problems: [], writes: [], dialogs: [], left: [], refused: [] };
   const note = (text) => { if (!log.problems.includes(text)) log.problems.push(text); };
-  let ready = false;
+  let ready = false, moving = false; // moving: the page is on its way to another page
+  const isPage = (req) => req.isNavigationRequest() && req.frame() === page.mainFrame();
+  page.on('request', (req) => { if (isPage(req)) moving = true; });
+  page.on('requestfailed', (req) => { if (isPage(req)) moving = false; });
+  page.on('load', () => { moving = false; });
 
   page.on('pageerror', (e) => note(`JavaScript hatası: ${e.message.slice(0, 200)}`));
   page.on('console', (m) => { if (m.type() === 'error' && !/net::|ERR_|Failed to load resource/.test(m.text())) note(`konsol: ${m.text().slice(0, 200)}`); });
@@ -70,7 +74,7 @@ export async function visit(browser, { path, loggedIn = true, mode = 'normal', l
     const req = route.request();
     const url = req.url();
     const isWrite = !['GET', 'HEAD', 'OPTIONS'].includes(req.method());
-    if (req.isNavigationRequest() && req.frame() === page.mainFrame() && ready) { // the page wants to go elsewhere
+    if (ready && isPage(req)) { // the page wants to go elsewhere
       log.left.push(url.replace(BASE, ''));
       return route.abort('aborted');
     }
@@ -93,7 +97,8 @@ export async function visit(browser, { path, loggedIn = true, mode = 'normal', l
   });
 
   await page.goto(`${BASE}/${path}`, { waitUntil: 'load', timeout: 20000 });
-  await page.waitForTimeout(1000);
+  let seconds = 0;
+  do await page.waitForTimeout(1000); while (moving && ++seconds < 20); // some pages lead on to another one, and a slow computer needs time for that
   ready = true;
   return { page, log, note, landedOn: () => page.url().replace(`${BASE}/`, ''), close: () => context.close() };
 }

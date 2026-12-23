@@ -341,8 +341,8 @@ test('bildirim yalnız bu sitenin sayfalarını açıyor', async ({ browser }) =
     await page.waitForTimeout(200);
     await page.locator('#feed-status').click(); // closes the list
   }
-  expect(log.left).toEqual(['/messages.html?conv=1']);
-  expect(log.writes.filter((w) => w.startsWith('PATCH /rest/v1/notifications')).length).toBe(4); // read
+  await expect.poll(() => log.left).toEqual(['/messages.html?conv=1']);
+  await expect.poll(() => log.writes.filter((w) => w.startsWith('PATCH /rest/v1/notifications')).length).toBe(4); // read
   expect(await page.title()).not.toBe('1');
   await close();
 });
