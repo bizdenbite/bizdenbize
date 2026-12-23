@@ -25,10 +25,11 @@ Pages have up to 3,000 lines. Never read one as a whole.
 | **My own** page / **another member's** page | `profile.html` / `profil.html` (mixed up before: check the name twice) |
 | Listings | `emlak`, `classifieds`, `is-guc`, `ev-takasi`, `nachhilfe`, `saglik`, `business`, `events`, `webinar` |
 | Experts | `uzmanlar.html` (list), `expert-profile.html` (one expert), `expert-panel.html` (their own work), `uzman-basvuru.html` (application) |
-| AbiBOT and tax | `abibot.html`, `vergi-formu.html`, `paket-checkout.html`, `uzman-paket-fiyatlari.html`, `tax-api.js` |
+| AbiBOT and tax | `abibot.html`, `vergi-formu.html`, `paket-checkout.html`, `uzman-paket-fiyatlari.html`; shared by them: `tax-api.js` (requests, consent for the church questions, error sentences) |
+| Blog and contact | `blog.html`, `blog-post.html` (one article), `gorus-gonder.html` (a member sends a text), `iletisim.html`, `newsletter-form.js`; shared by the blog pages: `blog-ortak.js`; `api/gorus.js` runs on Vercel and builds the preview of a shared article (`/gorus/<name>`) |
 | Admin | `admin.html`, `blog-admin.html`, `admin-steuer.html` |
 | Shared by all pages | `bb-ortak.js` (first script in `<head>`; its head comment lists all helpers): login, menu, photos, reports, windows |
-| Shared by the pages with listings, events, businesses, doctors, profiles | `ilan-ortak.js` (own entries, saving, long lists, prices, photos, drafts, links; its head comment lists all helpers) |
+| Shared by most pages with a list or a form (listings, profiles, blog, AbiBOT, admin) | `ilan-ortak.js` (own entries, saving, long lists, prices, photos, drafts, links; its head comment lists all helpers) |
 | Menu | the entries stand in the page; "Keşfet" is built by `site-kesfet.js`, the picture and its menu by `bb-ortak.js` |
 | Single topics | `bb-places.js` (city field), `charta.js` (role and consent texts in both languages), `verification-banner.js` (reminder for documents), `popular.js` + `kampanya.js` + `gundem-spotlight.js` (cards on Mahallem) |
 | Shared by many pages | `lang.js` + `lang-de.js` (German), `auth-gate.js`, `site-footer.js`, `nav-msg-badge.js`, `legal-footer.js` |

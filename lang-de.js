@@ -3654,6 +3654,7 @@
 "🚫 Gizle":"🚫 Ausblenden",
 "Yüklendi ✓":"Hochgeladen ✓",
 "Kaydediliyor…":"Wird gespeichert …",
+"Kaydediliyor...":"Wird gespeichert …",
 "Düzenleniyor: {n}":"In Bearbeitung: {n}",
 "Önizle":"Vorschau",
 "gizlendi":"ausgeblendet",
