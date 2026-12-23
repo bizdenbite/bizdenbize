@@ -20,7 +20,8 @@ begin
   for g in select distinct i.table_name, i.grantee, i.privilege_type from bb_yedek.izinler i where to_regclass('public.' || quote_ident(i.table_name)) is not null loop
     execute format('grant %s on public.%I to %I', g.privilege_type, g.table_name, g.grantee);
   end loop;
-  delete from bb_yedek.kurallar; delete from bb_yedek.izinler; -- bir sonraki 90-kapat.sql yeniden saklar
+  update storage.buckets b set file_size_limit = k.file_size_limit, allowed_mime_types = k.allowed_mime_types from bb_yedek.kovalar k where k.id = b.id;
+  delete from bb_yedek.kovalar; delete from bb_yedek.kurallar; delete from bb_yedek.izinler; -- bir sonraki 90-kapat.sql yeniden saklar
 end $$;
 
 commit;

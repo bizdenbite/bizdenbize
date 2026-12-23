@@ -18,6 +18,9 @@ insert into bb_yedek.kurallar select schemaname, tablename, policyname, permissi
 insert into bb_yedek.izinler select table_name, grantee, privilege_type from information_schema.role_table_grants
   where table_schema = 'public' and grantee in ('anon', 'authenticated') and not exists (select 1 from bb_yedek.izinler);
 
+create table if not exists bb_yedek.kovalar (id text primary key, file_size_limit bigint, allowed_mime_types text[]);
+insert into bb_yedek.kovalar select id, file_size_limit, allowed_mime_types from storage.buckets where not exists (select 1 from bb_yedek.kovalar);
+
 -- {me} üyenin kendisi · {ok} onaylı üye · {adm} yönetici · null kimse (yalnız sunucu ve fonksiyonlar)
 do $$
 declare r record; p record; i int; e text; cmds text[] := array['select', 'insert', 'update', 'delete']; rules text[];
@@ -107,6 +110,8 @@ revoke truncate, references, trigger on all tables in schema public from authent
 do $$ declare p record; begin
   for p in select policyname from pg_policies where schemaname = 'storage' and tablename = 'objects' loop execute format('drop policy %I on storage.objects', p.policyname); end loop;
 end $$;
+update storage.buckets set file_size_limit = 5242880, allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif'] where id in ('avatars', 'listing-photos', 'post-images', 'business-photos', 'group-images', 'blog-images');
+update storage.buckets set public = false, file_size_limit = 10485760, allowed_mime_types = array['image/jpeg', 'image/png', 'application/pdf'] where id = 'verification-docs';
 create policy bb_files_own_read on storage.objects for select to authenticated using ((storage.foldername(name))[1] = (select auth.uid())::text or (select public.bb_is_admin()));
 create policy bb_files_own_insert on storage.objects for insert to authenticated with check ((select public.bb_is_admin()) or ((storage.foldername(name))[1] = (select auth.uid())::text
   and (bucket_id = 'verification-docs' or (bucket_id in ('avatars', 'listing-photos', 'post-images', 'business-photos') and (select public.bb_is_approved())))));

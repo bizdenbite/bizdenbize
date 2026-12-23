@@ -64,7 +64,7 @@ declare r record;
 begin
   for r in select * from (values
     ('profiles', array['is_admin=false', 'is_premium=false', 'is_verified=false', 'expert_credits=0', 'abibot_credits=0', 'total_credits_purchased=0', 'free_review_used=false', 'last_probono_at=null',
-       'daily_prompts_used=0', 'daily_prompts_date=null', 'invited_by', 'created_at']),
+       'daily_prompts_used=0', 'daily_prompts_date=null', 'email=null', 'invited_by', 'created_at']),
     ('experts', array['status=pending', 'is_active=false', 'is_verified=false', 'rating=0', 'response_count=0', 'avg_response_hours=null', 'probono_slots_used=0', 'created_at', '?title,categories']),
     ('businesses', array['status=pending', 'is_verified=false', 'is_featured=false', 'rating=0', 'review_count=0', 'claim_status=null', 'claim_user=null', 'claimed_at=null', 'source=null', 'created_at', '?name,address,phone,website']),
     ('events', array['status=pending', 'is_featured=false', 'rsvp_count=0', 'created_at', '?title,description,venue,city,event_date,registration_url,link_url,organizer_name']),
@@ -104,6 +104,46 @@ drop trigger if exists bb_event_changed on public.events;
 create trigger bb_event_changed after update on public.events for each row
   when (old.event_date is distinct from new.event_date or old.event_time is distinct from new.event_time or old.venue is distinct from new.venue or old.city is distinct from new.city)
   execute function public.bb_event_changed();
+
+-- Onaylı etkinlik veya webinarın toplantı linki değişirse yeniden onaya düşer; işletme fotoğrafı değişince yöneticiye haber gider
+create or replace function public.bb_link_changed() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or coalesce(public.bb_is_admin(), false) then return null; end if;
+  if tg_table_name = 'webinar_links' then
+    update public.webinars set status = 'pending' where id = new.webinar_id and status = 'approved';
+  else
+    update public.events set status = 'pending' where id = new.event_id and status = 'approved';
+  end if;
+  return null;
+end $$;
+drop trigger if exists bb_link_changed on public.webinar_links;
+create trigger bb_link_changed after update on public.webinar_links for each row when (old.meeting_link is distinct from new.meeting_link) execute function public.bb_link_changed();
+drop trigger if exists bb_link_changed on public.event_meeting_links;
+create trigger bb_link_changed after update on public.event_meeting_links for each row when (old.meeting_url is distinct from new.meeting_url) execute function public.bb_link_changed();
+
+create or replace function public.bb_photo_changed() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is not null and not coalesce(public.bb_is_admin(), false) and new.status = 'approved' then
+    perform public.bb_notify_admins('content_changed', 'İşletme fotoğrafı değişti', new.name, 'business-detail.html?id=' || new.id);
+  end if;
+  return null;
+end $$;
+drop trigger if exists bb_photo_changed on public.businesses;
+create trigger bb_photo_changed after update on public.businesses for each row
+  when (old.image_url is distinct from new.image_url or old.logo_url is distinct from new.logo_url) execute function public.bb_photo_changed();
+
+-- Engellenen üyenin açık oturumları biter. Yeniden giriş yapınca engelin sebebini görür.
+create or replace function public.bb_member_banned() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from auth.sessions s where s.user_id = new.id;
+  return null;
+exception when others then return null; -- engelleme bu yüzden asla başarısız olmasın
+end $$;
+drop trigger if exists bb_member_banned on public.profiles;
+create trigger bb_member_banned after update on public.profiles for each row when (new.status = 'banned' and old.status is distinct from new.status) execute function public.bb_member_banned();
 
 -- Mesajlar: engel, kapalı hesap, günlük sınır, uzunluk
 create or replace function public.bb_check_pair(p_other uuid) returns void
@@ -154,7 +194,7 @@ drop trigger if exists bb_check on public.messages;
 create trigger bb_check before insert on public.messages for each row execute function public.bb_check_message();
 
 revoke all on function public.bb_check_pair(uuid), public.bb_check_conversation(), public.bb_check_message() from public, anon, authenticated;
-revoke all on function public.bb_guard(), public.bb_guard_profile(), public.bb_guard_expert_phone(), public.bb_event_changed() from public, anon, authenticated;
+revoke all on function public.bb_guard(), public.bb_guard_profile(), public.bb_guard_expert_phone(), public.bb_event_changed(), public.bb_link_changed(), public.bb_photo_changed(), public.bb_member_banned() from public, anon, authenticated;
 revoke all on function public.bb_phone_confirmed(text) from public, anon;
 grant execute on function public.bb_phone_confirmed(text) to authenticated;
 

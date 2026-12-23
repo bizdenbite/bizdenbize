@@ -269,12 +269,12 @@ declare r record;
 begin
   for r in select * from (values ('posts', 'author_id'), ('comments', 'author_id'), ('group_posts', 'author_id'), ('blog_comments', 'user_id'), ('classified_listings', 'created_by'), ('emlak_listings', 'created_by'),
       ('jobs', 'author_id'), ('job_seekers', 'user_id'), ('tutors', 'user_id'), ('seeker_requests', 'user_id'), ('swap_offers', 'user_id'), ('event_registrations', 'user_id'),
-      ('events', 'created_by'), ('webinars', 'created_by'), ('businesses', 'owner_id'), ('experts', 'profile_id'), ('doctors', 'created_by')) as x(t, o) loop
+      ('events', 'created_by'), ('webinars', 'created_by'), ('businesses', 'owner_id'), ('experts', 'profile_id'), ('doctors', 'created_by'), ('blog_submissions', 'user_id')) as x(t, o) loop
     execute format('alter table public.%I enable row level security', r.t);
     execute format('drop policy if exists bb_read_own on public.%I', r.t);
     execute format('create policy bb_read_own on public.%I for select to authenticated using (%I = (select auth.uid()))', r.t, r.o);
     execute format('grant select on public.%I to authenticated', r.t);
-    if r.t in ('businesses', 'experts', 'doctors', 'webinars') then continue; end if; -- bunları yönetici kaldırır
+    if r.t in ('businesses', 'experts', 'doctors', 'webinars', 'blog_submissions') then continue; end if; -- bunları yönetici kaldırır
     execute format('drop policy if exists bb_delete_own on public.%I', r.t);
     execute format('create policy bb_delete_own on public.%I for delete to authenticated using (%I = (select auth.uid()))', r.t, r.o);
     execute format('grant delete on public.%I to authenticated', r.t);

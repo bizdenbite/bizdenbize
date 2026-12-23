@@ -152,6 +152,27 @@ begin
   return n;
 end $$;
 
+-- Hesap silme: admin_delete_user'dan ÖNCE çağrılır. Dosyaları sayfa siler (veritabanı dosyanın kendisini silemez).
+create or replace function public.bb_admin_user_files(p_user uuid) returns table (bucket text, path text)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.bb_admin();
+  return query select o.bucket_id::text, o.name::text from storage.objects o
+    where p_user is not null and (o.name like '%' || p_user || '%' or to_jsonb(o) ->> 'owner_id' = p_user::text or to_jsonb(o) ->> 'owner' = p_user::text) and o.bucket_id not in ('podcasts', 'blog-images', 'group-images');
+end $$;
+
+-- Hesaba bağlı olmayan kayıtları siler: gönderilen okur yazıları ve iletişim mesajları (yayınlanmış yazı kalır)
+create or replace function public.bb_admin_forget_user(p_user uuid) returns integer
+language plpgsql security definer set search_path = '' as $$
+declare mail text; n int; m int;
+begin
+  perform public.bb_admin();
+  select lower(u.email) into mail from auth.users u where u.id = p_user;
+  delete from public.blog_submissions b where b.user_id = p_user or lower(b.author_email) = mail; get diagnostics n = row_count;
+  delete from public.contact_messages c where lower(c.email) = mail; get diagnostics m = row_count;
+  return n + m;
+end $$;
+
 create or replace function public.bb_admin_errors(p_days integer default 7) returns table (page text, message text, place text, browser text, count bigint, last_seen timestamptz)
 language plpgsql stable security definer set search_path = '' as $$
 begin
@@ -163,7 +184,7 @@ end $$;
 do $$ declare f text; begin
   revoke all on function public.bb_count(text, text) from public, anon, authenticated;
   foreach f in array array['bb_admin_counts()', 'bb_admin_reports(text)', 'bb_admin_remove_content(text, text, text)', 'bb_admin_documents(text)', 'bb_admin_decide_document(uuid, boolean, text)',
-    'claim_business(uuid)', 'bb_admin_decide_claim(uuid, boolean, text)', 'bb_admin_notify(text, text, text, uuid, text)', 'bb_admin_errors(integer)'] loop
+    'claim_business(uuid)', 'bb_admin_decide_claim(uuid, boolean, text)', 'bb_admin_notify(text, text, text, uuid, text)', 'bb_admin_errors(integer)', 'bb_admin_user_files(uuid)', 'bb_admin_forget_user(uuid)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon';
     execute 'grant execute on function public.' || f || ' to authenticated, service_role';
   end loop;
@@ -171,5 +192,5 @@ end $$;
 
 commit;
 
--- KONTROL (yalnız okur): 10 satır gelmeli
+-- KONTROL (yalnız okur): 12 satır gelmeli
 select proname from pg_proc where pronamespace = 'public'::regnamespace and (proname like 'bb\_admin\_%' or proname in ('bb_count', 'claim_business'));

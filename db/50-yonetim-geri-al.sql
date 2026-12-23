@@ -8,6 +8,8 @@ begin;
 
 select bb_yedek.geri('claim_business');
 drop function if exists public.bb_admin_errors(integer);
+drop function if exists public.bb_admin_forget_user(uuid);
+drop function if exists public.bb_admin_user_files(uuid);
 drop function if exists public.bb_admin_notify(text, text, text, uuid, text);
 drop function if exists public.bb_admin_decide_claim(uuid, boolean, text);
 drop function if exists public.bb_admin_decide_document(uuid, boolean, text);
