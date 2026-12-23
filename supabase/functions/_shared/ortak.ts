@@ -54,6 +54,13 @@ async function server(path: string, method: string, body?: unknown, prefer?: str
 export const rows = (query: string): Promise<any[]> => server("/rest/v1/" + query, "GET");
 /** Sunucu hakkıyla değiştirme → değişen satırlar */
 export const patch = (query: string, set: unknown): Promise<any[]> => server("/rest/v1/" + query, "PATCH", set, "return=representation");
+/** Sunucu hakkıyla ekleme → eklenen satır */
+export const insert = async (table: string, row: unknown): Promise<any> => (await server("/rest/v1/" + table, "POST", row, "return=representation"))[0];
+/** Sunucu hakkıyla silme */
+export const remove = (query: string): Promise<any> => server("/rest/v1/" + query, "DELETE");
+/** Kapalı klasördeki dosyaya kısa süre geçerli indirme adresi */
+export const fileLink = async (path: string, seconds: number, name: string): Promise<string> =>
+  encodeURI(`${env("SUPABASE_URL")}/storage/v1${(await server("/storage/v1/object/sign/" + path, "POST", { expiresIn: seconds })).signedURL}&download=${name}`);
 /** Veritabanı fonksiyonu */
 export const rpc = (name: string, args: unknown): Promise<any> => server("/rest/v1/rpc/" + name, "POST", args);
 /** Üyenin giriş e-postası */
@@ -85,6 +92,25 @@ export async function limit(what: string, max: number, minutes: number): Promise
     console.error("limit", e instanceof Error ? e.message : e);
     return false;
   }
+}
+
+/** Bülten hizmeti. Anahtar tarayıcıya asla inmez: ona sahip olan bütün listeyi okuyabilir ve bizim adımıza gönderebilir. */
+export function brevo(path: string, method = "GET", body?: unknown): Promise<Response> {
+  return fetch("https://api.brevo.com/v3/" + path, {
+    method,
+    headers: { "api-key": env("BREVO_API_KEY"), "Content-Type": "application/json", accept: "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+}
+
+/** İki adımlı onay: Brevo onay e-postası yollar, kişi listeye ancak bağlantıya basınca girer. "known" = adres zaten listede, e-posta gitmez. */
+export async function confirmMail(email: string, templateId: number, redirectionUrl: string): Promise<"sent" | "known"> {
+  // "attributes" alanı bilerek yok: Brevo'da tanımlı olmayan tek bir alan bütün isteği düşürür
+  const r = await brevo("contacts/doubleOptinConfirmation", "POST", { email, includeListIds: [Number(env("BREVO_LIST_ID"))], templateId, redirectionUrl });
+  if (r.status === 201 || r.status === 204) return "sent";
+  const text = await r.text();
+  if (r.status === 400 && /duplicate|already/i.test(text)) return "known";
+  throw new Error(`brevo ${r.status} ${text.slice(0, 200).replaceAll(email, "…")}`);
 }
 
 /** Dışarıdan veya veritabanından gelen her metin: kısaltılır, HTML olamaz. */
