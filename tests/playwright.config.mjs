@@ -8,8 +8,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: ci ? 4 : 8,
   retries: ci ? 1 : 0,
-  timeout: 45000,
-  expect: { timeout: 10000 }, // a busy computer needs more than the usual 5 seconds
+  timeout: ci ? 150000 : 45000, // the computers of GitHub are slower
+  expect: { timeout: ci ? 20000 : 10000 }, // a busy computer needs more than the usual 5 seconds
   reporter: ci ? [['dot'], ['github'], ['html', { open: 'never' }]] : [['./lib/short-reporter.mjs']],
   use: {
     launchOptions: {

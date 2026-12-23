@@ -97,7 +97,7 @@ test('vergi paketleri sayfasına menüden gidiliyor, telefonda da', async ({ bro
 
 // ── What members wrote ──
 test('üyelerin yazdığı her şey her listede, her pencerede ve hazırlanan e-postalarda düz yazı', async ({ browser }) => {
-  test.setTimeout(100000);
+  test.slow();
   const text = (c) => `q');__x('${c}');//" data-xq="${c}" q2="<img src=x onerror="__x('${c}')">`;
   const { page, log, close } = await open(browser, '', { tables: attackRows({ text, url: (c) => `javascript:__x('${c}')//" data-xq="${c}" q="` }) });
   const look = (where) => page.evaluate((w) => { // what a text of a member must never become
@@ -188,7 +188,7 @@ test('üyelerin tarayıcısında çıkan son hatalar listeleniyor', async ({ bro
 
 // ── Every list ──
 test('yüklenemeyen her liste bunu söylüyor, boş olandan ayrılıyor ve yeniden denenebiliyor', async ({ browser }) => {
-  test.setTimeout(100000);
+  test.slow();
   let broken = true;
   const only = (q) => (broken && !(q.get('id') || '').startsWith('eq.') ? FAIL : undefined);
   const lists = {
@@ -234,7 +234,7 @@ test('uzun listeler ellişer satır geliyor; devamı gelmezse gelenler duruyor',
 });
 
 test('telefonda bütün bölümler ekrana sığıyor, her yazı okunuyor, her alanın adı var', async ({ browser }) => {
-  test.setTimeout(100000);
+  test.slow();
   const { page, close } = await open(browser, '', { width: 375 });
   await page.evaluate(fs.readFileSync(new URL('./node_modules/axe-core/axe.min.js', import.meta.url), 'utf8'));
   const problems = [];

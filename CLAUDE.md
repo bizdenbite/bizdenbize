@@ -58,7 +58,7 @@ Pages have up to 3,000 lines. Never read one as a whole.
 node --test tests/files.test.mjs                                   # seconds: wrong file name, secret key, missing file
 npm ci --prefix tools && node tools/seiten-pruefung.mjs .          # dead buttons, duplicate ids, syntax errors
 node tools/almanca.mjs mahallem.html                               # texts without a German version
-npm ci --prefix tests && cd tests && npx playwright test           # about 2 minutes, all pages; one page: add -g mahallem
+npm ci --prefix tests && cd tests && npx playwright test           # about 10 minutes, all pages; one page: add -g mahallem; like an iPhone: --browser=webkit
                                                                    # two runs at the same time: BB_PORT=8301 in front
 ```
 The browser tests use invented data and never reach the internet. `tests/known-failures.json` lists old problems: when you fix one, delete its line.

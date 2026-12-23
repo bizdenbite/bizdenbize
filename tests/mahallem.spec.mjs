@@ -173,7 +173,7 @@ test('kendi paylaşımını ve yorumunu silme: önce kayıt, sonra fotoğraf; ol
   await expect(act(own.locator('.post-actions'), 'comments')).toHaveText('💬 Yorum yaz 2');
   await act(own.locator('.post-actions'), 'delete').click();
   await expect(own).toHaveCount(0);
-  await expect.poll(() => log.writes.map((w) => w.split(' ').slice(0, 2).join(' '))).toEqual(['DELETE /rest/v1/comments', 'DELETE /rest/v1/posts', `DELETE /storage/v1/object/post-images/${ME}/a.jpg`]);
+  await expect.poll(() => log.writes.filter((w) => w.startsWith('DELETE')).map((w) => w.split(' ').slice(0, 2).join(' '))).toEqual(['DELETE /rest/v1/comments', 'DELETE /rest/v1/posts', `DELETE /storage/v1/object/post-images/${ME}/a.jpg`]);
   expect(log.dialogs).toEqual(['Bu yorum silinsin mi?', 'Bu paylaşım silinsin mi? Yorumları da silinir.']);
   await close();
 

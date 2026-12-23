@@ -2,7 +2,7 @@
 # already online then, but a failed check opens an issue, so that somebody notices within minutes.
 # Uploads to "sandbox" have their own workflow.
 #   dosyalar  file check, server functions, old-file alarm, page check: about a minute. Read-only, uses no secrets, like "testler".
-#   testler   the browser tests in four parts at the same time; one after the other they would take too long.
+#   testler   the browser tests in six parts at the same time; one after the other they would take too long.
 #   kontrol   green only when all of that is green. The rule for main and the skill "is-bitir" look for this name.
 #   onizleme  after a green check: a copy that talks only to the sandbox database goes to the
 #             branch "sandbox-deploy"; Vercel builds the preview with the red SANDBOX bar from it.
@@ -62,14 +62,14 @@ jobs:
           node tools/taxcalc.test.mjs
 
   testler:
-    name: testler ${{ matrix.bolum }}/4
+    name: testler ${{ matrix.bolum }}/6
     needs: dosyalar
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        bolum: [1, 2, 3, 4]
+        bolum: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -83,7 +83,7 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps --only-shell chromium
-          npx playwright test --shard=${{ matrix.bolum }}/4
+          npx playwright test --shard=${{ matrix.bolum }}/6
 
       - uses: actions/upload-artifact@v4
         if: failure()

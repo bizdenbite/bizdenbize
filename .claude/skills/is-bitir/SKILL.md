@@ -11,7 +11,7 @@ The person may never have seen git. You do the technical part; they look at the 
 5. **Pull request.** In a cloud session the person presses **Create PR**, or use
    `gh api repos/bizdenbite/bizdenbize/pulls -f title="..." -f head="<branch>" -f base=main -f body="..."`.
    Title and text in Turkish, following `.github/pull_request_template.md`.
-6. **Wait for the check `kontrol`** (about 10 minutes; its line appears only when `dosyalar` and the four `testler` are done):
+6. **Wait for the check `kontrol`** (about 12 minutes; its line appears only when `dosyalar` and the six `testler` are done):
    `gh api repos/bizdenbite/bizdenbize/commits/<sha>/check-runs --jq '.check_runs[]|[.name,.status,.conclusion]|@tsv'`.
    - "Eski dosya alarmı" is red: a file brings back an old version. Start again from the newest `origin/main` and move only your change over. Only if the return is wanted: a person adds the label `eski-dosya-tamam`.
    - Tests are red: read the failing lines, repair, push again. Never delete a test or add a line to `known-failures.json` to get green.
