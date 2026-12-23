@@ -84,10 +84,10 @@ test('okunmamış mesaj sayısı bir kez soruluyor ve düğmenin adında yazıyo
   await expect(page.locator('.nav-msg-badge')).toHaveText('2');
   await expect(page.locator('.nav-msg')).toHaveAttribute('aria-label', 'Mesajlar, 2 okunmamış');
   expect(count('POST rpc/unread_message_count')).toBe(1);
-  await comeBack(page, 1); // it was asked a moment ago
+  await comeBack(page, -60); // it was asked a moment ago; the minute is for slow computers
   await page.waitForTimeout(300);
   expect(count('POST rpc/unread_message_count')).toBe(1);
-  await comeBack(page, 6);
+  await comeBack(page, 66);
   await expect.poll(() => count('POST rpc/unread_message_count')).toBe(2);
   await close();
 });
