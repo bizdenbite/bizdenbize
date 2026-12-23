@@ -7,15 +7,17 @@
 begin;
 
 do $$ declare t record; begin
-  for t in select tgname, tgrelid::regclass::text as tablo from pg_trigger where not tgisinternal and not (tgname = 'bb_check' and tgrelid = 'public.contact_messages'::regclass) and tgname in ('bb_guard', 'bb_guard_profile', 'bb_check_profile', 'bb_guard_expert', 'bb_event_changed', 'bb_check', 'bb_last_message', 'bb_link_added', 'bb_link_changed', 'bb_photo_changed', 'bb_member_banned') loop
+  for t in select tgname, tgrelid::regclass::text as tablo from pg_trigger where not tgisinternal and not (tgname = 'bb_check' and tgrelid = 'public.contact_messages'::regclass) and tgname in ('bb_guard', 'bb_guard_profile', 'bb_check_profile', 'bb_guard_expert', 'bb_event_changed', 'bb_check', 'bb_last_message', 'bb_link_added', 'bb_link_changed', 'bb_photo_changed', 'bb_member_banned', 'bb_sync_email') loop
     execute format('drop trigger %I on %s', t.tgname, t.tablo);
   end loop;
 end $$;
 drop policy if exists bb_events_own on public.events;
+drop policy if exists bb_withdraw on public.deletion_requests;
 drop function if exists public.bb_last_message();
 drop function if exists public.bb_guard();
 drop function if exists public.bb_guard_profile();
 drop function if exists public.bb_check_profile();
+drop function if exists public.bb_sync_email();
 drop function if exists public.bb_guard_expert();
 drop function if exists public.bb_phone_confirmed(text);
 drop function if exists public.bb_event_changed();

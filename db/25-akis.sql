@@ -52,6 +52,7 @@ revoke all on function public.bb_feed(text, text, text, timestamptz, uuid, integ
 grant execute on function public.bb_feed(text, text, text, timestamptz, uuid, integer) to authenticated, service_role;
 
 create index if not exists bb_posts_newest on public.posts (created_at desc);
+create index if not exists bb_posts_of_member on public.posts (author_id, created_at desc);
 create index if not exists bb_comments_of_post on public.comments (post_id, created_at desc);
 create index if not exists bb_bookmarks_of_member on public.post_bookmarks (user_id, post_id);
 create index if not exists bb_follows_of_member on public.follows (follower_id, following_id);

@@ -62,6 +62,9 @@ begin
   new.city := left(trim(regexp_replace(new.city, '[<>"]', '', 'g')), 80);
   new.country := left(trim(regexp_replace(new.country, '[<>"]', '', 'g')), 60);
   new.bio := left(new.bio, 2000);
+  if tg_op = 'INSERT' or new.username is distinct from old.username then -- boş ad "yok" demektir; eski ad olduğu gibi kalır
+    new.username := nullif(left(regexp_replace(new.username, '[<>"@[:space:]]', '', 'g'), 40), '');
+  end if;
   if new.avatar_url is not null and (tg_op = 'INSERT' or new.avatar_url is distinct from old.avatar_url)
      and new.avatar_url !~ '^https://[a-z0-9-]+\.supabase\.co/storage/v1/object/public/avatars/[A-Za-z0-9_./-]+(\?[A-Za-z0-9_=&.-]*)?$' then
     raise exception 'Bu fotoğraf eklenemedi. Lütfen yeniden seç.';
@@ -116,9 +119,28 @@ end $$;
 drop trigger if exists bb_guard_profile on public.profiles;
 create trigger bb_guard_profile before update on public.profiles for each row execute function public.bb_guard_profile();
 drop trigger if exists bb_check_profile on public.profiles;
-create trigger bb_check_profile before insert or update of first_name, last_name, city, country, bio, avatar_url on public.profiles for each row execute function public.bb_check_profile();
+create trigger bb_check_profile before insert or update of first_name, last_name, username, city, country, bio, avatar_url on public.profiles for each row execute function public.bb_check_profile();
 drop trigger if exists bb_guard_expert on public.experts;
 create trigger bb_guard_expert before insert or update on public.experts for each row execute function public.bb_guard_expert();
+
+-- Giriş e-postası değişince profildeki kopyası da değişir. Kopyada bir sorun olursa giriş e-postası yine değişir.
+create or replace function public.bb_sync_email() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  begin
+    update public.profiles set email = new.email where id = new.id;
+  exception when others then raise warning 'bb_sync_email: %', sqlerrm;
+  end;
+  return null;
+end $$;
+revoke all on function public.bb_sync_email() from public, anon, authenticated;
+drop trigger if exists bb_sync_email on auth.users;
+create trigger bb_sync_email after update of email on auth.users for each row when (old.email is distinct from new.email) execute function public.bb_sync_email();
+
+-- Üye, henüz işlenmemiş kendi silme talebini geri alabilir (profile.html)
+grant delete on public.deletion_requests to authenticated;
+drop policy if exists bb_withdraw on public.deletion_requests;
+create policy bb_withdraw on public.deletion_requests for delete to authenticated using (user_id = (select auth.uid()) and coalesce(status, 'pending') = 'pending');
 
 -- Etkinliğin günü, saati veya yeri değişince kayıtlı üyelere haber gider
 create or replace function public.bb_event_changed() returns trigger
