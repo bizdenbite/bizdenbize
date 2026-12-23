@@ -6,28 +6,31 @@ import { address, pages, verdict, visit } from './lib/visit.mjs';
 
 const AXE = fs.readFileSync(new URL('./node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 
+// Does the page move sideways?
+const sideways = (page) => page.evaluate(() => {
+  const W = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth <= W + 1) return [];
+  const inBox = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX)) return true; return false; };
+  const out = [...document.querySelectorAll('body *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.right > W + 1 && getComputedStyle(e).position !== 'fixed' && !inBox(e); });
+  return [`sayfa yana kayıyor (${document.documentElement.scrollWidth - W} px): ${out.slice(0, 3).map((e) => e.tagName.toLowerCase() + (e.id ? `#${e.id}` : '') + (typeof e.className === 'string' && e.className ? `.${e.className.split(' ')[0]}` : '')).join(', ')}`];
+});
+// A box with overflow:hidden hides the end of a row: nobody can reach a button there
+const cutOff = (page) => page.evaluate(() => [...document.querySelectorAll('button,a[href],input,select,textarea')].filter((e) => {
+  const b = e.getBoundingClientRect();
+  const style = getComputedStyle(e);
+  if (!b.width || !b.height || b.right <= innerWidth + 1 || style.visibility === 'hidden' || style.opacity === '0') return false;
+  for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+    const s = getComputedStyle(p);
+    if (/auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth + 1) return false; // can be scrolled
+    if (s.position === 'fixed' && p.getBoundingClientRect().left >= innerWidth - 1) return false; // a closed side menu
+  }
+  return true;
+}).slice(0, 5).map((e) => `ekranın kenarında kesiliyor: ${e.outerHTML.replace(/\s+/g, ' ').slice(0, 90)}`));
+
 for (const file of pages) {
   test(`${file}: telefonda taşmıyor, okunuyor, klavyeyle kullanılıyor`, async ({ browser }) => {
     const { page, close } = await visit(browser, { path: address(file), loggedIn: !/^(index|login)\.html$/.test(file), width: 375 });
-    const wide = await page.evaluate(() => {
-      const W = document.documentElement.clientWidth;
-      if (document.documentElement.scrollWidth <= W + 1) return [];
-      const inBox = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX)) return true; return false; };
-      const out = [...document.querySelectorAll('body *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.right > W + 1 && getComputedStyle(e).position !== 'fixed' && !inBox(e); });
-      return [`sayfa yana kayıyor (${document.documentElement.scrollWidth - W} px): ${out.slice(0, 3).map((e) => e.tagName.toLowerCase() + (e.id ? `#${e.id}` : '') + (typeof e.className === 'string' && e.className ? `.${e.className.split(' ')[0]}` : '')).join(', ')}`];
-    });
-    // A box with overflow:hidden hides the end of a row: nobody can reach a button there
-    const cut = await page.evaluate(() => [...document.querySelectorAll('button,a[href],input,select,textarea')].filter((e) => {
-      const b = e.getBoundingClientRect();
-      const style = getComputedStyle(e);
-      if (!b.width || !b.height || b.right <= innerWidth + 1 || style.visibility === 'hidden' || style.opacity === '0') return false;
-      for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
-        const s = getComputedStyle(p);
-        if (/auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth + 1) return false; // can be scrolled
-        if (s.position === 'fixed' && p.getBoundingClientRect().left >= innerWidth - 1) return false; // a closed side menu
-      }
-      return true;
-    }).slice(0, 5).map((e) => `ekranın kenarında kesiliyor: ${e.outerHTML.replace(/\s+/g, ' ').slice(0, 90)}`));
+    const wide = await sideways(page), cut = await cutOff(page);
     await page.evaluate(AXE);
     const found = await page.evaluate(async () => {
       const r = await axe.run(document, { resultTypes: ['violations'], runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] });
@@ -41,5 +44,15 @@ for (const file of pages) {
       .map((e) => `klavyeyle ulaşılamıyor: ${e.outerHTML.slice(0, 90)}`));
     await close();
     expect(verdict('gorunum', file, [...wide, ...cut, ...found, ...dead])).toEqual([]);
+  });
+}
+
+// German words are longer: the same page must fit in both languages
+for (const file of pages.filter((f) => !/<body[^>]*data-yalniz-turkce/.test(fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')))) {
+  test(`${file}: telefonda Almanca da taşmıyor`, async ({ browser }) => {
+    const { page, close } = await visit(browser, { path: address(file), loggedIn: !/^(index|login)\.html$/.test(file), width: 375, lang: 'de' });
+    const found = [...await sideways(page), ...await cutOff(page)];
+    await close();
+    expect(verdict('gorunum', file, found)).toEqual([]);
   });
 }
