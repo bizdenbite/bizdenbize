@@ -311,11 +311,14 @@ test('e-posta değişikliği onay ister; öteki cihazlardan çıkılabilir', asy
   await page.click('text=Onay maili gönder');
   await expect(toast(page)).toHaveText('Bu e-posta adresi kullanılamıyor. Başka bir adres yaz.');
   await expect(page.locator('#mail-sent')).toBeHidden();
+  answer = refuse(403, 'session_not_found', 'Session from session_id claim in JWT does not exist'); // a new password on another device ended this login
+  await page.click('text=Onay maili gönder');
+  await expect(toast(page)).toHaveText('Oturumun sona ermiş görünüyor. Lütfen tekrar giriş yap.');
   answer = undefined;
   await page.click('text=Onay maili gönder');
   await expect(page.locator('#mail-sent')).toBeVisible();
-  expect(to('PUT auth/user')[1].body.email).toBe('yeni@example.com');
-  expect(to('PUT auth/user')[1].query.get('redirect_to')).toBe('https://bizdenbize.com/login.html');
+  expect(to('PUT auth/user')[2].body.email).toBe('yeni@example.com');
+  expect(to('PUT auth/user')[2].query.get('redirect_to')).toBe('https://bizdenbize.com/login.html');
 
   await page.click('summary:has-text("Öteki cihazlardan")');
   await page.click('#others-out');
