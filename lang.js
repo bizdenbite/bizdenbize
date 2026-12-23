@@ -26,7 +26,9 @@
       '.bb-lang-sw button .bb-flag{display:block;border-radius:2px}' +
       '.bb-lang-sw button:hover{opacity:.85}' +
       '.bb-lang-sw button.on{background:#fff;opacity:1;box-shadow:0 1px 3px rgba(0,0,0,.15)}' +
-      '.bb-lang-fixed{position:fixed;top:10px;right:10px;z-index:9998}';
+      '.bb-lang-fixed{position:fixed;top:10px;right:10px;z-index:9998}' +
+      '.bb-lang-by{display:flex;align-items:center;gap:6px;min-width:0}.bb-lang-by a{min-width:0;overflow:hidden;text-overflow:ellipsis}' +
+      '@media(max-width:600px){.bb-lang-by a{white-space:nowrap}nav:has(>.bb-lang-by) :is(.nav-divider,.nav-title,.nav-primary-link,span[style]){display:none}}';
     document.head.appendChild(css);
     var w = document.createElement('div');
     w.className = 'bb-lang-sw'; w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'Dil / Sprache');
@@ -43,6 +45,11 @@
       });
     });
     var host = document.querySelector('.nav-right') || document.querySelector('nav .nav-links');
+    var link = host ? null : document.querySelector('nav > a:last-child:not(:first-child), header .bar > a:last-child');
+    if (link) { // a bar with only a "back" or profile link: the switch stands next to it, not on top of it
+      host = document.createElement('span'); host.className = 'bb-lang-by';
+      link.parentNode.insertBefore(host, link); host.appendChild(link);
+    }
     if (host) host.insertBefore(w, host.firstChild);
     else { w.className += ' bb-lang-fixed'; document.body.appendChild(w); }
   }

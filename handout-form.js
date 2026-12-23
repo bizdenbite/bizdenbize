@@ -60,7 +60,7 @@
   function markup(title) {
     return '' +
       '<div class="bbh-form">' +
-      '<h3>' + (title ? 'Ücretsiz PDF: ' + title : 'Ücretsiz PDF rehberi indir') + '</h3>' +
+      '<h3>' + (title ? 'Ücretsiz PDF: ' + escBB(title) : 'Ücretsiz PDF rehberi indir') + '</h3>' +
       '<p class="bbh-lead">Adını ve e-posta adresini yaz. Sana bir onay e-postası göndereceğiz. Bağlantıya basınca bülten kaydın tamamlanır ve PDF indirme sayfan açılır.</p>' +
       '<label class="bbh-field"><span>Adın</span>' +
         '<input type="text" id="bbh-name" autocomplete="given-name" maxlength="80"></label>' +
@@ -70,16 +70,16 @@
         '<input type="text" id="bbh-web" tabindex="-1" autocomplete="off"></label></div>' +
       '<label class="bbh-consent">' +
         '<input type="checkbox" id="bbh-news">' +
-        '<span>PDF\'i almak için bültene kayıt olmak ve yeni videolardan ile rehberlerden ' +
-          'e-posta ile haberdar olmak istiyorum. Kayıt, onay e-postasındaki bağlantıya ' +
+        '<span>PDF\'i almak için bültene kayıt olmak ve yeni video ve rehberlerden ' +
+          'e-postayla haberdar olmak istiyorum. Kayıt, onay e-postasındaki bağlantıya ' +
           'basınca tamamlanır; basmadan bülten gönderilmez. Bu izni istediğim zaman, her ' +
           'e-postanın altındaki bağlantıyla geri alabilirim.</span>' +
       '</label>' +
       '<button class="bbh-btn" id="bbh-send" type="button">Onay e-postası gönder</button>' +
-      '<div class="bbh-msg" id="bbh-msg"></div>' +
+      '<div class="bbh-msg" id="bbh-msg" role="status"></div>' +
       '<p class="bbh-note">Adın ve e-posta adresin bu indirme ve bülten kaydı için saklanır. ' +
-        'Reklam yok, adresin kimseyle paylaşılmaz. ' +
-        '<a href="legal.html" target="_blank" rel="noopener">Gizlilik</a></p>' +
+        'E-postaları bizim adımıza Brevo gönderir; başka kimseyle paylaşmayız. ' +
+        '<a href="legal.html#privacy" target="_blank" rel="noopener">Gizlilik</a></p>' +
       '</div>';
   }
 

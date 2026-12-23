@@ -1,6 +1,6 @@
 // Which texts have no German version in lang-de.js?
 //   node tools/almanca.mjs                    number of missing texts per page
-//   node tools/almanca.mjs saglik.html        the missing texts of one page, with their lines
+//   node tools/almanca.mjs saglik.html        the missing texts of one page (or of one script: bb-ortak.js), with their lines
 //   node tools/almanca.mjs saglik.html --json the same as {"Türkçe": ""}, ready to be filled in
 // {n} stands for a changing part ("{n} üye"). Texts of members (data-no-translate) are not counted.
 import fs from 'node:fs';
@@ -20,7 +20,7 @@ const known = (s) => s in DICT || patterns.some((p) => p.test(s));
 const words = (s) => s.toLocaleLowerCase('tr').match(/\p{L}{2,}/gu) || [];
 const german = new Set(Object.values(DICT).flatMap(words));
 const turkish = new Set([...Object.keys(DICT).flatMap(words), 've', 'ile', 'için', 'bir', 'bu', 'çok', 'daha', 'yok', 'var', 'yeni'].filter((w) => !german.has(w)));
-const isTurkish = (s) => !/^(BizdenBize|Bizden|Bize)$/.test(s) && !/[{}]|=>|;$|[a-z-]:[^;]+;|\dpx|\w=\w+\.|^[a-z][\w-]*$|^[#.\/](?! )/.test(s) && (/[ğışİĞŞ]/.test(s) || words(s).some((w) => turkish.has(w)));
+const isTurkish = (s) => !/^(BizdenBize|Bizden|Bize)$/.test(s) && !/[{}]|=>|;$|:not\(|[a-z-]:[^;]+;|\dpx|\w=\w+\.|^[a-z][\w-]*$|^[#.\/](?! )/.test(s) && (/[ğışİĞŞ]/.test(s) || words(s).some((w) => turkish.has(w)));
 
 const SKIP = 'script,style,textarea,code,pre,noscript,[data-no-translate],[data-de]';
 function textsOf(node, window) {
@@ -79,8 +79,9 @@ function stringsOf(code) {
 }
 
 function missing(file) {
+  const isScript = file.endsWith('.js');
   const html = read(file);
-  const { window } = new JSDOM(html);
+  const { window } = new JSDOM(isScript ? '' : html);
   const lineOf = (needle) => { const i = html.indexOf(needle); return i < 0 ? 0 : html.slice(0, i).split('\n').length; };
   const found = new Map();
   const judge = (raw, line) => {
@@ -90,10 +91,10 @@ function missing(file) {
     if (!found.has(key)) found.set(key, line);
   };
   textsOf(window.document.documentElement, window).forEach((t) => judge(t, lineOf(t.trim().slice(0, 60))));
-  for (const s of window.document.querySelectorAll('script:not([src])')) {
-    if (/json|importmap/.test(s.type)) continue;
-    const start = lineOf(s.textContent.slice(0, 200)) || 1;
-    for (const [line, text] of stringsOf(s.textContent)) {
+  const scripts = [...window.document.querySelectorAll('script:not([src])')].filter((s) => !/json|importmap/.test(s.type)).map((s) => s.textContent);
+  for (const code of isScript ? [html] : scripts) {
+    const start = isScript ? 1 : lineOf(code.slice(0, 200)) || 1;
+    for (const [line, text] of stringsOf(code)) {
       const parts = /<[a-z!/]/i.test(text) ? textsOf(new JSDOM(`<template>${text}</template>`).window.document.querySelector('template').content, window) : [text];
       parts.forEach((t) => judge(t, start + line - 1));
     }
@@ -103,7 +104,7 @@ function missing(file) {
 }
 
 const [file, how] = process.argv.slice(2);
-const pages = file ? [file] : fs.readdirSync(root).filter((f) => f.endsWith('.html') && read(f).includes('"lang.js"')).sort();
+const pages = file ? [file] : fs.readdirSync(root).filter((f) => (f.endsWith('.html') && read(f).includes('"lang.js"')) || (f.endsWith('.js') && !/^(lang.*|supabase|sw)\.js$/.test(f))).sort();
 for (const f of pages) {
   const list = missing(f);
   if (!file) { if (list.length) console.log(`${f}: ${list.length}`); continue; }

@@ -197,3 +197,20 @@ test('ana sayfa Almanca: alt bölüm de Almanca, sayfanın kendi çevirisi deği
   expect(all.foot).not.toBe(own.foot);
   expect(all.foot).not.toMatch(/[ğış]/i);
 });
+
+test('dil düğmesi başka bir bağlantının üstünü örtmüyor', async ({ browser }) => {
+  for (const path of ['sss.html', 'blog.html', 'handout.html']) {
+    for (const width of [375, 1280]) {
+      const { page, close } = await visit(browser, { path, loggedIn: false, width });
+      const covered = await page.evaluate(() => {
+        const at = document.querySelector('.bb-lang-sw').getBoundingClientRect();
+        return [...document.querySelectorAll('nav a, header a')].filter((a) => {
+          const r = a.getBoundingClientRect();
+          return r.width && r.left < at.right - 1 && r.right > at.left + 1 && r.top < at.bottom && r.bottom > at.top;
+        }).map((a) => a.textContent.trim());
+      });
+      expect(covered, `${path} ${width}`).toEqual([]);
+      await close();
+    }
+  }
+});
