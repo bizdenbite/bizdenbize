@@ -156,44 +156,7 @@
   </div>
 </nav>
 <script>
-  function toggleAvatarMenu() { const menu = document.getElementById('avatar-menu'); menu.style.display = menu.style.display === 'none' ? 'block' : 'none'; }
-  document.addEventListener('click', function(e) { if (!e.target.closest('#nav-avatar') && !e.target.closest('#avatar-menu')) { const menu = document.getElementById('avatar-menu'); if (menu) menu.style.display = 'none'; } });
-  // NOTE: window._authReady is created inside a deferred module script, which
-  // browsers DEFER until after all regular scripts run. Checking for it directly
-  // here would always find it undefined and silently skip. Poll for the session
-  // instead, so this doesn't depend on script execution order.
-  (function initNavAvatar() {
-    let waited = 0;
-    const timer = setInterval(async () => {
-      waited += 100;
-      const session = window._currentSession;
-      if (!session) {
-        if (waited >= 5000) clearInterval(timer);
-        return;
-      }
-      clearInterval(timer);
-      const navAvatar = document.getElementById('nav-avatar');
-      if (!navAvatar) return;
-      try {
-        const r = await fetch(`https://wxjudojlwksivhzjnmim.supabase.co/rest/v1/profiles?id=eq.${session.user.id}&select=first_name,last_name,avatar_url`, {
-          headers: { apikey: 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303', Authorization: `Bearer ${session.access_token}` }
-        });
-        const rows = await r.json();
-        const p = rows[0] || {};
-        // Use ONLY the BizdenBize profile record — deliberately NOT the auth
-        // provider's metadata (e.g. a Google account picture/name), which can
-        // differ from the member's actual BizdenBize identity.
-        if (p.avatar_url) {
-          navAvatar.innerHTML = `<img src="${escBB(bbUrl(p.avatar_url))}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-        } else {
-          const initials = ((p.first_name?.[0]||'') + (p.last_name?.[0]||'')).toUpperCase() || '?';
-          const colors = ['#D42B2B','#185FA5','#1E7B4B','#C9A84C','#534AB7'];
-          navAvatar.textContent = initials;
-          navAvatar.style.background = colors[initials.charCodeAt(0) % colors.length];
-        }
-      } catch(e) { console.error('Nav avatar load error:', e); }
-    }, 100);
-  })();
+    bbMenuPicture();
   function bbGoBack(fallbackUrl) {
     if (document.referrer && document.referrer.indexOf(window.location.hostname) !== -1 && history.length > 1) {
       history.back();
@@ -299,7 +262,7 @@
   const CAT_ICONS = window.BB_CONFIG.categoryIcons;
   const CAT_NAMES = window.BB_CONFIG.categoryLabels;
   const LANG_FLAGS = { tr:'🇹🇷', de:'🇩🇪', en:'🇬🇧', fr:'🇫🇷', nl:'🇳🇱' };
-  const AVATAR_COLORS = ['#D42B2B','#003399','#1E7B4B','#C9A84C','#185FA5','#7B4B8C'];
+  const AVATAR_COLORS = ['#D42B2B','#003399','#1E7B4B','#897234','#185FA5','#7B4B8C'];
   const category = (c) => `${CAT_ICONS[c] || ''} ${escBB(CAT_NAMES[c] || c)}`;
   const TRY_AGAIN = 'Şu an olmadı. İnternetini kontrol edip tekrar dene.';
   const reason = (error) => (error?.code === 'P0001' ? error.message : TRY_AGAIN); // P0001: the database refuses with a sentence for people

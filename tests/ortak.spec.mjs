@@ -80,6 +80,81 @@ test('çıkış yapınca kişisel bilgi silinir, dil seçimi kalır', async ({ b
   await close();
 });
 
+test('menü: resim ya da okunan baş harfler, profil menüsü ve Keşfet açılıp kapanıyor', async ({ browser }) => {
+  const { page, log, close } = await visit(browser, { path: 'gruppen.html' });
+  const picture = page.locator('#nav-avatar'); const menu = page.locator('#avatar-menu');
+  const more = page.locator('#np-kesfet'); const panel = page.locator('#kesfet-panel');
+  await expect(picture).toHaveText(/^\p{Lu}{1,2}$/u); // the picture of the sample member cannot be loaded
+  await picture.click();
+  await expect(menu).toBeVisible();
+  await expect(picture).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await picture.press('Enter');
+  await expect(menu).toBeVisible();
+  await more.click(); // the other menu closes this one
+  await expect(menu).toBeHidden();
+  await expect(panel).toBeVisible();
+  await expect(more).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel.locator('a[href="messages.html"]')).toHaveCount(1);
+  await page.mouse.click(5, 800);
+  await expect(panel).toBeHidden();
+
+  let member = { first_name: 'ışıl', last_name: 'çam', avatar_url: 'javascript:alert(1)' };
+  await page.route(/\/rest\/v1\/profiles\?select=first_name,last_name,avatar_url/, (r) => r.fulfill({ json: [member] }));
+  await page.route(/\/avatars\/yeni\.png/, (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>' }));
+  await page.evaluate(() => bbMenuPicture());
+  await expect(picture).toHaveText('IÇ');
+  const contrast = [];
+  for (const first_name of ['Ali', 'Banu', 'Can', 'Deniz', 'Efe']) { // the five colours
+    member = { first_name, last_name: null, avatar_url: null };
+    await page.evaluate(() => bbMenuPicture());
+    await expect(picture).toHaveText(first_name[0]);
+    contrast.push(await picture.evaluate((e) => {
+      const light = getComputedStyle(e).backgroundColor.match(/\d+/g).slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 1.05 / (0.2126 * light[0] + 0.7152 * light[1] + 0.0722 * light[2] + 0.05);
+    }));
+  }
+  expect(Math.min(...contrast)).toBeGreaterThan(4.5);
+  member = { first_name: 'Ali', avatar_url: 'https://wxjudojlwksivhzjnmim.supabase.co/storage/v1/object/public/avatars/yeni.png' };
+  await page.evaluate(() => bbMenuPicture());
+  await expect(picture.locator('img')).toHaveCount(1);
+  expect(log.problems).toEqual([]);
+  await close();
+});
+
+test('telefonda Keşfet: açılıyor, Esc ile kapanıyor; betiği geç yüklenirse basış kaybolmuyor', async ({ browser }) => {
+  const { page, log, close } = await visit(browser, { path: 'gundem.html', width: 375, without: 'site-kesfet.js' });
+  await expect(page.locator('#bt-mahallem')).toHaveClass(/active/); // the entry this page belongs to
+  await page.locator('#bt-kesfet').click(); // the script is not there yet
+  await page.addScriptTag({ content: fs.readFileSync(new URL('../site-kesfet.js', import.meta.url), 'utf8') });
+  const sheet = page.locator('#kesfet-sheet');
+  await expect(sheet).toBeVisible();
+  expect(await sheet.evaluate((e) => e.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(page.locator('#bt-kesfet')).toBeFocused();
+  await page.locator('#bt-kesfet').click();
+  await page.locator('#kesfet-sheet-overlay').click({ position: { x: 20, y: 60 } });
+  await expect(sheet).toBeHidden();
+  expect(log.problems).toEqual([]);
+  await close();
+});
+
+test('menüdeki "Çıkış" taslakları da siliyor; eski giriş sayfasının bıraktığı bilgiler kendiliğinden gidiyor', async ({ browser }) => {
+  const { page, log, close } = await visit(browser, { path: 'abibot-vergi.html' });
+  await page.evaluate(() => { localStorage.setItem('bb_draft_1', 'gizli'); localStorage.setItem('bb_user', '{"email":"a@b.de"}'); localStorage.setItem('bb_auth_token', 'x'); });
+  const next = await page.context().newPage();
+  await next.goto(page.url());
+  expect(await next.evaluate(() => [localStorage.getItem('bb_user'), localStorage.getItem('bb_auth_token')])).toEqual([null, null]);
+  await next.close();
+  await page.locator('#nav-avatar').click();
+  await page.locator('#avatar-menu button').click();
+  await expect.poll(() => log.left).toEqual(['/login.html']);
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['bb_lang']);
+  await close();
+});
+
 test('Almanca: seçim kutusu Türkçe değeri kaydeder, üye adı değişmez, dil düğmesi adresten güçlüdür', async ({ browser }) => {
   const { page, log, close } = await visit(browser, { path: 'sss.html?lang=de', loggedIn: false });
   const got = await page.evaluate(async () => {

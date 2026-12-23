@@ -362,6 +362,7 @@ test('takas ilanı: elle yazılan şehir için ülke seçiliyor, geçmiş tarih 
   const { page, sent, close } = await open(browser, 'ev-takasi.html');
   await page.getByRole('button', { name: 'Takas İlanı Ver' }).click();
   const field = (id) => page.locator(`#p-${id}`), save = () => page.locator('#post-footer button').click();
+  await expect(field('city')).toBeVisible(); // the form empties itself before it opens
   await page.evaluate(() => { document.getElementById('p-city').value = 'Roma'; setCountry('it'); }); // what a suggestion of the map does
   await expect(field('country')).toHaveValue('it');
   await field('city').fill('Antalya');

@@ -3074,6 +3074,10 @@
 "E-postan ve şifren doğru, ama hesabın şu an açık değil. Ekibimiz onaylayınca giriş yapabilirsin. Soruların için:":"E-Mail und Passwort stimmen, aber dein Konto ist gerade nicht freigeschaltet. Sobald unser Team es freigibt, kannst du dich anmelden. Bei Fragen:",
 "Sebebini öğrenmek ya da itiraz etmek istersen bize yaz:":"Wenn du den Grund wissen oder widersprechen möchtest, schreib uns:",
 "bak; sorun sürerse bize yaz:":"nach. Wenn das Problem bleibt, schreib uns:",
+"Önce yüklediğin belgelerin incelenmesini bekle.":"Bitte warte, bis deine hochgeladenen Dokumente geprüft sind.",
+"Yeni belge":"Neues Dokument",
+"Bir üye belge yükledi. Lütfen incele.":"Ein Mitglied hat ein Dokument hochgeladen. Bitte prüfe es.",
+"Bir günde en fazla 20 kişiyi takip edebilirsin.":"Du kannst am Tag höchstens 20 neuen Personen folgen.",
 };
   var exact = Object.create(null), pats = [];
   function nz(s) { return s.replace(/\s+/g, ' ').trim(); }

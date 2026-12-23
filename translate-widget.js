@@ -28,7 +28,7 @@
     .msg-translate-dropdown {
       display: none; position: fixed;
       background: #fff; border: 1px solid var(--sand); border-radius: 10px;
-      box-shadow: 0 6px 20px rgba(26,18,8,.14); padding: 6px; z-index: 9999; white-space: nowrap; /* above the button "Geri bildirim" */
+      box-shadow: 0 6px 20px rgba(26,18,8,.14); padding: 6px; z-index: 9999; white-space: nowrap;
     }
     .msg-translate-dropdown.open { display: block; }
     .msg-translate-opt {

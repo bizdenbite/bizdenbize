@@ -23,6 +23,10 @@
      bbLogin()   to the login page and back to this address afterwards
      bbClear()   forgets everything personal in this browser, keeps the language
      bbLogout(to, everywhere)
+   Menu at the top and at the bottom of a phone
+     toggleAvatarMenu()   for the picture in the menu; the entry of the page is marked by itself (ENTRY)
+     bbMenuPicture()      puts the picture or the initials of the member into #nav-avatar
+     "Keşfet" is built by site-kesfet.js (loaded by site-footer.js): the page only has the two buttons
    Report
      bbReport('post', id)       window "report this"; types: post, comment, group_post, blog_comment, message (id of the conversation),
                                 user, expert, listing, emlak, job, tutor, seeker, swap, event, webinar, business, doctor
@@ -242,6 +246,57 @@
       .then(function (c) { return c.auth.signOut({ scope: everywhere ? 'global' : 'local' }); })
       .catch(function () { /* offline: forget the login here anyway */ })
       .then(function () { window.bbClear(); location.replace(to || '/login.html'); });
+  };
+
+  // The old login page left these two behind (id and e-mail address of the member); nothing reads them any more.
+  try { localStorage.removeItem('bb_auth_token'); localStorage.removeItem('bb_user'); } catch (e) { /* storage is switched off */ }
+
+  // ── Menu ──
+  function byId(id) { return document.getElementById(id); }
+  function showMenu(yes) {
+    byId('avatar-menu').style.display = yes ? 'block' : 'none';
+    byId('nav-avatar').setAttribute('aria-expanded', yes);
+  }
+  function menuOpen() { return Boolean(byId('avatar-menu')) && byId('avatar-menu').style.display === 'block'; }
+  window.toggleAvatarMenu = function () { showMenu(!menuOpen()); };
+  document.addEventListener('click', function (event) { if (menuOpen() && !event.target.closest('#nav-avatar,#avatar-menu')) showMenu(false); });
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape' || !menuOpen()) return;
+    if (byId('avatar-menu').contains(document.activeElement)) byId('nav-avatar').focus();
+    showMenu(false);
+  });
+  // site-kesfet.js replaces these two. Pressed before it is loaded: it opens the menu as soon as it is there.
+  ['toggleKesfet', 'openKesfetSheet'].forEach(function (name) { window[name] = function () { window.bbKesfetWanted = name; }; });
+
+  // Which entry is marked on which page
+  var ENTRY = { mahallem: ['mahallem', 'akademi', 'gruppe', 'gruppen', 'gundem', 'kampanyalar'], ilanlar: ['classifieds'], profil: ['profile'],
+    abibot: ['abibot', 'abibot-vergi', 'admin-steuer', 'paket-checkout', 'uzman-paket-fiyatlari'] };
+  document.addEventListener('DOMContentLoaded', function () {
+    var page = location.pathname.split('/').pop().replace(/\.html$/, '');
+    Object.keys(ENTRY).forEach(function (entry) {
+      if (ENTRY[entry].indexOf(page) < 0) return;
+      ['np-', 'bt-'].forEach(function (bar) { if (byId(bar + entry)) byId(bar + entry).classList.add('active'); });
+    });
+  });
+
+  window.bbMenuPicture = function () {
+    return token(false).then(function (jwt) {
+      return jwt ? ask('profiles?select=first_name,last_name,avatar_url&id=eq.' + inside(jwt).sub, 'GET') : [];
+    }).then(function (rows) {
+      var box = byId('nav-avatar'), member = rows && rows[0];
+      if (!box || !member) return;
+      var picture = window.bbUrl(member.avatar_url);
+      var letters = [member.first_name, member.last_name].map(function (n) { return Array.from((n || '').trim())[0] || ''; }).join('').toLocaleUpperCase('tr') || '?';
+      box.setAttribute('data-no-translate', '');
+      box.textContent = letters;
+      box.style.background = ['#D42B2B', '#185FA5', '#1E7B4B', '#897234', '#534AB7'][letters.charCodeAt(0) % 5]; // white letters can be read on all of them
+      if (!picture) return;
+      var img = new Image();
+      img.alt = '';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%';
+      img.onload = function () { box.replaceChildren(img); }; // a picture that is gone leaves the initials
+      img.src = picture;
+    }).catch(function () { /* the menu works without the picture */ });
   };
 
   // ── Keyboard ──

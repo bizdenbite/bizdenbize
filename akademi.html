@@ -46,21 +46,7 @@
       background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;
     }
     .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
-    .nav-primary a.active{background:var(--warm);color:var(--red);}
-
-    /* ── KEŞFET PANEL (desktop) ── */
-    .kesfet-panel{
-      display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);
-      background:#fff;border:1px solid var(--sand);border-radius:14px;
-      box-shadow:0 12px 32px rgba(26,18,8,.14);padding:18px;width:560px;z-index:250;
-    }
-    .kesfet-panel.open{display:block;}
-    .kesfet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-    .kesfet-tile{display:flex;flex-direction:column;align-items:center;gap:6px;
-      padding:14px 8px;border-radius:10px;text-decoration:none;color:var(--ink);
-      font-size:12.5px;font-weight:600;text-align:center;background:var(--cream);}
-    .kesfet-tile:hover{background:var(--warm);}
-    .kesfet-tile .e{font-size:22px;}
+    .nav-primary a.active{background:var(--warm);color:#C32828;}
 
     /* ── UTILITY: messages icon (matches existing notif-bell styling) ── */
     .nav-msg{position:relative;background:none;border:none;font-size:19px;cursor:pointer;
@@ -76,16 +62,6 @@
       background:none;border:none;font-family:inherit;cursor:pointer;}
     .bt-item.active{color:var(--red);}
     .bt-icon{font-size:20px;}
-
-    /* ── KEŞFET SHEET (mobile) ── */
-    .kesfet-sheet-overlay{display:none;position:fixed;inset:0;background:rgba(26,18,8,.35);z-index:350;}
-    .kesfet-sheet-overlay.open{display:block;}
-    .kesfet-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;
-      border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));
-      z-index:351;max-height:75vh;overflow-y:auto;}
-    .kesfet-sheet-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-    .kesfet-sheet-title{font-size:15px;font-weight:700;color:var(--ink);}
-    .kesfet-sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
 
     /* HERO */
     .hero{background:var(--purple);padding:52px 24px 44px;text-align:center;position:relative;overflow:hidden;}
@@ -122,22 +98,6 @@
     <a href="classifieds.html" id="np-ilanlar">🛍️ İlanlar</a>
     <button class="nav-kesfet-btn" onclick="toggleKesfet(event)" id="np-kesfet">🔍 Keşfet</button>
   </div>
-  <div class="kesfet-panel" id="kesfet-panel">
-    <div class="kesfet-grid">
-      <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
-      <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
-      <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
-      <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
-      <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
-      <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
-      <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
-      <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
-      <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
-      <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
-      <a class="kesfet-tile" href="blog.html"><span class="e">✍️</span>Görüşler</a>
-      <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
-    </div>
-  </div>
   <div style="flex:1;"></div>
   <div class="nav-right">
     <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
@@ -148,74 +108,8 @@
       <button onclick="bbLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
     </div>
   </div>
-  <script>
-    function toggleAvatarMenu() { const menu = document.getElementById('avatar-menu'); menu.style.display = menu.style.display === 'none' ? 'block' : 'none'; }
-    document.addEventListener('click', function(e) { if (!e.target.closest('#nav-avatar') && !e.target.closest('#avatar-menu')) { const menu = document.getElementById('avatar-menu'); if (menu) menu.style.display = 'none'; } });
-
-    // NOTE: window._authReady is created inside a deferred module script, which
-    // browsers DEFER until after all regular scripts run. Checking for it
-    // directly here would always find it undefined and silently skip — which is
-    // exactly the bug this replaces. Poll briefly for the session instead, so
-    // this doesn't depend on script execution order at all.
-    (function initNavAvatar() {
-      let waited = 0;
-      const timer = setInterval(async () => {
-        waited += 100;
-        const session = window._currentSession;
-        if (!session) {
-          if (waited >= 5000) clearInterval(timer); // give up quietly (e.g. logged out)
-          return;
-        }
-        clearInterval(timer);
-        const navAvatar = document.getElementById('nav-avatar');
-        if (!navAvatar) return;
-        try {
-          const r = await fetch(`https://wxjudojlwksivhzjnmim.supabase.co/rest/v1/profiles?id=eq.${session.user.id}&select=first_name,last_name,avatar_url`, {
-            headers: { apikey: 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303', Authorization: `Bearer ${session.access_token}` }
-          });
-          const rows = await r.json();
-          const p = rows[0] || {};
-          // Use ONLY the BizdenBize profile record — deliberately NOT the auth
-          // provider's metadata (e.g. a Google account picture/name), which can
-          // differ from the member's actual BizdenBize identity and would show
-          // a different avatar here than on mahallem/abibot/profile.
-          if (p.avatar_url) {
-            navAvatar.innerHTML = `<img src="${escBB(bbUrl(p.avatar_url))}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-          } else {
-            const initials = ((p.first_name?.[0]||'') + (p.last_name?.[0]||'')).toUpperCase() || '?';
-            const colors = ['#D42B2B','#185FA5','#1E7B4B','#C9A84C','#534AB7'];
-            navAvatar.textContent = initials;
-            navAvatar.style.background = colors[initials.charCodeAt(0) % colors.length];
-          }
-        } catch(e) { console.error('Nav avatar load error:', e); }
-      }, 100);
-    })();
-  </script>
+  <script>bbMenuPicture();</script>
 </nav>
-
-<!-- KEŞFET SHEET (mobile) -->
-<div class="kesfet-sheet-overlay" id="kesfet-sheet-overlay" onclick="closeKesfetSheet()"></div>
-<div class="kesfet-sheet" id="kesfet-sheet" style="display:none;">
-  <div class="kesfet-sheet-header">
-    <div class="kesfet-sheet-title">Keşfet</div>
-    <button onclick="closeKesfetSheet()" style="background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;">×</button>
-  </div>
-  <div class="kesfet-sheet-grid">
-    <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
-    <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
-    <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
-    <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
-    <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
-    <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
-    <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
-    <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
-    <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
-    <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
-      <a class="kesfet-tile" href="blog.html"><span class="e">✍️</span>Görüşler</a>
-    <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
-    <a class="kesfet-tile" href="messages.html"><span class="e">💬</span>Mesajlar</a>
-  </div>
-</div>
 
 <!-- BOTTOM TAB BAR (mobile) -->
 <div class="bottom-tabbar" id="bottom-tabbar">
@@ -226,37 +120,6 @@
   <a class="bt-item" href="profile.html" id="bt-profil"><span class="bt-icon">👤</span>Profil</a>
 </div>
 
-<script>
-  function toggleKesfet(e) {
-    e.stopPropagation();
-    document.getElementById('kesfet-panel').classList.toggle('open');
-  }
-  document.addEventListener('click', function(e) {
-    const panel = document.getElementById('kesfet-panel');
-    if (panel && panel.classList.contains('open') && !panel.contains(e.target) && e.target.id !== 'np-kesfet') {
-      panel.classList.remove('open');
-    }
-  });
-  function openKesfetSheet() {
-    document.getElementById('kesfet-sheet-overlay').classList.add('open');
-    document.getElementById('kesfet-sheet').style.display = 'block';
-  }
-  function closeKesfetSheet() {
-    document.getElementById('kesfet-sheet-overlay').classList.remove('open');
-    document.getElementById('kesfet-sheet').style.display = 'none';
-  }
-  (function() {
-    const page = window.location.pathname.split('/').pop() || 'mahallem.html';
-    const map = { 'akademi.html': 'mahallem', 'gundem.html': 'mahallem', 'mahallem.html': 'mahallem', 'abibot.html': 'abibot', 'classifieds.html': 'ilanlar', 'profile.html': 'profil' };
-    const key = map[page];
-    if (key) {
-      const npEl = document.getElementById('np-' + key);
-      const btEl = document.getElementById('bt-' + key);
-      if (npEl) npEl.classList.add('active');
-      if (btEl) btEl.classList.add('active');
-    }
-  })();
-</script>
 <style>
   .hero{background:var(--deep);}
   .ak-wrap{max-width:1000px;margin:0 auto;padding:24px 20px 80px;}

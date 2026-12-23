@@ -23,7 +23,7 @@ style.textContent = `
   }
   #bb-feedback-btn {
     position: fixed; right: 0; top: 58%; transform: translateY(-50%);
-    z-index: 9998; writing-mode: vertical-rl;
+    z-index: 340; writing-mode: vertical-rl; /* above the page, below every window */
     background: var(--navy, #003399); color: #fff; border: none;
     border-radius: 8px 0 0 8px; padding: 14px 6px; cursor: pointer;
     font-family: 'Instrument Sans', system-ui, sans-serif;
