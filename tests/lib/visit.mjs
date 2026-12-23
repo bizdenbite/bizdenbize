@@ -39,7 +39,7 @@ export function verdict(group, name, problems) {
 
 // options: path, loggedIn, mode (see fake-supabase.mjs), lang, width, rejectWrites
 //          expired: the page was open for more than an hour; the database refuses the old token with 401
-export async function visit(browser, { path, loggedIn = true, mode = 'normal', lang = 'tr', width = 1280, rejectWrites = false, expired = false }) {
+export async function visit(browser, { path, loggedIn = true, mode = 'normal', lang = 'tr', width = 1280, rejectWrites = false, expired = false, without = null }) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', locale: 'tr-TR' });
   await context.routeWebSocket(/.*/, () => {});
   await context.addInitScript(([key, value, language]) => {
@@ -70,6 +70,7 @@ export async function visit(browser, { path, loggedIn = true, mode = 'normal', l
       log.left.push(url.replace(BASE, ''));
       return route.abort('aborted');
     }
+    if (without && url.includes(without)) return route.abort(); // the page has to live without this file
     if (/\.woff2$/.test(url)) return route.abort(); // fonts only cost time here
     if (url.startsWith(BASE)) return route.continue();
     if (!/^https:\/\/[^/]+\.supabase\.co\//.test(url)) return route.abort(); // maps, fonts, videos …

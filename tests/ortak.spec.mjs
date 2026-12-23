@@ -180,3 +180,20 @@ test('fotoğraf küçülüp kendi klasörüne gidiyor, silme sonucu kontrol edil
   expect(got.gone).toBe('silindi');
   await close();
 });
+
+test('ana sayfa Almanca: alt bölüm de Almanca, sayfanın kendi çevirisi değişmiyor', async ({ browser }) => {
+  const read = async (without) => {
+    const { page, close } = await visit(browser, { path: 'index.html', loggedIn: false, lang: 'de', without });
+    const got = await page.evaluate(() => {
+      const foot = document.querySelector('footer'), text = foot.innerText;
+      foot.remove();
+      return { foot: text, rest: document.body.innerText.split('\n').map((x) => x.trim()).filter(Boolean) };
+    });
+    await close();
+    return got;
+  };
+  const [own, all] = [await read('lang-de.js'), await read(null)];
+  expect(all.rest.filter((x) => !own.rest.includes(x))).toEqual([]);
+  expect(all.foot).not.toBe(own.foot);
+  expect(all.foot).not.toMatch(/[ğış]/i);
+});

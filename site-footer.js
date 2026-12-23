@@ -182,6 +182,12 @@
     // Once this runs there IS a footer, so remove the duplicate.
     var strip = document.getElementById('bb-legal-footer');
     if (strip) strip.remove();
+
+    // Ana sayfa kendi çevirisini taşır ve lang.js yüklemez: Almanca seçiliyse alt bölüm için sözlük burada yüklenir.
+    var german = false; try { german = localStorage.getItem('bb_lang') === 'de'; } catch (e) {}
+    if (german && !window.BB_LANG) {
+      var words = document.createElement('script'); words.src = 'lang-de.js'; document.head.appendChild(words);
+    }
   }
 
   if (document.readyState === 'loading') {

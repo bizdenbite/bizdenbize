@@ -2493,6 +2493,14 @@
 "Akademi":"Akademie",
 "🎓 Akademi":"🎓 Akademie",
 "🎓 Akademi'ye ekle":"🎓 Zur Akademie",
+"BizdenBize — Sayfa Bulunamadı":"BizdenBize — Seite nicht gefunden",
+"Kaybolmuşsun,":"Verlaufen –",
+"Almanya'da ilk günler gibi.":"wie in den ersten Tagen in Deutschland.",
+"Aradığın sayfa bulunamadı — belki taşındı, silindi ya da hiç var olmadı. Ama merak etme, seni doğru yola götürelim.":"Die Seite wurde nicht gefunden – vielleicht wurde sie verschoben, gelöscht oder es gab sie nie. Keine Sorge, wir bringen dich zurück auf den richtigen Weg.",
+"← Ana sayfaya dön":"← Zur Startseite",
+"Önceki sayfaya geri dön":"Zurück zur vorigen Seite",
+"AbiBOT sana yardımcı olabilir":"AbiBOT kann dir helfen",
+"Hukuk, sağlık veya vize sorun mu var? AbiBOT Türkçe yanıt verir.":"Fragen zu Recht, Gesundheit oder Visum? AbiBOT antwortet auf Türkisch.",
 };
   var exact = Object.create(null), pats = [];
   function nz(s) { return s.replace(/\s+/g, ' ').trim(); }

@@ -25,7 +25,7 @@
      bbLogout(to, everywhere)
    Report
      bbReport('post', id)       window "report this"; types: post, comment, group_post, blog_comment, message (id of the conversation),
-                                user, expert, listing, emlak, job, job_seeker, tutor, seeker, swap, event, webinar, business, doctor
+                                user, expert, listing, emlak, job, tutor, seeker, swap, event, webinar, business, doctor
    Robots
      var r = bbRobot(element)   shows the check of Cloudflare Turnstile in this element (nothing while ROBOT_KEY is empty)
      r.token()                  promise of the ticket for one request ('' without a key); r.reset() after every use
