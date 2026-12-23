@@ -158,3 +158,32 @@ test('veritabanının ve sunucunun üyeye gösterdiği her cümlenin Almancası 
   assert.ok(texts.size > 90, `yalnız ${texts.size} cümle bulundu`);
   assert.deepEqual([...texts].filter(([t]) => !technical.test(t) && !german.has(t.replace(/\s+/g, ' '))).map(([t, f]) => `${f}: ${t}`), []);
 });
+
+test('testlerdeki uydurma cevaplar, veritabanı fonksiyonlarının gerçekten verdiği alanlar', async () => {
+  const gives = {}; // function → the columns of its table, or the type of its single value
+  for (const f of fs.readdirSync(path.join(root, 'db')).filter((x) => x.endsWith('.sql') && !x.includes('geri-al'))) {
+    for (const [, name, , columns, type] of read(`db/${f}`).matchAll(/create or replace function public\.(\w+)\s*\(((?:[^()]|\([^()]*\))*)\)\s*returns\s+(?:table\s*\(((?:[^()]|\([^()]*\))*)\)|([\w.[\]]+))/g)) {
+      gives[name] = columns ? split(columns).map((c) => c.split(/\s/)[0]).sort() : type;
+    }
+  }
+  const kinds = { void: 'null', boolean: 'boolean', integer: 'number', text: 'string', uuid: 'string', timestamptz: 'string', jsonb: 'object', 'text[]': 'list' };
+  const wrong = [];
+  for (const file of fs.readdirSync(new URL('./lib/answers/', import.meta.url))) {
+    const { rpc = {} } = await import(`./lib/answers/${file}`);
+    for (const [name, make] of Object.entries(rpc)) {
+      const want = gives[name];
+      if (!want) { if (!LIVE_ONLY.includes(name)) wrong.push(`${file}: ${name} db/ içinde yok`); continue; }
+      const got = make({ mode: 'normal', body: {}, text: (c) => c, url: (c) => c, row: () => ({}) });
+      if (typeof want === 'string') {
+        const kind = got === null ? 'null' : Array.isArray(got) ? 'list' : typeof got;
+        if (kinds[want] !== kind) wrong.push(`${file}: ${name} ${want} verir, testte ${kind}`);
+      } else {
+        for (const r of got) {
+          const extra = Object.keys(r).filter((c) => !want.includes(c)), missing = want.filter((c) => !(c in r));
+          if (extra.length || missing.length) { wrong.push(`${file}: ${name} fazla: ${extra.join(', ') || '-'} · eksik: ${missing.join(', ') || '-'}`); break; }
+        }
+      }
+    }
+  }
+  assert.deepEqual(wrong, []);
+});

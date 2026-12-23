@@ -8,7 +8,7 @@ const some = (a, make) => (a.mode === 'empty' ? [] : [0, 1, 2].map((i) => make(i
 
 export const rpc = {
   bb_search_members: (a) => some(a, (i) => person(a, i)),
-  bb_member_stats: () => ({ total: 120, city: 8 }),
+  bb_member_stats: () => ({ total: 120, city: 8, germany: 95 }),
   bb_ask_expert: () => ({ id: id(1), charged: 0, credits: 0 }),
   bb_question_pool: (a) => some(a, (i) => ({ id: id(i), category: 'legal', language: 'tr', question: a.text('question'), abibot_answer: a.text('abibot_answer'), is_probono: i === 1, created_at: when(-i) })),
   bb_claim_question: () => null,
@@ -29,9 +29,9 @@ export const rpc = {
     + 'pending_businesses pending_claims pending_events pending_webinars pending_jobs pending_tutors pending_doctors pending_swaps pending_listings open_questions errors_7d').split(' ').map((k, i) => [k, i + 1])),
   bb_admin_reports: (a) => some(a, (i) => ({
     id: id(i), created_at: when(-i), status: 'open', reason: a.text('reason'), details: a.text('details'), target_type: ['post', 'comment', 'listing'][i], target_id: id(i), target_user: id(i),
-    target_name: a.text('target_name'), target_text: a.text('target_text'), reporter_id: id(i), reporter_name: a.text('reporter_name'),
+    target_name: a.text('target_name'), target_text: a.text('target_text'), reporter_id: id(i), reporter_name: a.text('reporter_name'), target_post: i < 2 ? id(i) : null,
   })),
-  bb_admin_remove_content: () => null,
+  bb_admin_remove_content: () => ['post-images/a.jpg'],
   bb_admin_documents: (a) => some(a, (i) => ({
     id: id(i), user_id: id(i), first_name: a.text('first_name'), last_name: a.text('last_name'), email: a.text('email'), account_role: 'expert', doc_type: 'other', original_name: a.text('original_name'),
     storage_path: `${id(i)}/a.pdf`, status: 'submitted', created_at: when(-i), verification_deadline: when(3),
