@@ -45,7 +45,7 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.pathname === '/rest/v1/expert_reviews') return answer(eq('id') === REVIEW ? [state.review] : []);
   if (u.pathname === '/rest/v1/experts') return answer(eq('id') === EXPERT_ROW || eq('profile_id') === EXPERT ? [{ id: EXPERT_ROW, profile_id: EXPERT, title: 'Avukat', categories: ['legal'], created_at: new Date().toISOString() }] : []);
   if (u.pathname === '/rest/v1/tax_facts') return answer([]);
-  if (u.pathname === '/rest/v1/tax_returns') return answer(state.tax ? [state.tax] : []);
+  if (u.pathname === '/rest/v1/tax_returns') return answer([state.tax].flat().filter((t) => t && (!eq('tax_year') || Number(eq('tax_year')) === t.tax_year)).slice(0, 1));
   throw new Error('beklenmeyen istek: ' + url);
 };
 
@@ -140,6 +140,34 @@ test('abibot-chat: yabancı rol ve parça reddedilir, hata olunca hak geri gelir
   state.ai = { status: 500 }; let r = await ask([user('x')]); assert.deepEqual([r.status, r.body.error, state.quota], [502, 'ai_unavailable', 2]);
   state.ai = { status: 200, text: '' }; r = await ask([user('x')]); assert.deepEqual([r.status, r.body.error, state.quota], [502, 'empty_answer', 2]);
   state.ai = { status: 400 }; r = await ask([user([{ type: 'text', text: 'x' }, { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: 'QUJD' } }])]); assert.deepEqual([r.status, r.body.error, state.quota], [422, 'attachment_unreadable', 2]); assert.doesNotMatch(JSON.stringify(r.body), /gizli/);
+});
+
+const taxChat = async (tax, extracted) => {
+  const h = await load('abibot-chat');
+  Object.assign(state, { tax, saved: undefined, ai: { status: 200, text: 'Tamam.\n```json\n' + JSON.stringify({ extracted_data: extracted }) + '\n```' } });
+  calls = [];
+  const r = await call(h, { category: 'tax', messages: [{ role: 'user', content: 'Vergi sorum var' }] }, { who: MEMBER });
+  assert.equal(r.status, 200);
+  return { data: r.body.taxData.extracted_data, system: calls.filter((c) => c.host === 'api.anthropic.com').at(-1).body.system, saved: state.saved?.p_set };
+};
+
+test('abibot-chat: kilise bilgisi yalnız ayrıca izin verildiyse yapay zekâya gider ve saklanır', async () => {
+  const row = { tax_year: 2025, gross_income_brutto: 45000, church_member: true, church_tax_paid: 321 };
+  const no = await taxChat({ tax_year: 2025, data: row }, { spouse_church_member: true, homeoffice_days: 30 });
+  assert.match(no.system, /CHURCH CONSENT: no/); assert.doesNotMatch(no.system, /"church_|321/);
+  assert.deepEqual(no.saved, { homeoffice_days: 30 }); assert.ok(!Object.keys(no.data).some((k) => k.includes('church')));
+  const yes = await taxChat({ tax_year: 2025, data: { ...row, church_consent_at: '2026-12-23T10:00:00Z' } }, { spouse_church_member: true });
+  assert.match(yes.system, /CHURCH CONSENT: yes/); assert.match(yes.system, /"church_tax_paid":321/);
+  assert.deepEqual(yes.saved, { spouse_church_member: true });
+});
+
+test('abibot-chat: başka vergi yılına geçince önceki yılın rakamları o yıla yazılmaz', async () => {
+  const y2025 = { tax_year: 2025, data: { tax_year: 2025, gross_income_brutto: 45000, church_consent_at: '2026-12-23T10:00:00Z', church_member: false } };
+  const y2024 = { tax_year: 2024, data: { tax_year: 2024, homeoffice_days: 12 } };
+  const first = await taxChat([y2025], { tax_year: 2024, gross_income_brutto: 38000, church_member: false });
+  assert.deepEqual(first.saved, { tax_year: 2024, gross_income_brutto: 38000 });
+  const again = await taxChat([y2025, y2024], { tax_year: 2024, gross_income_brutto: 38000 });
+  assert.deepEqual([again.saved, again.data], [{ gross_income_brutto: 38000 }, { tax_year: 2024, gross_income_brutto: 38000, homeoffice_days: 12 }]);
 });
 
 test('abibot-chat: vergi sohbeti yalnız değişen alanı kaydeder', async () => {

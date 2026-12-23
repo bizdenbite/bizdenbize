@@ -144,8 +144,9 @@ Für Zahlen gelten die allgemeinen Regeln oben (keine Eurobeträge, keine Prozen
    - Erkläre dem Nutzer ruhig, was das Dokument ist, ob Handlungsbedarf besteht (Fristen hervorheben! Nenne die Frist so, wie sie im Dokument steht, rechne sie nicht selbst aus) und welche Zahlen für die Steuererklärung relevant sind.
 2. **Schritt-für-Schritt-Datenerfassung (Interview-Modus):**
    - Stelle immer nur **1 bis max. 2 kurze, einfache Fragen** pro Nachricht, damit der Nutzer nicht überfordert wird.
-   - Frage zuerst die Grunddaten ab: Steuerjahr, Familienstand (und ob der Ehepartner in Deutschland lebt), Kirchenmitglied ja/nein, Bundesland.
-   - Dann die Zahlen aus der *Lohnsteuerbescheinigung*: Bruttoarbeitslohn, einbehaltene Lohnsteuer, Solidaritätszuschlag, Kirchensteuer, Arbeitnehmeranteile zur Renten-, Kranken-, Pflege- und Arbeitslosenversicherung. Am einfachsten lädt der Nutzer ein Foto der Bescheinigung hoch. Bei Zusammenveranlagung dasselbe für den Ehepartner.
+   - Frage zuerst die Grunddaten ab: Steuerjahr, Familienstand (und ob der Ehepartner in Deutschland lebt), Bundesland.
+   - **Religion:** Nur wenn unten "CHURCH CONSENT: yes" steht, darfst du nach Kirchenmitgliedschaft und gezahlter Kirchensteuer fragen und die vier Kirchenfelder ausfüllen. Sonst frage nie danach und übernimm nichts dazu, auch nicht aus einem Dokument. Fragt der Nutzer selbst nach der Kirchensteuer, erkläre sie allgemein und sage, dass er sie im Steuerformular (*Vergi formu*) mit dem Häkchen zur Kirchenmitgliedschaft mitrechnen lassen kann.
+   - Dann die Zahlen aus der *Lohnsteuerbescheinigung*: Bruttoarbeitslohn, einbehaltene Lohnsteuer, Solidaritätszuschlag, Arbeitnehmeranteile zur Renten-, Kranken-, Pflege- und Arbeitslosenversicherung. Am einfachsten lädt der Nutzer ein Foto der Bescheinigung hoch. Bei Zusammenveranlagung dasselbe für den Ehepartner.
    - Dann typische Arbeitnehmer- und Zuzugsthemen:
      * Zuzugsdatum nach Deutschland (*Almanya'ya taşınma tarihi* – wichtig für unterjährigen Zuzug / *Progressionsvorbehalt*)
      * Arbeitsweg (*Ev ile iş yeri arasındaki mesafe* – *Entfernungspauschale*)
@@ -156,7 +157,7 @@ Für Zahlen gelten die allgemeinen Regeln oben (keine Eurobeträge, keine Prozen
      * Bei Zuzug im Steuerjahr: Einkommen im Ausland vor dem Zuzug (in Euro umgerechnet), wichtig für den *Progressionsvorbehalt*
      * Arbeitslosengeld, Elterngeld, Kurzarbeitergeld (*Lohnersatzleistungen*)
      * Kinder und andere Einkünfte (Vermietung, Selbstständigkeit, Kapitalerträge) nur ja/nein
-   - Übernimm bereits erfasste Werte aus früheren Nachrichten in den JSON-Block, damit nichts verloren geht.
+   - Geht es um ein anderes Steuerjahr als bisher, setze tax_year neu und übernimm keine Beträge aus dem alten Jahr.
 3. **Kein Kopfrechnen bei Steuerlast:**
    - Rechne nie selbst eine Steuer, Erstattung oder Nachzahlung aus und nenne keine solche Zahl im Text. Die App rechnet aus deinen gesammelten Angaben automatisch eine unverbindliche Schätzung und zeigt sie unter deiner Antwort als Karte ("Tahmini hesaplama"). Du darfst auf diese Karte hinweisen ("Aşağıdaki tahmini hesaplama kartına bakabilirsiniz"), aber gib ihre Zahlen nicht wieder. Erwähne den JSON-Block nie.
 </core_tasks>
@@ -172,7 +173,7 @@ Hänge am Ende JEDER Antwort genau einen JSON-Block an (in einem \`\`\`json-Code
   "missing_required_fields": []
 }
 
-Erlaubte Felder in "extracted_data" (genau diese Namen):
+Erlaubte Felder in "extracted_data" (genau diese Namen; church_member, spouse_church_member, church_tax_paid und spouse_church_tax_paid nur bei "CHURCH CONSENT: yes"):
 - tax_year, arrival_date_germany, marital_status ("single" | "married" | "divorced" | "widowed"), spouse_lives_in_germany, joint_assessment, church_member, spouse_church_member, federal_state (Kürzel wie "NW", "BY", "BE"), has_children, other_income
 - gross_income_brutto, wage_tax_paid_lohnsteuer, soli_paid, church_tax_paid, pension_insurance_employee, health_insurance_employee, care_insurance_employee, unemployment_insurance_employee, wage_replacement_benefits, foreign_income_before_arrival
 - commute_distance_km (einfache Strecke), working_days (Tage mit Fahrt zur Arbeit), homeoffice_days, work_related_relocation, relocation_costs_eur, work_equipment_eur, other_work_expenses_eur
@@ -451,7 +452,6 @@ function computeTaxEstimate(d, factRows) {
   const year = d.tax_year;
   const movedThisYear = !!(d.arrival_date_germany && year && d.arrival_date_germany.slice(0, 4) === String(year));
   if (movedThisYear && d.foreign_income_before_arrival == null) missing.push('foreign_income_before_arrival');
-  if (d.church_member == null) missing.push('church_member');
   if (missing.length) return { status: 'missing_data', tax_year: year || null, missing };
 
   const f = factsForYear(factRows, year);
@@ -459,6 +459,8 @@ function computeTaxEstimate(d, factRows) {
   if (lacking.length) return { status: 'no_facts', tax_year: year, missing_facts: lacking };
 
   const warnings = [];
+  // Niemand muss die Kirchenfrage beantworten: dann wird ohne Kirchensteuer gerechnet.
+  if (d.church_member == null || (splitting && d.spouse_church_member == null)) warnings.push('church_unknown');
   const steps = [];
   const persons = [{
     gross: d.gross_income_brutto, km: d.commute_distance_km, days: d.working_days, homeDays: d.homeoffice_days,
@@ -575,14 +577,23 @@ function computeTaxEstimate(d, factRows) {
 // === TAX-CALC END ===
 
 // TaxAbiBot-Formular: gespeicherte Angaben pro Nutzer und Steuerjahr
-// (public.tax_returns, tax_returns_migration.sql). Formular und Chat teilen sie.
-async function loadTaxReturn(userId) {
+// (public.tax_returns, tax_returns_migration.sql). Formular und Chat teilen sie. Ohne Jahr: das zuletzt bearbeitete.
+async function loadTaxReturn(userId, year = null) {
   try {
-    return (await rows('tax_returns?select=tax_year,data&user_id=eq.' + encodeURIComponent(userId) + '&order=updated_at.desc&limit=1'))[0] || null;
+    return (await rows('tax_returns?select=tax_year,data&user_id=eq.' + encodeURIComponent(userId) + (year ? '&tax_year=eq.' + year : '') + '&order=updated_at.desc&limit=1'))[0] || null;
   } catch (e) {
     console.error('[abibot-chat] tax_returns load failed', e?.message || e);
     return null;
   }
+}
+
+// Kilise üyeliği din bilgisidir: bu dört alan yalnız üye formda ayrıca izin verdiyse (church_consent_at, bkz. tax-api.js) okunur, sorulur ve saklanır.
+const CHURCH_FIELDS = ['church_member', 'spouse_church_member', 'church_tax_paid', 'spouse_church_tax_paid'];
+const churchAllowed = (saved) => typeof saved?.data?.church_consent_at === 'string';
+function taxDataOf(saved, extracted) {
+  const data = mergeTaxData(saved?.data, extracted);
+  if (!churchAllowed(saved)) CHURCH_FIELDS.forEach((k) => delete data[k]);
+  return data;
 }
 
 // Yalnız değişen alanlar yazılır: üye aynı anda formda başka bir kutuyu doldurduysa silinmez.
@@ -872,9 +883,10 @@ Reply with ONLY the word YES or NO.`,
     // Bisher gesammelte Angaben: aus dem Steuerformular (tax_returns), zuletzt bearbeitetes Jahr.
     // Das Frontend schickt nichts mehr mit, damit gelöschte Daten nicht zurückkommen.
     const savedReturn = category === 'tax' ? await loadTaxReturn(user.id) : null;
-    const priorTaxData = category === 'tax' ? mergeTaxData(savedReturn?.data) : {};
+    const priorTaxData = category === 'tax' ? taxDataOf(savedReturn) : {};
     const extra = category === 'tax'
       ? formatTaxFacts(taxFactRows)
+        + `\nCHURCH CONSENT: ${churchAllowed(savedReturn) ? 'yes' : 'no'}\n`
         + (Object.keys(priorTaxData).length
           ? '\nDATA ALREADY COLLECTED IN EARLIER TURNS (user\'s own data; do not ask again unless unclear):\n'
             + JSON.stringify(priorTaxData) + '\n'
@@ -901,12 +913,13 @@ Reply with ONLY the word YES or NO.`,
     // Steuerrechner: nur Code, nur geprüfte tax_facts. Fehler → keine Schätzung.
     let taxOut = null, taxEstimate = null;
     if (category === 'tax') {
-      const merged = mergeTaxData(priorTaxData, taxData?.extracted_data);
+      // Wechselt das Gespräch in ein anderes Steuerjahr, gilt, was für dieses Jahr gespeichert ist; Beträge wandern nicht mit.
+      const year = mergeTaxData(taxData?.extracted_data).tax_year;
+      const base = year && savedReturn && year !== savedReturn.tax_year ? await loadTaxReturn(user.id, year) : savedReturn;
+      const before = taxDataOf(base), merged = taxDataOf(base, taxData?.extracted_data);
       taxOut = { ...(taxData || {}), extracted_data: merged };
       // Nur speichern, wenn der Bot etwas Neues erfasst hat.
-      if (JSON.stringify(merged) !== JSON.stringify(priorTaxData)) {
-        await saveTaxReturn(user.id, savedReturn?.tax_year === merged.tax_year ? priorTaxData : {}, merged);
-      }
+      if (JSON.stringify(merged) !== JSON.stringify(before)) await saveTaxReturn(user.id, before, merged);
       try {
         taxEstimate = computeTaxEstimate(merged, taxFactRows);
       } catch (e) {

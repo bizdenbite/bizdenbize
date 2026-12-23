@@ -116,6 +116,12 @@ assert.ok(r.warnings.includes('unterhalt_not_included') || r.warnings.includes('
 r = calc.computeTaxEstimate({ ...single, church_member: true, federal_state: 'NW', church_tax_paid: 500 }, rows);
 assert.equal(r.steps.find((s) => s.key === 'kist').amount, Math.round(est * 9) / 100);
 
+// Die Kirchenfrage ist freiwillig: ohne Antwort wird ohne Kirchensteuer gerechnet, mit Hinweis
+const { church_member, ...unanswered } = single;
+const without = calc.computeTaxEstimate(unanswered, rows), answered = calc.computeTaxEstimate(single, rows);
+assert.deepEqual([without.status, without.refund], ['ok', answered.refund]);
+assert.ok(without.warnings.includes('church_unknown') && !answered.warnings.includes('church_unknown'));
+
 // Merge: nur bekannte Felder, neuere Werte gewinnen, Müll fliegt raus
 const m = calc.mergeTaxData({ tax_year: 2025, gross_income_brutto: 1000, evil: 'x' }, { gross_income_brutto: '2.500,50', tax_year: null });
 assert.deepEqual(m, { tax_year: 2025, gross_income_brutto: 2500.5 });
