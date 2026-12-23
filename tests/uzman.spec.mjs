@@ -297,8 +297,8 @@ test('ekip paneli: onay, atama ve cevap veritabanı fonksiyonuyla yapılıyor, r
 });
 
 test('ekip paneli: yönetici olmayan uzman kendi sayfasına gidiyor, soru listesi istenmiyor', async ({ browser }) => {
-  const { asked, landedOn, close } = await open(browser, 'expert-panel.html', { 'rpc/bb_is_admin': false, experts: [{ id: EXPERT }] });
-  await expect.poll(landedOn).toContain(PROFILE);
+  const { asked, goesTo, close } = await open(browser, 'expert-panel.html', { 'rpc/bb_is_admin': false, experts: [{ id: EXPERT }] });
+  await expect.poll(goesTo).toContain(PROFILE);
   expect(asked.filter((a) => a.startsWith('expert_reviews'))).toEqual([]);
   await close();
 });

@@ -100,7 +100,9 @@ export async function visit(browser, { path, loggedIn = true, mode = 'normal', l
   let seconds = 0;
   do await page.waitForTimeout(1000); while (moving && ++seconds < 20); // some pages lead on to another one, and a slow computer needs time for that
   ready = true;
-  return { page, log, note, landedOn: () => page.url().replace(`${BASE}/`, ''), close: () => context.close() };
+  const landedOn = () => page.url().replace(`${BASE}/`, '');
+  const goesTo = () => log.left.at(-1)?.slice(1) || landedOn(); // a page that leads on late, on a slow computer, is held back above
+  return { page, log, note, landedOn, goesTo, close: () => context.close() };
 }
 
 // Fills every visible field of the page with harmless values

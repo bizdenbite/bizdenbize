@@ -432,7 +432,7 @@ test('yönetim: yalnız yönetici giriyor; hesabı yüklenemeyen yeniden deneyeb
   await expect(broken.page.locator('#app')).toBeHidden();
   await broken.close();
   const visitor = await admin(browser, { loggedIn: false });
-  expect(visitor.landedOn()).toMatch(/^login/);
+  await expect.poll(visitor.goesTo).toMatch(/^login/);
   await visitor.close();
 });
 

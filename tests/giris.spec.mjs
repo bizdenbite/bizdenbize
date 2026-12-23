@@ -554,7 +554,7 @@ test('kurulum: yalnız kurulumu bitmemiş, açık hesap burada kalıyor; yüklen
   const goes = [[member(), {}, 'mahallem.html'], [member({ status: 'pending', onboarding_completed: false }), {}, 'login.html'], [[], {}, 'login.html'], [beginner(), visitor, 'login.html'], [member({ city: null }), {}, 'onboarding.html'], [beginner({ city: 'Köln' }), {}, 'onboarding.html']];
   await Promise.all(goes.map(async ([profiles, options, page]) => {
     const v = await open(browser, 'onboarding.html', { profiles }, options);
-    await expect.poll(v.landedOn, JSON.stringify(profiles)).toBe(page);
+    await expect.poll(v.goesTo, JSON.stringify(profiles)).toBe(page);
     await v.close();
   }));
 
