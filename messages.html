@@ -459,8 +459,11 @@
     if (ref && !input.value) {
       input.value = ref + '\n';
       autoResize(input);
+      saveDraft();
       input.focus();
     }
+    params.delete('ref'); // the text is in the box now: after sending, a reload must not bring it back
+    history.replaceState(null, '', `${location.pathname}?${params}`);
   }
 
   async function loadConversations() {
@@ -641,11 +644,13 @@
     }
     // Nothing but new ones: there may be more between them and those on the screen, so it begins again with the newest
     if (!olderBtn && data.length === STEP && !data.some((m) => messages.some((x) => x.id === m.id))) messages = [];
-    const before = lookOf(messages), fromBottom = box.scrollHeight - box.scrollTop;
+    const before = lookOf(messages), top = box.scrollTop, fromBottom = box.scrollHeight - top;
+    const reading = before && fromBottom - box.clientHeight > 40; // further up, not at the newest ones
     if (olderBtn || !messages.length) hasOlder = data.length === STEP;
     messages = [...new Map([...messages, ...data].map((m) => [m.id, m])).values()].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
     if (olderBtn || !messages.length || lookOf(messages) !== before) drawMessages();
     if (olderBtn) box.scrollTop = box.scrollHeight - fromBottom;
+    else if (reading) box.scrollTop = top;
     if (conv.unread || data.some((m) => m.sender_id !== me && !m.is_read)) markRead(conv);
   }
   const lookOf = (all) => all.map((m) => m.id + (m.sender_id === me && m.is_read)).join(); // changes when the screen has to change

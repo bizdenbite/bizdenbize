@@ -98,6 +98,20 @@ test('geç gelen cevap, sonradan seçilen bölgenin yerine geçmiyor', async ({ 
   await close();
 });
 
+test('bağlantıdaki gönderi yüklenirken seçilen bölge yerinde kalıyor', async ({ browser }) => {
+  const { page, close } = await open(browser, { path: `mahallem.html?post=${POST(1)}`, answers: { 'POST rpc/bb_feed': async (b) => {
+    if (!b.p_post) return [post(1, { content: 'Almanya yazısı' })];
+    await new Promise((r) => setTimeout(r, 2500));
+    return [post(2, { content: 'Bağlantıdaki yazı' })];
+  } } });
+  await page.locator('#tier-filter [data-tier="germany"]').click();
+  await expect(page.locator('.post-body')).toHaveText(['Almanya yazısı']);
+  await page.waitForTimeout(2000); // now the shared post has arrived too
+  await expect(page.locator('.post-body')).toHaveText(['Almanya yazısı']);
+  await expect(page.locator('#feed-status')).toHaveText('🇩🇪 Almanya: 1 paylaşım');
+  await close();
+});
+
 test('eski paylaşımlar "Daha fazla göster" ile geliyor', async ({ browser }) => {
   let broken = true;
   const all = Array.from({ length: 25 }, (_, i) => post(i));
@@ -252,6 +266,44 @@ test('düzenleme: Vazgeç eski metni getiriyor, kutu çeviriyi değil yazılan m
   await close();
 });
 
+test('yarım kalan yorum düzenlemesi, başka yorum gönderilince kaybolmuyor', async ({ browser }) => {
+  const mine = (n, content) => ({ id: `${COMMENT.slice(0, -1)}${n}`, author_id: ME, author: AYSE, content, image_urls: [], created_at: `2026-12-20T1${n}:00:00Z` });
+  const { page, close } = await open(browser, { answers: {
+    'POST rpc/bb_feed': () => [post(1)], 'GET comments': () => [mine(1, 'Birinci'), mine(2, 'İkinci')], 'POST comments': (b) => [{ ...mine(3, b.content) }],
+  } });
+  const own = card(page, post(1).id), rows = own.locator('[data-comment-id]'), box = rows.first().locator('textarea');
+  await act(own, 'comments').click();
+  await act(rows.first(), 'edit').click();
+  await box.fill('Birinci, düzeltiyorum');
+  await own.locator('.comment-form [name=text]').fill('Üçüncü');
+  await own.locator('.comment-form [type=submit]').click();
+  await expect(rows).toHaveCount(3);
+  await expect(box).toHaveValue('Birinci, düzeltiyorum');
+  await rows.first().locator('[type=submit]').click();
+  await expect(rows.locator('.comment-content-text')).toHaveText(['Birinci, düzeltiyorum', 'İkinci', 'Üçüncü']);
+  await expect(own.locator('textarea')).toHaveCount(0);
+  await close();
+});
+
+test('paylaşım giderken kutuya yazılamıyor, yazılan kaybolmuyor', async ({ browser }) => {
+  let done;
+  const { page, close } = await open(browser, { answers: { 'POST posts': async (b) => { await new Promise((r) => { done = r; }); return [post(9, b)]; } } });
+  const box = page.locator('#compose-input'), send = page.locator('#compose-submit-btn');
+  await box.fill('Merhaba komşular');
+  await page.locator('#compose-category').selectOption({ index: 1 });
+  await send.click();
+  await expect(send).toBeDisabled();
+  await expect(box).not.toBeEditable();
+  await expect(page.locator('#compose-category')).toBeDisabled();
+  await expect.poll(() => typeof done).toBe('function');
+  done();
+  await expect(send).toBeEnabled();
+  await expect(box).toBeEditable();
+  await expect(box).toHaveValue('');
+  await expect(page.locator('.post-body').first()).toHaveText('Merhaba komşular');
+  await close();
+});
+
 test('paylaşılan bağlantı telefonda doğrudan gönderiyi gösteriyor', async ({ browser }) => {
   const { page, log, asked, feed, close } = await open(browser, { path: `mahallem.html?post=${POST(1)}`, width: 375 });
   const shared = card(page, POST(1));
@@ -403,6 +455,28 @@ test('beğeni sayısı sıfırın altına inmiyor; kaydedilemeyen işlem söylen
   await save.click();
   await expect(page.getByText('Kaydedilemedi, tekrar dener misin?')).toBeVisible();
   await expect(save).toHaveAttribute('aria-pressed', 'false');
+  await close();
+});
+
+test('başka sekmede beğenilmiş gönderi yine beğenilebiliyor; takipten çıkma hatası kendi cümlesiyle', async ({ browser }) => {
+  const NEIGHBOUR = { id: OTHER, first_name: 'Ayşe', last_name: 'Yılmaz', city: 'Örnek city', avatar_url: null };
+  const { page, close } = await open(browser, { answers: {
+    'POST rpc/bb_feed': () => [post(1, { likes_count: 4 })],
+    'GET follows': () => [{ following_id: OTHER }],
+    'GET profiles_public': () => [NEIGHBOUR],
+    'DELETE follows': () => FAIL,
+  } });
+  await page.route(/rest\/v1\/post_likes/, (route) => route.fulfill({ status: 409, headers: { 'access-control-allow-origin': '*' }, json: { code: '23505', message: 'duplicate key value' } }));
+  const like = act(card(page, post(1).id), 'like');
+  await like.click();
+  await expect(like).toHaveAttribute('aria-pressed', 'true');
+  await expect(like).toHaveText('👍 Beğen 5');
+  const follow = act(page.locator('#new-members-list'), 'follow').first();
+  await expect(follow).toHaveText('Takip Ediliyor ✓');
+  await follow.click();
+  await expect(page.getByText(/^Takipten çıkılamadı/)).toBeVisible();
+  await expect(follow).toHaveText('Takip Ediliyor ✓');
+  await expect(page.locator('#new-members-title')).toHaveText('👥 Yeni üyeler · Örnek city');
   await close();
 });
 

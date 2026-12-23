@@ -204,6 +204,7 @@ test('bağlantıyla açılan yeni sohbet ilk mesajla birlikte kaydediliyor, haz�
   await input.press('Enter');
   await expect.poll(() => sent.length).toBe(3);
   expect(sent[2].name).toBe('POST messages');
+  expect(new URL(page.url()).search).toBe(`?with=${uid(5)}`); // a reload must not put the text back into the box
   await close();
 });
 
@@ -294,6 +295,22 @@ test('sohbet son 50 mesajla açılıyor, eskiler düğmeyle geliyor', async ({ b
   await expect(older).toHaveCount(0);
   expect(await bubbles.allTextContents()).toEqual(all.map((m) => m.content));
   expect(asked.filter((q) => q.name === 'GET messages' && q.query.get('limit')).map((q) => q.query.get('limit'))).toEqual(['50', '50', '50']);
+  await close();
+});
+
+test('eski mesajları okurken sayfaya dönünce yer değişmiyor', async ({ browser }) => {
+  let read = false;
+  const all = () => Array.from({ length: 40 }, (_, i) => message(i + 1, i % 2 ? { sender_id: ME, is_read: read } : {}));
+  const { page, close } = await open(browser, 'messages.html', { ...TALKS, 'GET messages': (query) => (query.get('select') === 'conversation_id' ? [] : newest(all(), query)) });
+  await page.locator('.conv-item').first().click();
+  await expect(page.locator('.bubble')).toHaveCount(40);
+  const early = page.locator('.bubble').nth(5);
+  await early.scrollIntoViewIfNeeded();
+  await expect(early).toBeInViewport();
+  read = true; // the other side has read the messages: the ticks change
+  await comeBack(page, 6);
+  await expect(page.locator('.msg-row.mine .msg-time').first()).toContainText('✓✓');
+  await expect(early).toBeInViewport();
   await close();
 });
 
@@ -443,6 +460,7 @@ test('grup: eski paylaşımlar düğmeyle geliyor, yeni yazı ve silme yalnız k
   await expect(page.locator('#gp-perr')).toContainText('Yazdığın duruyor');
   await expect(page.locator('#gp-new')).toHaveValue('Cumartesi buluşalım mı?');
   works = true;
+  await expect(page.locator('#gp-new')).toBeEditable();
   await page.click('#gp-post');
   await expect(posts(page)).toHaveCount(46);
   await expect(first.locator('.gp-bd').first()).toHaveText('Cumartesi buluşalım mı?');

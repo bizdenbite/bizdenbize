@@ -296,6 +296,11 @@
       nav .nav-right{ padding:0;gap:4px; }
       #notif-panel{ right:10px !important;max-width:calc(100vw - 20px); }
     }
+    @media (max-width:374px){ /* the narrowest phones */
+      body > nav{ gap:0 !important; }
+      nav .bb-lang-sw{ margin:0 !important; }
+      nav a.nav-msg{ padding:8px 4px; }
+    }
 
     .nav-right { display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto; }
     @media (max-width:900px) { .nav-primary { display:none!important; } .bottom-tabbar { display:flex!important; } body{ padding-bottom:64px; } }
@@ -908,10 +913,11 @@
   const BACK = '<a href="mahallem.html" style="font-size:12px;font-weight:600;color:var(--red);text-decoration:none;">← Tüm gönderilere dön</a>';
   async function showShared() {
     const el = $('posts-feed');
-    const reported = isAdmin && address.get('mod') === '1';
+    const reported = isAdmin && address.get('mod') === '1', run = feed.run;
     feed.shared = true;
     try {
       const [post] = (await firstPosts) || [];
+      if (run !== feed.run) return; // an area or a topic was chosen in the meantime
       feed.posts = post ? [post] : [];
       const banner = reported
         ? `<div style="background:#FEE2E2;border:1px solid #FCA5A5;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:12px;font-weight:700;color:#991B1B;">🔍 Bildirilen gönderi — moderasyon görünümü</div>`
@@ -920,6 +926,7 @@
       if (post && reported) toggleComments(post); // the reported text may be a comment
     } catch (e) {
       console.error('Shared post load error:', e);
+      if (run !== feed.run) return;
       el.innerHTML = failedHtml('reload', why(e, 'Yüklenemedi.'));
     }
     el.scrollIntoView();
@@ -998,8 +1005,9 @@
       // sebep uyduruyordu. Üye de "demek beklemem gerekiyor" deyip bir
       // daha denemiyordu. Bildiğimiz tek durumu (24 saatte 20 takip
       // sınırı) ayırıyoruz, gerisi için dürüst bir cümle kuruyoruz.
-      let mesaj = why(e, 'Takip edilemedi. Birazdan tekrar dene; sorun sürerse support@bizdenbize.com adresine yaz.');
-      if (e.code === '42501') {
+      let mesaj = why(e, isFollowing ? 'Takipten çıkılamadı. Birazdan tekrar dene; sorun sürerse support@bizdenbize.com adresine yaz.'
+        : 'Takip edilemedi. Birazdan tekrar dene; sorun sürerse support@bizdenbize.com adresine yaz.');
+      if (e.code === '42501' && !isFollowing) {
         mesaj = 'Takip edilemedi. Bir günde en fazla 20 kişiyi takip edebilirsin — yarın kaldığın yerden devam edebilirsin.';
       } else if (/failed to fetch|networkerror|load failed/i.test(e.message)) {
         mesaj = 'Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.';
@@ -1042,14 +1050,14 @@
   async function loadNewMembers() {
     const list = $('new-members-list');
     if (!city) { list.innerHTML = smallNote('Yakın üyeleri görmek için profilinde şehrini belirt.'); return; }
-    $('new-members-title').textContent = `👥 ${city}'dan Yeni Üyeler`;
+    $('new-members-title').textContent = `👥 Yeni üyeler · ${city}`;
     try {
       const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
       const [mine, found] = await Promise.all([
         myFollows(),
         read(`profiles_public?select=id,first_name,last_name,city,avatar_url&id=neq.${user.id}${inMyCity}&first_name=not.is.null&created_at=gte.${sevenDaysAgo}&order=created_at.desc&limit=3`),
       ]);
-      list.innerHTML = found.map((m, i) => memberHtml(m, i, mine.has(m.id), `${m.city} · Yeni üye`)).join('') || smallNote(`Bu hafta ${escBB(city)}'da yeni üye yok.`);
+      list.innerHTML = found.map((m, i) => memberHtml(m, i, mine.has(m.id), `${m.city} · Yeni üye`)).join('') || smallNote('Bu hafta yeni üye yok.');
     } catch (e) {
       console.error('New members load error:', e);
       list.innerHTML = failedHtml('members-again');
@@ -1124,7 +1132,7 @@
     btn.disabled = true;
     try {
       if (p[key]) await bbWrite(`${REST}${table}?post_id=eq.${p.id}&user_id=eq.${user.id}`, 'DELETE');
-      else await bbWrite(REST + table, 'POST', { post_id: p.id, user_id: user.id });
+      else await bbWrite(REST + table, 'POST', { post_id: p.id, user_id: user.id }).catch((e) => { if (e.code !== '23505') throw e; }); // 23505: already set in another tab
       p[key] = !p[key];
       btn.classList.toggle('liked', p[key]);
       btn.setAttribute('aria-pressed', p[key]);
@@ -1228,7 +1236,9 @@
     p.comments_count = list.length;
     p.last_comments = list.slice(-2);
     if (!listEl) return; // other posts are on the screen by now
+    const open = [...listEl.querySelectorAll('.comment-edit')].map((form) => form.closest('[data-comment-id]')); // somebody is still typing there
     listEl.innerHTML = list.map(commentHtml).join('') || '<div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Henüz yorum yok. İlk yorumu sen yaz!</div>';
+    open.forEach((row) => listEl.querySelector(`[data-comment-id="${row.dataset.commentId}"]`)?.replaceWith(row));
     card.querySelector('.post-action[data-act="comments"] span').textContent = list.length;
     card.querySelector('.post-preview').innerHTML = previewHtml(p);
   }
@@ -1325,7 +1335,7 @@
       return;
     }
     (c || p).content = content;
-    if (c) { drawComments(p); return; }
+    if (c) { form.outerHTML = commentTextHtml(c); drawComments(p); return; }
     if (dropPhoto) {
       p.image_urls = [];
       form.closest('.post-card').querySelector('.post-photo').remove();
@@ -1470,7 +1480,8 @@
     if (!content) { input.focus(); return; }
     if (!category) { fail('Lütfen bir kategori seçin.'); return; }
     const btn = $('compose-submit-btn');
-    btn.disabled = true; btn.textContent = 'Paylaşılıyor...';
+    const lock = (on) => { input.readOnly = tagsInput.readOnly = on; btn.disabled = catSelect.disabled = $('compose-photo-input').disabled = on; };
+    lock(true); btn.textContent = 'Paylaşılıyor...';
     let url = '';
     try {
       if (photo) url = (await bbUpload('post-images', photo)).url;
@@ -1491,7 +1502,7 @@
       if (url) bbRemoveUpload(url);
       fail(photo && !url ? e.message : why(e, 'Paylaşım yapılamadı. Tekrar deneyin.'));
     }
-    btn.disabled = false; btn.textContent = 'Paylaş';
+    lock(false); btn.textContent = 'Paylaş';
   };
 
   // ── "Bugün Mahallede Neler Oluyor?" kartı ──────────────────────────

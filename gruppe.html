@@ -363,7 +363,7 @@
   async function send(button, field, error, parent) {
     const body = field.value.trim();
     if (!body) return null;
-    button.disabled = true;
+    button.disabled = field.readOnly = true; // nothing can be typed while it is on its way
     error.textContent = '';
     try {
       const [row] = await api('group_posts?select=' + POST, 'POST', { group_id: Number(gid), body, parent_id: parent ? Number(parent) : undefined });
@@ -371,7 +371,7 @@
       await learn([ME]).catch(() => {});
       return row;
     } catch (e) { error.textContent = told(e, X.errPost); return null; }
-    finally { button.disabled = false; }
+    finally { button.disabled = field.readOnly = false; }
   }
 
   async function removePost(button, id) {
