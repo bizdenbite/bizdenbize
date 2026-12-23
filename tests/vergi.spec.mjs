@@ -1,6 +1,6 @@
 // Tests for the tax pages: vergi-formu.html, paket-checkout.html, uzman-paket-fiyatlari.html and admin-steuer.html.
 import { test, expect } from '@playwright/test';
-import { visit } from './lib/visit.mjs';
+import { safari, visit } from './lib/visit.mjs';
 import { ME, OTHER } from './lib/fake-supabase.mjs';
 
 const FAIL = { status: 500, json: { message: 'fake failure' } }, CUT = {}; // the server refuses · there is no connection
@@ -13,7 +13,7 @@ async function open(browser, path, answers = {}, { clock, ...options } = {}) {
   const asked = [], sent = [];
   const early = {
     newContext: async (o) => {
-      const permissions = browser.browserType().name() === 'chromium' ? ['clipboard-read', 'clipboard-write'] : []; // only Chrome knows them
+      const permissions = safari(browser) ? [] : ['clipboard-read', 'clipboard-write']; // only Chrome knows them
       const context = await browser.newContext({ ...o, permissions }), make = context.newPage.bind(context);
       context.newPage = async () => {
         const page = await make();

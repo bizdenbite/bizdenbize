@@ -1,6 +1,6 @@
 // Tests for second-hand (classifieds, listing-detail) and housing (emlak, emlak-detail) with their shared file ilan-ortak.js.
 import { test, expect } from '@playwright/test';
-import { visit } from './lib/visit.mjs';
+import { safari, visit } from './lib/visit.mjs';
 import { ME, OTHER } from './lib/fake-supabase.mjs';
 import { photo } from './lib/answers/ilanlar.mjs';
 
@@ -212,14 +212,14 @@ test('fotoğraflar JPEG olarak gidiyor; biri yüklenemezse ilan kaydedilmiyor, y
     await page.locator('#cl-submit-btn').click();
     await expect(page.locator('#cl-form-err')).toHaveText('Dosya yüklenemedi. İnternetini kontrol edip tekrar dene.');
     expect(saved(sent, table)).toEqual([]);
-    expect(files(sent, 'DELETE photo')).toEqual(files(sent, 'POST photo').slice(0, 1)); // the one that had arrived
+    await expect.poll(() => files(sent, 'DELETE photo')).toEqual(files(sent, 'POST photo').slice(0, 1)); // the one that had arrived
     await expect(page.locator('#cl-title')).toHaveValue('Deneme');
     await expect(page.locator('.photo-item')).toHaveCount(2);
 
     await page.locator('#cl-submit-btn').click();
     await expect.poll(() => log.dialogs).toEqual(['İlanın yayınlandı! ✓']);
     const uploads = sent.filter((s) => s.name === 'POST photo');
-    expect(uploads.every((u) => u.type === 'image/jpeg' && u.body[0] === 0xff && u.body[1] === 0xd8)).toBe(true);
+    expect(uploads.every((u) => u.type === 'image/jpeg' && (safari(browser) || (u.body[0] === 0xff && u.body[1] === 0xd8)))).toBe(true);
     expect(saved(sent, table)[0].photos.map((p) => p.split('/').slice(-2))).toEqual(files(sent, 'POST photo').slice(2).map((f) => [ME, f]));
     await close();
   }

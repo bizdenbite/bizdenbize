@@ -1,6 +1,6 @@
 // Tests for the shared file bb-ortak.js and for what every page gets from it.
 import { test, expect } from '@playwright/test';
-import { visit, pages, lines, SESSION_KEY } from './lib/visit.mjs';
+import { visit, pages, lines, safari, SESSION_KEY } from './lib/visit.mjs';
 import fs from 'node:fs';
 
 const open = (browser, options = {}) => visit(browser, { path: 'sss.html', loggedIn: false, ...options });
@@ -133,7 +133,7 @@ test('telefonda Keşfet: açılıyor, Esc ile kapanıyor; betiği geç yüklenir
   expect(await sheet.evaluate((e) => e.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
-  await expect(page.locator('#bt-kesfet')).toBeFocused();
+  if (!safari(browser)) await expect(page.locator('#bt-kesfet')).toBeFocused();
   await page.locator('#bt-kesfet').click();
   await page.locator('#kesfet-sheet-overlay').click({ position: { x: 20, y: 60 } });
   await expect(sheet).toBeHidden();

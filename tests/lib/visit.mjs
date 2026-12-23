@@ -7,6 +7,10 @@ export const BASE = `http://127.0.0.1:${PORT}`;
 const { live } = JSON.parse(fs.readFileSync(new URL('../../sandbox/config.json', import.meta.url), 'utf8')); // never write the live id into this folder: make-sandbox.mjs would stop
 export const SESSION_KEY = `sb-${live.ref}-auth-token`; // name of the login entry in localStorage
 
+// "npx playwright test --browser=webkit" runs the suite with Safari's engine. Safari gives no focus to a button that was clicked,
+// and a test cannot see the content of a photo that is sent.
+export const safari = (browser) => browser.browserType().name() === 'webkit';
+
 export const root = new URL('../../', import.meta.url); // the repo
 const stub = (html) => html.split('\n').length < 40; // short pages that only forward to another page
 export const pages = fs.readdirSync(root).filter((f) => f.endsWith('.html')
