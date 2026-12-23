@@ -245,6 +245,7 @@ test('şifre sıfırlama: bağlantı yeni şifre formunu açıyor, dil değişin
 
   let answer = refuse(422, { code: 'same_password', msg: 'New password should be different from the old password.' });
   const v = await open(browser, `login.html${link('recovery')}`, { 'PUT auth/user': () => answer }, visitor);
+  await expect(v.page.locator('#reset-password-form').getByText('test@example.com')).toBeVisible(); // for which account
   const first = v.page.locator('#reset-password');
   await expect(first).toBeVisible();
   await v.page.route(/\/login\.html/, (route) => route.continue());
@@ -304,9 +305,28 @@ test('yeni e-posta adresi: iki onay da anlatılıyor; kayıt onayı kuruluma gö
   await expect.poll(() => second.log.left).toEqual(['/mahallem.html']);
   await second.close();
 
-  const { page, close } = await open(browser, `login.html${link('signup')}`, { profiles: member({ onboarding_completed: false, city: null }) }, visitor);
-  await expect.poll(() => page.url()).toContain('/onboarding.html');
-  await close();
+  const third = await open(browser, `login.html${link('signup')}`, { profiles: member({ onboarding_completed: false, city: null }) }, visitor);
+  await expect(third.page.getByRole('heading', { name: 'E-posta adresin doğrulandı' })).toBeVisible();
+  await expect(third.page.getByText('test@example.com')).toBeVisible(); // for which account
+  await third.page.getByRole('button', { name: 'Devam et' }).click();
+  await expect.poll(() => third.log.left).toEqual(['/onboarding.html']);
+  await third.close();
+});
+
+test('e-postadaki bağlantı hangi sayfaya gelirse gelsin giriş sayfası açılıyor ve hesabı gösteriyor', async ({ browser }) => {
+  await Promise.all(['index.html', 'sss.html', 'mahallem.html', 'messages.html'].map(async (path) => {
+    const v = await open(browser, `${path}${link('signup')}`, {}, visitor);
+    await expect(v.page.getByRole('heading', { name: 'E-posta adresin doğrulandı' }), path).toBeVisible();
+    await expect(v.page.getByText('test@example.com')).toBeVisible();
+    expect(new URL(v.page.url()).pathname, path).toBe('/login.html');
+    await v.page.getByRole('button', { name: 'Bu hesap benim değil' }).click();
+    await expect.poll(() => v.log.left).toEqual(['/login.html']);
+    expect(await loggedIn(v.page)).toBe(false);
+    await v.close();
+  }));
+  const old = await open(browser, `index.html${EXPIRED}`, {}, visitor);
+  await expect(old.page.getByText('Bu bağlantı artık geçerli değil')).toBeVisible();
+  await old.close();
 });
 
 // ── Sign-up ──

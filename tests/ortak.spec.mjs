@@ -116,7 +116,7 @@ test('menü: resim ya da okunan baş harfler, profil menüsü ve Keşfet açıl�
     }));
   }
   expect(Math.min(...contrast)).toBeGreaterThan(4.5);
-  member = { first_name: 'Ali', avatar_url: 'https://wxjudojlwksivhzjnmim.supabase.co/storage/v1/object/public/avatars/yeni.png' };
+  member = { first_name: 'Ali', avatar_url: 'https://ornek.supabase.co/storage/v1/object/public/avatars/yeni.png' };
   await page.evaluate(() => bbMenuPicture());
   await expect(picture.locator('img')).toHaveCount(1);
   expect(log.problems).toEqual([]);
@@ -288,6 +288,68 @@ test('dil düğmesi başka bir bağlantının üstünü örtmüyor', async ({ br
       await close();
     }
   }
+});
+
+// The database refuses "bb_deneme" as it does without a login
+const refused = (page) => page.route(/rpc\/bb_deneme/, (route) => route.fulfill({ status: 401, headers: { 'access-control-allow-origin': '*' }, json: { code: '42501', message: 'permission denied' } }));
+const ask = (page) => page.evaluate(() => {
+  const login = Object.keys(localStorage).find((k) => k.endsWith('-auth-token'));
+  if (!login) return bbRpc('bb_deneme').then(() => 'oldu', () => 'olmadı');
+  return fetch(`https://${login.split('-')[1]}.supabase.co/rest/v1/rpc/bb_deneme`, { method: 'POST', headers: { apikey: 'x' } }).then((r) => (r.ok ? 'oldu' : 'olmadı')); // a question without the login
+});
+const forget = (page) => page.evaluate(() => localStorage.removeItem(Object.keys(localStorage).find((k) => k.endsWith('-auth-token'))));
+
+test('sayfa açıkken oturum biterse sayfa bunu söylüyor; ziyaretçiye ve oturumu süren üyeye söylemiyor', async ({ browser }) => {
+  for (const [who, ended] of [['bitti', true], ['sürüyor', false], ['ziyaretçi', false]]) {
+    const { page, close } = await visit(browser, { path: 'sss.html', loggedIn: who !== 'ziyaretçi' });
+    await refused(page);
+    if (who === 'bitti') await forget(page);
+    expect(await ask(page)).toBe('olmadı');
+    await expect(page.locator('#bb-session-ended'), who).toHaveCount(ended ? 1 : 0);
+    await close();
+  }
+});
+
+test('bir sekmede çıkış yapılınca öteki sekme eski hâliyle kalmıyor', async ({ browser }) => {
+  for (const loggedIn of [true, false]) {
+    const { page, close } = await visit(browser, { path: 'sss.html', loggedIn });
+    const other = await page.context().newPage();
+    await other.goto(page.url());
+    await other.evaluate(() => { window.__same = true; localStorage.setItem('bb_x', '1'); localStorage.removeItem('bb_x'); });
+    await page.evaluate(() => { localStorage.removeItem('bb_y'); bbClear(); }); // what bbLogout() does
+    const same = () => other.evaluate(() => window.__same === true).catch(() => null); // null: it is loading
+    if (loggedIn) await expect.poll(same).toBe(false);
+    else { await other.waitForTimeout(500); expect(await same()).toBe(true); } // a visitor's page has nothing to hide
+    await close();
+  }
+});
+
+test('gönderilmeyen yazı, aynı cihazda giriş yapan başka üyeye kalmıyor', async ({ browser }) => {
+  const { page, close } = await visit(browser, { path: 'sss.html' });
+  const drafts = async (owner) => {
+    await page.evaluate((o) => { localStorage.setItem('bb_draft_x', 'yarım yazı'); localStorage.setItem('bb_draft_owner', o); }, owner);
+    const next = await page.context().newPage();
+    await next.goto(page.url());
+    const kept = await next.evaluate(() => [localStorage.getItem('bb_draft_x'), localStorage.getItem('bb_draft_owner')]);
+    await next.close();
+    return kept;
+  };
+  const me = await page.evaluate(() => localStorage.getItem('bb_draft_owner'));
+  expect(me).toMatch(/^[\da-f-]{36}$/);
+  expect(await drafts(me)).toEqual(['yarım yazı', me]);
+  expect(await drafts('baska-bir-uye')).toEqual([null, me]);
+  await close();
+});
+
+test('Almancası Türkçesiyle aynı olan kelime sayfayı dondurmuyor', async ({ browser }) => {
+  const { page, close } = await open(browser, { lang: 'de' });
+  const alive = page.evaluate(() => {
+    document.body.insertAdjacentHTML('beforeend', '<img alt="Elektronik" title="Format"><button aria-label="Elektronik"></button>');
+    document.title = 'Elektronik';
+    return new Promise((r) => setTimeout(() => r(document.title), 100));
+  });
+  expect(await Promise.race([alive, new Promise((r) => setTimeout(r, 5000, 'dondu'))])).toBe('Elektronik');
+  await close();
 });
 
 test('Almanca modunda: metin kutusunun ipucu Almanca, yalnız Türkçe olan sayfa bunu söylüyor', async ({ browser }) => {

@@ -408,7 +408,7 @@
       $(id + '-err').hidden = !wrong;
     }
     // The last screen of a step, with one button
-    function done(icon, title, texts, { mail = '', button = 'Giriş sayfasına dön', go = toLogin } = {}) {
+    function done(icon, title, texts, { mail = '', button = 'Giriş sayfasına dön', go = toLogin, inside = false } = {}) {
       showPart('success-state');
       $('done-icon').textContent = icon;
       $('done-title').textContent = title;
@@ -416,6 +416,7 @@
       $('done-text').replaceChildren(...texts.filter(Boolean).map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }));
       $('done-btn').textContent = button;
       $('done-btn').onclick = go;
+      $('not-me-btn').hidden = !inside;
       $('done-title').focus();
     }
     function toLogin() { // this address without the tab and without what the link brought along
@@ -626,6 +627,7 @@
     if (newPassword) showPart('reset-password-form');
 
     const { data: { session } } = await supabase.auth.getSession();
+    if (newPassword) $('reset-mail').textContent = session?.user.email || '';
     if (badLink || (newPassword && !session)) {
       sessionStorage.removeItem('bb_new_password');
       $('go-on-btn').hidden = !session;
@@ -634,7 +636,9 @@
     } else if (link.has('message')) {
       done('📧', 'Bir adım kaldı', ['Bu adresini onayladın. Şimdi öbür adresine gönderdiğimiz bağlantıya da tıkla.']);
     } else if (session && link.get('type') === 'email_change') {
-      done('✅', 'E-posta adresin değişti', ['Bundan sonra bu adresle giriş yap.'], { mail: session.user.email, button: 'Devam et', go: enter });
+      done('✅', 'E-posta adresin değişti', ['Bundan sonra bu adresle giriş yap.'], { mail: session.user.email, button: 'Devam et', go: enter, inside: true });
+    } else if (session && !newPassword && link.has('access_token')) {
+      done('✅', 'E-posta adresin doğrulandı', ['Bu hesapla giriş yaptın.'], { mail: session.user.email, button: 'Devam et', go: enter, inside: true });
     } else if (session && !newPassword) {
       enter();
     }
@@ -905,6 +909,7 @@
     <form id="reset-password-form" class="part" novalidate onsubmit="event.preventDefault()" hidden>
       <h2 class="form-title">Yeni şifre belirle 🔒</h2>
       <p class="form-sub">Hesabın için yeni bir şifre oluştur.</p>
+      <p class="success-mail" id="reset-mail" style="margin-bottom:18px" data-no-translate></p>
 
       <div class="form-group">
         <label for="reset-password">Yeni Şifre</label>
@@ -938,6 +943,7 @@
       <p class="success-mail" id="done-mail" data-no-translate></p>
       <div class="success-sub" id="done-text"></div>
       <button type="button" class="go-btn" id="done-btn"></button>
+      <p class="switch-text" style="margin-top:16px"><button type="button" class="switch-link" id="not-me-btn" onclick="bbLogout('/login.html')" hidden>Bu hesap benim değil, çıkış yap</button></p>
     </div>
 
   </div>

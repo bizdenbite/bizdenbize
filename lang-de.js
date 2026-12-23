@@ -1794,7 +1794,7 @@
 "Bu bilgi, başvurunuz onaylandığında herkese açık uzman profilinizde görünecektir.":"Diese Information erscheint in deinem öffentlichen Expertenprofil, sobald deine Bewerbung genehmigt ist.",
 "Bu filtre için kaynak bulunamadı":"Für diesen Filter wurden keine Quellen gefunden",
 "Bu filtrede istek yok":"Keine Anfragen für diesen Filter",
-"Bu hafta {n}'da yeni üye yok.":"Diese Woche gibt es in {n} keine neuen Mitglieder.",
+"Bu hafta yeni üye yok.":"Diese Woche gibt es keine neuen Mitglieder.",
 "Bu ilanı BizdenBize'de gör:":"Sieh dir diese Anzeige bei BizdenBize an:",
 "Bu ilanınızı silmek istediğinizden emin misiniz?":"Bist du sicher, dass du diese Anzeige löschen möchtest?",
 "Bu işletme senin mi?":"Gehört dir dieses Unternehmen?",
@@ -1939,7 +1939,11 @@
 "👍 Beğen":"👍 Gefällt mir",
 "👤 Profili Gör":"👤 Profil ansehen",
 "👤 Profili Gör →":"👤 Profil ansehen →",
-"👥 {n}'dan Yeni Üyeler":"👥 Neue Mitglieder aus {n}",
+"👥 Yeni üyeler · {n}":"👥 Neue Mitglieder · {n}",
+"Takipten çıkılamadı. Birazdan tekrar dene; sorun sürerse support@bizdenbize.com adresine yaz.":"Das Entfolgen hat nicht geklappt. Versuch es gleich noch einmal; wenn es weiter nicht geht, schreib an support@bizdenbize.com.",
+"E-posta adresin doğrulandı":"Deine E-Mail-Adresse ist bestätigt",
+"Bu hesapla giriş yaptın.":"Du bist mit diesem Konto angemeldet.",
+"Bu hesap benim değil, çıkış yap":"Das ist nicht mein Konto, abmelden",
 "👨‍⚕️ Uzmana gönder →":"👨‍⚕️ An Experten senden →",
 "👶 Çocuk":"👶 Kind",
 "💬 Mesajlaş":"💬 Nachricht senden",
@@ -2309,7 +2313,7 @@
 "Almanya'da araç sigortası (Kfz-Versicherung) nasıl yapılır, ne kadar tutabilir?":"Wie schließe ich in Deutschland eine Kfz-Versicherung ab und was kann sie kosten?",
 "Trafik kazası yaptım, polisi aramam gerekiyor mu, sigortaya nasıl bildiririm?":"Ich hatte einen Verkehrsunfall, muss ich die Polizei rufen und wie melde ich es der Versicherung?",
 "Almanya'da ikinci el araç alırken nelere dikkat etmeliyim?":"Worauf muss ich in Deutschland beim Kauf eines Gebrauchtwagens achten?",
-"kategorisinde yanıtlıyor · TR / DE / EN / FR / NL":"Antwortet in der Kategorie {n} · TR / DE / EN / FR / NL",
+"{n} kategorisinde yanıtlıyor · TR / DE / EN / FR / NL":"Antwortet in der Kategorie {n} · TR / DE / EN / FR / NL",
 "Eklenen görsel":"Angehängtes Bild",
 "⏳ İkinci yapay zeka cevabı kontrol ediyor…":"⏳ Eine zweite KI prüft die Antwort …",
 "Kontrol şu an yapılamadı. Lütfen birazdan tekrar deneyin.":"Die Prüfung war gerade nicht möglich. Bitte versuche es gleich noch einmal.",
@@ -3364,7 +3368,7 @@
   function doEl(el) {
     if (el.nodeType !== 1 || (SKIPTAG[el.tagName] && el.tagName !== 'TEXTAREA')) return; // of a textarea only the hint, never the text
     ATTRS.forEach(function (a) {
-      if (el.hasAttribute(a)) { var t = tr(el.getAttribute(a)); if (t !== null) el.setAttribute(a, t); }
+      if (el.hasAttribute(a)) { var t = tr(el.getAttribute(a)); if (t !== null && t !== el.getAttribute(a)) el.setAttribute(a, t); }
     });
     if (el.tagName === 'INPUT' && /^(button|submit)$/.test(el.type)) {
       var t2 = tr(el.value); if (t2 !== null) el.value = t2;
@@ -3379,7 +3383,7 @@
     var w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, null), n;
     while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else doEl(n); }
   }
-  function title() { var t = tr(document.title); if (t !== null) document.title = t; }
+  function title() { var t = tr(document.title); if (t !== null && t !== document.title) document.title = t; }
   var busy = false;
   var mo = new MutationObserver(function (list) {
     if (busy) return; busy = true;

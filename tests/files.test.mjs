@@ -43,6 +43,22 @@ test('her pencere, telefondaki alt menünün (300) ve "Geri bildirim" düğmesin
   assert.deepEqual(low.filter((t) => !isKnown(t)), []);
 });
 
+test('Almanca sözlük: hiçbir çeviri dönüp aynı metne gelmiyor, {n} yerleri iki dilde de aynı sayıda', () => {
+  const file = read('lang-de.js'), from = file.indexOf('DICT = {') + 7;
+  const words = Function(`return ${file.slice(from, file.indexOf('\n};', from) + 2)}`)();
+  const problems = [];
+  for (const [tr, de] of Object.entries(words)) {
+    const seen = [tr]; // the German text may stand in the list too: then the page translates it once more
+    for (let now = de; now !== seen.at(-1) && now !== undefined; now = words[now]) {
+      if (seen.includes(now)) { problems.push(`döngü: ${[...seen, now].join(' → ')}`); break; }
+      seen.push(now);
+    }
+    const holes = (text) => text.split('{n}').length;
+    if (holes(tr) !== holes(de)) problems.push(`{n} sayısı farklı: ${tr}`);
+  }
+  assert.deepEqual(problems.filter((t) => !isKnown(t)), []);
+});
+
 test('dosyalarda gizli anahtar yok', () => {
   const SECRETS = [
     ['Supabase gizli anahtarı', /sb_secret_[A-Za-z0-9_-]{20,}/],

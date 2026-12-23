@@ -22,6 +22,8 @@
      bbToken()   promise of the valid token, or ''
      bbLogin()   to the login page and back to this address afterwards
      bbClear()   forgets everything personal in this browser, keeps the language
+     A login that a link from an e-mail brings along goes to the login page. After logging out in another tab the page
+     opens again; what somebody typed and did not send (bb_draft…) goes when another member logs in on this device.
      bbLogout(to, everywhere)
    Menu at the top and at the bottom of a phone
      toggleAvatarMenu()   for the picture in the menu; the entry of the page is marked by itself (ENTRY)
@@ -169,6 +171,23 @@
   };
 
   // ── Login ──
+  // A link from an e-mail brings a login along in the address. The login page takes it and says for which account.
+  // When Supabase sends somebody elsewhere, to the start page for example, they go on to the login page.
+  var onLogin = /^\/login(\.html)?$/.test(location.pathname);
+  if (!onLogin && /[#&](access_token|refresh_token|error_code)=/.test(location.hash)) {
+    var brought = location.hash;
+    history.replaceState(null, '', location.pathname + location.search);
+    location.replace('/login.html' + brought);
+  }
+
+  function savedLogin() { // name of the entry that holds the login of this browser
+    try { return Object.keys(localStorage).find(function (k) { return /^sb-.+-auth-token$/.test(k); }); } catch (e) { return ''; }
+  }
+  var hadLogin = savedLogin();
+  function leave() { if (hadLogin && !savedLogin()) location.reload(); }
+  window.addEventListener('storage', function (e) { if (e.key === null) leave(); }); // bbClear() in another tab
+  window.addEventListener('pageshow', function (e) { if (e.persisted) leave(); }); // "back" after logging out
+
   // Pages read the token once, when they open. It is valid for one hour, so a page that stays open would send
   // an old one. Here an old token is replaced on the way out, for all pages at once.
   var send = window.fetch.bind(window);
@@ -196,7 +215,10 @@
     if (url.indexOf(BASE + '/') !== 0 || url.indexOf(BASE + '/auth/') === 0) return send(input, init);
     var headers = new Headers((init && init.headers) || {});
     var old = (headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-    if (old.split('.').length !== 3) return send(input, init); // the public key, not a member
+    if (old.split('.').length !== 3) return send(input, init).then(function (answer) { // the public key, not a member
+      if (answer.status === 401 && hadLogin && !savedLogin()) sessionEnded(); // the login ended after the page had opened
+      return answer;
+    });
     var go = function (jwt) {
       headers.set('Authorization', 'Bearer ' + jwt);
       return send(url, Object.assign({}, init, { headers: headers }));
@@ -214,7 +236,7 @@
   };
 
   function sessionEnded() {
-    if (document.getElementById('bb-session-ended') || /(^|\/)login(\.html)?$/.test(location.pathname)) return;
+    if (document.getElementById('bb-session-ended') || onLogin) return;
     var de = window.BB_LANG === 'de';
     var box = document.createElement('div');
     box.id = 'bb-session-ended';
@@ -241,6 +263,12 @@
     sessionStorage.clear();
     keep.forEach(function (p) { if (p[1] !== null) localStorage.setItem(p[0], p[1]); });
   };
+  try {
+    var login = JSON.parse(localStorage.getItem(hadLogin)), me = inside((login.currentSession || login).access_token).sub;
+    var owner = localStorage.getItem('bb_draft_owner');
+    if (owner && owner !== me) Object.keys(localStorage).forEach(function (k) { if (/^bb_draft/.test(k)) localStorage.removeItem(k); });
+    localStorage.setItem('bb_draft_owner', me);
+  } catch (e) { /* no login, or storage is switched off */ }
   window.bbLogout = function (to, everywhere) {
     return supabase()
       .then(function (c) { return c.auth.signOut({ scope: everywhere ? 'global' : 'local' }); })
