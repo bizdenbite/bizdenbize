@@ -3,6 +3,7 @@
 <head>
   <script src="auth-gate.js"></script>
   <script src="bb-ortak.js"></script>
+  <script src="ilan-ortak.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
@@ -19,13 +20,6 @@
     window._authSb=_authSb;
     window._authReady=_authSb.auth.getSession().then(({data:{session}})=>{window._currentSession=session||null;});
   </script>
-  <script>
-  function toggleDropdown(id,btn){const d=document.getElementById(id),o=d.classList.contains('open');document.querySelectorAll('.nav-dropdown').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.nav-item-btn').forEach(x=>x.classList.remove('open'));if(!o){d.classList.add('open');btn.classList.add('open');}}
-  document.addEventListener('DOMContentLoaded',()=>{document.addEventListener('click',e=>{if(!e.target.closest('.nav-item')){document.querySelectorAll('.nav-dropdown').forEach(d=>d.classList.remove('open'));document.querySelectorAll('.nav-item-btn').forEach(b=>b.classList.remove('open'));}});});
-  function toggleMenu(){const hb=document.getElementById('hamburger'),menu=document.getElementById('mobile-menu');hb.classList.toggle('open');menu.classList.toggle('open');document.body.style.overflow=menu.classList.contains('open')?'hidden':'';}
-  
-
-  </script>
   <style>
     :root{
       --red:#D42B2B;--red2:#E8393A;--cream:#FAF7F2;--warm:#F0EAE0;
@@ -38,37 +32,9 @@
     /* NAV */
     nav{position:sticky;top:0;z-index:200;background:rgba(250,247,242,.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,.4);height:58px;display:flex;align-items:center;padding:0 16px 0 12px;gap:4px;}
     .nav-logo-link{display:flex;align-items:center;flex-shrink:0;margin-right:12px;}
-    .nav-menu{display:flex;gap:2px;flex:1;align-items:center;}
-    .nav-item{position:relative;}
-    .nav-item-btn{display:flex;align-items:center;gap:5px;padding:8px 12px;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:none;font-family:inherit;transition:all .15s;white-space:nowrap;}
-    .nav-item-btn:hover,.nav-item-btn.open{background:var(--warm);color:var(--ink);}
-    .nav-item-btn.active{background:var(--red);color:#fff;}
-    .nav-item-btn .chevron{font-size:9px;opacity:.5;transition:transform .2s;}
-    .nav-item-btn.open .chevron{transform:rotate(180deg);}
-    .nav-dropdown{display:none;position:absolute;top:calc(100% + 8px);left:0;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:210px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;}
-    .nav-dropdown.open{display:block;animation:dropIn .15s ease;}
-    @keyframes dropIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
-    .nav-dropdown a{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:var(--ink);text-decoration:none;transition:background .12s;white-space:nowrap;}
-    .nav-dropdown a:hover{background:var(--warm);}
-    .nav-dropdown a.active{color:var(--red);font-weight:600;}
-    .nav-dropdown hr{border:none;border-top:1px solid var(--warm);margin:4px 0;}
+
     .nav-right{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto;}
     .nav-avatar{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer;}
-    .hamburger{display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:38px;height:38px;background:var(--red);border:none;cursor:pointer;border-radius:8px;flex-shrink:0;}
-    .hamburger span{display:block;width:20px;height:2.5px;background:#fff;border-radius:2px;transition:all .3s;}
-    .hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
-    .hamburger.open span:nth-child(2){opacity:0;}
-    .hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
-    .mobile-menu{display:none;position:fixed;inset:0;z-index:500;flex-direction:column;background:#fff;overflow-y:auto;}
-    .mobile-menu.open{display:flex;}
-    .mm-header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--warm);height:58px;flex-shrink:0;}
-    .mm-section{padding:12px 20px 4px;}
-    .mm-section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:6px;}
-    .mm-link{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;transition:background .15s;}
-    .mm-link:hover{background:var(--warm);}
-    .mm-link.active{background:rgba(212,43,43,.07);color:var(--red);font-weight:600;}
-    .mm-link-icon{font-size:20px;width:28px;text-align:center;flex-shrink:0;}
-    .mm-footer{padding:16px 20px 32px;border-top:1px solid var(--warm);margin-top:auto;}
         @media (max-width:900px) { .nav-primary { display:none!important; } .bottom-tabbar { display:flex!important; } body{ padding-bottom:64px; } }
 
     /* ── SIMPLIFIED PRIMARY NAV ── */
@@ -79,21 +45,7 @@
       background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;
     }
     .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
-    .nav-primary a.active{background:var(--warm);color:var(--red);}
-
-    /* ── KEŞFET PANEL (desktop) ── */
-    .kesfet-panel{
-      display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);
-      background:#fff;border:1px solid var(--sand);border-radius:14px;
-      box-shadow:0 12px 32px rgba(26,18,8,.14);padding:18px;width:560px;z-index:250;
-    }
-    .kesfet-panel.open{display:block;}
-    .kesfet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-    .kesfet-tile{display:flex;flex-direction:column;align-items:center;gap:6px;
-      padding:14px 8px;border-radius:10px;text-decoration:none;color:var(--ink);
-      font-size:12.5px;font-weight:600;text-align:center;background:var(--cream);}
-    .kesfet-tile:hover{background:var(--warm);}
-    .kesfet-tile .e{font-size:22px;}
+    .nav-primary a.active{background:var(--warm);color:#C32828;}
 
     /* ── UTILITY: messages icon (matches existing notif-bell styling) ── */
     .nav-msg{position:relative;background:none;border:none;font-size:19px;cursor:pointer;
@@ -110,34 +62,24 @@
     .bt-item.active{color:var(--red);}
     .bt-icon{font-size:20px;}
 
-    /* ── KEŞFET SHEET (mobile) ── */
-    .kesfet-sheet-overlay{display:none;position:fixed;inset:0;background:rgba(26,18,8,.35);z-index:350;}
-    .kesfet-sheet-overlay.open{display:block;}
-    .kesfet-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;
-      border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));
-      z-index:351;max-height:75vh;overflow-y:auto;}
-    .kesfet-sheet-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-    .kesfet-sheet-title{font-size:15px;font-weight:700;color:var(--ink);}
-    .kesfet-sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-
     /* HERO */
     .hero{background:#0C4A6E;padding:52px 24px 44px;text-align:center;position:relative;overflow:hidden;}
     .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 0%,rgba(8,145,178,.25) 0%,transparent 55%),radial-gradient(ellipse at 5% 100%,rgba(201,168,76,.15) 0%,transparent 50%);}
     .hero-inner{position:relative;max-width:700px;margin:0 auto;}
-    .hero-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(201,168,76,.9);border:1px solid rgba(201,168,76,.3);padding:4px 12px;border-radius:20px;margin-bottom:18px;}
+    .hero-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#EBD48A;border:1px solid rgba(201,168,76,.3);padding:4px 12px;border-radius:20px;margin-bottom:18px;}
     .hero h1{font-family:'Playfair Display',serif;font-size:clamp(34px,5vw,54px);font-weight:900;color:#fff;line-height:1.1;margin-bottom:12px;}
     .hero h1 em{color:var(--gold);font-style:normal;}
-    .hero-sub{font-size:15px;color:rgba(255,255,255,.5);line-height:1.65;margin-bottom:28px;}
+    .hero-sub{font-size:15px;color:rgba(255,255,255,.8);line-height:1.65;margin-bottom:28px;}
 
     /* SECTION TABS */
     .section-tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;}
-    .section-tab{padding:9px 20px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);color:rgba(255,255,255,.55);font-family:inherit;transition:all .2s;}
+    .section-tab{padding:9px 20px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);color:rgba(255,255,255,.8);font-family:inherit;transition:all .2s;}
     .section-tab:hover{border-color:rgba(255,255,255,.3);color:#fff;}
-    .section-tab.active{border-color:#67E8F9;background:rgba(8,145,178,.25);color:#67E8F9;}
+    .section-tab.active{border-color:#67E8F9;background:rgba(8,145,178,.25);color:#A5F3FC;}
 
     .hero-stats{display:flex;justify-content:center;gap:32px;margin-top:28px;padding-top:24px;border-top:1px solid rgba(255,255,255,.08);}
     .hstat-val{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#fff;}
-    .hstat-label{font-size:11px;color:rgba(255,255,255,.35);margin-top:1px;}
+    .hstat-label{font-size:11px;color:rgba(255,255,255,.8);margin-top:1px;}
 
     /* EMERGENCY BANNER */
     .emergency-bar{background:#C41E3A;padding:12px 24px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;}
@@ -155,7 +97,7 @@
     .dir-filter-input:focus{border-color:#0891B2;}
     .dir-filter-select{padding:8px 14px;border:1.5px solid var(--sand);border-radius:20px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--white);outline:none;cursor:pointer;}
     .dir-filter-btn{padding:8px 16px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid var(--sand);background:var(--white);color:var(--muted);cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap;}
-    .dir-filter-btn.active{border-color:#0891B2;background:#0891B2;color:#fff;}
+    .dir-filter-btn.active{border-color:#0E7490;background:#0E7490;color:#fff;}
     .results-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
     .results-count{font-size:13px;color:var(--muted);}
     .results-count strong{color:var(--ink);}
@@ -170,20 +112,18 @@
     .doctor-avatar{width:52px;height:52px;border-radius:12px;background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
     .doctor-info{flex:1;min-width:0;}
     .doctor-name{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:2px;}
-    .doctor-spec{font-size:12px;color:#0891B2;font-weight:600;}
+    .doctor-spec{font-size:12px;color:#0E7490;font-weight:600;}
     .doctor-location{font-size:12px;color:var(--muted);margin-top:2px;}
     .doctor-tags{display:flex;gap:5px;flex-wrap:wrap;}
     .doctor-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;}
-    .tag-turkish{background:rgba(212,43,43,.08);color:var(--red);}
-    .tag-insurance{background:rgba(8,145,178,.08);color:#0891B2;}
-    .tag-private{background:rgba(201,168,76,.1);color:#8a6d00;}
-    .tag-verified{background:rgba(8,145,178,.08);color:#0891B2;}
-    .doctor-rating{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);}
+    .tag-turkish{background:rgba(212,43,43,.08);color:#C32828;}
+    .tag-insurance{background:rgba(8,145,178,.08);color:#0E7490;}
+    .tag-verified{background:rgba(8,145,178,.08);color:#0E7490;}
     .doctor-footer{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--warm);margin-top:auto;}
-    .btn-map{flex:1;padding:13px;background:#fff;color:var(--ink);border:1.5px solid var(--sand);border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;}
+    .btn-map{flex:1;padding:13px;background:#fff;color:var(--ink);text-align:center;text-decoration:none;border:1.5px solid var(--sand);border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;}
     .btn-map:hover{background:var(--warm);border-color:var(--muted);}
-    .doctor-contact-btn{padding:7px 14px;background:#0891B2;color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
-    .disclaimer{font-size:10px;color:var(--sand);padding-top:5px;border-top:1px dashed var(--warm);}
+    .doctor-contact-btn{padding:7px 14px;background:#0E7490;color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+    .disclaimer{font-size:10px;color:var(--muted);padding-top:5px;border-top:1px dashed var(--warm);}
 
     /* GUIDE CARDS */
     .guides-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
@@ -192,14 +132,13 @@
     .guide-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--warm);}
     .guide-title{font-size:14px;font-weight:700;color:var(--ink);line-height:1.3;}
     .guide-desc{font-size:12px;color:var(--muted);line-height:1.55;}
-    .guide-footer{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--warm);}
+    .guide-footer{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--warm);margin-top:auto;font-size:13px;color:var(--muted);}
     .guide-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--warm);color:var(--muted);}
 
     /* SECTION HEADER */
     .section-header{margin-bottom:20px;}
     .section-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--ink);margin-bottom:4px;}
     .section-sub{font-size:13px;color:var(--muted);}
-    .section-sep{height:1px;background:var(--warm);margin:36px 0;}
 
     /* TIP BOX */
     .tip-box{border-radius:12px;padding:14px 18px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-start;}
@@ -225,17 +164,16 @@
     textarea.field-input{resize:none;min-height:70px;line-height:1.5;}
     select.field-input{cursor:pointer;}
     .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-    .btn-red{flex:1;padding:13px;background:#0891B2;color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;}
-    .btn-red:hover{background:#0E7490;}
+    .btn-red{flex:1;padding:13px;background:#0E7490;color:#fff;text-align:center;text-decoration:none;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;}
+    .btn-red:hover{background:#155E75;}
+    .btn-red:disabled{opacity:.6;cursor:default;}
     .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
     .info-box{background:var(--warm);border-radius:10px;padding:12px 14px;}
     .info-box-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px;}
-    .info-box-val{font-size:13px;font-weight:600;color:var(--ink);}
+    .info-box-val{font-size:13px;font-weight:600;color:var(--ink);overflow-wrap:anywhere;}
     .success-screen{display:none;text-align:center;padding:40px 20px;}
     .success-screen h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin:16px 0 8px;}
     .success-screen p{font-size:14px;color:var(--muted);line-height:1.6;}
-  
-    /* ── COUNTRY BAR ── */
 
   </style>
   <link rel="stylesheet" href="brand.css">
@@ -251,22 +189,6 @@
     <a href="classifieds.html" id="np-ilanlar">🛍️ İlanlar</a>
     <button class="nav-kesfet-btn" onclick="toggleKesfet(event)" id="np-kesfet">🔍 Keşfet</button>
   </div>
-  <div class="kesfet-panel" id="kesfet-panel">
-    <div class="kesfet-grid">
-      <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
-      <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
-      <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
-      <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
-      <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
-      <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
-      <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
-      <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
-      <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
-      <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
-      <a class="kesfet-tile" href="blog.html"><span class="e">✍️</span>Görüşler</a>
-      <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
-    </div>
-  </div>
   <div style="flex:1;"></div>
   <div class="nav-right">
     <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
@@ -274,78 +196,10 @@
     <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
       <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
       <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
-      <button onclick="doLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+      <button onclick="bbLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
     </div>
   </div>
-  <script>
-    function toggleAvatarMenu() { const menu = document.getElementById('avatar-menu'); menu.style.display = menu.style.display === 'none' ? 'block' : 'none'; }
-    document.addEventListener('click', function(e) { if (!e.target.closest('#nav-avatar') && !e.target.closest('#avatar-menu')) { const menu = document.getElementById('avatar-menu'); if (menu) menu.style.display = 'none'; } });
-    async function doLogout() { const { createClient } = await import('/supabase.js'); const sb = createClient('https://wxjudojlwksivhzjnmim.supabase.co', 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303'); await sb.auth.signOut(); Object.keys(localStorage).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); window.location.replace('/login.html'); }
-
-    // NOTE: window._authReady is created inside a deferred module script, which
-    // browsers DEFER until after all regular scripts run. Checking for it
-    // directly here would always find it undefined and silently skip — which is
-    // exactly the bug this replaces. Poll briefly for the session instead, so
-    // this doesn't depend on script execution order at all.
-    (function initNavAvatar() {
-      let waited = 0;
-      const timer = setInterval(async () => {
-        waited += 100;
-        const session = window._currentSession;
-        if (!session) {
-          if (waited >= 5000) clearInterval(timer); // give up quietly (e.g. logged out)
-          return;
-        }
-        clearInterval(timer);
-        const navAvatar = document.getElementById('nav-avatar');
-        if (!navAvatar) return;
-        try {
-          const r = await fetch(`https://wxjudojlwksivhzjnmim.supabase.co/rest/v1/profiles?id=eq.${session.user.id}&select=first_name,last_name,avatar_url`, {
-            headers: { apikey: 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303', Authorization: `Bearer ${session.access_token}` }
-          });
-          const rows = await r.json();
-          const p = rows[0] || {};
-          // Use ONLY the BizdenBize profile record — deliberately NOT the auth
-          // provider's metadata (e.g. a Google account picture/name), which can
-          // differ from the member's actual BizdenBize identity and would show
-          // a different avatar here than on mahallem/abibot/profile.
-          if (p.avatar_url) {
-            navAvatar.innerHTML = `<img src="${escBB(bbUrl(p.avatar_url))}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-          } else {
-            const initials = ((p.first_name?.[0]||'') + (p.last_name?.[0]||'')).toUpperCase() || '?';
-            const colors = ['#D42B2B','#185FA5','#1E7B4B','#C9A84C','#534AB7'];
-            navAvatar.textContent = initials;
-            navAvatar.style.background = colors[initials.charCodeAt(0) % colors.length];
-          }
-        } catch(e) { console.error('Nav avatar load error:', e); }
-      }, 100);
-    })();
-  </script>
 </nav>
-
-<!-- KEŞFET SHEET (mobile) -->
-<div class="kesfet-sheet-overlay" id="kesfet-sheet-overlay" onclick="closeKesfetSheet()"></div>
-<div class="kesfet-sheet" id="kesfet-sheet" style="display:none;">
-  <div class="kesfet-sheet-header">
-    <div class="kesfet-sheet-title">Keşfet</div>
-    <button onclick="closeKesfetSheet()" style="background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;">×</button>
-  </div>
-  <div class="kesfet-sheet-grid">
-    <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
-    <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
-    <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
-    <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
-    <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
-    <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
-    <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
-    <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
-    <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
-    <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
-      <a class="kesfet-tile" href="blog.html"><span class="e">✍️</span>Görüşler</a>
-    <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
-    <a class="kesfet-tile" href="messages.html"><span class="e">💬</span>Mesajlar</a>
-  </div>
-</div>
 
 <!-- BOTTOM TAB BAR (mobile) -->
 <div class="bottom-tabbar" id="bottom-tabbar">
@@ -355,38 +209,6 @@
   <button class="bt-item" onclick="openKesfetSheet()" id="bt-kesfet"><span class="bt-icon">🔍</span>Keşfet</button>
   <a class="bt-item" href="profile.html" id="bt-profil"><span class="bt-icon">👤</span>Profil</a>
 </div>
-
-<script>
-  function toggleKesfet(e) {
-    e.stopPropagation();
-    document.getElementById('kesfet-panel').classList.toggle('open');
-  }
-  document.addEventListener('click', function(e) {
-    const panel = document.getElementById('kesfet-panel');
-    if (panel && panel.classList.contains('open') && !panel.contains(e.target) && e.target.id !== 'np-kesfet') {
-      panel.classList.remove('open');
-    }
-  });
-  function openKesfetSheet() {
-    document.getElementById('kesfet-sheet-overlay').classList.add('open');
-    document.getElementById('kesfet-sheet').style.display = 'block';
-  }
-  function closeKesfetSheet() {
-    document.getElementById('kesfet-sheet-overlay').classList.remove('open');
-    document.getElementById('kesfet-sheet').style.display = 'none';
-  }
-  (function() {
-    const page = window.location.pathname.split('/').pop() || 'mahallem.html';
-    const map = { 'mahallem.html': 'mahallem', 'abibot.html': 'abibot', 'classifieds.html': 'ilanlar', 'profile.html': 'profil' };
-    const key = map[page];
-    if (key) {
-      const npEl = document.getElementById('np-' + key);
-      const btEl = document.getElementById('bt-' + key);
-      if (npEl) npEl.classList.add('active');
-      if (btEl) btEl.classList.add('active');
-    }
-  })();
-</script>
 
 <!-- EMERGENCY BAR -->
 <div class="emergency-bar" id="emergency-bar">
@@ -406,12 +228,12 @@
     <h1>Sağlığınız için <em>Doğru Adres</em></h1>
     <p class="hero-sub">Avrupa'da Türkçe konuşan doktorlar, sağlık rehberleri ve Krankenkasse bilgisi — tek bir yerde.</p>
     <div class="section-tabs" id="section-tabs">
-      <button class="section-tab active" data-section="doctors" onclick="setSection('doctors',this)">🏥 Doktor Bul</button>
-      <button class="section-tab" data-section="kranken" onclick="setSection('kranken',this)">📋 Krankenkasse</button>
-      <button class="section-tab" data-section="mental" onclick="setSection('mental',this)">🧠 Ruh Sağlığı</button>
-      <button class="section-tab" data-section="ilac" onclick="setSection('ilac',this)">💊 İlaç & Reçete</button>
-      <button class="section-tab" data-section="aile" onclick="setSection('aile',this)">🤰 Aile & Hamilelik</button>
-      <button class="section-tab" data-section="acil" onclick="setSection('acil',this)">🚨 Acil Durumlar</button>
+      <button class="section-tab" data-section="doctors" onclick="setSection('doctors')">🏥 Doktor Bul</button>
+      <button class="section-tab" data-section="kranken" onclick="setSection('kranken')">📋 Krankenkasse</button>
+      <button class="section-tab" data-section="mental" onclick="setSection('mental')">🧠 Ruh Sağlığı</button>
+      <button class="section-tab" data-section="ilac" onclick="setSection('ilac')">💊 İlaç & Reçete</button>
+      <button class="section-tab" data-section="aile" onclick="setSection('aile')">🤰 Aile & Hamilelik</button>
+      <button class="section-tab" data-section="acil" onclick="setSection('acil')">🚨 Acil Durumlar</button>
       <a href="abibot.html" style="display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:20px;font-size:13px;font-weight:600;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='rgba(255,255,255,.2)'" onmouseout="this.style.background='rgba(255,255,255,.1)'">🤖 AbiBOT'a Sor</a>
     </div>
     <div class="hero-stats">
@@ -447,24 +269,27 @@
 <div class="page-body" id="page-body"></div>
 
 <!-- DOCTOR DETAIL MODAL -->
-<div class="modal-overlay" id="doctor-modal" onclick="if(event.target===this)closeDoctorModal()">
+<div class="modal-overlay" id="doctor-modal" aria-labelledby="dm-name" onclick="if(event.target===this)closeDoctorModal()">
   <div class="modal">
     <div class="modal-header">
       <div style="display:flex;align-items:center;gap:12px;">
         <div id="dm-avatar" style="width:52px;height:52px;border-radius:12px;background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;"></div>
-        <div><div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;" id="dm-name"></div><div style="font-size:12px;color:var(--red);font-weight:600;" id="dm-spec"></div></div>
+        <div><h2 style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;" id="dm-name" data-no-translate></h2><div style="font-size:12px;color:var(--red);font-weight:600;" id="dm-spec"></div></div>
       </div>
       <button class="modal-close" onclick="closeDoctorModal()">×</button>
     </div>
     <div class="modal-body">
       <div class="info-grid" id="dm-info"></div>
-      <div><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px;">Hakkında</div><div style="font-size:13px;color:var(--ink);line-height:1.7;" id="dm-desc"></div></div>
-      <div style="font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;" id="dm-tags"></div>
+      <div id="dm-about"><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px;">Doktor hakkında</div><div style="font-size:13px;color:var(--ink);line-height:1.7;overflow-wrap:anywhere;" id="dm-desc" data-no-translate></div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;" id="dm-tags"></div>
+        <button type="button" class="list-btn" id="dm-report">Bildir</button>
+      </div>
       <div class="tip-box red"><div class="tip-icon">⚠️</div><div><div class="tip-title">Önemli Uyarı</div><div class="tip-text">BizdenBize tıbbi tavsiye vermez. Bu bilgiler yalnızca doktora ulaşmanıza yardımcı olmak içindir. Acil durumlarda 112'yi arayın.</div></div></div>
     </div>
     <div class="modal-footer">
-      <button class="btn-red" id="dm-phone-btn">📞 Ara</button>
-      <button class="btn-map" id="dm-map-btn">🗺️ Haritada ara</button>
+      <a class="btn-red" id="dm-phone-btn">📞 Ara</a>
+      <a class="btn-map" id="dm-map-btn" target="_blank" rel="noopener">🗺️ Haritada ara</a>
     </div>
   </div>
 </div>
@@ -472,108 +297,42 @@
 <!-- ADD DOCTOR MODAL -->
 <div class="modal-overlay" id="add-modal" onclick="if(event.target===this)closeAddModal()">
   <div class="modal">
-    <div class="modal-header"><div><div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;">🏥 Doktor Ekle</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Türkçe konuşan bir doktor önerin — ekip onaylar.</div></div><button class="modal-close" onclick="closeAddModal()">×</button></div>
+    <div class="modal-header"><div><h2 style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;">🏥 Doktor Ekle</h2><div style="font-size:12px;color:var(--muted);margin-top:2px;">Türkçe konuşan bir doktor önerin — ekip onaylar.</div></div><button class="modal-close" onclick="closeAddModal()">×</button></div>
     <div class="modal-body" id="add-body">
       <div class="field-row">
-        <div><label class="field-label">Doktor Adı *</label><input class="field-input" id="a-name" type="text" placeholder="Dr. Ayşe Kaya"></div>
-        <div><label class="field-label">Uzmanlık *</label><select class="field-input" id="a-spec"><option>Aile Hekimi</option><option>Dahiliye</option><option>Kadın Doğum</option><option>Çocuk Doktoru</option><option>Diş Hekimi</option><option>Psikiyatrist</option><option>Psikolog</option><option>Göz Doktoru</option><option>Ortopedi</option><option>Deri Hastalıkları</option><option>Diğer</option></select></div>
+        <div><label class="field-label" for="a-name">Doktor Adı *</label><input class="field-input" id="a-name" type="text" placeholder="Dr. Ayşe Kaya"></div>
+        <div><label class="field-label" for="a-spec">Uzmanlık *</label><select class="field-input" id="a-spec"><option value="Aile Hekimi">Aile Hekimi</option><option value="Dahiliye">Dahiliye</option><option value="Kadın Doğum">Kadın Doğum</option><option value="Çocuk Doktoru">Çocuk Doktoru</option><option value="Diş Hekimi">Diş Hekimi</option><option value="Psikiyatrist">Psikiyatrist</option><option value="Psikolog">Psikolog</option><option value="Göz Doktoru">Göz Doktoru</option><option value="Ortopedi">Ortopedi</option><option value="Deri Hastalıkları">Deri Hastalıkları</option><option value="Diğer">Diğer</option></select></div>
       </div>
       <div class="field-row">
-        <div><label class="field-label">Şehir *</label><input class="field-input" id="a-city" type="text" placeholder="Frankfurt"></div>
-        <div><label class="field-label">Telefon</label><input class="field-input" id="a-phone" type="tel" placeholder="+49 69 123 456"></div>
+        <div><label class="field-label" for="a-city">Şehir *</label><input class="field-input" id="a-city" type="text" placeholder="Frankfurt"></div>
+        <div><label class="field-label" for="a-phone">Telefon</label><input class="field-input" id="a-phone" type="tel" placeholder="+49 69 123 456"></div>
       </div>
-      <div><label class="field-label">Adres</label><input class="field-input" id="a-address" type="text" placeholder="Mustergasse 12, 85540 Haar bei München"></div>
-      <div><label class="field-label">Sigorta</label><select class="field-input" id="a-insurance"><option>GKV (Yasal Sigorta)</option><option>PKV (Özel Sigorta)</option><option>Her İkisi</option></select></div>
-      <div><label class="field-label">Neden Öneriyorsunuz?</label><textarea class="field-input" id="a-desc" rows="2" placeholder="Türkçe konuşuyor, sabırlı, iyi muamele ediyor..."></textarea></div>
-      <div id="a-draft-note" style="display:none;font-size:12px;color:var(--muted);padding:8px 12px;background:var(--cream);border-radius:8px;">📝 Yarım kalan öneriniz geri getirildi.</div>
-      <div id="a-error" style="display:none;font-size:12px;color:var(--red);padding:8px 12px;background:rgba(212,43,43,.06);border-radius:8px;border-left:2px solid var(--red);"></div>
+      <div><label class="field-label" for="a-address">Adres (yalnız ekibimiz görür)</label><input class="field-input" id="a-address" type="text" placeholder="Mustergasse 12, 85540 Haar bei München"></div>
+      <div><label class="field-label" for="a-insurance">Sigorta</label><select class="field-input" id="a-insurance"><option value="GKV (Yasal Sigorta)">GKV (Yasal Sigorta)</option><option value="PKV (Özel Sigorta)">PKV (Özel Sigorta)</option><option value="Her İkisi">Her İkisi</option></select></div>
+      <div><label class="field-label" for="a-desc">Neden Öneriyorsunuz?</label><textarea class="field-input" id="a-desc" rows="2" placeholder="Türkçe konuşuyor, sabırlı, iyi muamele ediyor..."></textarea></div>
+      <div id="a-draft-note" hidden style="font-size:12px;color:var(--muted);padding:8px 12px;background:var(--cream);border-radius:8px;">📝 Yarım kalan öneriniz geri getirildi.</div>
+      <div id="a-error" role="alert" hidden style="font-size:12px;color:#C32828;padding:8px 12px;background:rgba(212,43,43,.06);border-radius:8px;border-left:2px solid var(--red);"></div>
     </div>
-    <div class="modal-footer" id="add-footer"><button class="btn-red" onclick="submitAdd()">Ekibe Gönder →</button></div>
+    <div class="modal-footer" id="add-footer"><button class="btn-red" id="a-submit" onclick="submitAdd()">Ekibe Gönder →</button></div>
     <div class="success-screen" id="add-success"><div style="font-size:48px;">🏥</div><h3>Teşekkürler!</h3><p>Öneriniz ekibimize iletildi.<br>Onaylandıktan sonra dizine eklenecek.</p></div>
   </div>
 </div>
 
 <script>
-  // Maskiert HTML-Sonderzeichen. Eingefuegt beim Sicherheits-Audit 10.10.2026:
-  // Mitgliedertexte (Namen, Titel, Beschreibungen) gingen vorher unveraendert
-  // in die Seite und konnten dort eigenes HTML/JS mitbringen.
-  function escBB(v) {
-    return String(v ?? '')
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
-  // ── Supabase Integration ──
-  const _SB_URL = 'https://wxjudojlwksivhzjnmim.supabase.co';
-  const _SB_KEY = 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303';
-  // Das Zugangstoken der angemeldeten Person MUSS mitgeschickt werden.
-  // Vorher stand hier nur der öffentliche Schlüssel — für die Datenbank
-  // war damit jede Anfrage anonym, auch bei eingeloggtem Mitglied. Eine
-  // RLS-Regel für "authenticated" greift dann nie, und Supabase antwortet
-  // mit HTTP 200 und null Zeilen: kein Fehler, nur eine leere Seite.
-  //
-  // Die Kopfzeilen werden bei JEDEM Aufruf neu gebaut, nicht einmal beim
-  // Laden — sonst hinge ein abgelaufenes Token fest.
-  function _sbToken() {
-    try {
-      const raw = window.localStorage.getItem('sb-wxjudojlwksivhzjnmim-auth-token');
-      if (!raw) return null;
-      const s = JSON.parse(raw);
-      const sess = (s && (s.currentSession || s)) || null;
-      return (sess && sess.access_token) ? sess.access_token : null;
-    } catch (e) { return null; }
-  }
-  function _sbHeaders(extra) {
-    const tok = _sbToken();
-    return Object.assign({
-      'apikey': _SB_KEY,
-      'Authorization': 'Bearer ' + (tok || _SB_KEY),
-      'Content-Type': 'application/json'
-    }, extra || {});
-  }
-
-  async function sbGet(table, params) {
-    const r = await fetch(_SB_URL + '/rest/v1/' + table + '?' + params, { headers: _sbHeaders() });
-    if (!r.ok) throw new Error('DB error: ' + r.status);
-    return r.json();
-  }
-  async function sbPost(table, data) {
-    const r = await fetch(_SB_URL + '/rest/v1/' + table, { method:'POST', headers: _sbHeaders({ 'Prefer': 'return=minimal' }), body: JSON.stringify(data) });
-    if (!r.ok) throw new Error('DB insert error ' + r.status + ': ' + await r.text());
-  }
-
-const doctors = []; // seed data removed — real entries come from the DB
-
-const guides = {
-  kranken: [
-    { emoji:"📋", title:"Krankenkasse Nedir ve Nasıl Seçilir?", desc:"GKV vs PKV farkı, hangi kasayı seçmeli, katkı payları ve aile sigortası hakkında kapsamlı rehber.", tag:"Temel Rehber", url:"library.html?cat=medical" },
-    { emoji:"💳", title:"Krankenkasse'ye Nasıl Üye Olunur?", desc:"İşe başlarken sigorta kaydı, öğrenci sigortası ve Türkiye'den gelenler için özel bilgiler.", tag:"Başlangıç", url:"library.html?cat=medical" },
-    { emoji:"🦷", title:"Diş Hekimi Kapsamı: Ne Karşılanır?", desc:"GKV'nin diş tedavilerinde neyi karşıladığı, Festzuschuss sistemi ve ek sigorta gerekliliği.", tag:"Diş Sağlığı", url:"library.html?cat=medical" },
-    { emoji:"🌍", title:"Türkiye'ye Giderken Sigorta", desc:"Yurt dışı seyahatte ne karşılanır, Türkiye'de hastane ve ilaç masrafları için bilmeniz gerekenler.", tag:"Seyahat", url:"library.html?cat=medical" },
-  ],
-  mental: [
-    { emoji:"🧠", title:"Almanya'da Psikolog / Psikiyatrist Nasıl Bulunur?", desc:"Bekleme listeleri uzun — Kassenzulassung olan terapist bulma, hangi sigorta ne karşılar.", tag:"Rehber", url:"library.html?cat=medical" },
-    { emoji:"💙", title:"Göç Stresi ve Uyum Zorluğu", desc:"Yeni bir ülkede yaşamanın psikolojik boyutu. Türk toplulukları için destek kaynakları.", tag:"Ruh Sağlığı", url:"library.html?cat=medical" },
-    { emoji:"📞", title:"Kriz Hatları ve Acil Destek", desc:"Almanya'da 7/24 ulaşabileceğiniz kriz hatları, Türkçe destek sunan kuruluşlar.", tag:"Acil", url:"library.html?cat=medical" },
-    { emoji:"👫", title:"Çift ve Aile Terapisi", desc:"Almanya'da Türkçe çift terapisi nerede bulunur, GKV kapsamı ve özel seçenekler.", tag:"Aile", url:"library.html?cat=medical" },
-  ],
-  ilac: [
-    { emoji:"💊", title:"Türkiye'den Getirilen İlaçlar: Ne Yapmalı?", desc:"Türkiye'de yazılan reçeteler Almanya'da geçerli mi? İlaç eşdeğerleri nasıl bulunur?", tag:"İlaç", url:"library.html?cat=medical" },
-    { emoji:"🏥", title:"Almanya'da Reçete Sistemi", desc:"Privatrezept vs Kassenrezept farkı, hangi ilaçlar sigorta kapsamında, eczane kullanımı.", tag:"Rehber", url:"library.html?cat=medical" },
-    { emoji:"🌿", title:"Bitkisel İlaçlar ve Takviyeler", desc:"Türkiye'de yaygın kullanılan bitkisel ürünlerin Almanya'daki durumu ve alternatifleri.", tag:"Tamamlayıcı", url:"library.html?cat=medical" },
-  ],
-  aile: [
-    { emoji:"🤰", title:"Hamilelik Sürecinde Haklar", desc:"Mutterschutz, Elterngeld, Elternzeit ve hamile çalışanların yasal hakları.", tag:"Hamilelik", url:"library.html?cat=medical" },
-    { emoji:"👶", title:"Doğum Sonrası: İlk Adımlar", desc:"Bebek doktoruna kayıt, Kindergeld başvurusu, Kita için bekleme listesi ve aşı takvimi.", tag:"Bebek", url:"library.html?cat=medical" },
-    { emoji:"📅", title:"Çocuk Aşı Takvimi Almanya", desc:"STIKO önerilen aşı takvimi, okul öncesi zorunlu aşılar ve Türkiye'de yapılan aşıların tanınması.", tag:"Aşı", url:"library.html?cat=medical" },
-  ],
-  acil: [
-    { emoji:"🚑", title:"112 mi, Notdienst mi? Ne Zaman Nereye?", desc:"Hayati tehlike, aile hekimi kapalıyken ne yapılır, Bereitschaftsdienst (116117) ne zaman aranır — doğru kararı hızlı verin.", tag:"Temel Bilgi", url:"library.html?cat=medical" },
-    { emoji:"🦷", title:"Diş Acili: Gece ve Hafta Sonu", desc:"Zahnärztlicher Notdienst nasıl bulunur, hangi durumlar gerçekten acil sayılır, ücretlendirme nasıl işler.", tag:"Diş Acili", url:"library.html?cat=medical" },
-    { emoji:"👶", title:"Çocuklarda Acil Durumlar", desc:"Yüksek ateş, düşme, zehirlenme şüphesi — çocuk acil servisleri ve Giftnotruf (zehir danışma hattı) hakkında bilmeniz gerekenler.", tag:"Çocuk", url:"library.html?cat=medical" },
-    { emoji:"🏥", title:"Ambulans ve Hastane Süreci", desc:"Ambulans çağırıldığında ne olur, hangi hastaneye götürülür, maliyet ve sigorta kapsamı nasıl işler.", tag:"Hastane", url:"library.html?cat=medical" },
-  ],
+// The sections beside the doctors. cat: shows the entries of this category of our library; spec: leads to these doctors of the list
+const GUIDES = {
+  kranken: { icon:'📋', title:'📋 Krankenkasse Rehberi', sub:'Almanya\'da sağlık sigortası için resmî sayfalar', cat:'medical',
+    tip:{ type:'gold', icon:'💡', title:'Krankenkasse seçimi önemli!', text:'Almanya\'da yasal sigorta şirketleri arasında kapsam farkı az olsa da hizmet kalitesi, ek yardımlar ve müşteri hizmetleri farklılık gösterir. Kayıt olmadan önce karşılaştırın.' } },
+  mental: { icon:'🧠', title:'🧠 Ruh Sağlığı', sub:'Göç stresinden profesyonel desteğe', spec:'ruh',
+    tip:{ type:'red', icon:'🧠', title:'Yardım almak güçlü olmaktır', text:'Türk toplulukları arasında psikolojik destek almak hala tabu görülebilir. Ancak göç stresi, yalnızlık ve uyum zorluğu gerçek sağlık sorunlarıdır. Yardım istemekten çekinmeyin.' } },
+  ilac: { icon:'💊', title:'💊 İlaç & Reçete', sub:'Türkiye\'den getirilen ilaçlar',
+    tip:{ type:'gold', icon:'💊', title:'Türkiye\'den ilaç getirirken dikkat', text:'AB ülkelerine kişisel kullanım için sınırlı miktarda ilaç getirilebilir. Uyuşturucu içeren ilaçlar için özel izin gerekebilir. Gümrükte sorun yaşamamak için reçetenizi yanınızda bulundurun.' } },
+  aile: { icon:'👶', title:'🤰 Aile & Hamilelik', sub:'Aile ve çocuk için resmî sayfalar', cat:'family',
+    tip:{ type:'green', icon:'🤰', title:'Hamile çalışanlar için önemli', text:'Almanya\'da hamilelik boyunca işten çıkarılma yasağı var. Mutterschutz doğumdan 6 hafta önce başlar. Elterngeld başvurusunu doğumdan sonra en geç 3 ay içinde yapın.' } },
+  acil: { icon:'📞', title:'🚨 Acil Durumlar', sub:'Acil durumda arayabileceğin yerler', cat:'emergency',
+    tip:{ type:'red', icon:'🚨', title:'Hayati tehlike varsa hemen 112\'yi arayın', text:'Bu sayfa yalnızca genel bilgilendirme amaçlıdır. Hayati tehlike arz eden bir durumda vakit kaybetmeden 112\'yi arayın veya en yakın Notaufnahme\'ye (acil servis) gidin.' } },
 };
+const LOADING = '<div style="text-align:center;padding:48px;color:var(--muted);grid-column:1/-1">⏳ Yükleniyor...</div>';
 
 let activeSection = 'doctors';
 let activeSpec = 'all';
@@ -585,69 +344,49 @@ let activeSpec = 'all';
 // Vorher standen hier nur deutsche Begriffe — jeder von Mitgliedern
 // vorgeschlagene Arzt war deshalb unter keinem Filter auffindbar.
 //
-// Damit nicht jede Schreibweise einzeln gepflegt werden muss, werden
-// Suchbegriff und Datenbankwert vorher auf reines ASCII gebracht:
+// Damit nicht jede Schreibweise einzeln gepflegt werden muss, wird
+// der Datenbankwert vorher mit bbFold() vereinfacht:
 // "Kadın Doğum" und "Gynäkologie" werden zu "kadin dogum" und
 // "gynakologie". Die Stichwörter unten sind deshalb alle ohne
 // Sonderzeichen geschrieben.
-function normSpec(v) {
-  return String(v || '')
-    .replace(/[çÇ]/g, 'c').replace(/[ğĞ]/g, 'g')
-    .replace(/[ıİ]/g, 'i').replace(/[öÖ]/g, 'o')
-    .replace(/[şŞ]/g, 's').replace(/[üÜ]/g, 'u')
-    .replace(/[äÄ]/g, 'a').replace(/[ßẞ]/g, 'ss')
-    .toLowerCase()
-    .replace(/\u0307/g, '');   // Restpunkt, den manche Browser bei İ lassen
-}
-
 const SPEC_KEYWORDS = {
-  aile:     ['allgemeinmedizin', 'innere medizin', 'internist', 'hausarzt',
-             'aile hekimi', 'dahiliye', 'ic hastalik', 'pratisyen'],
-  kadin:    ['gynak', 'geburtshilfe', 'pranatal',
-             'kadin dogum', 'jinekolog', 'dogum'],
-  cocuk:    ['kinder', 'jugend',
-             'cocuk', 'pediatri'],
-  ruh:      ['psychiatrie', 'psychotherapie', 'psycholog', 'neurologie',
-             'psikiyatr', 'psikolog', 'ruh sagligi', 'noroloji'],
-  kbb:      ['hals-nasen-ohren', 'hno',
-             'kbb', 'kulak burun bogaz'],
-  cilt:     ['dermatolog', 'hautarzt', 'venerolog',
-             'cilt', 'deri hastalik'],
-  kalp:     ['kardiolog', 'herz',
-             'kardiyolo', 'kalp'],
-  cerrahi:  ['chirurgie', 'orthopad', 'urolog', 'nephrolog', 'dialyse',
-             'cerrah', 'ortopedi', 'uroloji', 'nefroloji', 'diyaliz'],
-  dis:      ['zahnarzt', 'zahnmedizin', 'kieferorthopad', 'oralchirurgie',
-             'dis hekimi', 'dis doktoru', 'ortodonti'],
-  goz:      ['augenheilkunde', 'augenarzt', 'ophthalmolog',
-             'goz doktoru', 'goz hastalik', 'oftalmolo'],
+  aile:    /allgemeinmedizin|innere medizin|internist|hausarzt|aile hekimi|dahiliye|ic hastalik|pratisyen/,
+  kadin:   /gynak|geburtshilfe|pranatal|frauenarzt|dogum|jinekolog/,
+  cocuk:   /kinder|jugend|cocuk|pediatri/,
+  ruh:     /psychiat|psychotherapie|psycholog|neurologie|psikiyatr|psikolog|ruh sagligi|noroloji/,
+  kbb:     /hals-nasen-ohren|hno|kbb|kulak burun bogaz/,
+  cilt:    /dermatolog|hautarzt|venerolog|cilt|deri hastalik/,
+  kalp:    /kardiolog|herz|kardiyolo|kalp/,
+  cerrahi: /chirurgie|orthopad|urolog|nephrolog|dialyse|cerrah|ortopedi|uroloji|nefroloji|diyaliz/,
+  dis:     /zahnarzt|zahnmedizin|kieferorthopad|oralchirurgie|dis hekimi|dis doktoru|ortodonti/,
+  goz:     /augenheilkunde|augenarzt|ophthalmolog|goz doktoru|goz hastalik|oftalmolo/,
 };
-let activeCity = '';
 
-// Deep-link support: nav dropdown / mobile menu links pass ?section=kranken etc.
-// Without this, every sub-nav link silently landed back on the default 'doctors' tab.
+// Links to one part of the page: ?section=kranken, ?spec=ruh (the doctors of this field)
 (function applySectionFromUrl() {
   const params = new URLSearchParams(window.location.search);
-  const requested = params.get('section');
-  const valid = ['doctors', 'kranken', 'mental', 'ilac', 'aile', 'acil'];
-  if (requested && valid.includes(requested)) activeSection = requested;
+  if (GUIDES.hasOwnProperty(params.get('section'))) activeSection = params.get('section');
+  if (SPEC_KEYWORDS.hasOwnProperty(params.get('spec'))) activeSpec = params.get('spec');
 })();
 
-function setSection(s, btn) {
+const mark = (buttons, isActive) => document.querySelectorAll(buttons).forEach(b => {
+  const on = isActive(b);
+  b.classList.toggle('active', on);
+  b.setAttribute('aria-pressed', on);
+});
+
+function setSection(s) {
   activeSection = s;
-  document.querySelectorAll('.section-tab').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
   render();
 }
-
-function setSpec(s, btn) {
+function setSpec(s) {
   activeSpec = s;
-  document.querySelectorAll('.spec-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  mark('.spec-btn', b => b.dataset.spec === s);
   renderDoctors();
 }
 function render() {
   const body = document.getElementById('page-body');
+  mark('.section-tab', b => b.dataset.section === activeSection);
   if (activeSection === 'doctors') {
     body.innerHTML = `
       <div class="section-header"><div class="section-title">🏥 Türkçe Konuşan Doktorlar</div><div class="section-sub">Kamuya açık kaynaklardan derlendi; üyelerimizin önerileriyle büyüyor</div></div>
@@ -682,25 +421,25 @@ function render() {
         </div>
       </div>
       <div class="dir-filters">
-        <input class="dir-filter-input" id="f-city" type="text" placeholder="🔍 Şehir ara..." oninput="renderDoctors()">
-        <select class="dir-filter-select" id="f-insurance" onchange="renderDoctors()">
+        <input class="dir-filter-input" id="f-city" type="text" placeholder="🔍 Şehir ara..." aria-label="Şehir" oninput="renderDoctors()">
+        <select class="dir-filter-select" id="f-insurance" aria-label="Sigorta" onchange="renderDoctors()">
           <option value="all">Tüm Sigortalar</option>
           <option value="GKV">GKV (Yasal)</option>
           <option value="PKV">PKV (Özel)</option>
         </select>
       </div>
       <div class="dir-filters" id="spec-filters">
-        <button class="dir-filter-btn active spec-btn" onclick="setSpec('all',this)">Tümü</button>
-        <button class="dir-filter-btn spec-btn" onclick="setSpec('aile',this)">👨‍👩‍👧 Aile / Dahiliye</button>
-        <button class="dir-filter-btn spec-btn" onclick="setSpec('kadin',this)">🤰 Kadın Doğum</button>
-        <button class="dir-filter-btn spec-btn" onclick="setSpec('cocuk',this)">👶 Çocuk</button>
-        <button class="dir-filter-btn spec-btn" onclick="setSpec('ruh',this)">🧠 Ruh Sağlığı</button>
-        <button class="dir-filter-btn spec-btn" onclick="setSpec('kbb',this)">👂 KBB</button>
-        <button class="dir-filter-btn spec-btn" onclick="setSpec('cilt',this)">🧴 Cilt</button>
-        <button class="dir-filter-btn spec-btn" onclick="setSpec('kalp',this)">❤️ Kalp</button>
-        <button class="dir-filter-btn spec-btn" onclick="setSpec('cerrahi',this)">🦴 Cerrahi / Ortopedi</button>
-        <button class="dir-filter-btn spec-btn" onclick="setSpec('dis',this)">🦷 Diş</button>
-        <button class="dir-filter-btn spec-btn" onclick="setSpec('goz',this)">👁️ Göz</button>
+        <button class="dir-filter-btn spec-btn" data-spec="all" onclick="setSpec('all')">Tümü</button>
+        <button class="dir-filter-btn spec-btn" data-spec="aile" onclick="setSpec('aile')">👨‍👩‍👧 Aile / Dahiliye</button>
+        <button class="dir-filter-btn spec-btn" data-spec="kadin" onclick="setSpec('kadin')">🤰 Kadın Doğum</button>
+        <button class="dir-filter-btn spec-btn" data-spec="cocuk" onclick="setSpec('cocuk')">👶 Çocuk</button>
+        <button class="dir-filter-btn spec-btn" data-spec="ruh" onclick="setSpec('ruh')">🧠 Ruh Sağlığı</button>
+        <button class="dir-filter-btn spec-btn" data-spec="kbb" onclick="setSpec('kbb')">👂 KBB</button>
+        <button class="dir-filter-btn spec-btn" data-spec="cilt" onclick="setSpec('cilt')">🧴 Cilt</button>
+        <button class="dir-filter-btn spec-btn" data-spec="kalp" onclick="setSpec('kalp')">❤️ Kalp</button>
+        <button class="dir-filter-btn spec-btn" data-spec="cerrahi" onclick="setSpec('cerrahi')">🦴 Cerrahi / Ortopedi</button>
+        <button class="dir-filter-btn spec-btn" data-spec="dis" onclick="setSpec('dis')">🦷 Diş</button>
+        <button class="dir-filter-btn spec-btn" data-spec="goz" onclick="setSpec('goz')">👁️ Göz</button>
       </div>
       <div class="results-bar">
         <div class="results-count" id="doc-count">Yükleniyor...</div>
@@ -712,69 +451,85 @@ function render() {
         gitmeden önce telefonla teyit etmeni öneririz. Listede kendi muayenehanesini gören bir hekim
         veya yanlış bir bilgi fark eden bir üye
         <a href="mailto:support@bizdenbize.com?subject=Doktor%20listesi%20d%C3%BCzeltme%20talebi"
-           style="color:var(--red);font-weight:600;">bize yazarak</a>
+           style="color:#B82424;font-weight:600;">bize yazarak</a>
         düzeltme veya kaldırma talep edebilir.
       </div>
       <div class="doctor-grid" id="doctor-grid"></div>`;
-    renderDoctors();
+    setSpec(activeSpec);
   } else {
-    const data = guides[activeSection];
-    const titles = { kranken:'📋 Krankenkasse Rehberi', mental:'🧠 Ruh Sağlığı', ilac:'💊 İlaç & Reçete', aile:'🤰 Aile & Hamilelik', acil:'🚨 Acil Durumlar' };
-    const subs = { kranken:'Almanya sağlık sigortası sistemi hakkında bilmeniz gereken her şey', mental:'Göç stresinden profesyonel desteğe — ruh sağlığı kaynakları', ilac:'Türkiye\'den getirilen ilaçlar, reçete sistemi ve daha fazlası', aile:'Hamilelikten bebekliğe Almanya\'da aile sağlığı', acil:'Almanya\'da tıbbi acil durumlarda ne yapmanız, kimi aramanız gerektiği hakkında bilmeniz gerekenler' };
-    const tips = {
-      kranken: { type:'gold', icon:'💡', title:'Krankenkasse seçimi önemli!', text:'Almanya\'da yasal sigorta şirketleri arasında kapsam farkı az olsa da hizmet kalitesi, ek yardımlar ve müşteri hizmetleri farklılık gösterir. Kayıt olmadan önce karşılaştırın.' },
-      mental: { type:'red', icon:'🧠', title:'Yardım almak güçlü olmaktır', text:'Türk toplulukları arasında psikolojik destek almak hala tabu görülebilir. Ancak göç stresi, yalnızlık ve uyum zorluğu gerçek sağlık sorunlarıdır. Yardım istemekten çekinmeyin.' },
-      ilac: { type:'gold', icon:'💊', title:'Türkiye\'den ilaç getirirken dikkat', text:'AB ülkelerine kişisel kullanım için sınırlı miktarda ilaç getirilebilir. Uyuşturucu içeren ilaçlar için özel izin gerekebilir. Gümrükte sorun yaşamamak için reçetenizi yanınızda bulundurun.' },
-      aile: { type:'green', icon:'🤰', title:'Hamile çalışanlar için önemli', text:'Almanya\'da hamilelik boyunca işten çıkarılma yasağı var. Mutterschutz doğumdan 6 hafta önce başlar. Elterngeld başvurusunu doğumdan sonra en geç 3 ay içinde yapın.' },
-      acil: { type:'red', icon:'🚨', title:'Hayati tehlike varsa hemen 112\'yi arayın', text:'Bu sayfa yalnızca genel bilgilendirme amaçlıdır. Hayati tehlike arz eden bir durumda vakit kaybetmeden 112\'yi arayın veya en yakın Notaufnahme\'ye (acil servis) gidin.' },
-    };
-    const t = tips[activeSection];
+    const g = GUIDES[activeSection];
     body.innerHTML = `
-      <div class="section-header"><div class="section-title">${titles[activeSection]}</div><div class="section-sub">${subs[activeSection]}</div></div>
-      <div class="tip-box ${t.type}"><div class="tip-icon">${t.icon}</div><div><div class="tip-title">${escBB(t.title)}</div><div class="tip-text">${escBB(t.text)}</div></div></div>
-      <div class="guides-grid">${data.map(g => `
-        <a class="guide-card" href="${g.url}">
-          <div class="guide-icon">${g.emoji}</div>
-          <div class="guide-title">${escBB(g.title)}</div>
-          <div class="guide-desc">${escBB(g.desc)}</div>
-          <div class="guide-footer">
-            <span class="guide-tag">${g.tag}</span>
-            <span style="font-size:13px;color:var(--sand);">→</span>
-          </div>
-        </a>`).join('')}</div>
-      <div style="margin-top:24px;padding:16px 20px;background:var(--white);border:1px solid var(--sand);border-radius:12px;display:flex;align-items:center;gap:14px;">
+      <div class="section-header"><div class="section-title">${g.title}</div><div class="section-sub">${escBB(g.sub)}</div></div>
+      <div class="tip-box ${g.tip.type}"><div class="tip-icon">${g.tip.icon}</div><div><div class="tip-title">${escBB(g.tip.title)}</div><div class="tip-text">${escBB(g.tip.text)}</div></div></div>
+      <div class="guides-grid" id="guides-grid"></div>
+      <div style="margin-top:24px;padding:16px 20px;background:var(--white);border:1px solid var(--sand);border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;">
         <div style="font-size:28px;">🤖</div>
-        <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px;">Sağlık alanındaki düzenlemeler ile ilgili sorunuz mu var?</div><div style="font-size:12px;color:var(--muted);">AbiBOT Tıbbi kategorisinde sorularınızı yanıtlıyor. Günde 10 soru ücretsiz!</div></div>
-        <a href="abibot.html" style="padding:9px 16px;background:#0891B2;color:#fff;border-radius:9px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;">AbiBOT'a Sor →</a>
+        <div style="flex:1 1 200px;"><div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px;">Sağlık alanındaki düzenlemeler ile ilgili sorunuz mu var?</div><div style="font-size:12px;color:var(--muted);">AbiBOT, Tıbbi kategorisinde sorularını yanıtlar. Her gün ücretsiz soru hakkın var.</div></div>
+        <a href="abibot.html" style="padding:9px 16px;background:#0E7490;color:#fff;border-radius:9px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;">AbiBOT'a Sor →</a>
       </div>`;
+    renderGuides();
   }
 }
 
+async function renderGuides() {
+  const g = GUIDES[activeSection], grid = document.getElementById('guides-grid');
+  let rows = [];
+  if (g.cat) {
+    grid.innerHTML = LOADING;
+    try {
+      rows = await bbGet('resources', `select=title,source,description,url,caution&is_published=is.true&category=eq.${g.cat}&order=sort_order`);
+    } catch (e) {
+      console.error('Library:', e);
+      bbLoadFailed(grid, renderGuides);
+      return;
+    }
+  }
+  const card = (link, icon, title, text, foot) => `
+    <a class="guide-card" ${link}>
+      <div class="guide-icon">${icon}</div>
+      <div class="guide-title">${escBB(title)}</div>
+      <div class="guide-desc">${escBB(text)}</div>
+      ${foot || '<div class="guide-footer"><span></span><span>→</span></div>'}
+    </a>`;
+  grid.innerHTML = rows.map(r => card(`href="${escBB(bbUrl(r.url))}" target="_blank" rel="noopener"`, g.icon, r.title, r.description, `
+      ${r.caution ? `<div class="guide-desc">ℹ️ ${escBB(r.caution)}</div>` : ''}
+      <div class="guide-footer"><span class="guide-tag">${escBB(r.source)}</span><span>↗</span></div>`)).join('')
+    + (g.spec ? card(`href="saglik.html?spec=${g.spec}#page-body"`, '👨‍⚕️', 'Türkçe konuşan psikolog ve psikiyatristler', 'Doktor listemizde yalnız bu alanı gösterir.') : '')
+    + (rows.length || g.spec ? '' : '<p style="grid-column:1/-1;font-size:13px;color:var(--muted);">Bu konu için henüz bir kaynak eklemedik.</p>')
+    + card('href="library.html"', '📚', 'Kütüphane', 'Başka konulardaki resmî sayfalar ve formlar da burada.');
+}
+
+let doctorList = null; // promise of the whole list: asked once, the filters only choose from it
+let doctors = [];
+
 async function renderDoctors() {
-  const cityQ = document.getElementById('f-city')?.value || '';
-  const insQ  = document.getElementById('f-insurance')?.value || 'all';
   const grid  = document.getElementById('doctor-grid');
-  if (!grid) return;
-  grid.innerHTML = '<div style="text-align:center;padding:48px;color:var(--muted);grid-column:1/-1">⏳ Yükleniyor...</div>';
-
-  let allDoctors = [];
-  try {
-    let params = 'order=verified.desc,rating.desc&active=eq.true';
-      if (cityQ) params += '&city=ilike.*' + encodeURIComponent(cityQ) + '*';
-      if (insQ !== 'all') params += '&insurance=ilike.*' + encodeURIComponent(insQ) + '*';
-      allDoctors = await sbGet('doctors', params);
-  } catch(e) { console.error('Doctor fetch error:', e); allDoctors = doctors; }
-
-  const filtered = allDoctors.filter(d => {
-    if (activeSpec === 'all') return true;
-    const s = normSpec(d.spec || d.specialty);
-    const keys = SPEC_KEYWORDS[activeSpec];
-    if (!keys) return s === activeSpec;          // eski davranış, yedek olarak
-    return keys.some(k => s.includes(k));
-  });
   const count = document.getElementById('doc-count');
-  if (count) count.innerHTML = `<strong>${filtered.length}</strong> doktor bulundu`;
-  document.getElementById('stat-doctors').textContent = allDoctors.length;
+  if (!doctorList) {
+    grid.innerHTML = LOADING;
+    doctorList = bbGet('doctors', 'select=id,name,city,specialty,phone,insurance,description,languages,verified&active=is.true&order=verified.desc.nullslast,name&limit=1000');
+  }
+  try {
+    doctors = await doctorList;
+  } catch (e) {
+    console.error('Doctors:', e);
+    doctorList = null;
+    count.textContent = '';
+    bbLoadFailed(grid, renderDoctors);
+    return;
+  }
+  document.getElementById('stat-doctors').textContent = doctors.length;
+  if (!grid.isConnected) return; // another section is open by now
+
+  const cityQ = bbFold(document.getElementById('f-city').value);
+  const insQ  = document.getElementById('f-insurance').value.toLowerCase();
+  const filtered = doctors.filter(d => {
+    const insurance = bbFold(d.insurance);
+    return bbFold(d.city).includes(cityQ)
+      && (insQ === 'all' || insurance.includes(insQ) || /her ikisi|beides/.test(insurance)) // a doctor for both belongs to both
+      && (activeSpec === 'all' || SPEC_KEYWORDS[activeSpec].test(bbFold(d.specialty)));
+  });
+  count.innerHTML = `<strong>${filtered.length}</strong> doktor bulundu`;
 
   if (!filtered.length) {
     grid.innerHTML = `<div style="text-align:center;padding:44px 24px;color:var(--muted);grid-column:1/-1">
@@ -793,267 +548,114 @@ async function renderDoctors() {
     return;
   }
   grid.innerHTML = filtered.map(d => `
-    <div class="doctor-card" onclick="openDoctorById(${d.id})">
+    <div class="doctor-card" data-id="${escBB(d.id)}">
       <div class="doctor-top">
         <div class="doctor-avatar">👨‍⚕️</div>
         <div class="doctor-info">
-          <div class="doctor-name">${escBB(d.name)}</div>
-          <div class="doctor-spec">${escBB(d.spec||d.specialty||'')}</div>
-          <div class="doctor-location">📍 ${escBB(d.city)}</div>
+          <div class="doctor-name" id="doc-${escBB(d.id)}" data-no-translate>${escBB(d.name)}</div>
+          <div class="doctor-spec">${escBB(d.specialty)}</div>
+          <div class="doctor-location" data-no-translate>📍 ${escBB(d.city)}</div>
         </div>
       </div>
       <div class="doctor-tags">
         <span class="doctor-tag tag-turkish">🇹🇷 Türkçe</span>
-        ${d.insurance ? `<span class="doctor-tag tag-insurance">${d.insurance}</span>` : ''}
+        ${d.insurance ? `<span class="doctor-tag tag-insurance">${escBB(d.insurance)}</span>` : ''}
         ${d.verified ? '<span class="doctor-tag tag-verified">✅ Doğrulandı</span>' : ''}
       </div>
-      ${(d.reviews||d.review_count||0) > 0
-        ? `<div class="doctor-rating">⭐ ${d.rating || '—'} <span style="color:var(--sand);">(${d.reviews||d.review_count} değerlendirme)</span></div>`
-        : `<div class="doctor-rating" style="color:var(--muted);font-size:12px;">Henüz topluluk değerlendirmesi yok</div>`}
       <div class="doctor-footer">
-        <span style="font-size:12px;color:var(--muted);">📍 ${escBB(d.city)}</span>
-        <button class="doctor-contact-btn" onclick="event.stopPropagation();openDoctorById(${d.id})">İletişim →</button>
+        <span style="font-size:12px;color:var(--muted);" data-no-translate>📍 ${escBB(d.city)}</span>
+        <button type="button" class="doctor-contact-btn" aria-describedby="doc-${escBB(d.id)}">İletişim →</button>
       </div>
       <div class="disclaimer">⚠️ BizdenBize tıbbi tavsiye vermez. Tanı ve tedavi için doktorunuza başvurun.</div>
     </div>`).join('');
-
-  // Store fetched data for detail modal
-  window._doctors = allDoctors;
+  bbPaged(grid);
 }
+document.getElementById('page-body').addEventListener('click', e => {
+  const card = e.target.closest('.doctor-card');
+  if (card) openDoctorById(card.dataset.id);
+});
 
 function openDoctorById(id) {
-  const d = (window._doctors || []).find(x => x.id === id);
-  if (!d) return;
+  const d = doctors.find(x => String(x.id) === id);
+  const phone = bbPhone(d.phone);
+  const box = (label, value) => `<div class="info-box"><div class="info-box-label">${label}</div><div class="info-box-val">${escBB(value || '—')}</div></div>`;
   document.getElementById('dm-avatar').textContent = '👨‍⚕️';
   document.getElementById('dm-name').textContent = d.name;
-  document.getElementById('dm-spec').textContent = d.spec || d.specialty || '';
-  document.getElementById('dm-desc').textContent = d.desc || d.description || '';
-  document.getElementById('dm-info').innerHTML = `
-    <div class="info-box"><div class="info-box-label">Şehir</div><div class="info-box-val">📍 ${escBB(d.city)}</div></div>
-    <div class="info-box"><div class="info-box-label">Sigorta</div><div class="info-box-val">${d.insurance || '—'}</div></div>
-    <div class="info-box"><div class="info-box-label">Dil</div><div class="info-box-val">🌐 ${escBB(d.lang || (d.languages||[]).join(' / ') || '—')}</div></div>
-    <div class="info-box"><div class="info-box-label">Puan</div><div class="info-box-val">⭐ ${d.rating || '—'} (${d.reviews||d.review_count||0})</div></div>`;
+  document.getElementById('dm-spec').textContent = d.specialty || '';
+  document.getElementById('dm-desc').textContent = d.description || '';
+  document.getElementById('dm-about').hidden = !d.description;
+  document.getElementById('dm-info').innerHTML = box('Şehir', d.city && '📍 ' + d.city) + box('Sigorta', d.insurance)
+    + box('Dil', [].concat(d.languages || []).join(' / ')) + box('Telefon', d.phone);
   document.getElementById('dm-tags').innerHTML = `<span class="doctor-tag tag-turkish" style="font-size:11px;padding:3px 10px;">🇹🇷 Türkçe</span>${d.verified ? '<span class="doctor-tag tag-verified" style="font-size:11px;padding:3px 10px;">✅ Doğrulandı</span>' : ''}`;
   // Bewusst KEINE gespeicherte Website oder Adresse: eine Praxis zieht um
   // oder wechselt die Domain, und ein veralteter Eintrag auf einer
   // Gesundheitsseite ist schlechter als gar keiner. Die Kartensuche wird
   // aus Name und Stadt gebaut und zeigt immer den heutigen Stand —
   // Adresse, Öffnungszeiten, Telefon, Website.
-  document.getElementById('dm-map-btn').onclick = () => {
-    const q = [d.name, d.city, 'Almanya'].filter(Boolean).join(' ');
-    window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q),
-                '_blank', 'noopener');
-  };
-
-  document.getElementById('dm-phone-btn').onclick = () => window.location.href = `tel:${d.phone}`;
+  document.getElementById('dm-map-btn').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([d.name, d.city, 'Almanya'].filter(Boolean).join(' '));
+  const call = document.getElementById('dm-phone-btn');
+  call.hidden = !phone;
+  call.href = 'tel:+' + phone;
+  document.getElementById('dm-report').onclick = () => bbReport('doctor', d.id);
   document.getElementById('doctor-modal').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
 
-
 function closeDoctorModal() { document.getElementById('doctor-modal').classList.remove('open'); document.body.style.overflow = ''; }
 
-// ── ENTWURF SICHERN ────────────────────────────────────────
-// Das Formular "Doktor / Klinik Öner" hat sieben Felder. Wer
-// zwischendurch in der Praxis-Website nachsieht, wie der Arzt
-// genau heisst, kommt zurueck und hat alles verloren — und
-// tippt es meistens kein zweites Mal. Mahallem und Ev Takasi
-// sichern ihre Eingaben laengst; hier fehlte es.
-// Dieselbe Funktion, derselbe Dreitagesspeicher.
-function bbDraft(opts){
-  var TTL_MS = 1000*60*60*24*3; // 3 Tage
-  function read(){
-    try{
-      var raw=localStorage.getItem(opts.key);
-      if(!raw) return null;
-      var obj=JSON.parse(raw);
-      if(!obj || !obj.t || (Date.now()-obj.t)>TTL_MS){ localStorage.removeItem(opts.key); return null; }
-      return obj.v||null;
-    }catch(e){ return null; }
-  }
-  function write(){
-    try{
-      var v={};
-      opts.fields.forEach(function(f){
-        var el=document.getElementById(f.id);
-        if(!el) return;
-        v[f.id]=(f.type==='checkbox')?el.checked:el.value;
-      });
-      localStorage.setItem(opts.key, JSON.stringify({t:Date.now(), v:v}));
-    }catch(e){}
-  }
-  var timer=null;
-  function schedule(){ clearTimeout(timer); timer=setTimeout(write,500); }
-  opts.fields.forEach(function(f){
-    var el=document.getElementById(f.id);
-    if(!el) return;
-    el.addEventListener((f.type==='select'||f.type==='checkbox')?'change':'input', schedule);
-  });
-  return {
-    restore:function(){
-      var v=read(); if(!v) return false;
-      var any=false;
-      opts.fields.forEach(function(f){
-        var el=document.getElementById(f.id); if(!el) return;
-        var val=v[f.id];
-        if(val===undefined||val===null||val==='') return;
-        if(f.type==='checkbox'){ el.checked=!!val; } else { el.value=val; }
-        any=true;
-      });
-      return any;
-    },
-    clear:function(){ try{ localStorage.removeItem(opts.key); }catch(e){} }
-  };
-}
-
-var __doktorDraft = bbDraft({
-  key: 'bb_draft_doktor_oner',
-  fields: [
-    {id:'a-name',      type:'text'},
-    {id:'a-spec',      type:'select'},
-    {id:'a-city',      type:'text'},
-    {id:'a-phone',     type:'text'},
-    {id:'a-address',   type:'text'},
-    {id:'a-insurance', type:'select'},
-    {id:'a-desc',      type:'textarea'}
-  ]
-});
+// ── Suggest a doctor ──
+const field = id => document.getElementById(id);
+const TYPED = ['a-name', 'a-city', 'a-phone', 'a-address', 'a-desc'];
+const draft = bbDraft('bb_draft_doktor_oner', [...TYPED, 'a-spec', 'a-insurance'], () => true);
+let addTimer = 0;
 
 function openAddModal() {
-  document.getElementById('add-modal').classList.add('open');
+  draft.restore();
+  field('a-draft-note').hidden = !TYPED.some(id => field(id).value);
+  field('add-modal').classList.add('open');
   document.body.style.overflow = 'hidden';
-  // Beim Oeffnen zurueckholen, was beim letzten Mal stehen blieb.
-  var wieder = __doktorDraft.restore();
-  var hinweis = document.getElementById('a-draft-note');
-  if (hinweis) hinweis.style.display = wieder ? 'block' : 'none';
 }
-function closeAddModal() { document.getElementById('add-modal').classList.remove('open'); document.body.style.overflow = ''; document.getElementById('add-success').style.display = 'none'; document.getElementById('add-body').style.display = 'flex'; document.getElementById('add-footer').style.display = 'flex'; document.getElementById('a-error').style.display = 'none'; }
+function closeAddModal() {
+  clearTimeout(addTimer);
+  field('add-modal').classList.remove('open');
+  document.body.style.overflow = '';
+  field('add-success').style.display = 'none';
+  field('add-body').style.display = field('add-footer').style.display = 'flex';
+  field('a-error').hidden = true;
+}
 async function submitAdd() {
-  const name = document.getElementById('a-name').value.trim();
-  const city = document.getElementById('a-city').value.trim();
-  const errBox = document.getElementById('a-error');
-  if (!name || !city) { errBox.textContent = 'Lütfen doktor adı ve şehir girin.'; errBox.style.display = 'block'; return; }
-  errBox.style.display = 'none';
-
+  const value = id => field(id).value.trim();
+  const error = text => { field('a-error').textContent = text; field('a-error').hidden = !text; };
+  if (!value('a-name') || !value('a-city')) { error('Lütfen doktor adı ve şehir girin.'); return; }
+  error('');
+  field('a-submit').disabled = true;
   try {
-    await sbPost('doctors', {
-      name,
-      city,
+    await bbSave('doctors', {
+      name:        value('a-name'),
+      city:        value('a-city'),
       country:     'Almanya',
-      specialty:   document.getElementById('a-spec').value,
-      phone:       document.getElementById('a-phone').value.trim() || null,
-      address:     document.getElementById('a-address').value.trim() || null,
-      insurance:   document.getElementById('a-insurance').value,
-      description: document.getElementById('a-desc').value.trim() || null,
-      verified:    false,
-      active:      false,
+      specialty:   value('a-spec'),
+      phone:       value('a-phone') || null,
+      address:     value('a-address') || null,
+      insurance:   value('a-insurance'),
+      description: value('a-desc') || null,
     });
   } catch (e) {
-    console.error('Doctor suggestion insert error:', e);
-    errBox.innerHTML = 'Öneriniz kaydedilemedi, lütfen tekrar deneyin.<br><span style="font-size:11px;opacity:.75;">' + (e.message || '') + '</span>';
-    errBox.style.display = 'block';
+    error(e.message);
     return;
+  } finally {
+    field('a-submit').disabled = false;
   }
-
-  // Erst NACH dem erfolgreichen Speichern loeschen. Schlaegt das
-  // Absenden fehl, bleibt der Entwurf stehen und ist nicht weg.
-  __doktorDraft.clear();
-  ['a-name','a-city','a-phone','a-address','a-desc'].forEach(function(id){
-    var el = document.getElementById(id); if (el) el.value = '';
-  });
-  var hinweis = document.getElementById('a-draft-note');
-  if (hinweis) hinweis.style.display = 'none';
-
-  document.getElementById('add-body').style.display = 'none';
-  document.getElementById('add-footer').style.display = 'none';
-  document.getElementById('add-success').style.display = 'block';
-  setTimeout(() => closeAddModal(), 3000);
+  draft.clear(); // only now: when sending fails, the draft stays
+  TYPED.forEach(id => { field(id).value = ''; });
+  field('add-body').style.display = field('add-footer').style.display = 'none';
+  field('add-success').style.display = 'block';
+  addTimer = setTimeout(closeAddModal, 3000);
 }
 
-document.querySelectorAll('.section-tab').forEach(b => b.classList.toggle('active', b.dataset.section === activeSection));
 render();
+bbMenuPicture();
 </script>
-<!-- SITE FOOTER -->
-<footer style="background:var(--ink);color:rgba(255,255,255,.55);font-family:'Instrument Sans',sans-serif;padding:56px 24px 32px;margin-top:auto;">
-  <div style="max-width:1100px;margin:0 auto;">
-
-    <!-- Top row -->
-    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.08);">
-
-      <!-- Brand -->
-      <div>
-        <div class="bb-logo bb-logo--plain">Bizden<span>Bize</span></div>
-        <p style="font-size:13px;line-height:1.7;max-width:280px;margin-bottom:16px;">Avrupa'daki Türk topluluğu için güvenilir dijital platform. Mahallenle bağlan, bilgine ulaş, işini bul.</p>
-        <!-- Social -->
-        <div style="display:flex;gap:10px;margin-top:4px;">
-          <a href="https://instagram.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="Instagram">📸</a>
-          <a href="https://twitter.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="X / Twitter">𝕏</a>
-          <a href="https://facebook.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="Facebook">👤</a>
-          <a href="https://wa.me/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="WhatsApp">💬</a>
-        </div>
-      </div>
-
-      <!-- Platform -->
-      <div>
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Platform</div>
-        <div style="display:flex;flex-direction:column;gap:9px;">
-          <a href="mahallem.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🏘️ Mahallem</a>
-          <a href="classifieds.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🛍️ İlanlar</a>
-          <a href="events.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🎉 Etkinlikler</a>
-          <a href="business.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🏢 İşletmeler</a>
-          <a href="is-ver-bul.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">💼 İş Ver & Bul</a>
-          <a href="ogrenim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🎓 Öğrenim</a>
-          <a href="library.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">📚 Kütüphane</a>
-          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🤖 AbiBOT</a>
-        </div>
-      </div>
-
-      <!-- Destek -->
-      <div>
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Destek</div>
-        <div style="display:flex;flex-direction:column;gap:9px;">
-          <a href="hakkimizda.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Hakkımızda</a>
-          <a href="sss.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">SSS</a>
-          <a href="iletisim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">İletişim</a>
-          <a href="mailto:support@bizdenbize.com" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">support@bizdenbize.com</a>
-          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🤖 AbiBOT'a Sor</a>
-        </div>
-      </div>
-
-      <!-- Yasal -->
-      <div>
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Yasal</div>
-        <div style="display:flex;flex-direction:column;gap:9px;">
-          <a href="legal.html#privacy" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Gizlilik Politikası</a>
-          <a href="legal.html#terms" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Kullanım Koşulları</a>
-          <a href="legal.html#cookies" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Çerez Politikası</a>
-          <a href="legal.html#impressum" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Impressum</a>
-          <a href="legal.html#section-listings" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">İlan Kuralları</a>
-        </div>
-      </div>
-
-    </div>
-
-    
-
-    <!-- Bottom bar -->
-    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:20px;flex-wrap:wrap;gap:10px;">
-      <div style="font-size:12px;color:rgba(255,255,255,.25);">© <span data-bb-year>2026</span> BizdenBize. Tüm hakları saklıdır.</div>
-      <div style="font-size:11px;color:rgba(255,255,255,.2);">BizdenBize bu platformdaki üçüncü taraf içerik ve ilanlardan sorumlu değildir.</div>
-    </div>
-
-  </div>
-
-  <style>
-    @media (max-width: 768px) {
-      footer > div > div:first-child { grid-template-columns: 1fr 1fr !important; gap: 28px !important; }
-      footer > div > div:first-child > div:first-child { grid-column: 1 / -1; }
-    }
-    @media (max-width: 480px) {
-      footer > div > div:first-child { grid-template-columns: 1fr !important; }
-    }
-  </style>
-</footer>
   <script type="module" src="nav-msg-badge.js"></script>
   <script src="site-footer.js" defer></script>
 </body>

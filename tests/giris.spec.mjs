@@ -615,6 +615,7 @@ test('sözleşme penceresi: Escape yalnız onu kapatıyor, odak geri dönüyor; 
 
   const { page, close } = await open(browser, 'business.html', { profiles: member() });
   await page.evaluate(() => openAddBiz());
+  await page.getByLabel('Evet, bu işletme benim').check(); // only the owner sees it
   await page.getByRole('button', { name: 'İş Ahlakı Sözleşmesinin tamamını oku' }).click();
   await expect(page.locator('#bbc-ov-b')).toBeVisible();
   await page.keyboard.press('Escape');
