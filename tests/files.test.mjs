@@ -85,3 +85,51 @@ test('sayfaların çağırdığı yerel dosyalar var', () => {
 test('klasör dışında yeni yedek dosya yok ("(1)" gibi adlar)', () => {
   assert.deepEqual(inRoot.filter((f) => /\(\d+\)|\.(jpg|png)\.(jpg|png)$| copy|kopya/i.test(f)).filter((f) => !isKnown(f)), []);
 });
+
+// These exist only in the live database so far. When their SQL comes into db/, delete the name here.
+const LIVE_ONLY = ['admin_delete_user', 'admin_user_email', 'bb_academy_counts', 'bb_create_tax_order', 'bb_group_counts', 'bb_is_admin', 'bb_is_news_editor', 'bb_tax_advisors',
+  'bb_tax_order_set_status', 'bb_tax_slots', 'get_admin_user_list', 'mark_conversation_read', 'record_user_deletion', 'register_webinar', 'start_business_verification', 'unread_message_count'];
+
+test('sayfaların çağırdığı veritabanı fonksiyonları db/ içinde var, alan adları doğru', () => {
+  const split = (text) => { // at the commas that are not inside brackets
+    const out = [''];
+    let depth = 0;
+    for (const c of text) {
+      if ('([{'.includes(c)) depth += 1;
+      if (')]}'.includes(c)) depth -= 1;
+      if (c === ',' && !depth) out.push(''); else out[out.length - 1] += c;
+    }
+    return out.map((x) => x.trim()).filter(Boolean);
+  };
+  const inside = (text) => { // what stands between the { at the start and its }
+    let depth = 0;
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] === '{') depth += 1;
+      if (text[i] === '}' && !(depth -= 1)) return text.slice(1, i);
+    }
+    return '';
+  };
+  const functions = {};
+  for (const f of fs.readdirSync(path.join(root, 'db')).filter((x) => x.endsWith('.sql') && !x.includes('geri-al'))) {
+    for (const [, name, args] of read(`db/${f}`).matchAll(/create or replace function public\.(\w+)\s*\(((?:[^()]|\([^()]*\))*)\)/g)) {
+      const list = split(args).filter((a) => !/^out /i.test(a));
+      functions[name] = { all: list.map((a) => a.split(/\s/)[0]), needed: list.filter((a) => !/ default /i.test(a)).map((a) => a.split(/\s/)[0]) };
+    }
+  }
+  const wrong = [];
+  for (const f of inRoot.filter((x) => /\.(html|js)$/.test(x) && x !== 'supabase.js')) {
+    const text = read(f);
+    // bbRpc('name', { field: … }), sb.rpc('name', { … }) or an address …/rpc/name
+    for (const m of text.matchAll(/(?:rpc\(\s*['"](\w+)['"]\s*(,\s*(?=\{))?|\/rpc\/(\w+[a-z])\b)/gi)) {
+      const name = m[1] || m[3], hasFields = m[2], fn = functions[name];
+      if (!fn) { if (!LIVE_ONLY.includes(name)) wrong.push(`${f}: ${name} db/ içinde yok`); continue; }
+      if (!hasFields) continue;
+      const sent = split(inside(text.slice(m.index + m[0].length)).replace(/\/\/[^\n]*/g, ''));
+      const names = sent.filter((x) => !x.startsWith('...')).map((x) => x.split(/[:\s]/)[0]);
+      const missing = sent.length > names.length ? [] : fn.needed.filter((n) => !names.includes(n));
+      for (const n of names.filter((x) => !fn.all.includes(x))) wrong.push(`${f}: ${name} fonksiyonunda "${n}" diye bir alan yok`);
+      if (missing.length) wrong.push(`${f}: ${name} için eksik alan: ${missing.join(', ')}`);
+    }
+  }
+  assert.deepEqual(wrong.filter((w) => !isKnown(w)), []);
+});

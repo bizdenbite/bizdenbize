@@ -27,6 +27,7 @@ Pages have up to 3,000 lines. Never read one as a whole.
 | AbiBOT and tax | `abibot.html`, `vergi-formu.html`, `paket-checkout.html`, `uzman-paket-fiyatlari.html`, `tax-api.js` |
 | Admin | `admin.html`, `blog-admin.html`, `admin-steuer.html` |
 | Shared by all pages | `bb-ortak.js` (first script in `<head>`; its head comment lists all helpers) |
+| Shared by the pages with listings | `ilan-ortak.js` (own entries, saving, long lists, phone and e-mail links; its head comment lists all helpers) |
 | Shared by many pages | `lang.js` + `lang-de.js` (German), `auth-gate.js`, `site-footer.js`, `nav-msg-badge.js`, `legal-footer.js` |
 | E-mails | `emails/*.html`: templates, pasted by hand into Supabase (01–04) and Brevo; not part of the site |
 | Server functions | `supabase/functions/<name>/index.ts`, shared parts in `_shared/ortak.ts`, tests in `tests/functions.test.mjs`. Deployed by hand in Supabase: the live version can be newer, ask for it |
