@@ -145,9 +145,10 @@
   .av-f label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px;}
   .av-f textarea,.av-f input[type=number],.av-f input[type=text]{width:100%;border:1px solid rgba(212,197,169,.9);border-radius:9px;padding:9px 10px;font:14px inherit;font-family:inherit;background:#fff;box-sizing:border-box;}
   .av-f textarea{min-height:110px;resize:vertical;}
-  .av-chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;margin:12px 0;}
+  label.av-chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;margin:12px 0;}
   .av-chk input{margin-top:3px;}
   .av-err{color:#B3261E;font-size:13px;margin:8px 0;min-height:18px;}
+  .av-scroll{overflow-x:auto;}
   .av-tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid rgba(212,197,169,.6);border-radius:12px;overflow:hidden;font-size:13.5px;}
   .av-tbl th,.av-tbl td{padding:9px 10px;border-bottom:1px solid rgba(212,197,169,.4);text-align:left;vertical-align:top;}
   .av-tbl th{background:var(--warm);font-size:12px;}
@@ -171,11 +172,11 @@
   'use strict';
   var T = BBTax, L = T.lang();
   var X = {
-    tr: { title: 'Vergi paketleri (Admin)', sub: 'Standart paketleri ve siparişleri yönet.', pk: 'Paketler', tt: 'Başlık (TR)', td: 'Başlık (DE)', dt: 'Açıklama (TR)', dd: 'Açıklama (DE)', du: 'Süre (TR)', dud: 'Süre (DE)', ct: 'İçerik, her satır bir madde (TR)', cd: 'İçerik, her satır bir madde (DE)', ot: 'Sonuç (TR)', od: 'Sonuç (DE)', bb: 'BizdenBize ücreti (€)', ap: 'Danışman ücreti (€)', tot: 'Müşterinin toplam ödediği tutar:', act: 'Aktif', save: 'Kaydet', saved: 'Kaydedildi ✓', err: 'Kaydedilemedi.', ePrice: 'BizdenBize ücreti 1–1.000 €, danışman ücreti 10–5.000 € olmalı.',
-      or: 'Siparişler', ad: 'Vergi danışmanları', adHint: 'Müsaitliği (haftalık saatler) senin yerine girebilirsin.', adEdit: 'Müsaitliği düzenle', none: 'Henüz sipariş yok.', stat: 'Durum', date: 'Tarih', amt: 'Tutar', nope: 'Bu sayfa yalnızca adminler içindir.', load: 'Yükleniyor…', eLoad: 'Yüklenemedi, sayfayı yenile.',
+    tr: { title: 'Vergi paketleri (Admin)', sub: 'Standart paketleri ve siparişleri yönet.', pk: 'Paketler', tt: 'Başlık (TR)', td: 'Başlık (DE)', dt: 'Açıklama (TR)', dd: 'Açıklama (DE)', du: 'Süre (TR)', dud: 'Süre (DE)', ct: 'İçerik, her satır bir madde (TR)', cd: 'İçerik, her satır bir madde (DE)', ot: 'Sonuç (TR)', od: 'Sonuç (DE)', bb: 'BizdenBize ücreti (€)', ap: 'Danışman ücreti (€)', tot: 'Müşterinin toplam ödediği tutar:', act: 'Aktif', save: 'Kaydet', saved: 'Kaydedildi ✓', same: 'Değişen bir şey yok.', err: 'Kaydedilemedi.', ePrice: 'BizdenBize ücreti 1–1.000 €, danışman ücreti 10–5.000 € olmalı.', eTitle: 'Başlık iki dilde de dolu olmalı.',
+      or: 'Siparişler', ad: 'Vergi danışmanları', adHint: 'Müsaitliği (haftalık saatler) senin yerine girebilirsin.', adEdit: 'Müsaitliği düzenle', none: 'Henüz sipariş yok.', stat: 'Durum', date: 'Tarih', amt: 'Tutar', no: 'Sipariş no', who: 'Üye', pkg: 'Paket', write: 'Bekleyenlere e-posta yaz', ePeople: 'Üyelerin adı ve e-postası yüklenemedi. Sayfayı yenile.', nope: 'Bu sayfa yalnızca adminler içindir. Vergi danışmanıysan paketlerin, saatlerin ve siparişlerin danışman panelinde.', panel: 'Danışman paneline git', load: 'Yükleniyor…', eLoad: 'Yüklenemedi.', again: 'Tekrar dene',
       st: { waitlist: 'Bekleme listesi', requested: 'Ödeme bekliyor', paid_bb: 'BizdenBize ödendi', paid_advisor: 'Danışman ödendi', paid: 'Ödendi', completed: 'Tamamlandı', declined: 'Reddedildi', cancelled: 'İptal' }, sh: 'Beklemede:' },
-    de: { title: 'Steuer-Pakete (Admin)', sub: 'Standardpakete und Bestellungen verwalten.', pk: 'Pakete', tt: 'Titel (TR)', td: 'Titel (DE)', dt: 'Beschreibung (TR)', dd: 'Beschreibung (DE)', du: 'Dauer (TR)', dud: 'Dauer (DE)', ct: 'Inhalt, jede Zeile ein Punkt (TR)', cd: 'Inhalt, jede Zeile ein Punkt (DE)', ot: 'Ergebnis (TR)', od: 'Ergebnis (DE)', bb: 'BizdenBize-Preis (€)', ap: 'Honorar des Beraters (€)', tot: 'Gesamtpreis für den Kunden:', act: 'Aktiv', save: 'Speichern', saved: 'Gespeichert ✓', err: 'Konnte nicht gespeichert werden.', ePrice: 'BizdenBize-Preis 1–1.000 €, Honorar des Beraters 10–5.000 €.',
-      or: 'Bestellungen', ad: 'Steuerberater', adHint: 'Du kannst die Verfügbarkeit (Wochenzeiten) für Berater eintragen.', adEdit: 'Verfügbarkeit bearbeiten', none: 'Noch keine Bestellungen.', stat: 'Status', date: 'Datum', amt: 'Betrag', nope: 'Diese Seite ist nur für Admins.', load: 'Lädt…', eLoad: 'Konnte nicht geladen werden, bitte Seite neu laden.',
+    de: { title: 'Steuer-Pakete (Admin)', sub: 'Standardpakete und Bestellungen verwalten.', pk: 'Pakete', tt: 'Titel (TR)', td: 'Titel (DE)', dt: 'Beschreibung (TR)', dd: 'Beschreibung (DE)', du: 'Dauer (TR)', dud: 'Dauer (DE)', ct: 'Inhalt, jede Zeile ein Punkt (TR)', cd: 'Inhalt, jede Zeile ein Punkt (DE)', ot: 'Ergebnis (TR)', od: 'Ergebnis (DE)', bb: 'BizdenBize-Preis (€)', ap: 'Honorar des Beraters (€)', tot: 'Gesamtpreis für den Kunden:', act: 'Aktiv', save: 'Speichern', saved: 'Gespeichert ✓', same: 'Es hat sich nichts geändert.', err: 'Konnte nicht gespeichert werden.', ePrice: 'BizdenBize-Preis 1–1.000 €, Honorar des Beraters 10–5.000 €.', eTitle: 'Der Titel muss in beiden Sprachen ausgefüllt sein.',
+      or: 'Bestellungen', ad: 'Steuerberater', adHint: 'Du kannst die Verfügbarkeit (Wochenzeiten) für Berater eintragen.', adEdit: 'Verfügbarkeit bearbeiten', none: 'Noch keine Bestellungen.', stat: 'Status', date: 'Datum', amt: 'Betrag', no: 'Bestellnummer', who: 'Mitglied', pkg: 'Paket', write: 'E-Mail an die Wartenden', ePeople: 'Namen und E-Mail-Adressen konnten nicht geladen werden. Lade die Seite neu.', nope: 'Diese Seite ist nur für Admins. Als Steuerberater findest du deine Pakete, Zeiten und Bestellungen im Berater-Bereich.', panel: 'Zum Berater-Bereich', load: 'Lädt…', eLoad: 'Konnte nicht geladen werden.', again: 'Noch einmal versuchen',
       st: { waitlist: 'Warteliste', requested: 'Zahlung offen', paid_bb: 'BizdenBize bezahlt', paid_advisor: 'Berater bezahlt', paid: 'Bezahlt', completed: 'Abgeschlossen', declined: 'Abgelehnt', cancelled: 'Storniert' }, sh: 'Offen:' }
   }[L];
   document.title = 'BizdenBize — ' + X.title;
@@ -183,72 +184,126 @@
   document.getElementById('pg-h1').innerHTML = 'AbiBOT <em>Vergi</em>';
   document.getElementById('pg-sub').textContent = X.sub;
   var root = document.getElementById('am-root');
-  var S = { pk: [], orders: [], ex: [] };
+  var S = { pk: [], orders: [], ex: [], people: {}, peopleFailed: false };
+  // column, label, longest text, height of the box (0 = one line)
+  var FIELDS = [['title_tr', X.tt, 120, 0], ['title_de', X.td, 120, 0], ['description_tr', X.dt, 500, 60], ['description_de', X.dd, 500, 60], ['duration_tr', X.du, 400, 50], ['duration_de', X.dud, 400, 50],
+    ['content_tr', X.ct, 800, 90], ['content_de', X.cd, 800, 90], ['outcome_tr', X.ot, 400, 50], ['outcome_de', X.od, 400, 50]];
+  var PRICES = [['advisor_price_cents', X.ap, 10, 5000], ['bb_price_cents', X.bb, 1, 1000]]; // from … to in €
+  var LOC = L === 'de' ? 'de-DE' : 'tr-TR';
 
+  function euro(cents) { var v = (Number(cents) || 0) / 100; return v.toLocaleString(LOC, { minimumFractionDigits: v % 1 ? 2 : 0 }); }
+  function number(id) { return String(id).slice(0, 8); } // the same as in paket-checkout.html
+  function mail(address) { return encodeURIComponent(address).replace('%40', '@'); }
+  function card(p) {
+    var id = function (column) { return 'f-' + bbId(p.id) + '-' + column; };
+    var label = function (f) { return '<label for="' + id(f[0]) + '">' + T.esc(f[1]) + '</label>'; };
+    return '<div class="av-sum av-f" data-id="' + T.esc(p.id) + '"><b>' + T.esc(p.slug) + '</b> <span class="av-sm">(' + T.esc(p.track) + ')</span>' +
+      FIELDS.map(function (f) {
+        var same = 'id="' + id(f[0]) + '" data-c="' + f[0] + '" maxlength="' + f[2] + '"', v = T.esc(p[f[0]] || '');
+        return label(f) + (f[3] ? '<textarea ' + same + ' style="min-height:' + f[3] + 'px;">' + v + '</textarea>' : '<input type="text" ' + same + ' value="' + v + '">');
+      }).join('') +
+      PRICES.map(function (f) { return label(f) + '<input type="text" inputmode="decimal" id="' + id(f[0]) + '" data-c="' + f[0] + '" value="' + T.esc(euro(p[f[0]])) + '">'; }).join('') +
+      '<div class="av-sm" style="margin-top:6px;">' + T.esc(X.tot) + ' <span data-total>' + T.esc(T.eur(p.advisor_price_cents + p.bb_price_cents)) + '</span> · ' + T.esc(p.duration_minutes) + ' Min.</div>' +
+      '<label class="av-chk"><input type="checkbox" data-c="active"' + (p.active ? ' checked' : '') + '><span>' + T.esc(X.act) + '</span></label>' +
+      '<div class="av-err" role="status"></div><button type="button" class="av-btn" data-save="' + T.esc(p.id) + '">' + T.esc(X.save) + '</button></div>';
+  }
+  function person(o) {
+    var p = S.people[o.user_id] || {}, name = [p.first_name, p.last_name].filter(Boolean).join(' ');
+    return '<span data-no-translate>' + T.esc(name || '—') + (p.email ? '<br><a href="mailto:' + mail(p.email) + '" style="color:#B5451B;">' + T.esc(p.email) + '</a>' : '') + '</span>';
+  }
+  // Who waits for an adviser, by package. bcc: nobody sees the address of the others
+  function waiting() {
+    var by = {};
+    S.orders.forEach(function (o) { if (o.status === 'waitlist') { var t = T.pick(o.tax_packages || {}, 'title_tr', 'title_de'); (by[t] = by[t] || []).push(o); } });
+    return '<p class="av-sm" style="margin-bottom:8px;">' + T.esc(X.st.waitlist) + ': ' + S.orders.filter(function (o) { return o.status === 'waitlist'; }).length + '</p>' +
+      Object.keys(by).map(function (t) {
+        var mails = by[t].map(function (o) { return (S.people[o.user_id] || {}).email; }).filter(function (m, i, all) { return m && all.indexOf(m) === i; });
+        return '<p class="av-sm" style="margin-bottom:8px;">' + T.esc(t + ': ' + by[t].length) + (mails.length ? ' · <a href="mailto:?bcc=' + mails.map(mail).join(',') + '&subject=' + encodeURIComponent('BizdenBize: ' + t) + '" style="color:#B5451B;font-weight:600;">' + T.esc(X.write) + '</a>' : '') + '</p>';
+      }).join('');
+  }
   function draw() {
-    var h = '<h2 class="av-h2" style="margin-top:0;">' + T.esc(X.pk) + '</h2>';
-    h += S.pk.map(function (p) {
-      return '<div class="av-sum av-f" data-id="' + T.esc(p.id) + '"><b>' + T.esc(p.slug) + '</b> <span class="av-sm">(' + T.esc(p.track) + ')</span>' +
-        '<label>' + T.esc(X.tt) + '</label><input type="text" class="f-tt" maxlength="120" value="' + T.esc(p.title_tr) + '">' +
-        '<label>' + T.esc(X.td) + '</label><input type="text" class="f-td" maxlength="120" value="' + T.esc(p.title_de) + '">' +
-        '<label>' + T.esc(X.dt) + '</label><textarea class="f-dt" maxlength="500" style="min-height:60px;">' + T.esc(p.description_tr || '') + '</textarea>' +
-        '<label>' + T.esc(X.dd) + '</label><textarea class="f-dd" maxlength="500" style="min-height:60px;">' + T.esc(p.description_de || '') + '</textarea>' +
-        '<label>' + T.esc(X.du) + '</label><textarea class="f-du" maxlength="400" style="min-height:50px;">' + T.esc(p.duration_tr || '') + '</textarea>' +
-        '<label>' + T.esc(X.dud) + '</label><textarea class="f-dud" maxlength="400" style="min-height:50px;">' + T.esc(p.duration_de || '') + '</textarea>' +
-        '<label>' + T.esc(X.ct) + '</label><textarea class="f-ct" maxlength="800" style="min-height:90px;">' + T.esc(p.content_tr || '') + '</textarea>' +
-        '<label>' + T.esc(X.cd) + '</label><textarea class="f-cd" maxlength="800" style="min-height:90px;">' + T.esc(p.content_de || '') + '</textarea>' +
-        '<label>' + T.esc(X.ot) + '</label><textarea class="f-ot" maxlength="400" style="min-height:50px;">' + T.esc(p.outcome_tr || '') + '</textarea>' +
-        '<label>' + T.esc(X.od) + '</label><textarea class="f-od" maxlength="400" style="min-height:50px;">' + T.esc(p.outcome_de || '') + '</textarea>' +
-        '<label>' + T.esc(X.ap) + '</label><input type="number" class="f-ap" min="10" max="5000" step="1" value="' + (p.advisor_price_cents / 100) + '">' +
-        '<label>' + T.esc(X.bb) + '</label><input type="number" class="f-bb" min="1" max="1000" step="0.5" value="' + (p.bb_price_cents / 100) + '">' +
-        '<div class="av-sm" style="margin-top:6px;">' + T.esc(X.tot + ' ' + T.eur(p.advisor_price_cents + p.bb_price_cents)) + ' · ' + T.esc(p.duration_minutes) + ' Min.</div>' +
-        '<label class="av-chk"><input type="checkbox" class="f-on"' + (p.active ? ' checked' : '') + '><span>' + T.esc(X.act) + '</span></label>' +
-        '<div class="av-err"></div><button type="button" class="av-btn" data-save="' + T.esc(p.id) + '">' + T.esc(X.save) + '</button></div>';
-    }).join('');
+    var h = '<h2 class="av-h2" style="margin-top:0;">' + T.esc(X.pk) + '</h2>' + S.pk.map(card).join('');
     h += '<h2 class="av-h2">' + T.esc(X.ad) + '</h2><p class="av-sm" style="margin-bottom:8px;">' + T.esc(X.adHint) + '</p>' +
-      (S.ex.length ? S.ex.map(function (e) {
-        return '<div class="av-opt" style="cursor:default;"><div><b>' + T.esc(e.title || e.id) + '</b><small>' + T.esc((e.is_verified ? '✓ ' : '') + (e.stripe_ready ? 'Stripe ✓' : 'Stripe –')) + '</small></div><div class="pr"><a href="uzman-paket-fiyatlari.html?expert=' + encodeURIComponent(e.id) + '" style="color:#B5451B;font-weight:600;text-decoration:none;">' + T.esc(X.adEdit) + '</a></div></div>';
-      }).join('') : '');
-    h += '<h2 class="av-h2">' + T.esc(X.or) + '</h2>';
-    var wl = S.orders.filter(function (o) { return o.status === 'waitlist'; }).length;
-    h += '<p class="av-sm" style="margin-bottom:8px;">' + T.esc(X.st.waitlist) + ': ' + wl + '</p>';
-    h += S.orders.length ? '<table class="av-tbl"><thead><tr><th>' + T.esc(X.date) + '</th><th></th><th>' + T.esc(X.stat) + '</th><th>' + T.esc(X.amt) + '</th></tr></thead><tbody>' +
+      S.ex.map(function (e) {
+        return '<div class="av-opt" style="cursor:default;"><div><b data-no-translate>' + T.esc(e.title || e.id) + '</b><small>' + T.esc((e.is_verified ? '✓ ' : '') + (e.stripe_ready ? 'Stripe ✓' : 'Stripe –')) + '</small></div><div class="pr"><a href="uzman-paket-fiyatlari.html?expert=' + encodeURIComponent(e.id) + '" style="color:#B5451B;font-weight:600;text-decoration:none;">' + T.esc(X.adEdit) + '</a></div></div>';
+      }).join('');
+    h += '<h2 class="av-h2">' + T.esc(X.or) + '</h2>' + waiting() + (S.peopleFailed ? '<div class="av-box warn">' + T.esc(X.ePeople) + '</div>' : '');
+    h += S.orders.length ? '<div class="av-scroll"><table class="av-tbl"><thead><tr><th>' + T.esc(X.date) + '</th><th>' + T.esc(X.no) + '</th><th>' + T.esc(X.who) + '</th><th>' + T.esc(X.pkg) + '</th><th>' + T.esc(X.stat) + '</th><th>' + T.esc(X.amt) + '</th></tr></thead><tbody>' +
       S.orders.map(function (o) {
-        return '<tr><td>' + T.esc(new Date(o.created_at).toLocaleDateString(L === 'de' ? 'de-DE' : 'tr-TR')) + '</td><td>' + T.esc(T.pick(o.tax_packages || {}, 'title_tr', 'title_de')) + '</td><td>' + T.esc(X.st[o.status] || o.status) + '</td><td>' +
+        return '<tr><td>' + T.esc(bbDate(o.created_at)) + '</td><td>' + T.esc(number(o.id)) + '</td><td>' + person(o) + '</td><td>' + T.esc(T.pick(o.tax_packages || {}, 'title_tr', 'title_de')) + '</td><td>' + T.esc(X.st[o.status] || o.status) + '</td><td>' +
           T.esc(T.eur(o.bb_price_cents) + (o.advisor_price_cents != null ? ' + ' + T.eur(o.advisor_price_cents) : '')) + '</td></tr>';
-      }).join('') + '</tbody></table>' : '<div class="av-box">' + T.esc(X.none) + '</div>';
+      }).join('') + '</tbody></table></div>' : '<div class="av-box">' + T.esc(X.none) + '</div>';
     root.innerHTML = h;
   }
-  root.addEventListener('click', async function (e) {
-    var b = e.target && e.target.closest ? e.target.closest('button[data-save]') : null; if (!b) return;
-    var card = b.closest('.av-sum'), err = card.querySelector('.av-err'); err.textContent = ''; err.style.color = '';
-    var bb = Number(card.querySelector('.f-bb').value), ap = Number(card.querySelector('.f-ap').value);
-    if (!isFinite(bb) || bb < 1 || bb > 1000 || !isFinite(ap) || ap < 10 || ap > 5000) { err.textContent = X.ePrice; return; }
-    var tt = card.querySelector('.f-tt').value.trim(), td = card.querySelector('.f-td').value.trim();
-    if (!tt || !td) { err.textContent = X.err; return; }
-    b.disabled = true;
-    try {
-      await T.change('PATCH', 'tax_packages?id=eq.' + encodeURIComponent(b.getAttribute('data-save')), {
-        title_tr: tt, title_de: td, description_tr: card.querySelector('.f-dt').value.trim() || null, description_de: card.querySelector('.f-dd').value.trim() || null, duration_tr: card.querySelector('.f-du').value.trim() || null, duration_de: card.querySelector('.f-dud').value.trim() || null, content_tr: card.querySelector('.f-ct').value.trim() || null, content_de: card.querySelector('.f-cd').value.trim() || null, outcome_tr: card.querySelector('.f-ot').value.trim() || null, outcome_de: card.querySelector('.f-od').value.trim() || null,
-        bb_price_cents: Math.round(bb * 100), advisor_price_cents: Math.round(ap * 100), active: card.querySelector('.f-on').checked });
-      err.style.color = '#14532d'; err.textContent = X.saved;
-    } catch (x) { console.error('save package failed:', x); err.textContent = X.err; }
-    b.disabled = false;
+
+  // What stands in a card: { values } or { error, field }
+  function readCard(box) {
+    var values = {}, wrong = null;
+    box.querySelectorAll('[data-c]').forEach(function (el) {
+      var c = el.getAttribute('data-c'), price = PRICES.filter(function (f) { return f[0] === c; })[0];
+      if (price) {
+        var n = bbNum(el.value);
+        if (!(n >= price[2] && n <= price[3])) wrong = wrong || { error: X.ePrice, field: el };
+        values[c] = Math.round(n * 100);
+      } else if (c === 'active') values[c] = el.checked;
+      else {
+        values[c] = el.value.trim() || null;
+        if (!values[c] && /^title_/.test(c)) wrong = wrong || { error: X.eTitle, field: el };
+      }
+    });
+    return wrong || { values: values };
+  }
+  root.addEventListener('input', function (e) {
+    var box = e.target.closest('.av-f'); if (!box) return;
+    var sum = PRICES.reduce(function (s, f) { return s + (bbNum(box.querySelector('[data-c="' + f[0] + '"]').value) || 0); }, 0);
+    box.querySelector('[data-total]').textContent = T.eur(Math.round(sum * 100));
+    box.querySelector('.av-err').textContent = ''; // "saved" is no longer true
   });
-  (async function init() {
+  root.addEventListener('click', async function (e) {
+    if (e.target.id === 'am-again') { start(); return; }
+    var b = e.target.closest('button[data-save]'); if (!b) return;
+    var box = b.closest('.av-f'), err = box.querySelector('.av-err'), id = b.getAttribute('data-save');
+    var i = S.pk.map(function (p) { return String(p.id); }).indexOf(id), p = S.pk[i], read = readCard(box), changed = {};
+    var say = function (text, good) { err.textContent = text; err.style.color = good ? '#14532d' : ''; };
+    if (read.error) { say(read.error); read.field.focus(); return; }
+    // Only what changed: somebody else may be working on the same package
+    Object.keys(read.values).forEach(function (c) { if (read.values[c] !== (c === 'active' ? !!p.active : p[c] || null)) changed[c] = read.values[c]; });
+    if (!Object.keys(changed).length) { say(X.same, true); return; }
+    b.disabled = true; say('');
+    try {
+      S.pk[i] = (await T.change('PATCH', 'tax_packages?id=eq.' + encodeURIComponent(id), changed))[0];
+      box.outerHTML = card(S.pk[i]);
+      box = root.querySelectorAll('.av-f')[i]; err = box.querySelector('.av-err');
+      box.querySelector('[data-save]').focus();
+      say(X.saved, true);
+    } catch (x) { console.warn('package:', x.message); say(X.err + ' ' + T.help(x)); b.disabled = false; }
+  });
+
+  async function start() {
     root.innerHTML = '<div class="av-box">' + T.esc(X.load) + '</div>';
     var me = await T.ready(); if (!me) return;
     try {
+      // The database decides who may read and change this; the page only explains it
       var isAdmin = await T.rpc('bb_is_admin', {});
-      if (isAdmin !== true) { root.innerHTML = '<div class="av-box warn">' + T.esc(X.nope) + '</div>'; return; }
+      if (isAdmin !== true) { root.innerHTML = '<div class="av-box warn">' + T.esc(X.nope) + '</div><a class="av-btn" href="uzman-paket-fiyatlari.html">' + T.esc(X.panel) + '</a>'; return; }
       var res = await Promise.all([
         T.get('tax_packages?select=*&order=sort_order.asc'),
         T.get('experts?select=id,title,is_verified,stripe_ready&categories=cs.%7Btax%7D&order=id.asc'),
-        T.get('tax_orders?select=id,status,created_at,bb_price_cents,advisor_price_cents,tax_packages(title_tr,title_de)&order=created_at.desc&limit=200')
+        T.get('tax_orders?select=id,user_id,status,created_at,bb_price_cents,advisor_price_cents,tax_packages(title_tr,title_de)&order=created_at.desc&limit=200')
       ]);
-      S.pk = res[0]; S.ex = res[1]; S.orders = res[2]; draw();
-    } catch (e) { console.error('admin load failed:', e); root.innerHTML = '<div class="av-box warn">' + T.esc(X.eLoad) + '</div>'; }
-  })();
+      S.pk = res[0]; S.ex = res[1]; S.orders = res[2]; S.people = {}; S.peopleFailed = false;
+      var ids = S.orders.map(function (o) { return o.user_id; }).filter(function (id, i, all) { return id && all.indexOf(id) === i; });
+      if (ids.length) {
+        try { (await T.get('profiles?select=id,first_name,last_name,email&id=in.(' + ids.map(encodeURIComponent).join(',') + ')')).forEach(function (p) { S.people[p.id] = p; }); }
+        catch (e) { console.warn('people:', e.message); S.peopleFailed = true; }
+      }
+      draw();
+    } catch (e) {
+      console.warn('admin:', e.message);
+      root.innerHTML = '<div class="av-box warn" role="alert">' + T.esc(X.eLoad + ' ' + T.help(e)) + '</div><button type="button" class="av-btn" id="am-again">' + T.esc(X.again) + '</button>';
+    }
+  }
+  start();
 })();
 </script>
 

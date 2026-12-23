@@ -118,7 +118,8 @@ const ALL_COLUMNS = ('id created_at updated_at user_id author_id created_by owne
   + 'duration kind recording_url is_featured doc_type storage_path original_name review_note data amount booking_id job_type salary is_ilani profession '
   + 'response_count avg_response_hours user_name seller_name agenda target_audience event_note currency organizer_type created_by_name '
   + 'verification_status account_role verification_deadline insurance parent_name home_type family_size suggested_duration avg_rating '
-  + 'appointment_minutes duration_minutes minutes claim_status listing_id').split(' ');
+  + 'appointment_minutes duration_minutes minutes claim_status listing_id track duration_tr duration_de content_tr content_de outcome_tr outcome_de '
+  + 'bb_price_cents advisor_price_cents').split(' ');
 
 function splitSelect(select) {
   const parts = []; let depth = 0; let cur = '';

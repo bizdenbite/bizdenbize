@@ -3480,6 +3480,11 @@
 "Bu uzman yanıtını değerlendir":"Bewerte diese Antwort",
 "Yorum ekle (isteğe bağlı)":"Kommentar (freiwillig)",
 "Yorum (isteğe bağlı)":"Kommentar (freiwillig)",
+"BizdenBize — Paket siparişi":"BizdenBize — Paketbestellung",
+"🧾 Paket siparişi":"🧾 Paketbestellung",
+"BizdenBize — Danışman paneli":"BizdenBize — Berater-Bereich",
+"🧑‍💼 Danışman paneli":"🧑‍💼 Berater-Bereich",
+"BizdenBize — Vergi paketleri (Admin)":"BizdenBize — Steuer-Pakete (Admin)",
 };
   var exact = Object.create(null), pats = [];
   function nz(s) { return s.replace(/\s+/g, ' ').trim(); }
