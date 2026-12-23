@@ -36,7 +36,7 @@
     st.textContent =
       /* kompakte Zeilen */
       '.bbc-row{display:flex;gap:10px;align-items:center;padding:6px 0;text-decoration:none;color:inherit}' +
-      '.bbc-th{flex:0 0 38px;width:38px;height:38px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;background:#C9A84C}' +
+      '.bbc-th{flex:0 0 38px;width:38px;height:38px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;background:#897234}' +
       '.bbc-th img{width:100%;height:100%;object-fit:cover;background:#fff}' +
       '.bbc-rb{flex:1;min-width:0;display:flex;flex-direction:column}' +
       '.bbc-rt{font-size:14px;font-weight:600;color:#1A1208;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
@@ -51,7 +51,7 @@
       '.bbc-top{background:linear-gradient(135deg,#D42B2B,#8F1C1C);color:#fff;text-align:center;padding:16px 12px 34px;position:relative}' +
       '.bbc-pill{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;background:rgba(255,255,255,.22);border-radius:12px;padding:3px 10px}' +
       '.bbc-badge{font-family:"Playfair Display",serif;font-size:38px;font-weight:900;line-height:1.1;margin-top:8px;overflow-wrap:anywhere}' +
-      '.bbc-logo{width:46px;height:46px;border-radius:50%;border:3px solid #fff;margin:-23px auto 0;overflow:hidden;background:#C9A84C;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}' +
+      '.bbc-logo{width:46px;height:46px;border-radius:50%;border:3px solid #fff;margin:-23px auto 0;overflow:hidden;background:#897234;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}' +
       '.bbc-logo img{width:100%;height:100%;object-fit:cover;background:#fff}' +
       '.bbc-body{padding:8px 16px 16px;text-align:center;display:flex;flex-direction:column;flex:1}' +
       '.bbc-biz{font-size:13px;color:#6B5E4E}' +
