@@ -113,7 +113,7 @@ export function fillForm(page) {
       else if (e.type === 'file' || e.type === 'search' || /search|ara\b|filter/.test(k)) continue;
       else if (e.type === 'date') set(e, day(10 + 5 * dates++));
       else if (e.type === 'time') set(e, '19:30');
-      else if (e.type === 'number') set(e, '12');
+      else if (e.type === 'number' || e.inputMode === 'decimal') set(e, '12');
       else if (/mail/.test(k)) set(e, 'deneme@example.com');
       else if (e.type === 'password') set(e, 'Deneme-1234!');
       else if (/\btel\b|phone|telefon|whatsapp/.test(k)) set(e, '+49 30 1234567');

@@ -1,32 +1,61 @@
-/* BizdenBize — helpers of the pages with listings (is-guc, nachhilfe, ev-takasi). Load it after bb-ortak.js.
+/* BizdenBize — helpers of the pages with listings: is-guc, nachhilfe, ev-takasi, classifieds, emlak, listing-detail, emlak-detail. Load it after bb-ortak.js.
 
+   Page and database
+   bbReady(start)                  as soon as the login is known: puts the member's picture into the menu, then start(own id or null)
+   bbGet(table, parameters)        → rows, asked with the login of the member. Fails when the answer is an error
+   bbOnline()                      parameters for "everybody can see it": active and not over (classified_listings, emlak_listings)
+   bbSave(table, data, id)         saves a new entry; with an id it changes this own entry. Fails with an Error whose message can be shown;
+                                   its code is 42501 when the database refused without a sentence
+   bbRefused(me)                   → that sentence for a new listing: five are online already, or the account is not approved yet
+   bbDeleteListing(table, row)     asks, then deletes the own entry and its photos → true; false when the member said no
+   bbNames(get, ids)               → function (id) → name of this member
+
+   Own entries
    bbOwnListings({                 the member's own entries with their state; the box stays hidden while there are none
      box: 'own-listings',          id of an empty element
      me: session.user.id,
-     get: sbGetAuth,               (table, parameters) → rows
+     get: bbGet,                   (table, parameters) → rows
      sources: [{
-       table: 'jobs', owner: 'author_id', columns: 'title,status',
+       table: 'jobs', owner: 'author_id', columns: 'title,status',       with the column photos the files are deleted together with the entry
        title: (r) => escBB(r.title),              HTML, so escape it
        live: (r) => r.status === 'approved',      can everybody see it?
        over: (r) => …,                            optional: another reason why it is no longer shown
+       done: (r) => …,                            optional: a word of its own for a finished entry ("Satıldı"), else ''
        only: 'active=is.true',                    optional: a further filter
      }],
      changed: fetchListings,       runs after an entry was deleted or renewed
      edit: (row) => …,             optional: adds a button "Düzenle"
    })                              call it again after something was saved
-   bbSave(table, data, id)         saves a new entry; with an id it changes this own entry. Fails with an Error whose message can be shown
-   bbNames(get, ids)               → function (id) → name of this member
+
+   Lists
    bbPaged(grid)                   shows the first 30 cards of a list and a button for the next 30. Call it after every drawing
    bbLoadFailed(box, again)        "could not be loaded" with a button that tries again
+   bbInRange(price, '100-500')     is the price in this range? '2000+' and 'all' work too; an entry without a price is only in 'all'
+   bbEuro(1200.5)                  '€1.200,50'; '' when there is no number
+   bbPrice(row)                    the price as every page shows it: '€850/ay' for a rent (tip), 'Pazarlık' or 'Kira belirtilmemiş' without one
+   bbPhotos(row.photos)            the addresses that lead to our own photo storage. Only these are shown
+   bbGallery(box, row.photos, '🚗')   the photos on a detail page: a large one and, when there are more, small ones to choose from; the sign without any
+
+   Forms
+   bbAmount('cl-price')            the number in this field ("350.000" → 350000), null when it is empty. Fails with a sentence when it is no number
+   bbDraft(key, ids, on)           keeps what is typed into these fields for three days, only while on() is true → { restore(), clear() }
+   bbPhotoField(input, box, changed)   up to five photos: choose, look, take away. changed() runs after every change
+     .set(urls)                    starts with the photos of an entry, [] for a new one
+     .list()                       → [{ url } or { file }]
+     .send(save)                   uploads the new ones, then save(addresses). Afterwards the files that were taken away are deleted;
+                                   when saving was refused, the new ones
+
+   Contact
    bbPhone('0176 123 45 67')       '491761234567', for wa.me/… and tel:+…; '' when it is no phone number
    bbMail('a@b.de')                the address, or '' when it is no e-mail address
    bbText(text)                    in German mode the German version: for a text that is sent along and not shown on the page
-   bbMessage(userId, text)         address of the message page with this member and a first text */
+   bbMessage(userId, text, id)     address of the message page with this member, a first text and, if given, the listing it is about */
 (function () {
   'use strict';
   const BASE = 'https://wxjudojlwksivhzjnmim.supabase.co';
   const KEY = 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303'; // the public key, as in every page
   const DAY = 864e5;
+  const PHOTOS = BASE + '/storage/v1/object/public/listing-photos/';
   const COLOR = { 'Yayında': '#1E7B4B', 'Onay bekliyor': '#8A6D00', 'Süresi doldu': '#6B5E4E', 'Reddedildi': '#B82424' };
 
   const style = document.createElement('style');
@@ -41,9 +70,47 @@
     .list-btn:disabled { opacity: .5; cursor: default; }
     .list-more { grid-column: 1 / -1; justify-self: center; margin-top: 4px; padding: 11px 24px; }
     .list-failed { grid-column: 1 / -1; padding: 40px 16px; text-align: center; font-size: 14px; }
-    .list-failed p { margin: 0 0 12px; }`;
+    .list-failed p { margin: 0 0 12px; }
+    .photo-main { display: flex; align-items: center; justify-content: center; aspect-ratio: 4/3; overflow: hidden; border-radius: 14px; background: var(--warm, #F0EAE0); font-size: 72px; }
+    .photo-main img, .photo-row img { display: block; width: 100%; height: 100%; object-fit: cover; font-size: 13px; }
+    .photo-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .photo-row button { width: 64px; height: 64px; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: 8px; background: none; cursor: pointer; }
+    .photo-row button[aria-pressed=true] { border-color: var(--red, #D42B2B); }
+    .photo-item { position: relative; width: 60px; height: 60px; }
+    .photo-item img { display: block; width: 100%; height: 100%; object-fit: cover; border: 1px solid var(--sand, #D4C5A9); border-radius: 8px; }
+    .photo-item button { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--red, #D42B2B); color: #fff; font-size: 15px; line-height: 1; cursor: pointer; }
+    .photo-note { flex-basis: 100%; font-size: 12px; color: var(--red, #D42B2B); }`;
   document.head.appendChild(style);
 
+  // ── Page and database ──
+  async function menuPicture(me) {
+    const box = document.getElementById('nav-avatar');
+    const [p] = await bbGet('profiles', `select=first_name,last_name,avatar_url&id=eq.${me}`).catch(() => []);
+    if (!box || !p) return;
+    const picture = bbUrl(p.avatar_url);
+    const letters = [p.first_name, p.last_name].map((n) => (n || '').trim().charAt(0)).join('').toLocaleUpperCase('tr') || '?';
+    if (picture) box.innerHTML = `<img src="${escBB(picture)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+    else { box.textContent = letters; box.style.background = ['#D42B2B', '#185FA5', '#1E7B4B', '#897234', '#534AB7'][letters.charCodeAt(0) % 5]; }
+  }
+  window.bbReady = function (start) {
+    const go = async () => {
+      await window._authReady; // made by the module script in <head>
+      const me = window._currentSession ? window._currentSession.user.id : null;
+      if (me) menuPicture(me);
+      start(me);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  };
+
+  window.bbGet = async function (table, parameters) {
+    const jwt = await bbToken();
+    const answer = await fetch(`${BASE}/rest/v1/${table}?${parameters}`, { headers: { apikey: KEY, ...(jwt && { Authorization: 'Bearer ' + jwt }) } });
+    if (!answer.ok) throw new Error(`${table}: ${answer.status}`);
+    return answer.json();
+  };
+  window.bbOnline = () => `active=is.true&or=(expires_at.is.null,expires_at.gt.${new Date().toISOString()})`;
+
+  // ── Own entries ──
   window.bbOwnListings = async function (o) {
     const box = document.getElementById(o.box);
     let rows;
@@ -61,12 +128,13 @@
     box.hidden = !rows.length;
     box.innerHTML = `<details class="own" ${open ? 'open' : ''}><summary>İlanlarım (${rows.length})</summary>` + rows.map(([s, r], i) => {
       const left = r.expires_at ? new Date(r.expires_at) - Date.now() : Infinity;
-      const past = !!s.over && s.over(r); // renewing would not help
-      const state = r.status === 'rejected' ? 'Reddedildi' : past || left <= 0 ? 'Süresi doldu' : s.live(r) ? 'Yayında' : 'Onay bekliyor';
+      const done = s.done && s.done(r);
+      const past = !!done || (!!s.over && s.over(r)); // renewing would not help
+      const state = r.status === 'rejected' ? 'Reddedildi' : done || (past || left <= 0 ? 'Süresi doldu' : s.live(r) ? 'Yayında' : 'Onay bekliyor');
       const button = (act, text) => `<button type="button" class="list-btn" data-act="${act}" data-row="${i}" aria-describedby="own-${i}">${text}</button>`;
       return `<div class="own-row">
         <div class="own-text"><strong id="own-${i}">${s.title(r)}</strong>
-          <div><strong style="color:${COLOR[state]}">${state}</strong>${state === 'Yayında' && r.expires_at ? ` · <span>Son gün: ${bbDate(r.expires_at)}</span>` : ''}</div></div>
+          <div><strong style="color:${COLOR[state] || '#6B5E4E'}">${state}</strong>${state === 'Yayında' && r.expires_at ? ` · <span>Son gün: ${bbDate(r.expires_at)}</span>` : ''}</div></div>
         ${left < 7 * DAY && !past && state !== 'Reddedildi' ? button('renew', 'Yenile') : ''}${o.edit ? button('edit', 'Düzenle') : ''}${button('delete', 'Sil')}</div>`;
     }).join('') + '</details>';
 
@@ -75,11 +143,10 @@
       if (!b) return;
       const [s, r] = rows[b.dataset.row];
       if (b.dataset.act === 'edit') { o.edit(r); return; }
-      if (b.dataset.act === 'delete' && !confirm('Bu ilan silinsin mi? Geri alınamaz.')) return;
       b.disabled = true;
       try {
-        if (b.dataset.act === 'delete') await bbDelete(s.table, r.id);
-        else await bbRpc('bb_renew_listing', { p_table: s.table, p_id: r.id });
+        if (b.dataset.act === 'renew') await bbRpc('bb_renew_listing', { p_table: s.table, p_id: r.id });
+        else if (!await bbDeleteListing(s.table, r)) { b.disabled = false; return; }
       } catch (e) {
         alert(e.message);
         b.disabled = false;
@@ -90,8 +157,16 @@
     };
   };
 
+  window.bbDeleteListing = async function (table, r) {
+    if (!confirm('Bu ilan silinsin mi? Geri alınamaz.')) return false;
+    await bbDelete(table, r.id);
+    bbPhotos(r.photos).forEach(bbRemoveUpload);
+    return true;
+  };
+
   window.bbSave = async function (table, data, id) {
     const jwt = await bbToken();
+    if (!jwt) throw new Error('Kaydedilemedi. Yeniden giriş yapıp tekrar dene.');
     const answer = await fetch(`${BASE}/rest/v1/${table}${id ? `?select=id&id=eq.${encodeURIComponent(id)}` : ''}`, {
       method: id ? 'PATCH' : 'POST',
       headers: { apikey: KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json', Prefer: id ? 'return=representation' : 'return=minimal' },
@@ -100,7 +175,13 @@
     const body = answer && await answer.json().catch(() => null); // empty after a new entry
     if (answer && answer.ok && (!id || (body && body.length))) return;
     if (body) console.error('Not saved:', table, body.code || 'no row', body.message || '');
-    throw new Error(body && body.code === 'P0001' ? body.message : 'Kaydedilemedi. İnternetini kontrol edip tekrar dene.');
+    throw Object.assign(new Error(body && body.code === 'P0001' ? body.message : 'Kaydedilemedi. İnternetini kontrol edip tekrar dene.'), { code: body && body.code });
+  };
+  window.bbRefused = async function (me) {
+    const own = await Promise.all(['classified_listings', 'emlak_listings'].map((t) => bbGet(t, `select=id&created_by=eq.${me}&${bbOnline()}&limit=5`))).catch(() => []);
+    return own.flat().length >= 5
+      ? 'İlan sınırına ulaştın. Şu anda yayında 5 aktif ilanın var — düzenli ve yüksek sayıda ilan vermek artık kişisel değil ticari kullanım sayılıyor. Bir ilanını silince yeni ilan verebilirsin. İşletme olarak devam etmek istersen bize yaz: bizdenbize.com/iletisim.html'
+      : 'İlan kaydedilemedi. Üyeliğin henüz onaylanmamış olabilir. Sorun sürerse bize yaz: bizdenbize.com/iletisim.html';
   };
 
   window.bbNames = async function (get, ids) {
@@ -118,6 +199,7 @@
     return (id) => names[id] || 'Eski üye'; // no row: this member is no longer here
   };
 
+  // ── Lists ──
   window.bbPaged = function (grid) {
     const cards = [...grid.children];
     let shown = 30;
@@ -143,6 +225,121 @@
     box.querySelector('button').addEventListener('click', again);
   };
 
+  window.bbInRange = function (price, range) {
+    if (range === 'all') return true;
+    const [from, to] = range.split(/[-+]/);
+    return price != null && price >= Number(from) && price <= (to ? Number(to) : Infinity);
+  };
+  window.bbEuro = (n) => n == null || n === '' || isNaN(n) ? '' : '€' + Number(n).toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  window.bbPrice = function (r) {
+    const rent = !!r.tip && r.tip !== 'satilik';
+    return bbEuro(r.price) ? bbEuro(r.price) + (rent ? '/ay' : '') : rent ? 'Kira belirtilmemiş' : 'Pazarlık';
+  };
+  window.bbPhotos = (list) => (Array.isArray(list) ? list : []).map(bbUrl).filter((url) => url.startsWith(PHOTOS));
+
+  window.bbGallery = function (box, photos, sign) {
+    const urls = bbPhotos(photos);
+    box.innerHTML = `<div class="photo-main">${urls.length ? `<img src="${escBB(urls[0])}" alt="İlan fotoğrafı">` : sign}</div>`
+      + (urls.length > 1 ? `<div class="photo-row">${urls.map((url, i) => `<button type="button" data-i="${i}" aria-label="Fotoğraf ${i + 1}" aria-pressed="${!i}"><img src="${escBB(url)}" alt=""></button>`).join('')}</div>` : '');
+    box.addEventListener('click', (event) => {
+      const chosen = event.target.closest('button');
+      if (!chosen) return;
+      box.querySelector('.photo-main img').src = urls[chosen.dataset.i];
+      box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === chosen));
+    });
+  };
+
+  // ── Forms ──
+  window.bbAmount = function (id) {
+    const field = document.getElementById(id), n = bbNum(field.value);
+    if (n === null || n >= 0) return n;
+    field.focus();
+    throw new Error(`“${field.labels[0].textContent}”: yalnız rakam yaz, örneğin 1.200`);
+  };
+
+  window.bbDraft = function (key, ids, on) {
+    const fields = ids.map((id) => document.getElementById(id));
+    let timer = 0;
+    const write = () => {
+      if (!on()) return;
+      try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), v: Object.fromEntries(fields.map((e) => [e.id, e.value])) })); } catch (e) { /* storage is full or switched off */ }
+    };
+    fields.forEach((e) => e.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(write, 500); }));
+    return {
+      restore() {
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(key)); } catch (e) { /* cannot be read */ }
+        if (!draft || !draft.v || Date.now() - draft.t > 3 * DAY) { localStorage.removeItem(key); return; }
+        fields.forEach((e) => { if (draft.v[e.id]) e.value = draft.v[e.id]; });
+      },
+      clear() { clearTimeout(timer); localStorage.removeItem(key); },
+    };
+  };
+
+  window.bbPhotoField = function (input, box, changed) {
+    const MAX = 5;
+    let list = [], before = []; // before: what stands in the database
+    const take = (p, note) => {
+      list = list.filter((x) => x !== p);
+      if (p.view) URL.revokeObjectURL(p.view);
+      draw(note);
+    };
+    function draw(note) {
+      box.replaceChildren(...list.map((p) => {
+        const item = document.createElement('div'), img = document.createElement('img'), x = document.createElement('button');
+        item.className = 'photo-item';
+        img.alt = '';
+        img.src = p.view || p.url;
+        if (p.file) img.addEventListener('error', () => take(p, 'Bu fotoğraf açılamadı. Lütfen JPG veya PNG seç.'));
+        x.type = 'button';
+        x.textContent = '×';
+        x.setAttribute('aria-label', 'Fotoğrafı çıkar');
+        x.addEventListener('click', () => { take(p); input.focus(); });
+        item.append(img, x);
+        return item;
+      }));
+      if (note) {
+        const line = document.createElement('div');
+        line.className = 'photo-note';
+        line.setAttribute('role', 'alert');
+        line.textContent = note;
+        box.append(line);
+      }
+      if (changed) changed();
+    }
+    input.addEventListener('change', () => {
+      const files = [...input.files], room = MAX - list.length;
+      input.value = ''; // so that the same file can be chosen again
+      list.push(...files.slice(0, room).map((file) => ({ file, view: URL.createObjectURL(file) })));
+      draw(files.length > room && 'En fazla 5 fotoğraf ekleyebilirsin.');
+    });
+    return {
+      set(urls) {
+        list.forEach((p) => { if (p.view) URL.revokeObjectURL(p.view); });
+        before = bbPhotos(urls);
+        list = before.map((url) => ({ url }));
+        draw();
+      },
+      list: () => list,
+      async send(save) {
+        const all = [...list], fresh = all.filter((p) => !p.url);
+        const undo = () => fresh.forEach((p) => { if (p.url) bbRemoveUpload(p.url); p.url = ''; });
+        try {
+          for (const p of fresh) p.url = (await bbUpload('listing-photos', p.file)).url;
+        } catch (e) { undo(); throw e; }
+        try {
+          await save(all.map((p) => p.url));
+        } catch (e) {
+          if (e.code) undo(); // without an answer the entry may be there: then it needs its photos
+          throw e;
+        }
+        before.filter((url) => !all.some((p) => p.url === url)).forEach(bbRemoveUpload);
+        before = all.map((p) => p.url);
+      },
+    };
+  };
+
+  // ── Contact ──
   window.bbPhone = function (v) {
     let n = String(v == null ? '' : v).replace(/\(0\)/g, '');
     if (/[^\d\s()+/.-]/.test(n)) return ''; // a word or an e-mail address
@@ -160,5 +357,5 @@
 
   window.bbText = (text) => window.bbT ? bbT(text) : text;
 
-  window.bbMessage = (userId, text) => 'messages.html?' + new URLSearchParams({ with: userId, ref: bbText(text) + ' ' });
+  window.bbMessage = (userId, text, id) => 'messages.html?' + new URLSearchParams({ with: userId, ref: bbText(text) + ' ', ...(id && { listing: id }) });
 })();

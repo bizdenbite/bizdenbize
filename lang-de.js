@@ -2932,6 +2932,45 @@
 "Oturum gerekli.":"Bitte melde dich an.",
 "Limit kontrolü yapılamadı.":"Das Limit konnte nicht geprüft werden. Versuche es gleich noch einmal.",
 "Bu ilan artık yayında değil.":"Diese Anzeige ist nicht mehr online.",
+"📱 Elektronik":"📱 Elektronik",
+"Elektronik":"Elektronik",
+"Mobilya":"Möbel",
+"Giyim":"Kleidung",
+"Sublet":"Untermiete",
+"SATILDI":"VERKAUFT",
+"✓ Satıldı":"✓ Verkauft",
+"✓ Kiralandı":"✓ Vermietet",
+"· Kiralandı":"· Vermietet",
+"↩ Tekrar aktif":"↩ Wieder aktiv",
+"🗑 Sil":"🗑 Löschen",
+"€{n}/ay":"€{n}/Monat",
+"İlanda görünecek: {n}":"So steht es in der Anzeige: {n}",
+"Yalnız rakam yaz, örneğin 1.200":"Bitte nur Zahlen eingeben, zum Beispiel 1.200",
+"“{n}”: yalnız rakam yaz, örneğin 1.200":"„{n}“: bitte nur Zahlen eingeben, zum Beispiel 1.200",
+"İlan açılamadı. Sayfayı yenileyip tekrar dene.":"Die Anzeige konnte nicht geöffnet werden. Lade die Seite neu und versuche es noch einmal.",
+"Kaydedilemedi. Yeniden giriş yapıp tekrar dene.":"Konnte nicht gespeichert werden. Melde dich neu an und versuche es noch einmal.",
+"İlan sınırına ulaştın. Şu anda yayında 5 aktif ilanın var — düzenli ve yüksek sayıda ilan vermek artık kişisel değil ticari kullanım sayılıyor. Bir ilanını silince yeni ilan verebilirsin. İşletme olarak devam etmek istersen bize yaz: bizdenbize.com/iletisim.html":"Du hast die Grenze erreicht. Du hast zurzeit 5 aktive Anzeigen – regelmäßig viele Anzeigen aufzugeben gilt nicht mehr als private, sondern als gewerbliche Nutzung. Wenn du eine Anzeige löschst, kannst du eine neue aufgeben. Wenn du als Betrieb weitermachen möchtest, schreib uns: bizdenbize.com/iletisim.html",
+"İlan kaydedilemedi. Üyeliğin henüz onaylanmamış olabilir. Sorun sürerse bize yaz: bizdenbize.com/iletisim.html":"Die Anzeige konnte nicht gespeichert werden. Vielleicht ist deine Mitgliedschaft noch nicht freigegeben. Wenn das Problem bleibt, schreib uns: bizdenbize.com/iletisim.html",
+"İlan fotoğrafı":"Foto der Anzeige",
+"Fotoğraf {n}":"Foto {n}",
+"Fotoğrafı çıkar":"Foto entfernen",
+"En fazla 5 fotoğraf ekleyebilirsin.":"Du kannst höchstens 5 Fotos hinzufügen.",
+"\"{n}\" ilanı hakkında:":"Zu deiner Anzeige „{n}“:",
+"Bu ilanı BizdenBize'de gördüm, ilgini çekebilir:":"Ich habe diese Anzeige auf BizdenBize gesehen, sie könnte dich interessieren:",
+"Kopyalanamadı. Metni buradan kopyala:":"Das Kopieren hat nicht geklappt. Kopiere den Text hier:",
+"Yan giderler":"Nebenkosten",
+"Depozito":"Kaution",
+"Düğmeye basınca başlık, açıklama, ev bilgileri, şehir ve en fazla 3 fotoğraf bir yapay zekâ hizmetine (Google Gemini) gönderilir.":"Wenn du auf den Knopf drückst, werden Titel, Beschreibung, Angaben zur Wohnung, Stadt und höchstens 3 Fotos an einen KI-Dienst (Google Gemini) gesendet.",
+"⏳ Tahmin ediliyor...":"⏳ Wird geschätzt …",
+"💡 Tahmini fiyat aralığı: {n} – {n}":"💡 Geschätzte Preisspanne: {n} – {n}",
+"Ortalama değeri kullan: {n}":"Mittelwert übernehmen: {n}",
+"1 ilan":"1 Anzeige",
+"{n} ilan":"{n} Anzeigen",
+"1 emlak ilanı":"1 Immobilienanzeige",
+"{n} emlak ilanı":"{n} Immobilienanzeigen",
+"Bu sayı geçerli değil. Yalnız rakam yaz, örneğin 1.200":"Diese Zahl ist ungültig. Bitte nur Zahlen eingeben, zum Beispiel 1.200",
+"Açıklama çok uzun. En fazla 5000 harf olabilir.":"Die Beschreibung ist zu lang. Höchstens 5000 Zeichen.",
+"Başlık ve öteki alanlar en fazla 200 harf olabilir.":"Der Titel und die anderen Felder dürfen höchstens 200 Zeichen lang sein.",
 };
   var exact = Object.create(null), pats = [];
   function nz(s) { return s.replace(/\s+/g, ' ').trim(); }
@@ -2964,7 +3003,7 @@
   }
   var ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
   function doText(n) {
-    if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
+    if (n.nodeType !== 3 || !n.parentNode || !n.nodeValue.trim()) return; // a text that was replaced meanwhile has no parent
     if (skip(n.parentNode)) return;
     // Ohne value speichert der Browser den sichtbaren Text: der türkische bleibt der gespeicherte Wert.
     if (n.parentNode.nodeName === 'OPTION' && !n.parentNode.hasAttribute('value')) n.parentNode.setAttribute('value', nz(n.nodeValue));

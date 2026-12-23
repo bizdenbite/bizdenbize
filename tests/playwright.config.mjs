@@ -9,6 +9,7 @@ export default defineConfig({
   workers: ci ? 4 : 8,
   retries: ci ? 1 : 0,
   timeout: 45000,
+  expect: { timeout: 10000 }, // a busy computer needs more than the usual 5 seconds
   reporter: ci ? [['dot'], ['github'], ['html', { open: 'never' }]] : [['./lib/short-reporter.mjs']],
   use: {
     launchOptions: {

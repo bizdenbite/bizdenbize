@@ -86,7 +86,7 @@ function missing(file) {
   const found = new Map();
   const judge = (raw, line) => {
     const variants = ['7', 'Berlin', ''].map((x) => tidy(raw.replaceAll(GAP, x)));
-    if (!variants[2] || variants.some(known) || !isTurkish(tidy(raw.replaceAll(GAP, ' ')))) return;
+    if (!variants[2] || variants.slice(0, 2).some(known) || !isTurkish(tidy(raw.replaceAll(GAP, ' ')))) return;
     const key = tidy(raw.replaceAll(GAP, '{n}'));
     if (!found.has(key)) found.set(key, line);
   };
