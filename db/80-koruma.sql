@@ -98,7 +98,7 @@ begin
     ('experts', array['+title,bio,field,categories,languages,website,address,phone,phone_verified,phone_verified_at,whatsapp_enabled,whatsapp_number,whatsapp_consent,offers_probono,probono_slots_total,free_consult,free_consult_note,updated_at', 'status=pending', 'is_active=false', 'is_verified=false', 'rating=0', 'response_count=0', 'avg_response_hours=null', 'probono_slots_used=0', 'stripe_ready=false', 'stripe_account_id=null', '?title,categories']),
     ('businesses', array['status=pending', 'is_verified=false', 'is_featured=false', 'rating=0', 'review_count=0', 'claim_status=null', 'claim_user=null', 'claimed_at=null', 'source=null', 'created_at', '?name,address,phone,website']),
     ('events', array['status=pending', 'is_featured=false', 'rsvp_count=0', 'created_at', '?title,description,venue,city,event_date,event_note,registration_url,link_url,organizer_name']),
-    ('webinars', array['status=pending', 'is_featured=false', 'recording_url=null', 'created_at', '?title,description,topic,host_name,event_date']),
+    ('webinars', array['status=pending', 'host_type=community', 'kind=upcoming', 'is_featured=false', 'recording_url=null', 'created_at', '?title,description,topic,host_name,event_date,event_time']),
     ('jobs', array['status=pending', 'is_featured=false', 'expires_at', 'created_at', '?title,description,company,contact_name,salary,email,whatsapp,website']),
     ('tutors', array['status=pending', 'verified=false', 'featured=false', 'expires_at', 'created_at', '?name,subject,description,city,contact,price_label']),
     ('swap_offers', array['status=pending', 'verified=false', 'featured=false', 'expires_at', 'created_at', '?city,destination,description']),

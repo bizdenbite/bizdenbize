@@ -298,7 +298,7 @@ do $$
 declare r record;
 begin
   for r in select * from (values ('posts', 'author_id'), ('comments', 'author_id'), ('group_posts', 'author_id'), ('blog_comments', 'user_id'), ('classified_listings', 'created_by'), ('emlak_listings', 'created_by'),
-      ('jobs', 'author_id'), ('job_seekers', 'user_id'), ('tutors', 'user_id'), ('seeker_requests', 'user_id'), ('swap_offers', 'user_id'), ('event_registrations', 'user_id'),
+      ('jobs', 'author_id'), ('job_seekers', 'user_id'), ('tutors', 'user_id'), ('seeker_requests', 'user_id'), ('swap_offers', 'user_id'), ('event_registrations', 'user_id'), ('webinar_registrations', 'user_id'),
       ('events', 'created_by'), ('webinars', 'created_by'), ('businesses', 'owner_id'), ('experts', 'profile_id'), ('doctors', 'created_by'), ('blog_submissions', 'user_id')) as x(t, o) loop
     if to_regclass('public.' || r.t) is null then raise notice 'tablo yok: %', r.t; continue; end if;
     execute format('alter table public.%I enable row level security', r.t);
