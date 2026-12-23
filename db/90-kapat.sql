@@ -130,6 +130,18 @@ create policy bb_files_own_insert on storage.objects for insert to authenticated
 create policy bb_files_own_update on storage.objects for update to authenticated using ((select public.bb_is_admin())) with check ((select public.bb_is_admin()));
 create policy bb_files_own_delete on storage.objects for delete to authenticated using ((select public.bb_is_admin()) or ((storage.foldername(name))[1] = (select auth.uid())::text and bucket_id <> 'verification-docs'));
 
+-- Canlı güncelleme: yeni mesaj ve bildirim, sayfa yenilenmeden görünsün. Realtime de yukarıdaki okuma kurallarına uyar: herkese yalnız kendi satırları gider.
+create table if not exists bb_yedek.canli (tablo text primary key); -- yalnız bizim eklediklerimiz, geri alma için
+do $$ declare t text; begin
+  if not exists (select 1 from pg_publication p where p.pubname = 'supabase_realtime' and not p.puballtables) then return; end if;
+  foreach t in array array['messages', 'notifications'] loop
+    if not exists (select 1 from pg_publication_tables p where p.pubname = 'supabase_realtime' and p.schemaname = 'public' and p.tablename = t) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+      insert into bb_yedek.canli values (t) on conflict do nothing;
+    end if;
+  end loop;
+end $$;
+
 commit;
 
 -- KONTROL (yalnız okur): ilk sütun boş kalmalı (kuralı kapalı tablo yok), ikincisi yalnız blog_posts, contact_messages ve resources olmalı

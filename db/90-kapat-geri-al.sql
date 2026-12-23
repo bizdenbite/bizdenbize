@@ -31,4 +31,12 @@ begin
   delete from bb_yedek.kovalar; delete from bb_yedek.kurallar; delete from bb_yedek.izinler; delete from bb_yedek.sutun_izinleri; delete from bb_yedek.kuralsiz k where k.dosya = '90'; -- bir sonraki 90-kapat.sql yeniden saklar
 end $$;
 
+do $$ declare g record; begin -- canlı güncelleme: yalnız 90 dosyasının ekledikleri çıkar
+  if to_regclass('bb_yedek.canli') is null then return; end if;
+  for g in select c.tablo from bb_yedek.canli c join pg_publication_tables p on p.pubname = 'supabase_realtime' and p.schemaname = 'public' and p.tablename = c.tablo loop
+    execute format('alter publication supabase_realtime drop table public.%I', g.tablo);
+  end loop;
+  delete from bb_yedek.canli;
+end $$;
+
 commit;

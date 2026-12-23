@@ -73,12 +73,13 @@ async function start() {
   window.addEventListener('pageshow', (e) => { if (e.persisted) refreshAll(); }); // "back" button: the old page comes out of the memory
 
   let soon;
-  sb.realtime.setAuth(session.access_token); // so that the database sends me my rows
+  const refreshSoon = () => { clearTimeout(soon); soon = setTimeout(refreshAll, 1000); }; // several at once: ask after the last one
+  sb.realtime.setAuth(session.access_token); // so that the database sends me my rows, and only mine
   sb.channel('notif-live-' + me)
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${me}` }, () => {
-      clearTimeout(soon);
-      soon = setTimeout(refreshAll, 1000); // several at once: ask after the last one
-    })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${me}` }, refreshSoon)
+    .subscribe();
+  sb.channel('msg-live-' + me)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, ({ new: m }) => { if (m.sender_id !== me) refreshSoon(); })
     .subscribe();
 }
 

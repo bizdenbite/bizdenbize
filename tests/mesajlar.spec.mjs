@@ -14,7 +14,8 @@ const refuse = (message) => ({ status: 400, json: { code: 'P0001', message } });
 // Opens a page. "answers" come before those of the fake backend: { 'GET messages': (query, body) => rows, FAIL, refuse(…) or undefined }.
 // "asked": every question to the database, "sent": everything that was written, both from the first moment on.
 // "keep": what the browser tab still remembers from the page before.
-async function open(browser, path, answers = {}, { keep = {}, ...options } = {}) {
+// "live": the connection over which the database reports new rows, see liveRows().
+async function open(browser, path, answers = {}, { keep = {}, live, ...options } = {}) {
   const asked = [], sent = [];
   const early = {
     newContext: async (o) => {
@@ -22,6 +23,7 @@ async function open(browser, path, answers = {}, { keep = {}, ...options } = {})
       await context.addInitScript((k) => Object.entries(k).forEach(([name, v]) => sessionStorage.setItem(name, v)), keep);
       context.newPage = async () => {
         const page = await make();
+        if (live) await page.routeWebSocket(/\/realtime\//, live.answer);
         await page.route(/\.supabase\.co\/rest\/v1\//, async (route) => {
           const req = route.request(), url = new URL(req.url()), method = req.method();
           if (method === 'OPTIONS') return route.fallback();
@@ -39,6 +41,23 @@ async function open(browser, path, answers = {}, { keep = {}, ...options } = {})
   };
   const v = await visit(early, { path, ...options });
   return { ...v, asked, sent, count: (name) => asked.filter((q) => q.name === name).length };
+}
+// Answers like Supabase Realtime: a page asks for the new rows of a table, tell(table, row) sends one to everybody who asked for it.
+function liveRows() {
+  const asked = [];
+  const answer = (ws) => ws.onMessage((text) => {
+    const raw = JSON.parse(text), list = Array.isArray(raw);
+    const [join, ref, topic, event, payload] = list ? raw : [raw.join_ref, raw.ref, raw.topic, raw.event, raw.payload];
+    const send = (e, p, r = null) => ws.send(JSON.stringify(list ? [join, r, topic, e, p] : { topic, event: e, payload: p, ref: r, join_ref: join }));
+    if (event !== 'phx_join') return send('phx_reply', { status: 'ok', response: {} }, ref);
+    const wanted = (payload.config?.postgres_changes || []).map((c) => ({ ...c, id: asked.length + 1 }));
+    send('phx_reply', { status: 'ok', response: { postgres_changes: wanted } }, ref);
+    for (const c of wanted) asked.push({ ...c, send });
+  });
+  const tell = (table, record) => asked.filter((c) => c.table === table).forEach((c) => c.send('postgres_changes', { ids: [c.id], data: {
+    schema: 'public', table, type: 'INSERT', commit_timestamp: new Date().toISOString(), errors: null, columns: Object.keys(record).map((name) => ({ name, type: 'text' })), record,
+  } }));
+  return { answer, tell, tables: () => asked.map((c) => c.table).sort() };
 }
 // The member comes back to the page after some time: the browser reports that with several events at once
 const comeBack = (page, seconds) => page.evaluate((s) => {
@@ -71,6 +90,32 @@ test('okunmamış mesaj sayısı bir kez soruluyor ve düğmenin adında yazıyo
   await comeBack(page, 6);
   await page.waitForTimeout(300);
   expect(count('POST rpc/unread_message_count')).toBe(2);
+  await close();
+});
+
+test('yeni mesaj, sayfa yenilenmeden sayıda ve listede görünüyor; kendi mesajım yeniden sordurmuyor', async ({ browser }) => {
+  let unread = 0, last = 'Son mesaj 1';
+  const live = liveRows();
+  const { page, count, close } = await open(browser, 'messages.html', {
+    ...TALKS,
+    'GET conversations': () => [talk(1, { last_message: last })],
+    'POST rpc/unread_message_count': () => unread,
+  }, { live });
+  await expect(page.locator('.conv-item .ci-preview')).toHaveText('Son mesaj 1');
+  await expect.poll(live.tables).toEqual(['messages', 'notifications']);
+  const before = count('POST rpc/unread_message_count');
+
+  live.tell('messages', message(7, { sender_id: ME, conversation_id: talk(1).id }));
+  await page.waitForTimeout(1500);
+  expect(count('POST rpc/unread_message_count')).toBe(before);
+
+  unread = 1;
+  last = 'Selam!';
+  live.tell('messages', message(8, { conversation_id: talk(1).id, is_read: false }));
+  live.tell('messages', message(9, { conversation_id: talk(1).id, is_read: false })); // two at once: asked once
+  await expect(page.locator('.nav-msg-badge')).toHaveText('1');
+  await expect(page.locator('.conv-item .ci-preview')).toHaveText('Selam!');
+  expect(count('POST rpc/unread_message_count')).toBe(before + 1);
   await close();
 });
 
