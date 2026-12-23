@@ -1620,7 +1620,6 @@
 "Sorun mu var? Bize yaz →":"Hast du ein Problem? Schreib uns →",
 "Ücretli hizmetler başladığında":"Sobald kostenpflichtige Dienste starten, werden",
 "ve":"und",
-"da güncellenecek. Bu sayfa son olarak Eylül 2026'da güncellendi.":"aktualisiert. Diese Seite wurde zuletzt im September 2026 aktualisiert.",
 "BizdenBize — Ücretlendirme":"BizdenBize — Preise",
 "✍️ Kurucunun Mektubu":"✍️ Brief der Gründerin",
 "Gurbetteki İyilerin Dijital Mahallesi.":"Die digitale Nachbarschaft der Türken in Deutschland.",
@@ -3078,6 +3077,13 @@
 "Yeni belge":"Neues Dokument",
 "Bir üye belge yükledi. Lütfen incele.":"Ein Mitglied hat ein Dokument hochgeladen. Bitte prüfe es.",
 "Bir günde en fazla 20 kişiyi takip edebilirsin.":"Du kannst am Tag höchstens 20 neuen Personen folgen.",
+"da güncellenecek. Bu sayfa son olarak Aralık 2026'da güncellendi.":"aktualisiert. Diese Seite wurde zuletzt im Dezember 2026 aktualisiert.",
+"Yanıtınız":"Deine Antwort",
+"BizdenBize — İşletme Paketleri":"BizdenBize — Pakete für Betriebe",
+"BizdenBize — Partner ve Sponsor Paketleri":"BizdenBize — Partner- und Sponsorenpakete",
+"BizdenBize — Uzman Paketleri":"BizdenBize — Expertenpakete",
+"BizdenBize — AbiBOT Vergi":"BizdenBize — AbiBOT Steuern",
+"💶 AbiBOT Vergi":"💶 AbiBOT Steuern",
 };
   var exact = Object.create(null), pats = [];
   function nz(s) { return s.replace(/\s+/g, ' ').trim(); }
