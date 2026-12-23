@@ -9,7 +9,7 @@ const SESSION_KEY = `sb-${live.ref}-auth-token`; // name of the login entry in l
 
 export const root = new URL('../../', import.meta.url); // the repo
 const stub = (html) => html.split('\n').length < 40; // short pages that only forward to another page
-export const pages = fs.readdirSync(root).filter((f) => f.endsWith('.html') && !/^(0\d-|welcome-email|brevo)/.test(f)
+export const pages = fs.readdirSync(root).filter((f) => f.endsWith('.html')
   && !stub(fs.readFileSync(new URL(f, root), 'utf8'))).sort();
 
 // Detail pages show nothing without the id in the address

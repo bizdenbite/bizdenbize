@@ -28,6 +28,7 @@ Pages have up to 3,000 lines. Never read one as a whole.
 | Admin | `admin.html`, `blog-admin.html`, `admin-steuer.html` |
 | Shared by all pages | `bb-ortak.js` (first script in `<head>`; its head comment lists all helpers) |
 | Shared by many pages | `lang.js` + `lang-de.js` (German), `auth-gate.js`, `site-footer.js`, `nav-msg-badge.js`, `legal-footer.js` |
+| E-mails | `emails/*.html`: templates, pasted by hand into Supabase (01–04) and Brevo; not part of the site |
 | Server functions | `supabase/functions/<name>/index.ts`, shared parts in `_shared/ortak.ts`, tests in `tests/functions.test.mjs`. Deployed by hand in Supabase: the live version can be newer, ask for it |
 | Database | `db/<number>-<topic>.sql`, run in this order, each with its `-geri-al.sql` (the way back). The `*.sql` in the root are history. The live database can differ: ask for the result of `sandbox/schema-export.sql` |
 
