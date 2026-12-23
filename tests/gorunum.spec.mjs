@@ -47,6 +47,34 @@ for (const file of pages) {
   });
 }
 
+// A text whose end or beginning lies outside the screen, in a box that cannot be scrolled and shows no "…"
+const lostText = (page) => page.evaluate(() => {
+  const found = new Set(), walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const text = walk.currentNode, range = document.createRange(), style = getComputedStyle(text.parentElement);
+    range.selectNodeContents(text);
+    const b = range.getBoundingClientRect();
+    if (!text.data.trim() || !b.width || !b.height || style.visibility === 'hidden' || style.opacity === '0' || (b.right <= innerWidth + 1 && b.left >= -1)) continue;
+    let e = text.parentElement;
+    for (; e && e !== document.body; e = e.parentElement) {
+      const s = getComputedStyle(e), box = e.getBoundingClientRect();
+      if (/auto|scroll/.test(s.overflowX) || (s.textOverflow === 'ellipsis' && s.overflowX !== 'visible')) break;
+      if (s.position === 'fixed' || box.right <= 0 || box.left >= innerWidth) break; // a closed menu or window
+    }
+    if (!e || e === document.body) found.add(`yazı ekranın dışında kalıyor: ${text.parentElement.tagName.toLowerCase()}.${text.parentElement.className} ${text.data.trim().slice(0, 40)}`);
+  }
+  return [...found].slice(0, 5);
+});
+// A link in a text has no space where a line could break
+for (const file of pages.filter((f) => !/^(index|login)\.html$/.test(f))) {
+  test(`${file}: telefonda uzun bir bağlantı ya da kelime taşmıyor`, async ({ browser }) => {
+    const { page, close } = await visit(browser, { path: address(file), loggedIn: true, mode: 'long', width: 375 });
+    const found = [...await sideways(page), ...await cutOff(page), ...await lostText(page)];
+    await close();
+    expect(verdict('gorunum', file, found)).toEqual([]);
+  });
+}
+
 // German words are longer: the same page must fit in both languages
 for (const file of pages.filter((f) => !/<body[^>]*data-yalniz-turkce/.test(fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')))) {
   test(`${file}: telefonda Almanca da taşmıyor`, async ({ browser }) => {

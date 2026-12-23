@@ -14,7 +14,7 @@
 (function () {
   'use strict';
   var T = {
-    tr: { camp: 'Kampanyalar', biz: 'İşletmeler', exp: 'Uzmanlar', ev: 'Etkinlikler', ls: 'İlanlar', grp: 'Gruplar', newHead: '🆕 Yeni Eklenenler', campHead: '🏷️ Kampanyalar', ad: 'Anzeige / Reklam', failed: 'Yüklenemedi.', again: 'Tekrar dene', pick: 'Editörün seçimi', negotiable: 'Pazarlık',
+    tr: { camp: 'Kampanyalar', biz: 'İşletmeler', exp: 'Uzmanlar', ev: 'Etkinlikler', ls: 'İlanlar', grp: 'Gruplar', newHead: '🆕 Yeni Eklenenler', campHead: '🏷️ Kampanyalar', ad: 'Anzeige / Reklam', failed: 'Yüklenemedi.', again: 'Tekrar dene', pick: 'Editörün seçimi', negotiable: 'Pazarlık', cats: { restoran: 'Restoran', hukuk: 'Avukat', saglik: 'Doktor', berber: 'Berber', market: 'Market', usta: 'Usta', nakliyat: 'Nakliyat', egitim: 'Eğitim' },
           all: { camp: 'Tüm Kampanyalar →', biz: 'Tüm İşletmeler →', exp: 'Tüm Uzmanlar →', ev: 'Tüm Etkinlikler →', ls: 'Tüm İlanlar →', grp: 'Tüm Gruplar →' },
           members: ' üye', empty: 'Henüz içerik yok.', external: 'Harici bağlantı — içerikten BizdenBize sorumlu değildir.',
           addC: '＋ Kampanya ekle', addG: '＋ Grup ekle', save: 'Yayınla', cancel: 'Vazgeç', del: 'Kaldır',
@@ -29,7 +29,7 @@
           rulesH: 'Grup kuralları', close: 'Kapat', accept: 'Grup kurallarını okudum ve kabul ediyorum.', acceptFirst: 'Katılmak için önce kuralları kabul et.',
           errC: 'Lütfen işletme seç ve bir başlık gir.', errG: 'Lütfen bir grup adı gir.', errUrl: 'Bağlantılar https:// ile başlamalı.',
           errSave: 'Kaydedilemedi. Yetki yok ya da bağlantı sorunu.' },
-    de: { camp: 'Aktionen', biz: 'Betriebe', exp: 'Experten', ev: 'Veranstaltungen', ls: 'Kleinanzeigen', grp: 'Gruppen', newHead: '🆕 Neu auf BizdenBize', campHead: '🏷️ Aktionen', ad: 'Anzeige', failed: 'Konnte nicht geladen werden.', again: 'Noch einmal versuchen', pick: 'Redaktionelle Auswahl', negotiable: 'VB',
+    de: { camp: 'Aktionen', biz: 'Betriebe', exp: 'Experten', ev: 'Veranstaltungen', ls: 'Kleinanzeigen', grp: 'Gruppen', newHead: '🆕 Neu auf BizdenBize', campHead: '🏷️ Aktionen', ad: 'Anzeige', failed: 'Konnte nicht geladen werden.', again: 'Noch einmal versuchen', pick: 'Redaktionelle Auswahl', negotiable: 'VB', cats: { restoran: 'Restaurant', hukuk: 'Anwalt', saglik: 'Arzt', berber: 'Friseur', market: 'Supermarkt', usta: 'Handwerker', nakliyat: 'Umzug', egitim: 'Bildung' }, wide: { 'Tüm Almanya': 'Ganz Deutschland', 'Tüm Avrupa': 'Ganz Europa' },
           all: { camp: 'Alle Aktionen →', biz: 'Alle Betriebe →', exp: 'Alle Experten →', ev: 'Alle Veranstaltungen →', ls: 'Alle Kleinanzeigen →', grp: 'Alle Gruppen →' },
           members: ' Mitglieder', empty: 'Noch keine Inhalte.', external: 'Externer Link — für den Inhalt ist BizdenBize nicht verantwortlich.',
           addC: '＋ Aktion hinzufügen', addG: '＋ Gruppe hinzufügen', save: 'Veröffentlichen', cancel: 'Abbrechen', del: 'Entfernen',
@@ -167,12 +167,13 @@
 
     var ALL = { camp: 'kampanyalar.html', biz: 'business.html', exp: 'uzmanlar.html', ev: 'events.html', ls: 'classifieds.html', grp: 'gruppen.html' };
     function fmtD(d) { try { return new Date(d + 'T00:00:00').toLocaleDateString(lang === 'de' ? 'de-DE' : 'tr-TR', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } }
+    function about(b) { return [X.cats[b.category], b.city].filter(Boolean).join(' · '); } // a business: the word for its category, not the key in the database
     function link(page, id) { return page + '?id=' + encodeURIComponent(id); }
     // Vorstellungen (Reklam / redaktionelle Auswahl) stehen vorn in İşletmeler / Uzmanlar, die neuesten danach (ohne Doppelte)
     function withSpots(kind, rows, toCard) {
       var spots = (found.spots || []).filter(function (it) { return it.kind === kind; }).slice(0, 2);
       return spots.map(function (it) {
-        return card(it.href, it.img, it.name, it.sub, {
+        return card(it.href, it.img, it.name, kind === 'business' ? about(it) : it.sub, {
           logo: kind === 'business', badge: it.n.sponsored ? X.ad : X.pick, badgeAd: !!it.n.sponsored,
           delAttr: editor ? 'data-sdel="' + escBB(it.n.id) + '"' : '', delName: X.del });
       }).concat(rows.filter(function (r) {
@@ -181,7 +182,7 @@
     }
     var CARDS = {
       biz: function (rows) { return withSpots('business', rows, function (b) {
-        return card(link('business-detail.html', b.id), bbUrl(b.image_url) || bbUrl(b.logo_url), b.name || '', [b.category, b.city].filter(Boolean).join(' · '), { logo: !bbUrl(b.image_url) });
+        return card(link('business-detail.html', b.id), bbUrl(b.image_url) || bbUrl(b.logo_url), b.name || '', about(b), { logo: !bbUrl(b.image_url) });
       }); },
       exp: function (rows) { return withSpots('expert', rows, function (e) {
         return card(link('expert-profile.html', e.id), bbUrl(e.avatar_url), ((e.first_name || '') + ' ' + (e.last_name || '')).trim() || '—', e.title || '');
@@ -191,7 +192,7 @@
       }); },
       ls: function (rows) { return rows.map(function (l) {
         var price = l.price != null ? '€' + Number(l.price).toLocaleString('de-DE') : X.negotiable;
-        return card(link('listing-detail.html', l.id), bbUrl(l.photos && l.photos[0]), l.title || '', [price, l.city].filter(Boolean).join(' · '));
+        return card(link('listing-detail.html', l.id), bbUrl(l.photos && l.photos[0]), l.title || '', [price, X.wide && X.wide[l.city] || l.city].filter(Boolean).join(' · '));
       }); }
     };
     function pane(t) {

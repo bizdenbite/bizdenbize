@@ -9,7 +9,7 @@
 
    Benutzung (mahallem.html):
      var spots = await BBSpotlight.load(restBase, headers, newsRows);
-     -> [{ kind, n, href, img, name, sub }]   (n = Gündem-Zeile)
+     -> [{ kind, n, href, img, name, sub, category, city }]   (n = Gündem-Zeile; Uzman: sub, İşletme: category und city)
    Angezeigt werden sie von popular.js (İşletmeler / Uzmanlar).
    Schlägt eine Abfrage fehl, schlägt load() fehl; popular.js zeigt dann nur die neuesten.
    ============================================================ */
@@ -40,7 +40,7 @@
         href: 'business-detail.html?id=' + encodeURIComponent(b.id),
         img: bbUrl(b.logo_url) || bbUrl(b.image_url),
         name: b.name || '',
-        sub: [b.category, b.city].filter(Boolean).join(' · ')
+        category: b.category, city: b.city
       };
     });
     return map;
@@ -76,7 +76,7 @@
       var key = n.kind + ':' + n.ref_id;
       if (!p || seen[key]) return;
       seen[key] = 1;
-      out.push({ kind: n.kind, n: n, href: p.href, img: p.img, name: p.name, sub: p.sub });
+      out.push({ kind: n.kind, n: n, href: p.href, img: p.img, name: p.name, sub: p.sub, category: p.category, city: p.city });
     });
     return out;
   }

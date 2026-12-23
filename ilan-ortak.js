@@ -36,6 +36,7 @@
    bbInRange(price, '100-500')     is the price in this range? '2000+' and 'all' work too; an entry without a price is only in 'all'
    bbEuro(1200.5)                  '€1.200,50'; '' when there is no number
    bbPrice(row)                    the price as every page shows it: '€850/ay' for a rent (tip), 'Pazarlık' or 'Kira belirtilmemiş' without one
+   bbWhere(row)                    the place as HTML, 'Mitte, Berlin': what a member typed stays as it is, "Tüm Almanya" gets translated
    bbPhotos(row.photos)            the addresses that lead to our own photo storage. Only these are shown
    bbGallery(box, row.photos, '🚗')   the photos on a detail page: a large one and, when there are more, small ones to choose from; the sign without any
 
@@ -240,6 +241,8 @@
     const rent = !!r.tip && r.tip !== 'satilik';
     return bbEuro(r.price) ? bbEuro(r.price) + (rent ? '/ay' : '') : rent ? 'Kira belirtilmemiş' : 'Pazarlık';
   };
+  window.bbWhere = (r) => [r.location, r.city].filter(Boolean)
+    .map((x) => `<span${/^Tüm (Almanya|Avrupa)$/.test(x) ? '' : ' data-no-translate'}>${escBB(x)}</span>`).join(', ');
   window.bbPhotos = (list) => (Array.isArray(list) ? list : []).map(bbUrl).filter((url) => url.startsWith(PHOTOS));
 
   window.bbGallery = function (box, photos, sign) {

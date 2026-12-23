@@ -475,3 +475,13 @@ test('kendi açık profili: takip ve şikayet yerine düzenleme', async ({ brows
   await expect(page.locator('#follow-btn, #block-btn, #report-btn')).toHaveCount(0);
   await close();
 });
+
+test('uzun bir bağlantı ya da ad telefonda sayfayı yana taşırmıyor', async ({ browser }) => {
+  const long = { first_name: 'A'.repeat(60), bio: `https://www.instagram.com/${'bizdenbize'.repeat(9)}` };
+  for (const [path, answers] of [[`profil.html?id=${OTHER}`, { 'GET profiles_public': () => them(long) }], ['profile.html', { 'GET profiles': () => own(long) }]]) {
+    const { page, close } = await open(browser, path, answers, { width: 375 });
+    await expect(page.getByText(long.first_name).first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(375);
+    await close();
+  }
+});

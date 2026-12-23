@@ -405,14 +405,15 @@ test('Almanca modda düğmeler Almanca, üyelerin yazdıkları olduğu gibi', as
   await close();
 });
 
-test('ücretli tanıtım her yerde işaretli; webinarın sunucusu görünüyor', async ({ browser }) => {
-  for (const [lang, mark, choice] of [['tr', 'Anzeige / Reklam', 'Editörün seçimi'], ['de', 'Anzeige', 'Redaktionelle Auswahl']]) {
+test('ücretli tanıtım her yerde işaretli; işletmenin türü seçilen dilde yazıyor; webinarın sunucusu görünüyor', async ({ browser }) => {
+  for (const [lang, mark, choice, kinds] of [['tr', 'Anzeige / Reklam', 'Editörün seçimi', ['Doktor · Berlin', 'Eğitim · Berlin']], ['de', 'Anzeige', 'Redaktionelle Auswahl', ['Arzt · Berlin', 'Bildung · Berlin']]]) {
     const news = (id, more) => ({ id, kind: 'news', title_tr: 'Başlık', title_de: 'Titel', pinned: false, sponsored: false, ref_id: null, ...more });
     const { page, close } = await open(browser, { lang, answers: {
       'GET community_news': () => [news(1, { sponsored: true }), news(2), news(3, { kind: 'business', ref_id: 'b1', sponsored: true }), news(4, { kind: 'expert', ref_id: 'u1' })],
-      'GET businesses': () => [{ id: 'b1', name: 'Fırın', category: 'Restoran', city: 'Berlin' }, { id: 'b2', name: 'Berber', category: 'Kuaför', city: 'Berlin' }],
+      'GET businesses': () => [{ id: 'b1', name: 'Fırın', category: 'saglik', city: 'Berlin' }, { id: 'b2', name: 'Berber', category: 'egitim', city: 'Berlin' }],
       'GET experts_public': () => [{ id: 'u1', ...AYSE, title: 'Avukat' }],
       'GET campaigns': () => [{ id: 1, business_id: 'b1', title_tr: 'İndirim', title_de: 'Rabatt', sponsored: true, expires_at: '2027-01-12T10:00:00Z' }],
+      'GET classified_listings': () => [{ id: 'c1', title: 'Masa', price: 90, city: 'Tüm Almanya', photos: [] }],
       'GET events': () => [],
       'GET webinars': () => [{ id: 1, title: 'Vergi', host_name: 'Can Demir', event_date: '2027-01-12', event_time: '19:00:00' }],
     } });
@@ -423,10 +424,13 @@ test('ücretli tanıtım her yerde işaretli; webinarın sunucusu görünüyor',
     const tiles = page.locator('#bbp-block .bbp-card');
     await expect(tiles).toHaveCount(2); // nobody twice
     await expect(tiles.first()).toContainText('Fırın');
+    await expect(tiles.locator('.bbp-sub')).toHaveText(kinds); // not the key from the database
     await expect(tiles.locator('.bbp-bdg')).toHaveText([mark]);
     await page.locator('[data-tab="exp"]').click();
     await expect(tiles).toHaveCount(1);
     await expect(tiles.locator('.bbp-bdg')).toHaveText([choice]);
+    await page.locator('[data-tab="ls"]').click();
+    await expect(tiles.locator('.bbp-sub')).toHaveText([lang === 'de' ? '€90 · Ganz Deutschland' : '€90 · Tüm Almanya']);
     await close();
   }
 });

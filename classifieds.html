@@ -270,7 +270,7 @@
     const id=bbId(l.id);
     const photo=bbPhotos(l.photos)[0];
     const isSold=l.status==='satildi';
-    const loc=[l.location,l.city].filter(Boolean).join(', ');
+    const loc=bbWhere(l);
     const ownerBar=clMe && l.created_by===clMe ? `<div class="own-bar">
           ${isSold
             ? `<button onclick="event.stopPropagation();clSetSold('${id}',false,this)">↩ Tekrar aktif</button>`
@@ -283,7 +283,7 @@
       <div class="listing-body">
         <div class="listing-price">${bbPrice(l)}${isSold?' <span>· Satıldı</span>':''}</div>
         <div class="listing-title" data-no-translate>${escBB(l.title)}</div>
-        <div class="listing-meta"><span>${cat.e} ${cat.l}</span>${loc?` <span data-no-translate>· 📍 ${escBB(loc)}</span>`:''}</div>
+        <div class="listing-meta"><span>${cat.e} ${cat.l}</span>${loc?` <span>· 📍 ${loc}</span>`:''}</div>
         ${ownerBar}
       </div></div>`;
   }

@@ -338,6 +338,7 @@ test('yüklenemeyen liste ve ilan bunu söylüyor, "Tekrar dene" çalışıyor; 
 });
 
 test('fiyat listede ve ilan sayfasında aynı yazıyor', async ({ browser }) => {
+  test.slow(); // opens 14 pages
   for (const [{ list, detail, table }, more, text] of [
     [PAGES[0], { price: 1200.5 }, '€1.200,50'], [PAGES[0], { price: null }, 'Pazarlık'], [PAGES[0], { price: 0 }, '€0'],
     [PAGES[1], { price: 850 }, '€850/ay'], [PAGES[1], { price: null }, 'Kira belirtilmemiş'], [PAGES[1], { price: 350000, tip: 'satilik' }, '€350.000'], [PAGES[1], { price: null, tip: 'satilik' }, 'Pazarlık'],
@@ -431,5 +432,13 @@ test('Almanca modda aynı değerler kaydediliyor ve süzgeç aynı ilanları bul
     const one = await open(browser, `${detail}?id=${uid(1)}`, { [`GET ${table}`]: rowsOf([item(1, { title: 'Araç', description: 'Mobilya' })]) }, { lang: 'de' });
     await expect(one.page.locator('.li-title')).toHaveText('Araç'); // the words of a member stay as they are
     await one.close();
+  }
+});
+
+test('"Tüm Almanya" Almanca modda çevriliyor, üyenin yazdığı semt olduğu gibi kalıyor', async ({ browser }) => {
+  for (const [path, place] of [['classifieds.html', '.listing-meta'], [`listing-detail.html?id=${uid(1)}`, '.li-title + div']]) {
+    const { page, close } = await open(browser, path, { 'GET classified_listings': rowsOf([item(1, { city: 'Tüm Almanya', location: 'Market' })]) }, { lang: 'de' });
+    await expect(page.locator(place), path).toContainText('📍 Market, Ganz Deutschland');
+    await close();
   }
 });

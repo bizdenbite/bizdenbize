@@ -180,7 +180,7 @@
 
     const row=(name,value)=>value ? `<tr><td style="padding:4px 24px 4px 0;color:var(--muted);">${name}</td><td style="padding:4px 0;font-weight:600;">${escBB(value)}</td></tr>` : '';
     const facts=row('Durum', LD_COND[l.condition]||l.condition) + row('Teslimat', LD_DELIV[l.delivery]||l.delivery);
-    const loc=[l.location,l.city].filter(Boolean).join(', ');
+    const loc=bbWhere(l);
     const own=ldMe && l.created_by===ldMe;
     const contact=isSold ? '<div style="color:var(--muted);font-size:14px;">Bu ilan satılmış.</div>'
       : own ? '<div style="color:var(--muted);font-size:14px;">Bu senin kendi ilanın.</div>'
@@ -193,7 +193,7 @@
         ${isSold?'<div style="margin:14px 0;background:var(--red);color:#fff;text-align:center;padding:8px;border-radius:10px;font-weight:700;">'+'SATILDI'+'</div>':''}
         <div class="li-price">${bbPrice(l)}</div>
         <div class="li-title" data-no-translate>${escBB(l.title)}</div>
-        <div style="color:var(--muted);font-size:14px;margin:8px 0 20px;"><span>${cat.e} ${cat.l}</span>${loc?` <span data-no-translate>· 📍 ${escBB(loc)}</span>`:''}</div>
+        <div style="color:var(--muted);font-size:14px;margin:8px 0 20px;"><span>${cat.e} ${cat.l}</span>${loc?` <span>· 📍 ${loc}</span>`:''}</div>
         ${l.description?`<div data-no-translate style="font-size:15px;line-height:1.7;color:var(--ink);margin-bottom:8px;white-space:pre-line;overflow-wrap:anywhere;">${escBB(l.description)}</div>`:''}
         ${facts?`<table style="width:auto;font-size:14px;border-collapse:collapse;margin-top:14px;"><tbody>${facts}</tbody></table>`:''}
       </div>

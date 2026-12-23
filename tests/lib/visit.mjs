@@ -72,7 +72,7 @@ export async function visit(browser, { path, loggedIn = true, mode = 'normal', l
     }
     if (without && url.includes(without)) return route.abort(); // the page has to live without this file
     if (/\.woff2$/.test(url)) return route.abort(); // fonts only cost time here
-    if (url.startsWith(BASE)) return route.continue();
+    if (url.startsWith(BASE) || url.startsWith('blob:')) return route.continue(); // Safari's engine asks here for a picture the page holds itself
     if (!/^https:\/\/[^/]+\.supabase\.co\//.test(url)) return route.abort(); // maps, fonts, videos …
     if (isWrite && ready) {
       log.writes.push(`${req.method()} ${new URL(url).pathname} ${(req.postData() || '').slice(0, 500)}`);
