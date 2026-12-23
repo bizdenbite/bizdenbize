@@ -37,6 +37,12 @@ test('kullanılan her renk değişkeni sayfada tanımlı (yoksa yazı görünmez
   assert.deepEqual(missing.filter((t) => !isKnown(t)), []);
 });
 
+test('her pencere, telefondaki alt menünün (300) ve "Geri bildirim" düğmesinin (340) üstünde açılır', () => {
+  const low = pages.flatMap((f) => [...read(f).matchAll(/(\.modal-overlay)\s*\{([^}]*)\}|\bid="([\w-]+-modal)"[^>]*style="([^"]*position:\s*fixed[^"]*)"/g)]
+    .map((m) => ({ name: m[1] || m[3], layer: /z-index:\s*(\d+)/.exec(m[2] || m[4]) })).filter((w) => w.layer && w.layer[1] <= 340).map((w) => `${f}: ${w.name} ${w.layer[1]}`));
+  assert.deepEqual(low.filter((t) => !isKnown(t)), []);
+});
+
 test('dosyalarda gizli anahtar yok', () => {
   const SECRETS = [
     ['Supabase gizli anahtarı', /sb_secret_[A-Za-z0-9_-]{20,}/],
