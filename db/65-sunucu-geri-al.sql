@@ -2,7 +2,7 @@
 --
 -- NE YAPAR   65-sunucu.sql ile gelen her şeyi kaldırır.
 -- NE YAPMAZ  Hiçbir üye verisini silmez (sınır tablosunda yalnız geçici özetler durur).
--- SIRA       Dosyalar ters sırayla geri alınır: 90, 80, 65, 60, 50, 40, 30, 20, 10. Yeni sayfalar yayındayken geri alma: önce sayfaları geri al.
+-- SIRA       Dosyalar ters sırayla geri alınır: 90, 80, 65, 60, 50, 40, 30, 25, 20, 10. Yeni sayfalar yayındayken geri alma: önce sayfaları geri al.
 
 begin;
 

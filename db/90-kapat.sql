@@ -52,7 +52,8 @@ begin
     ('jobs',                   'author_id = {me} or {adm} or ({ok} and status = ''approved'' and coalesce(expires_at, ''infinity'') > now())', 'author_id = {me} and {ok}', '(author_id = {me} and {ok}) or {adm}', 'author_id = {me} or {adm}'),
     ('job_seekers',            'user_id = {me} or {adm}',                                     null,                                             '{adm}',                              'user_id = {me} or {adm}'),
     ('tutors',                 'user_id = {me} or {adm} or ({ok} and active and status = ''approved'' and coalesce(expires_at, ''infinity'') > now())', 'user_id = {me} and {ok}', '(user_id = {me} and {ok}) or {adm}', 'user_id = {me} or {adm}'),
-    ('seeker_requests',        'user_id = {me} or {adm} or ({ok} and active and coalesce(expires_at, ''infinity'') > now())', 'user_id = {me} and {ok}', '(user_id = {me} and {ok}) or {adm}', 'user_id = {me} or {adm}'),
+    -- seeker_requests: öteki üyeler yalnız bb_seeker_requests görünümünü okur
+    ('seeker_requests',        'user_id = {me} or {adm}',                                     'user_id = {me} and {ok}', '(user_id = {me} and {ok}) or {adm}', 'user_id = {me} or {adm}'),
     ('swap_offers',            'user_id = {me} or {adm} or ({ok} and active and status = ''approved'' and coalesce(expires_at, ''infinity'') > now())', 'user_id = {me} and {ok}', '(user_id = {me} and {ok}) or {adm}', 'user_id = {me} or {adm}'),
     ('swap_bookings',          '{me} in (host_user_id, guest_user_id) or {adm}',              null,                                             null,                                 null),
     ('swap_points_ledger',     'user_id = {me} or {adm}',                                     null,                                             null,                                 null),

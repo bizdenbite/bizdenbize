@@ -2,10 +2,11 @@
 --
 -- NE YAPAR   40-takas.sql ile gelen her şeyi kaldırır, eski hali geri getirir.
 -- NE YAPMAZ  Hiçbir satırı silmez. Hesap silinince konaklama kayıtlarının da silinmesi (on delete cascade) kalır: hesap silme buna muhtaç.
--- SIRA       Dosyalar ters sırayla geri alınır: 90, 80, 65, 60, 50, 40, 30, 20, 10. Yeni sayfalar yayındayken geri alma: önce sayfaları geri al.
+-- SIRA       Dosyalar ters sırayla geri alınır: 90, 80, 65, 60, 50, 40, 30, 25, 20, 10. Yeni sayfalar yayındayken geri alma: önce sayfaları geri al.
 
 begin;
 
+drop index if exists public.bb_one_review;
 select bb_yedek.geri('confirm_swap_completion'), bb_yedek.geri('finalize_due_swap_bookings');
 drop function if exists public.bb_swap_settle(uuid);
 drop function if exists public.bb_swap_cancel(uuid);

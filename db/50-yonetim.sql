@@ -48,13 +48,14 @@ begin
 end $$;
 
 create or replace function public.bb_admin_reports(p_status text default 'open')
-returns table (id uuid, created_at timestamptz, status text, reason text, details text, target_type text, target_id text, target_user uuid, target_name text, target_text text, reporter_id uuid, reporter_name text)
+returns table (id uuid, created_at timestamptz, status text, reason text, details text, target_type text, target_id text, target_user uuid, target_name text, target_text text, reporter_id uuid, reporter_name text, target_post text)
 language plpgsql stable security definer set search_path = '' as $$
 begin
   perform public.bb_admin();
   return query select r.id, r.created_at, coalesce(r.status, 'pending'), r.reason, r.details, coalesce(r.target_type, r.type),
       coalesce(r.target_id, r.reported_comment_id::text, r.reported_post_id::text, r.reported_listing_id::text, r.reported_conversation_id::text, r.reported_user_id::text),
-      r.reported_user_id, trim(concat_ws(' ', t.first_name, t.last_name)), r.target_text, r.reporter_id, trim(concat_ws(' ', p.first_name, p.last_name))
+      r.reported_user_id, trim(concat_ws(' ', t.first_name, t.last_name)), r.target_text, r.reporter_id, trim(concat_ws(' ', p.first_name, p.last_name)),
+      (select c.post_id::text from public.comments c where c.id::text = coalesce(r.target_id, r.reported_comment_id::text) and coalesce(r.target_type, r.type) = 'comment') -- yorumun durduğu paylaşım
     from public.reports r left join public.profiles t on t.id = r.reported_user_id left join public.profiles p on p.id = r.reporter_id
     where p_status = 'all' or (coalesce(r.status, 'pending') in ('pending', 'open')) = (p_status = 'open') order by r.created_at desc limit 300;
 end $$;
@@ -143,7 +144,7 @@ declare n int;
 begin
   perform public.bb_admin();
   if length(trim(coalesce(p_title, ''))) < 3 then raise exception 'Lütfen bir başlık yaz.'; end if;
-  if p_link is not null and p_link !~ '^/?[A-Za-z0-9_-]+(\.html)?([?#][^\s]*)?$' and p_link !~ '^https://[^\s"''<>]+$' then raise exception 'Bağlantı bu siteden bir sayfa ya da https:// ile başlayan bir adres olmalı.'; end if;
+  if p_link is not null and p_link !~ '^/?(gorus/)?[A-Za-z0-9_-]+(\.html)?([?#][^\s"''<>]*)?$' and p_link !~ '^https://(www\.)?bizdenbize\.com(/[^\s"''<>]*)?$' then raise exception 'Bağlantı bu siteden bir sayfa olmalı, örneğin blog.html.'; end if;
   insert into public.notifications (user_id, type, title, body, link)
     select p.id, 'announcement', left(trim(p_title), 200), left(p_body, 1000), p_link from public.profiles p
     where p.status = 'approved' and (p_user is null or p.id = p_user) and (p_city is null or public.bb_fold(p.city) = public.bb_fold(p_city));

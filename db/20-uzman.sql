@@ -1,6 +1,7 @@
 -- BizdenBize 20: uzmana soru
 --
 -- NE YAPAR   Soru sorma, üstlenme, atama, cevaplama ve puanlama tek tek fonksiyonla yapılır. Bildirimleri de fonksiyon yazar.
+--            Yeni başvuruda yöneticiye, kararda uzmana haber gider. Bir üyenin tek uzman profili olur.
 -- NE YAPMAZ  Hiçbir satırı silmez, hiçbir izni kapatmaz.
 -- SIRA       10-temel.sql'den sonra. Önce sandbox, sonra canlı. Birden çok kez çalıştırılabilir.
 -- GERİ ALMA  db/20-uzman-geri-al.sql
@@ -94,7 +95,7 @@ language plpgsql security definer set search_path = '' as $$
 declare v_to uuid;
 begin
   perform public.bb_admin();
-  select e.profile_id into v_to from public.experts e where e.id = p_expert and e.is_active;
+  select e.profile_id into v_to from public.experts e where e.id = p_expert and e.is_active and coalesce(e.status, 'approved') = 'approved';
   if v_to is null then raise exception 'Bu uzman bulunamadı ya da kapalı.'; end if;
   update public.expert_reviews set expert_id = p_expert, status = 'assigned', claim_status = 'approved', assigned_at = now()
     where id = p_review and status in ('pending', 'assigned', 'in_review') and user_id <> v_to;
@@ -131,6 +132,32 @@ begin
   perform public.bb_notify(v_to, 'question_rated', 'Cevabına puan verildi', p_rating || ' / 5', 'expert-profile.html?id=' || v_expert);
 end $$;
 
+-- Başvuru gelince yöneticiye, karar verilince uzmana haber gider
+create or replace function public.bb_expert_decided() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op = 'INSERT' then
+    if new.status = 'pending' then perform public.bb_notify_admins('expert_application', 'Yeni uzman başvurusu', left(new.title, 140)); end if;
+  elsif new.status is not distinct from old.status then return null;
+  elsif new.status = 'approved' then
+    perform public.bb_notify(new.profile_id, 'verification', 'Uzman profilin onaylandı', 'Profilin artık uzman listesinde görünüyor.', 'expert-profile.html?id=' || new.id);
+  elsif new.status = 'rejected' then
+    perform public.bb_notify(new.profile_id, 'verification', 'Uzman başvurun onaylanmadı', 'Nedenini öğrenmek için bize yazabilirsin.', 'iletisim.html');
+  elsif new.status = 'pending' and old.status = 'approved' then
+    perform public.bb_notify_admins('expert_application', 'Bir uzman bilgisini değiştirdi', 'Profili yeniden onay bekliyor.');
+  end if;
+  return null;
+end $$;
+revoke all on function public.bb_expert_decided() from public, anon, authenticated;
+drop trigger if exists bb_expert_decided on public.experts;
+create trigger bb_expert_decided after insert or update on public.experts for each row execute function public.bb_expert_decided();
+
+-- Bir üyenin tek uzman profili olur
+do $$ begin
+  if exists (select 1 from public.experts e group by e.profile_id having count(*) > 1) then raise notice 'Bazı üyelerin birden çok uzman profili var: önce elle temizle, sonra bu dosyayı yeniden çalıştır.';
+  else create unique index if not exists bb_one_expert on public.experts (profile_id); end if;
+end $$;
+
 do $$ declare f text; begin
   foreach f in array array['bb_my_expert()', 'bb_ask_expert(text, text, uuid, text, text, boolean)', 'bb_question_pool()', 'bb_claim_question(uuid)', 'bb_decide_claim(uuid, boolean)',
     'bb_assign_question(uuid, uuid)', 'bb_answer_question(uuid, text)', 'bb_rate_answer(uuid, integer, text)'] loop
@@ -141,5 +168,5 @@ end $$;
 
 commit;
 
--- KONTROL (yalnız okur): 8 satır gelmeli
-select proname from pg_proc where pronamespace = 'public'::regnamespace and proname in ('bb_my_expert', 'bb_ask_expert', 'bb_question_pool', 'bb_claim_question', 'bb_decide_claim', 'bb_assign_question', 'bb_answer_question', 'bb_rate_answer');
+-- KONTROL (yalnız okur): 9 satır gelmeli
+select proname from pg_proc where pronamespace = 'public'::regnamespace and proname in ('bb_my_expert', 'bb_ask_expert', 'bb_question_pool', 'bb_claim_question', 'bb_decide_claim', 'bb_assign_question', 'bb_answer_question', 'bb_rate_answer', 'bb_expert_decided');

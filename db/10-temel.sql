@@ -144,7 +144,8 @@ create or replace function public.bb_member_stats(p_city text default null) retu
 language plpgsql stable security definer set search_path = '' as $$
 begin
   perform public.bb_member();
-  return (select jsonb_build_object('total', count(*), 'city', count(*) filter (where p_city is not null and public.bb_fold(p.city) = public.bb_fold(p_city)))
+  return (select jsonb_build_object('total', count(*), 'city', count(*) filter (where p_city is not null and public.bb_fold(trim(p.city)) = public.bb_fold(trim(p_city))),
+                 'germany', count(*) filter (where p.country ~* '^\s*(almanya|germany|deutschland|de)\s*$'))
           from public.profiles p where p.status = 'approved');
 end $$;
 
@@ -228,6 +229,21 @@ begin
   return until;
 end $$;
 
+-- Öğretmen arayanlar, öteki üyelerin gördüğü kadarı: ad, bütçe ve açıklama yok, cevap site içi mesajla
+create or replace view public.bb_seeker_requests with (security_barrier = true) as
+  select s.id, s.user_id, s.subject, s.level, s.city, s.created_at
+  from public.seeker_requests s join public.profiles p on p.id = s.user_id and p.status = 'approved'
+  where coalesce(s.active, true) and coalesce(s.expires_at, 'infinity') > now() and (select public.bb_is_approved());
+
+-- Formların artık sormadığı alanlar boş kalabilir; ders listesinin gösterdiği iki alan her yerde olsun
+do $$ declare r record; begin
+  for r in select c.table_name as t, c.column_name as c from information_schema.columns c where c.table_schema = 'public' and c.is_nullable = 'NO'
+    and (c.table_name, c.column_name) in (('seeker_requests', 'contact'), ('seeker_requests', 'parent_name'), ('swap_offers', 'contact')) loop
+    execute format('alter table public.%I alter column %I drop not null', r.t, r.c);
+  end loop;
+end $$;
+alter table public.tutors add column if not exists turkish boolean default true, add column if not exists review_count integer default 0;
+
 -- 6. Sayfalardaki JavaScript hataları (kişisel bilgi yok, 30 gün saklanır) ----------------
 create table if not exists public.client_errors (
   day date not null default current_date, page text not null, message text not null, place text not null default '', browser text not null default '',
@@ -257,7 +273,7 @@ do $$ declare f text; begin
   foreach f in array array['bb_fold(text)', 'bb_log_error(text, text, text, text)'] loop
     execute 'grant execute on function public.' || f || ' to anon, authenticated, service_role';
   end loop;
-  foreach f in array array['profiles_public', 'experts_public', 'expert_ratings_public'] loop
+  foreach f in array array['profiles_public', 'experts_public', 'expert_ratings_public', 'bb_seeker_requests'] loop
     execute 'revoke all on public.' || f || ' from public, anon, authenticated';
     execute 'grant select on public.' || f || ' to authenticated, service_role';
   end loop;
@@ -290,7 +306,7 @@ create policy bb_files_own_delete on storage.objects for delete to authenticated
 
 commit;
 
--- KONTROL (yalnız okur): 15 satır gelmeli
+-- KONTROL (yalnız okur): 16 satır gelmeli
 select proname as ad from pg_proc where pronamespace = 'public'::regnamespace and proname in ('bb_is_approved', 'bb_member', 'bb_admin', 'bb_fold', 'bb_notify',
   'bb_notify_admins', 'bb_search_members', 'bb_member_stats', 'bb_types', 'bb_target', 'bb_report', 'bb_renew_listing', 'bb_log_error')
-union all select relname from pg_class where relnamespace = 'public'::regnamespace and relname in ('profiles_public', 'experts_public');
+union all select relname from pg_class where relnamespace = 'public'::regnamespace and relname in ('profiles_public', 'experts_public', 'bb_seeker_requests');

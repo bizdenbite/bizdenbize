@@ -2,18 +2,19 @@
 --
 -- NE YAPAR   80-koruma.sql ile gelen her şeyi kaldırır, eski hali geri getirir.
 -- NE YAPMAZ  Hiçbir satırı silmez.
--- SIRA       Dosyalar ters sırayla geri alınır: 90, 80, 65, 60, 50, 40, 30, 20, 10. Yeni sayfalar yayındayken geri alma: önce sayfaları geri al.
+-- SIRA       Dosyalar ters sırayla geri alınır: 90, 80, 65, 60, 50, 40, 30, 25, 20, 10. Yeni sayfalar yayındayken geri alma: önce sayfaları geri al.
 
 begin;
 
 do $$ declare t record; begin
-  for t in select tgname, tgrelid::regclass::text as tablo from pg_trigger where not tgisinternal and not (tgname = 'bb_check' and tgrelid = 'public.contact_messages'::regclass) and tgname in ('bb_guard', 'bb_guard_profile', 'bb_guard_expert_phone', 'bb_event_changed', 'bb_check', 'bb_link_changed', 'bb_photo_changed', 'bb_member_banned') loop
+  for t in select tgname, tgrelid::regclass::text as tablo from pg_trigger where not tgisinternal and not (tgname = 'bb_check' and tgrelid = 'public.contact_messages'::regclass) and tgname in ('bb_guard', 'bb_guard_profile', 'bb_check_profile', 'bb_guard_expert', 'bb_event_changed', 'bb_check', 'bb_link_changed', 'bb_photo_changed', 'bb_member_banned') loop
     execute format('drop trigger %I on %s', t.tgname, t.tablo);
   end loop;
 end $$;
 drop function if exists public.bb_guard();
 drop function if exists public.bb_guard_profile();
-drop function if exists public.bb_guard_expert_phone();
+drop function if exists public.bb_check_profile();
+drop function if exists public.bb_guard_expert();
 drop function if exists public.bb_phone_confirmed(text);
 drop function if exists public.bb_event_changed();
 drop function if exists public.bb_link_changed();

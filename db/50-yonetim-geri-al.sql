@@ -2,7 +2,7 @@
 --
 -- NE YAPAR   50-yonetim.sql ile gelen her şeyi kaldırır, eski hali geri getirir.
 -- NE YAPMAZ  Hiçbir satırı silmez. Yeni sütunlar kalır.
--- SIRA       Dosyalar ters sırayla geri alınır: 90, 80, 65, 60, 50, 40, 30, 20, 10. Yeni sayfalar yayındayken geri alma: önce sayfaları geri al.
+-- SIRA       Dosyalar ters sırayla geri alınır: 90, 80, 65, 60, 50, 40, 30, 25, 20, 10. Yeni sayfalar yayındayken geri alma: önce sayfaları geri al.
 
 begin;
 

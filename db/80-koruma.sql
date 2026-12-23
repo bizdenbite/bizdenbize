@@ -47,17 +47,35 @@ begin
   return new;
 end $$;
 
+-- Ad, şehir ve tanıtım: işaretler temizlenir, çok uzunu kısaltılır, kimse bunun için geri çevrilmez. Profil resmi yalnız kendi depomuzdan.
+create or replace function public.bb_check_profile() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if current_user not in ('authenticated', 'anon') then return new; end if;
+  new.first_name := left(trim(regexp_replace(new.first_name, '[<>"]', '', 'g')), 60);
+  new.last_name := left(trim(regexp_replace(new.last_name, '[<>"]', '', 'g')), 60);
+  new.city := left(trim(regexp_replace(new.city, '[<>"]', '', 'g')), 80);
+  new.country := left(trim(regexp_replace(new.country, '[<>"]', '', 'g')), 60);
+  new.bio := left(new.bio, 2000);
+  if new.avatar_url is not null and (tg_op = 'INSERT' or new.avatar_url is distinct from old.avatar_url)
+     and new.avatar_url !~ '^https://[a-z0-9-]+\.supabase\.co/storage/v1/object/public/avatars/[A-Za-z0-9_./-]+(\?[A-Za-z0-9_=&.-]*)?$' then
+    raise exception 'Bu fotoğraf eklenemedi. Lütfen yeniden seç.';
+  end if;
+  return new;
+end $$;
+
 -- "Telefon doğrulandı" yalnız SMS ile gerçekten doğrulanan numarada yazar
 create or replace function public.bb_phone_confirmed(p_phone text) returns boolean
 language sql stable security definer set search_path = '' as $$
   select coalesce((select to_jsonb(u) ->> 'phone_confirmed_at' is not null and regexp_replace(u.phone, '\D', '', 'g') = regexp_replace(p_phone, '\D', '', 'g')
     from auth.users u where u.id = auth.uid() and length(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g')) >= 8), false)
 $$;
-create or replace function public.bb_guard_expert_phone() returns trigger
+create or replace function public.bb_guard_expert() returns trigger
 language plpgsql set search_path = '' as $$
 begin
   if current_user not in ('authenticated', 'anon') or coalesce(public.bb_is_admin(), false) then return new; end if;
   new.phone_verified := public.bb_phone_confirmed(new.phone);
+  new.categories := array(select c from unnest(new.categories) c where c = any (array['legal', 'visa', 'medical', 'tax', 'housing', 'employment', 'school', 'insurance', 'migration'])); -- yalnız sitedeki konular
   if not new.phone_verified then new.phone_verified_at := null; elsif tg_op = 'INSERT' or not coalesce(old.phone_verified, false) then new.phone_verified_at := now(); end if;
   return new;
 end $$;
@@ -73,8 +91,8 @@ begin
     ('businesses', array['status=pending', 'is_verified=false', 'is_featured=false', 'rating=0', 'review_count=0', 'claim_status=null', 'claim_user=null', 'claimed_at=null', 'source=null', 'created_at', '?name,address,phone,website']),
     ('events', array['status=pending', 'is_featured=false', 'rsvp_count=0', 'created_at', '?title,description,venue,city,event_date,registration_url,link_url,organizer_name']),
     ('webinars', array['status=pending', 'is_featured=false', 'recording_url=null', 'created_at', '?title,description,topic,host_name,event_date']),
-    ('jobs', array['status=pending', 'is_featured=false', 'expires_at', 'created_at', '?title,description,company,email,whatsapp,website']),
-    ('tutors', array['status=pending', 'verified=false', 'featured=false', 'expires_at', 'created_at', '?name,subject,description']),
+    ('jobs', array['status=pending', 'is_featured=false', 'expires_at', 'created_at', '?title,description,company,contact_name,salary,email,whatsapp,website']),
+    ('tutors', array['status=pending', 'verified=false', 'featured=false', 'expires_at', 'created_at', '?name,subject,description,city,contact,price_label']),
     ('swap_offers', array['status=pending', 'verified=false', 'featured=false', 'expires_at', 'created_at', '?city,destination,description']),
     ('seeker_requests', array['expires_at', 'created_at']), ('emlak_listings', array['featured=false', 'expires_at', 'created_at']), ('classified_listings', array['featured=false', 'expires_at', 'created_at']),
     ('doctors', array['active=false', 'verified=false', 'created_at']),
@@ -92,8 +110,10 @@ end $$;
 
 drop trigger if exists bb_guard_profile on public.profiles;
 create trigger bb_guard_profile before update on public.profiles for each row execute function public.bb_guard_profile();
-drop trigger if exists bb_guard_expert_phone on public.experts;
-create trigger bb_guard_expert_phone before insert or update on public.experts for each row execute function public.bb_guard_expert_phone();
+drop trigger if exists bb_check_profile on public.profiles;
+create trigger bb_check_profile before insert or update of first_name, last_name, city, country, bio, avatar_url on public.profiles for each row execute function public.bb_check_profile();
+drop trigger if exists bb_guard_expert on public.experts;
+create trigger bb_guard_expert before insert or update on public.experts for each row execute function public.bb_guard_expert();
 
 -- Etkinliğin günü, saati veya yeri değişince kayıtlı üyelere haber gider
 create or replace function public.bb_event_changed() returns trigger
@@ -198,7 +218,7 @@ drop trigger if exists bb_check on public.messages;
 create trigger bb_check before insert on public.messages for each row execute function public.bb_check_message();
 
 revoke all on function public.bb_check_pair(uuid), public.bb_check_conversation(), public.bb_check_message() from public, anon, authenticated;
-revoke all on function public.bb_guard(), public.bb_guard_profile(), public.bb_guard_expert_phone(), public.bb_event_changed(), public.bb_link_changed(), public.bb_photo_changed(), public.bb_member_banned() from public, anon, authenticated;
+revoke all on function public.bb_guard(), public.bb_guard_profile(), public.bb_check_profile(), public.bb_guard_expert(), public.bb_event_changed(), public.bb_link_changed(), public.bb_photo_changed(), public.bb_member_banned() from public, anon, authenticated;
 revoke all on function public.bb_phone_confirmed(text) from public, anon;
 grant execute on function public.bb_phone_confirmed(text) to authenticated;
 

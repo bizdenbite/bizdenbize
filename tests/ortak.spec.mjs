@@ -18,7 +18,7 @@ test('yazı, adres ve sayı yardımcıları doğru çalışıyor', async ({ brow
   const got = await page.evaluate(() => ({
     esc: escBB(`<img src=x onerror="f('1')">`), nothing: escBB(null) + escBB(undefined), zero: escBB(0),
     url: ['https://a.de/x.png?b=1&c=2', ' https://a.de/ü ', 'javascript:alert(1)', 'http://a.de', 'data:text/html,x', '//a.de', '', null, `https://a.de/');f('"><b>`].map(bbUrl),
-    link: ['messages.html?conv=1-2', '/profil.html?id=ab', 'listing-detail.html#x', 'https://a.de/', 'javascript:alert(1)', '//evil.de/x', '/\\evil.de', 'http://a.de', 'a.html"onclick="x', 'JaVaScRiPt:alert(1)'].map(bbLink),
+    link: ['messages.html?conv=1-2', '/gorus/bir-yazi', '/profil.html?id=ab', 'listing-detail.html#x', 'https://a.de/', 'javascript:alert(1)', '//evil.de/x', '/\\evil.de', 'http://a.de', 'a.html"onclick="x', 'JaVaScRiPt:alert(1)'].map(bbLink),
     id: bbId(`3-a');alert('`),
     num: ['45.000', '45.000,50', '1,200.50', '1.234.567', '12,5', '12.5', '1200', ' 1 200 € ', '0', '-5', 'yok', '1.2.3', '100.0000'].map(bbNum).map(String), empty: [bbNum(''), bbNum(null), bbNum(undefined)],
     fold: ['İSTANBUL', 'ışık', 'Şule', 'Straße', 'Müller'].map(bbFold), date: [bbDate('2026-12-28T10:00:00Z', { month: 'short', day: 'numeric' }), bbDate('x')],
@@ -28,7 +28,7 @@ test('yazı, adres ve sayı yardımcıları doğru çalışıyor', async ({ brow
   expect([got.nothing, got.zero]).toEqual(['', '0']);
   expect(got.url.slice(0, 8)).toEqual(['https://a.de/x.png?b=1&c=2', 'https://a.de/%C3%BC', '', '', '', '', '', '']);
   expect(got.url[8]).not.toMatch(/['"()<>]/);
-  expect(got.link).toEqual(['messages.html?conv=1-2', '/profil.html?id=ab', 'listing-detail.html#x', 'https://a.de/', '', '', '', '', '', '']);
+  expect(got.link).toEqual(['messages.html?conv=1-2', '/gorus/bir-yazi', '/profil.html?id=ab', 'listing-detail.html#x', 'https://a.de/', '', '', '', '', '', '']);
   expect(got.id).toBe('3-aalert');
   expect(got.num).toEqual(['45000', '45000.5', '1200.5', '1234567', '12.5', '12.5', '1200', '1200', '0', '-5', 'NaN', 'NaN', '100']);
   expect(got.empty).toEqual([null, null, null]);

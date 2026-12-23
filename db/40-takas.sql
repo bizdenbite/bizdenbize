@@ -32,6 +32,8 @@ begin
     and coalesce(x.expires_at, 'infinity') > now();
   if not found or o.user_id is null then raise exception 'Bu ilan artık yayında değil.'; end if;
   if o.user_id = me then raise exception 'Kendi ilanın için talep gönderemezsin.'; end if;
+  if o.listing_kind = 'seeking' then raise exception 'Bu ilan konaklama arıyor, ev sunmuyor.'; end if;
+  if o.availability_type = 'window' and (p_check_in < o.available_from or p_check_out > o.available_to) then raise exception 'Seçtiğin tarihler ev sahibinin müsait olduğu tarihlerin dışında.'; end if;
   if nights is null or nights < 1 then raise exception 'Çıkış tarihi giriş tarihinden sonra olmalı.'; end if;
   if p_check_in < current_date then raise exception 'Giriş tarihi geçmişte olamaz.'; end if;
   if nights > 60 then raise exception 'Bir talep en fazla 60 gece olabilir.'; end if;
@@ -116,6 +118,12 @@ begin
     and b.host_confirmed_at is not null and b.guest_confirmed_at is not null and b.check_out <= current_date order by b.id for update loop
     perform public.bb_swap_settle(r.id);
   end loop;
+end $$;
+
+-- Bir konaklama bir kez değerlendirilir
+do $$ begin
+  if exists (select 1 from public.swap_reviews r group by r.booking_id, r.reviewer_id having count(*) > 1) then raise notice 'Bazı konaklamalar iki kez değerlendirilmiş: önce elle temizle, sonra bu dosyayı yeniden çalıştır.';
+  else create unique index if not exists bb_one_review on public.swap_reviews (booking_id, reviewer_id); end if;
 end $$;
 
 -- Hesap silinince puan ve talepler de silinir (bugün silmeyi engelleyebiliyor)

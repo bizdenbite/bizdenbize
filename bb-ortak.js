@@ -4,7 +4,7 @@
    Text and addresses that come from a member or from the database
      escBB(v)    before it goes into HTML
      bbUrl(v)    web address, only https:// (else ''). In a template: escBB(bbUrl(x))
-     bbLink(v)   like bbUrl, and also pages of this site (messages.html?c=1)
+     bbLink(v)   like bbUrl, and also pages of this site (messages.html?c=1, /gorus/bir-yazi)
      bbId(v)     id inside onclick="f('…')": letters, digits, - and _ only
    Numbers, dates, search
      bbNum(v)    "45.000" → 45000, "1.200,50" → 1200.5, empty → null, not a number → NaN
@@ -61,7 +61,7 @@
   };
   window.bbLink = function (v) {
     var s = String(v == null ? '' : v).trim();
-    if (/^\/?[a-z0-9-]+(\.html)?([?#][\w\-=&%.~+/:]*)?$/i.test(s)) return s;
+    if (/^\/?(gorus\/)?[a-z0-9-]+(\.html)?([?#][\w\-=&%.~+/:]*)?$/i.test(s)) return s;
     return window.bbUrl(s);
   };
   window.bbId = function (v) { return String(v == null ? '' : v).replace(/[^\w-]/g, ''); };
