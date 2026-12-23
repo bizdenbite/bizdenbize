@@ -100,7 +100,7 @@ begin
     ('events', array['status=pending', 'is_featured=false', 'rsvp_count=0', 'created_at', '?title,description,venue,city,event_date,event_note,registration_url,link_url,organizer_name,organizer_info,contact_info,agenda,target_audience']),
     ('webinars', array['status=pending', 'host_type=community', 'kind=upcoming', 'is_featured=false', 'recording_url=null', 'created_at', '?title,description,topic,host_name,event_date,event_time']),
     ('jobs', array['status=pending', 'is_featured=false', 'expires_at', 'created_at', '?title,description,company,contact_name,salary,email,whatsapp,website']),
-    ('tutors', array['status=pending', 'verified=false', 'featured=false', 'expires_at', 'created_at', '?name,subject,description,city,contact,price_label']),
+    ('tutors', array['status=pending', 'verified=false', 'featured=false', 'rating=0', 'review_count=0', 'expires_at', 'created_at', '?name,subject,description,city,contact,price_label']),
     ('swap_offers', array['status=pending', 'verified=false', 'featured=false', 'expires_at', 'created_at', '?city,destination,description']),
     ('seeker_requests', array['expires_at', 'created_at']), ('emlak_listings', array['featured=false', 'expires_at', 'created_at']), ('classified_listings', array['featured=false', 'expires_at', 'created_at']),
     ('doctors', array['active=false', 'verified=false', 'created_at']),

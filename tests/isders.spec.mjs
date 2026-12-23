@@ -309,16 +309,16 @@ test('ders verenler: üstteki sayılar süzgeçle değişmiyor, iletişim ilan a
   ]) });
   const cards = page.locator('.tutor-card');
   await expect(cards).toHaveCount(2); // the one that waits for approval is not in the list
-  await expect(cards.last()).toContainText('4.5 (3 değerlendirme)');
+  await expect(page.locator('#tutor-grid')).not.toContainText('değerlendirme'); // nobody can rate a teacher on this site, so a number in the row is never shown
   await page.locator('#f-subject').selectOption('Tarih');
   await expect(cards).toHaveCount(1);
-  await expect(cards).not.toContainText('değerlendirme');
   await expect(page.locator('#stat-total')).toHaveText('2');
   await page.locator('#f-subject').selectOption('all');
   await page.locator('#f-search').fill('ipek');
   await expect(cards).toHaveCount(1);
 
-  expect(list(asked, 'tutors')[0].query.get('select')).not.toMatch(/\*|contact/);
+  expect(list(asked, 'tutors')[0].query.get('select')).not.toMatch(/\*|contact|rating/);
+  expect(list(asked, 'tutors')[0].query.get('order')).not.toContain('rating');
   await page.evaluate(() => { window.open = (address) => { window.opened = address; }; });
   await cards.click();
   await page.getByRole('button', { name: 'WhatsApp' }).click();
