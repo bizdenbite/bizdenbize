@@ -128,6 +128,16 @@ do $$ begin
   else create unique index if not exists bb_one_review on public.swap_reviews (booking_id, reviewer_id); end if;
 end $$;
 
+-- Biten konaklamayı kim henüz değerlendirmedi? Sayfa bunu soruyor, ama bu görünüm canlıda hiç yoktu. Herkes yalnız kendi konaklamalarını görür.
+drop view if exists public.swap_review_status;
+create view public.swap_review_status with (security_barrier = true) as
+  select b.id as booking_id, b.host_user_id, b.guest_user_id, b.check_out,
+    exists (select 1 from public.swap_reviews r where r.booking_id = b.id and r.reviewer_id = b.host_user_id) as host_reviewed,
+    exists (select 1 from public.swap_reviews r where r.booking_id = b.id and r.reviewer_id = b.guest_user_id) as guest_reviewed
+  from public.swap_bookings b where b.status = 'completed' and (select auth.uid()) in (b.host_user_id, b.guest_user_id);
+revoke all on public.swap_review_status from public, anon, authenticated;
+grant select on public.swap_review_status to authenticated, service_role;
+
 -- Hesap silinince puan ve talepler de silinir (bugün silmeyi engelleyebiliyor)
 do $$ declare c record; begin
   for c in select conrelid::regclass as t, conname, pg_get_constraintdef(oid) as d from pg_constraint
