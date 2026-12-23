@@ -92,20 +92,11 @@
   document.head.appendChild(style);
 
   // ── Page and database ──
-  async function menuPicture(me) {
-    const box = document.getElementById('nav-avatar');
-    const [p] = await bbGet('profiles', `select=first_name,last_name,avatar_url&id=eq.${me}`).catch(() => []);
-    if (!box || !p) return;
-    const picture = bbUrl(p.avatar_url);
-    const letters = [p.first_name, p.last_name].map((n) => (n || '').trim().charAt(0)).join('').toLocaleUpperCase('tr') || '?';
-    if (picture) box.innerHTML = `<img src="${escBB(picture)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
-    else { box.textContent = letters; box.style.background = ['#D42B2B', '#185FA5', '#1E7B4B', '#897234', '#534AB7'][letters.charCodeAt(0) % 5]; }
-  }
   window.bbReady = function (start) {
     const go = async () => {
       await window._authReady; // made by the module script in <head>
       const me = window._currentSession ? window._currentSession.user.id : null;
-      if (me) menuPicture(me);
+      bbMenuPicture();
       start(me);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
