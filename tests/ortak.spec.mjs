@@ -1,6 +1,6 @@
 // Tests for the shared file bb-ortak.js and for what every page gets from it.
 import { test, expect } from '@playwright/test';
-import { visit, pages, lines } from './lib/visit.mjs';
+import { visit, pages, lines, SESSION_KEY } from './lib/visit.mjs';
 import fs from 'node:fs';
 
 const open = (browser, options = {}) => visit(browser, { path: 'sss.html', loggedIn: false, ...options });
@@ -322,6 +322,25 @@ test('bir sekmede çıkış yapılınca öteki sekme eski hâliyle kalmıyor', a
     else { await other.waitForTimeout(500); expect(await same()).toBe(true); } // a visitor's page has nothing to hide
     await close();
   }
+});
+
+test('başka sekmede başka üye giriş yapınca bu sekme yenileniyor; oturumun yenilenmesi sayfayı yenilemiyor', async ({ browser }) => {
+  const { page, close } = await visit(browser, { path: 'sss.html' });
+  const other = await page.context().newPage();
+  await other.goto(page.url());
+  await other.evaluate(() => { window.__same = true; });
+  const same = () => other.evaluate(() => window.__same === true).catch(() => null);
+  const login = (member) => page.evaluate(([key, sub]) => {
+    const saved = JSON.parse(localStorage.getItem(key)), [head, body, end] = saved.access_token.split('.');
+    const inside = { ...JSON.parse(atob(body)), ...(sub && { sub }), iat: 1 }; // iat: a new token
+    localStorage.setItem(key, JSON.stringify({ ...saved, access_token: [head, btoa(JSON.stringify(inside)).replace(/=+$/, ''), end].join('.') }));
+  }, [SESSION_KEY, member]);
+  await login();
+  await other.waitForTimeout(500);
+  expect(await same()).toBe(true);
+  await login('baska-uye');
+  await expect.poll(same).not.toBe(true);
+  await close();
 });
 
 test('gönderilmeyen yazı, aynı cihazda giriş yapan başka üyeye kalmıyor', async ({ browser }) => {

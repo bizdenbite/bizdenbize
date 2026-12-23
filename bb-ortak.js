@@ -129,7 +129,7 @@
       if (!jwt) throw new Error(say('Yüklemek için giriş yap.', 'Bitte melde dich zum Hochladen an.'));
       var path = inside(jwt).sub + '/' + crypto.randomUUID() + (pdf ? '.pdf' : '.jpg');
       return window.fetch(BASE + '/storage/v1/object/' + bucket + '/' + path, {
-        method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': small.type, 'Cache-Control': 'max-age=31536000' }, body: small,
+        method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': small.type, 'Cache-Control': bucket === 'verification-docs' ? 'no-store' : 'max-age=31536000' }, body: small, // no copy of a document stays in a browser
       }).catch(function () { return { ok: false }; }).then(function (answer) {
         if (!answer.ok) throw new Error(say('Dosya yüklenemedi. İnternetini kontrol edip tekrar dene.', 'Die Datei konnte nicht hochgeladen werden. Prüfe deine Verbindung und versuche es noch einmal.'));
         return { path: path, url: BASE + '/storage/v1/object/public/' + bucket + '/' + path };
@@ -174,18 +174,25 @@
   // A link from an e-mail brings a login along in the address. The login page takes it and says for which account.
   // When Supabase sends somebody elsewhere, to the start page for example, they go on to the login page.
   var onLogin = /^\/login(\.html)?$/.test(location.pathname);
-  if (!onLogin && /[#&](access_token|refresh_token|error_code)=/.test(location.hash)) {
-    var brought = location.hash;
-    history.replaceState(null, '', location.pathname + location.search);
-    location.replace('/login.html' + brought);
+  function brings(part) { // reads the address as the Supabase client does: after "#" and after "?"
+    var names = new URLSearchParams(part.slice(1));
+    return ['access_token', 'refresh_token', 'error_code', 'error_description'].some(function (k) { return names.has(k); });
+  }
+  if (brings(location.search) || (!onLogin && brings(location.hash))) {
+    var brought = '#' + (brings(location.hash) ? location.hash : location.search).slice(1);
+    history.replaceState(null, '', location.pathname + (onLogin ? brought : ''));
+    if (!onLogin) location.replace('/login.html' + brought);
   }
 
   function savedLogin() { // name of the entry that holds the login of this browser
     try { return Object.keys(localStorage).find(function (k) { return /^sb-.+-auth-token$/.test(k); }); } catch (e) { return ''; }
   }
-  var hadLogin = savedLogin();
-  function leave() { if (hadLogin && !savedLogin()) location.reload(); }
-  window.addEventListener('storage', function (e) { if (e.key === null) leave(); }); // bbClear() in another tab
+  function savedMember() { // whose login it is
+    try { return inside(JSON.parse(localStorage.getItem(savedLogin())).access_token).sub; } catch (e) { return ''; }
+  }
+  var hadLogin = savedLogin(), hadMember = savedMember();
+  function leave() { if (hadLogin && savedMember() !== hadMember) location.reload(); }
+  window.addEventListener('storage', function (e) { if (e.key === null || (e.key === hadLogin && savedMember())) leave(); }); // another tab: bbClear(), or somebody else has logged in
   window.addEventListener('pageshow', function (e) { if (e.persisted) leave(); }); // "back" after logging out
 
   // Pages read the token once, when they open. It is valid for one hour, so a page that stays open would send

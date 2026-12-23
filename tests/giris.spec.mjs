@@ -1,8 +1,8 @@
 // Tests for the way in: login, sign-up, password, the first steps, and the documents of businesses and experts.
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
-import { visit } from './lib/visit.mjs';
-import { ME, session } from './lib/fake-supabase.mjs';
+import { BASE, SESSION_KEY, visit } from './lib/visit.mjs';
+import { ME, OTHER, session } from './lib/fake-supabase.mjs';
 
 const refuse = (status, body) => ({ status, body }); // an answer of the server that is no success
 const wrong = (code, message) => refuse(400, { code, error_code: code, msg: message });
@@ -39,7 +39,7 @@ async function open(browser, path, answers = {}, { files = {}, meta, ...options 
           const body = /json/.test(req.headers()['content-type'] || '') ? req.postDataJSON() : null;
           all.push({ method, name, address, body, headers: req.headers() });
           let own = answers[`${method} ${name}`] ?? (method === 'GET' || /^(auth|rpc|functions)\//.test(name) ? answers[name] : undefined);
-          if (typeof own === 'function') own = await own(body, address);
+          if (typeof own === 'function') own = await own(body, address, req);
           if (own === undefined) return route.fallback();
           const { status, body: data } = own?.status ? own : { status: 200, body: own };
           const single = /pgrst\.object/.test(req.headers().accept || '');
@@ -266,6 +266,7 @@ test('şifre sıfırlama: bağlantı yeni şifre formunu açıyor, dil değişin
   await v.page.keyboard.press('Enter');
   await expect(v.page.getByRole('heading', { name: 'Şifren güncellendi!' })).toBeVisible();
   expect(v.sent('auth/user').at(-1)).toMatchObject({ password: 'Yeni-Sifre-9' });
+  expect(v.all.filter((r) => r.name === 'auth/logout').map((r) => r.address)).toEqual(['auth/logout?scope=global']); // the other devices too
   expect(v.log.left).toEqual([]);
   await v.close();
 });
@@ -319,14 +320,63 @@ test('e-postadaki bağlantı hangi sayfaya gelirse gelsin giriş sayfası açıl
     await expect(v.page.getByRole('heading', { name: 'E-posta adresin doğrulandı' }), path).toBeVisible();
     await expect(v.page.getByText('test@example.com')).toBeVisible();
     expect(new URL(v.page.url()).pathname, path).toBe('/login.html');
+    expect(await loggedIn(v.page)).toBe(false); // not before the member agrees
     await v.page.getByRole('button', { name: 'Bu hesap benim değil' }).click();
-    await expect.poll(() => v.log.left).toEqual(['/login.html']);
+    await expect(v.page.locator('#login-form')).toBeVisible();
     expect(await loggedIn(v.page)).toBe(false);
+    expect(v.log.left).toEqual([]);
     await v.close();
   }));
   const old = await open(browser, `index.html${EXPIRED}`, {}, visitor);
   await expect(old.page.getByText('Bu bağlantı artık geçerli değil')).toBeVisible();
   await old.close();
+});
+
+// A browser with (or without) a login, and then a link is opened in it. visit() would put the login back with every page, so here it is set once.
+const second = { ...session.user, id: OTHER, email: 'ikinci@example.com' };
+const secondToken = `${[{ alg: 'HS256', typ: 'JWT' }, { sub: OTHER, role: 'authenticated', aud: 'authenticated', email: second.email, exp: session.expires_at }].map((o) => Buffer.from(JSON.stringify(o)).toString('base64url')).join('.')}.sig`;
+async function follow(browser, address, { loggedIn: own = true } = {}) {
+  const v = await open(browser, 'sss.html', { 'GET auth/user': (b, a, req) => (req.headers().authorization.endsWith(secondToken) ? second : undefined), profiles: member() }, visitor);
+  if (own) await v.page.evaluate(([key, value]) => localStorage.setItem(key, value), [SESSION_KEY, JSON.stringify(session)]);
+  await v.page.route((url) => url.href.startsWith(BASE), (route) => (route.request().isNavigationRequest() ? route.continue() : route.fallback()));
+  await v.page.goto(`${BASE}/${address}`);
+  return { ...v, member: () => v.page.evaluate((key) => JSON.parse(localStorage.getItem(key))?.user.id, SESSION_KEY) };
+}
+
+test('bağlantının hesabı, adres nasıl yazılmış olursa olsun, ancak "Devam et" deyince açılıyor', async ({ browser }) => {
+  const brought = `access_token=${secondToken}&refresh_token=r&expires_in=3600&token_type=bearer`;
+  const coded = brought.replace('access_token', '%61ccess_token').replace('refresh_token', '%72efresh_token');
+  const addresses = [`mahallem.html?${brought}`, `classifieds.html#${coded}`, `login.html?redirect=${encodeURIComponent(`mahallem.html?${brought}`)}`, `login.html?${brought}`, `login.html#${brought}&message=x`];
+  for (const [i, address] of addresses.entries()) {
+    const v = await follow(browser, address);
+    await expect(v.page.getByRole('heading', { name: 'E-posta adresin doğrulandı' }), address).toBeVisible();
+    await expect(v.page.getByText('ikinci@example.com')).toBeVisible();
+    await expect(v.page.getByText('başka bir hesap açık')).toBeVisible();
+    expect(new URL(v.page.url()).pathname).toBe('/login.html');
+    expect(v.page.url()).not.toContain('access_token');
+    expect(await v.member()).toBe(ME);
+    if (i < 2) {
+      await v.page.reload(); // as the language switch does
+      await v.page.getByRole('button', { name: i ? 'Devam et' : 'Bu hesap benim değil' }).click();
+      await v.page.waitForURL('**/mahallem.html');
+      expect(await v.member()).toBe(i ? OTHER : ME);
+      expect(await v.page.evaluate(() => Object.keys(sessionStorage).filter((k) => /^bb_link/.test(k)))).toEqual([]);
+    }
+    await v.close();
+  }
+});
+
+test('yarım kopyalanmış bağlantı: açıklanıyor, kendi oturumu duruyor, giriş yapılabiliyor', async ({ browser }) => {
+  for (const loggedIn of [true, false]) {
+    const v = await follow(browser, `login.html#access_token=${secondToken}`, { loggedIn });
+    await expect(v.page.getByText('Bu bağlantı artık geçerli değil')).toBeVisible();
+    expect(await v.member()).toBe(loggedIn ? ME : undefined);
+    if (loggedIn) await v.page.getByRole('button', { name: 'devam et' }).click();
+    else await login(v.page);
+    await v.page.waitForURL('**/mahallem.html');
+    expect(await v.member()).toBe(ME);
+    await v.close();
+  }
 });
 
 // ── Sign-up ──
@@ -477,6 +527,29 @@ test('kurulum: eksik alan ve kaydedilemeyen profil açıklanıyor, adım ve yaz�
   await close();
 });
 
+const GOOGLE = `const place = { displayName: 'Köln', addressComponents: [{ longText: 'Köln', shortText: 'Köln', types: ['locality'] }, { longText: 'Deutschland', shortText: 'DE', types: ['country'] }], fetchFields: async () => {} };
+window.google = { maps: { importLibrary: async () => ({ AutocompleteSessionToken: class {}, AutocompleteSuggestion: { fetchAutocompleteSuggestions: async () => ({ suggestions: [{ placePrediction: { mainText: 'Köln', secondaryText: 'Deutschland', toPlace: () => place } }] }) } }) } };
+initGooglePlaces();`;
+test('kurulum: şehir, arama yüklenirken yazılsa da liste geliyor ve hiçbir harf kaybolmuyor', async ({ browser }) => {
+  let arrive;
+  const arrived = new Promise((ok) => { arrive = ok; });
+  const { page, close } = await open(browser, 'onboarding.html', { profiles: beginner() });
+  await page.route(/maps\.googleapis\.com/, async (route) => { await arrived; return route.fulfill({ contentType: 'text/javascript', body: GOOGLE }); });
+  await page.getByRole('button', { name: 'Devam et' }).click();
+  const city = page.getByLabel('Konum');
+  await city.click();
+  await city.pressSequentially('Kö');
+  arrive();
+  await page.waitForFunction(() => window.google);
+  await city.pressSequentially('l');
+  await expect(city).toHaveValue('Köl');
+  await page.getByRole('option', { name: 'Köln' }).click();
+  await expect(page.locator('#p-city')).toHaveValue('Köln');
+  await expect(page.locator('#p-country')).toHaveValue('Almanya');
+  await city.fill('');
+  await close();
+});
+
 test('kurulum: yalnız kurulumu bitmemiş, açık hesap burada kalıyor; yüklenemezse yeniden deneniyor', async ({ browser }) => {
   const goes = [[member(), {}, 'mahallem.html'], [member({ status: 'pending', onboarding_completed: false }), {}, 'login.html'], [[], {}, 'login.html'], [beginner(), visitor, 'login.html'], [member({ city: null }), {}, 'onboarding.html'], [beginner({ city: 'Köln' }), {}, 'onboarding.html']];
   await Promise.all(goes.map(async ([profiles, options, page]) => {
@@ -508,6 +581,7 @@ test('kurulum: fotoğraf kendi klasörüne gidiyor, olmazsa üye bunu görüyor'
   await expect(page.locator('#avatar-preview img')).toHaveAttribute('src', /\/avatars\//);
   expect(files('POST')).toEqual([expect.stringMatching(new RegExp(`^storage/object/avatars/${ME}/[\\w-]+\\.jpg$`))]);
   expect(sent('profiles')).toEqual([{ avatar_url: expect.stringContaining(files('POST')[0].replace('storage/object/', '')) }]);
+  expect(all.find((r) => r.name.startsWith('storage/')).headers['cache-control']).toBe('max-age=31536000'); // every photo has its own name
   await page.getByLabel('Ad', { exact: true }).fill('Veli'); // the photo stays when the name changes
   await expect(page.locator('#avatar-preview img')).toBeVisible();
 
@@ -585,6 +659,7 @@ test('belge: dosya bir kez gidiyor, yarım kalan yükleme aynı dosyayla tamamla
   await expect(message).toContainText('Yüklendi.');
   await expect(page.getByText('Belgen incelemede')).toBeVisible();
   expect(files()).toEqual([expect.stringMatching(new RegExp(`^verification-docs/${ME}/[\\w-]+\\.pdf$`))]); // sent only once
+  expect(all.find((r) => r.name.startsWith('storage/') && r.method === 'POST').headers['cache-control']).toBe('no-store'); // no copy stays in a browser
   const row = { profile_id: ME, doc_type: 'diplom', storage_path: files()[0].replace('verification-docs/', ''), original_name: 'Diplomam ğ.pdf' };
   expect(sent('verification_documents')).toEqual([row, row, row]); // two refused tries and the last one
 

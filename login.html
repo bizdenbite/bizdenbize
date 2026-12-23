@@ -362,10 +362,30 @@
 
     // What a link from an e-mail brings along: a new login with type=signup, recovery or email_change; an error when
     // it is too old or was used before; a message after the first of two confirmations of a new address.
-    // With an error the client leaves the address alone, so that a login in this browser stays as it is.
+    // The login from a link stays in this tab until the member agrees, so a link never changes the account of this
+    // browser by itself. The note bb_link keeps the screen when the language is switched: that loads the page again.
+    const LOGIN = `sb-${new URL(SUPABASE_URL).hostname.split('.')[0]}-auth-token`; // here the client keeps the login of this browser
     const link = new URLSearchParams(location.hash.slice(1) + '&' + location.search.slice(1));
-    const badLink = link.has('error') || link.has('error_code');
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON, { auth: { flowType: 'implicit', detectSessionInUrl: !badLink } });
+    const badLink = link.has('error') || link.has('error_code') || link.has('error_description');
+    if (link.has('access_token')) sessionStorage.setItem('bb_link', link.get('type') || 'signup');
+    const from = !badLink && sessionStorage.getItem('bb_link');
+    const client = (more) => createClient(SUPABASE_URL, SUPABASE_ANON, { auth: { flowType: 'implicit', detectSessionInUrl: false, ...more } });
+    let supabase = client(from && { detectSessionInUrl: true, storage: sessionStorage, storageKey: 'bb_link_login' });
+    function dropLink() { // from now on the login of this browser counts again
+      sessionStorage.removeItem('bb_link');
+      sessionStorage.removeItem('bb_link_login');
+      supabase = client();
+    }
+    function takeLink() { // the member agrees
+      localStorage.setItem(LOGIN, sessionStorage.getItem('bb_link_login'));
+      dropLink();
+      return enter();
+    }
+    function refuseLink() {
+      dropLink();
+      showPart('login-form');
+      return enter();
+    }
 
     // ── WHERE TO AFTER THE LOGIN ──
     // bbLogin() sends ?redirect=…, older links ?next=…, auth-gate.js leaves a note in sessionStorage.
@@ -615,32 +635,36 @@
       if (!check({ 'reset-password': password.length >= 8, 'reset-password-confirm': password === $('reset-password-confirm').value })) return;
       const { error } = await supabase.auth.updateUser({ password });
       if (error) return fail(form, error);
-      done('✅', 'Şifren güncellendi!', ['Yeni şifrenle giriş yapabilirsin.'], { go: () => bbLogout('/login.html') });
-      sessionStorage.removeItem('bb_new_password');
+      await supabase.auth.signOut(); // on every device: somebody else may have known the old password
+      dropLink();
+      done('✅', 'Şifren güncellendi!', ['Yeni şifrenle giriş yapabilirsin.', 'Öteki cihazlarda da yeniden giriş yapman gerekir.'], { go: () => bbLogout('/login.html') });
     });
 
     // ── OPENING THE PAGE ──
-    // The link for a new password also logs in, so it has to be noticed first. The note in sessionStorage keeps
-    // the form when the language is switched, because that loads the page again.
-    if (link.get('type') === 'recovery') sessionStorage.setItem('bb_new_password', '1');
-    const newPassword = !badLink && sessionStorage.getItem('bb_new_password');
-    if (newPassword) showPart('reset-password-form');
+    $('not-me-btn').onclick = $('reset-back-btn').onclick = refuseLink;
+    if (from === 'recovery') showPart('reset-password-form'); // at once, so that the login form does not flash up
 
     const { data: { session } } = await supabase.auth.getSession();
-    if (newPassword) $('reset-mail').textContent = session?.user.email || '';
-    if (badLink || (newPassword && !session)) {
-      sessionStorage.removeItem('bb_new_password');
-      $('go-on-btn').hidden = !session;
+    const agree = { mail: session?.user.email, button: 'Devam et', go: takeLink, inside: true };
+    const switches = from && session && savedMember() && savedMember() !== session.user.id && 'Şu an bu tarayıcıda başka bir hesap açık. Devam edersen o hesaptan çıkarsın.';
+    if (badLink || (from && !session)) { // too old, used before or cut off
+      dropLink();
+      $('go-on-btn').hidden = !savedMember();
       $('go-on-btn').addEventListener('click', enter);
       note('expired');
+    } else if (from === 'recovery') {
+      $('reset-mail').textContent = session.user.email;
+    } else if (from === 'email_change') {
+      done('✅', 'E-posta adresin değişti', ['Bundan sonra bu adresle giriş yap.', switches], agree);
+    } else if (from) {
+      done('✅', 'E-posta adresin doğrulandı', ['Devam edince bu hesapla giriş yaparsın.', switches], agree);
     } else if (link.has('message')) {
       done('📧', 'Bir adım kaldı', ['Bu adresini onayladın. Şimdi öbür adresine gönderdiğimiz bağlantıya da tıkla.']);
-    } else if (session && link.get('type') === 'email_change') {
-      done('✅', 'E-posta adresin değişti', ['Bundan sonra bu adresle giriş yap.'], { mail: session.user.email, button: 'Devam et', go: enter, inside: true });
-    } else if (session && !newPassword && link.has('access_token')) {
-      done('✅', 'E-posta adresin doğrulandı', ['Bu hesapla giriş yaptın.'], { mail: session.user.email, button: 'Devam et', go: enter, inside: true });
-    } else if (session && !newPassword) {
+    } else if (session) {
       enter();
+    }
+    function savedMember() { // who is logged in in this browser
+      try { return JSON.parse(localStorage.getItem(LOGIN)).user.id; } catch (e) { return ''; }
     }
   </script>
   <link rel="stylesheet" href="brand.css">
@@ -932,7 +956,7 @@
       <button type="submit" class="submit-btn" id="reset-password-btn"><span>Şifreyi Güncelle</span></button>
 
       <p class="switch-text" style="margin-top:16px">
-        <button type="button" class="switch-link" onclick="bbLogout('/login.html')">← Giriş sayfasına dön</button>
+        <button type="button" class="switch-link" id="reset-back-btn">← Giriş sayfasına dön</button>
       </p>
     </form>
 
@@ -943,7 +967,7 @@
       <p class="success-mail" id="done-mail" data-no-translate></p>
       <div class="success-sub" id="done-text"></div>
       <button type="button" class="go-btn" id="done-btn"></button>
-      <p class="switch-text" style="margin-top:16px"><button type="button" class="switch-link" id="not-me-btn" onclick="bbLogout('/login.html')" hidden>Bu hesap benim değil, çıkış yap</button></p>
+      <p class="switch-text" style="margin-top:16px"><button type="button" class="switch-link" id="not-me-btn" hidden>Bu hesap benim değil</button></p>
     </div>
 
   </div>

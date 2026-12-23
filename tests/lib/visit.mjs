@@ -5,7 +5,7 @@ import { answer, session, expiredSession } from './fake-supabase.mjs';
 export const PORT = Number(process.env.BB_PORT) || 8124; // two test runs at the same time need two ports
 export const BASE = `http://127.0.0.1:${PORT}`;
 const { live } = JSON.parse(fs.readFileSync(new URL('../../sandbox/config.json', import.meta.url), 'utf8')); // never write the live id into this folder: make-sandbox.mjs would stop
-const SESSION_KEY = `sb-${live.ref}-auth-token`; // name of the login entry in localStorage
+export const SESSION_KEY = `sb-${live.ref}-auth-token`; // name of the login entry in localStorage
 
 export const root = new URL('../../', import.meta.url); // the repo
 const stub = (html) => html.split('\n').length < 40; // short pages that only forward to another page

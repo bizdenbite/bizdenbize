@@ -179,8 +179,11 @@ test('kaydedilemezse yazılanlar durur; alınmış kullanıcı adı söylenir', 
   await expect(page.locator('#username-hint')).toHaveText('Bu kullanıcı adı alınmış. Başka bir ad yaz.');
   answer = FAIL;
   await save(page);
-  await expect(toast(page)).toHaveText('Kaydedilemedi. İnternetini kontrol edip tekrar dene.');
+  await expect(toast(page)).toHaveText('Kaydedilemedi. Sayfayı yenileyip tekrar dene. Sorun sürerse support@bizdenbize.com adresine yaz.');
   await expect(page.locator('#username-hint')).toBeEmpty();
+  await page.route(/rest\/v1\/profiles/, (route) => (route.request().method() === 'PATCH' ? route.abort() : route.fallback())); // no connection
+  await save(page);
+  await expect(toast(page)).toHaveText('Kaydedilemedi. İnternetini kontrol edip tekrar dene.');
   await expect(page.locator('#inp-bio')).toHaveValue('Uzun bir yazı');
   await expect(page.locator('[data-save]').first()).toBeEnabled();
   await expect(page.locator('#disp-username')).toHaveText('@elif');

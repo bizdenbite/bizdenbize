@@ -1011,8 +1011,6 @@ BizdenBize ailesinin bir parçasısın artık. Birkaç adımda profilini kuralı
     const input = document.getElementById('p-location-input');
     if (input && window.google) {
       input.setAttribute('autocomplete', 'new-password');
-      input.setAttribute('readonly', true);
-      setTimeout(() => input.removeAttribute('readonly'), 500);
 
       // Places API (New) ueber bb-places.js. Faellt die Suche aus
       // (Freigabe, Abrechnung, Quota), geht das Feld sofort auf
@@ -1054,6 +1052,7 @@ BizdenBize ailesinin bir parçasısın artık. Birkaç adımda profilini kuralı
       });
 
       input.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+      if (input.value) input.dispatchEvent(new Event('input')); // typed while Google was loading: the list comes at once
     }
 
   }
