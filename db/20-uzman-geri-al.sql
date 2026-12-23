@@ -1,0 +1,18 @@
+-- BizdenBize 20: geri alma
+--
+-- NE YAPAR   20-uzman.sql ile gelen her şeyi kaldırır, eski hali geri getirir.
+-- NE YAPMAZ  Hiçbir satırı silmez.
+-- SIRA       Dosyalar ters sırayla geri alınır: 90, 80, 60, 50, 40, 30, 20, 10. Yeni sayfalar yayındayken geri alma: önce sayfaları geri al.
+
+begin;
+
+drop function if exists public.bb_rate_answer(uuid, integer, text);
+drop function if exists public.bb_answer_question(uuid, text);
+drop function if exists public.bb_assign_question(uuid, uuid);
+drop function if exists public.bb_decide_claim(uuid, boolean);
+drop function if exists public.bb_claim_question(uuid);
+drop function if exists public.bb_question_pool();
+drop function if exists public.bb_ask_expert(text, text, uuid, text, text, boolean);
+drop function if exists public.bb_my_expert();
+
+commit;

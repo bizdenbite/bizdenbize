@@ -1,0 +1,164 @@
+-- BizdenBize 80: üyenin kendisi yazamayacağı alanlar
+--
+-- NE YAPAR   Onay durumu, rozet, puan, sayaç ve süre gibi alanları yalnız yönetici ve sunucu değiştirir. Üye başka bir değer
+--            gönderirse eski değer kalır, kayıt yine de yapılır. Onaylı bir ilan veya etkinlik önemli bir yeri değişince yeniden onaya düşer.
+-- NE YAPMAZ  Var olan hiçbir satırı değiştirmez. Eski sayfalar çalışmaya devam eder.
+-- SIRA       10-temel.sql'den sonra. Önce sandbox, sonra canlı. Birden çok kez çalıştırılabilir.
+-- GERİ ALMA  db/80-koruma-geri-al.sql
+
+begin;
+
+-- Genel koruma. Yazılış:  'alan=değer' yeni kayıtta bu değer, değişiklikte eskisi kalır  ·  'alan' değişiklikte eskisi kalır
+--                         '?a,b,c'     bunlardan biri değişirse onaylı kayıt yeniden 'pending' olur
+create or replace function public.bb_guard() returns trigger
+language plpgsql set search_path = '' as $$
+declare n jsonb := to_jsonb(new); o jsonb; a text; c text; again boolean := false;
+begin
+  if current_user not in ('authenticated', 'anon') or coalesce(public.bb_is_admin(), false) then return new; end if;
+  if tg_op = 'UPDATE' then o := to_jsonb(old); end if;
+  foreach a in array tg_argv loop
+    if left(a, 1) = '?' then
+      if tg_op = 'UPDATE' then
+        foreach c in array string_to_array(substr(a, 2), ',') loop again := again or (n -> c) is distinct from (o -> c); end loop;
+      end if;
+      continue;
+    end if;
+    c := split_part(a, '=', 1);
+    if not n ? c then continue; end if; -- bu veritabanında böyle bir alan yok
+    if tg_op = 'UPDATE' then n := jsonb_set(n, array[c], o -> c);
+    elsif position('=' in a) > 0 then n := jsonb_set(n, array[c], coalesce(to_jsonb(nullif(split_part(a, '=', 2), 'null')), 'null')); end if;
+  end loop;
+  if again and o ->> 'status' = 'approved' then n := jsonb_set(n, '{status}', '"pending"'); end if;
+  return jsonb_populate_record(new, n);
+end $$;
+
+-- Üyelik: yalnız kendi hesabını dondurup açabilir (approved ↔ deactivated)
+create or replace function public.bb_guard_profile() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if current_user in ('authenticated', 'anon') and not coalesce(public.bb_is_admin(), false) and new.status is distinct from old.status
+     and not (old.status = 'approved' and new.status = 'deactivated') and not (old.status = 'deactivated' and new.status = 'approved') then
+    new.status := old.status;
+  end if;
+  return new;
+end $$;
+
+-- "Telefon doğrulandı" yalnız SMS ile gerçekten doğrulanan numarada yazar
+create or replace function public.bb_phone_confirmed(p_phone text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select to_jsonb(u) ->> 'phone_confirmed_at' is not null and regexp_replace(u.phone, '\D', '', 'g') = regexp_replace(p_phone, '\D', '', 'g')
+    from auth.users u where u.id = auth.uid() and length(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g')) >= 8), false)
+$$;
+create or replace function public.bb_guard_expert_phone() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if current_user not in ('authenticated', 'anon') or coalesce(public.bb_is_admin(), false) then return new; end if;
+  new.phone_verified := public.bb_phone_confirmed(new.phone);
+  if not new.phone_verified then new.phone_verified_at := null; elsif tg_op = 'INSERT' or not coalesce(old.phone_verified, false) then new.phone_verified_at := now(); end if;
+  return new;
+end $$;
+
+-- Tablo → korunan alanlar
+do $$
+declare r record;
+begin
+  for r in select * from (values
+    ('profiles', array['is_admin=false', 'is_premium=false', 'is_verified=false', 'expert_credits=0', 'abibot_credits=0', 'total_credits_purchased=0', 'free_review_used=false', 'last_probono_at=null',
+       'daily_prompts_used=0', 'daily_prompts_date=null', 'invited_by', 'created_at']),
+    ('experts', array['status=pending', 'is_active=false', 'is_verified=false', 'rating=0', 'response_count=0', 'avg_response_hours=null', 'probono_slots_used=0', 'created_at', '?title,categories']),
+    ('businesses', array['status=pending', 'is_verified=false', 'is_featured=false', 'rating=0', 'review_count=0', 'claim_status=null', 'claim_user=null', 'claimed_at=null', 'source=null', 'created_at', '?name,address,phone,website']),
+    ('events', array['status=pending', 'is_featured=false', 'rsvp_count=0', 'created_at', '?title,description,venue,city,event_date,registration_url,link_url,organizer_name']),
+    ('webinars', array['status=pending', 'is_featured=false', 'recording_url=null', 'created_at', '?title,description,topic,host_name,event_date']),
+    ('jobs', array['status=pending', 'is_featured=false', 'expires_at', 'created_at', '?title,description,company,email,whatsapp,website']),
+    ('tutors', array['status=pending', 'verified=false', 'featured=false', 'expires_at', 'created_at', '?name,subject,description']),
+    ('swap_offers', array['status=pending', 'verified=false', 'featured=false', 'expires_at', 'created_at', '?city,destination,description']),
+    ('seeker_requests', array['expires_at', 'created_at']), ('emlak_listings', array['featured=false', 'expires_at', 'created_at']), ('classified_listings', array['featured=false', 'expires_at', 'created_at']),
+    ('doctors', array['active=false', 'verified=false', 'created_at']),
+    ('posts', array['likes_count=0', 'comments_count=0', 'is_pinned=false', 'created_at']), ('comments', array['post_id', 'created_at']),
+    ('messages', array['is_read=false', 'conversation_id', 'sender_id', 'content', 'created_at']), ('notifications', array['user_id', 'type', 'title', 'body', 'link', 'created_at']),
+    ('business_reviews', array['helpful_count=0', 'business_id', 'created_at']),
+    ('blog_submissions', array['status=new', 'admin_note=null', 'reviewed_at=null', 'reviewed_by=null', 'post_id=null']), ('suggestions', array['status=new']), ('contact_messages', array['status=new']),
+    ('deletion_requests', array['status=pending', 'reviewed_at=null'])
+  ) as x(t, args) loop
+    if to_regclass('public.' || r.t) is null then continue; end if;
+    execute format('drop trigger if exists bb_guard on public.%I', r.t);
+    execute format('create trigger bb_guard before insert or update on public.%I for each row execute function public.bb_guard(%s)', r.t, (select string_agg(quote_literal(a), ', ') from unnest(r.args) a));
+  end loop;
+end $$;
+
+drop trigger if exists bb_guard_profile on public.profiles;
+create trigger bb_guard_profile before update on public.profiles for each row execute function public.bb_guard_profile();
+drop trigger if exists bb_guard_expert_phone on public.experts;
+create trigger bb_guard_expert_phone before insert or update on public.experts for each row execute function public.bb_guard_expert_phone();
+
+-- Etkinliğin günü, saati veya yeri değişince kayıtlı üyelere haber gider
+create or replace function public.bb_event_changed() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.notifications (user_id, type, title, body, link)
+    select r.user_id, 'event_changed', 'Kayıtlı olduğun etkinlik değişti', left(new.title, 120) || ': yeni gün, saat veya yer için etkinlik sayfasına bak.', 'event-detail.html?id=' || new.id
+    from public.event_registrations r where r.event_id = new.id and r.user_id is distinct from auth.uid();
+  return null;
+end $$;
+drop trigger if exists bb_event_changed on public.events;
+create trigger bb_event_changed after update on public.events for each row
+  when (old.event_date is distinct from new.event_date or old.event_time is distinct from new.event_time or old.venue is distinct from new.venue or old.city is distinct from new.city)
+  execute function public.bb_event_changed();
+
+-- Mesajlar: engel, kapalı hesap, günlük sınır, uzunluk
+create or replace function public.bb_check_pair(p_other uuid) returns void
+language plpgsql stable security definer set search_path = '' as $$
+declare me uuid := public.bb_member();
+begin
+  if exists (select 1 from public.blocked_users b where b.blocker_id = me and b.blocked_id = p_other) then raise exception 'Bu üyeyi engelledin. Yazmak için önce engeli kaldır.'; end if;
+  if exists (select 1 from public.blocked_users b where b.blocker_id = p_other and b.blocked_id = me) then raise exception 'Bu üyeye mesaj gönderemezsin.'; end if;
+  if not exists (select 1 from public.profiles p where p.id = p_other and p.status = 'approved') then raise exception 'Bu üyenin hesabı şu anda kapalı. Mesaj gönderilemedi.'; end if;
+end $$;
+
+create or replace function public.bb_check_conversation() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then return new; end if; -- sunucu
+  if me not in (new.participant_1, new.participant_2) or new.participant_1 = new.participant_2 then raise exception 'Bu konuşma açılamadı.'; end if;
+  perform public.bb_check_pair(case when new.participant_1 = me then new.participant_2 else new.participant_1 end);
+  if exists (select 1 from public.conversations c where least(c.participant_1, c.participant_2) = least(new.participant_1, new.participant_2)
+       and greatest(c.participant_1, c.participant_2) = greatest(new.participant_1, new.participant_2) and c.listing_id is not distinct from new.listing_id) then
+    raise exception 'Bu konuşma zaten var. Sayfayı yenile.';
+  end if;
+  if (select count(*) from public.conversations c where c.participant_1 = me and c.created_at > now() - interval '1 day') >= 10 then
+    raise exception 'Bir günde en fazla 10 yeni konuşma açabilirsin. Yarın devam edebilirsin.';
+  end if;
+  new.participant_2 := case when new.participant_1 = me then new.participant_2 else new.participant_1 end;
+  new.participant_1 := me; -- açan her zaman birinci: günlük sınır buna bakar
+  return new;
+end $$;
+
+create or replace function public.bb_check_message() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare c public.conversations;
+begin
+  if auth.uid() is null then return new; end if; -- sunucu
+  select x.* into c from public.conversations x where x.id = new.conversation_id and new.sender_id in (x.participant_1, x.participant_2) and new.sender_id = auth.uid();
+  if not found then raise exception 'Bu konuşmaya yazamazsın.'; end if;
+  if length(trim(coalesce(new.content, ''))) = 0 then raise exception 'Mesaj boş.'; end if;
+  if length(new.content) > 4000 then raise exception 'Mesaj en fazla 4000 harf olabilir.'; end if;
+  perform public.bb_check_pair(case when c.participant_1 = new.sender_id then c.participant_2 else c.participant_1 end);
+  if (select count(*) from public.messages m where m.sender_id = new.sender_id and m.created_at > now() - interval '1 hour') >= 200 then raise exception 'Çok hızlı yazıyorsun. Biraz sonra devam edebilirsin.'; end if;
+  return new;
+end $$;
+
+drop trigger if exists bb_check on public.conversations;
+create trigger bb_check before insert on public.conversations for each row execute function public.bb_check_conversation();
+drop trigger if exists bb_check on public.messages;
+create trigger bb_check before insert on public.messages for each row execute function public.bb_check_message();
+
+revoke all on function public.bb_check_pair(uuid), public.bb_check_conversation(), public.bb_check_message() from public, anon, authenticated;
+revoke all on function public.bb_guard(), public.bb_guard_profile(), public.bb_guard_expert_phone(), public.bb_event_changed() from public, anon, authenticated;
+revoke all on function public.bb_phone_confirmed(text) from public, anon;
+grant execute on function public.bb_phone_confirmed(text) to authenticated;
+
+commit;
+
+-- KONTROL (yalnız okur): korunan tablolar
+select tgrelid::regclass::text as tablo from pg_trigger where tgname = 'bb_guard' order by 1;
