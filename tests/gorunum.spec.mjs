@@ -16,6 +16,18 @@ for (const file of pages) {
       const out = [...document.querySelectorAll('body *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.right > W + 1 && getComputedStyle(e).position !== 'fixed' && !inBox(e); });
       return [`sayfa yana kayıyor (${document.documentElement.scrollWidth - W} px): ${out.slice(0, 3).map((e) => e.tagName.toLowerCase() + (e.id ? `#${e.id}` : '') + (typeof e.className === 'string' && e.className ? `.${e.className.split(' ')[0]}` : '')).join(', ')}`];
     });
+    // A box with overflow:hidden hides the end of a row: nobody can reach a button there
+    const cut = await page.evaluate(() => [...document.querySelectorAll('button,a[href],input,select,textarea')].filter((e) => {
+      const b = e.getBoundingClientRect();
+      const style = getComputedStyle(e);
+      if (!b.width || !b.height || b.right <= innerWidth + 1 || style.visibility === 'hidden' || style.opacity === '0') return false;
+      for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+        const s = getComputedStyle(p);
+        if (/auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth + 1) return false; // can be scrolled
+        if (s.position === 'fixed' && p.getBoundingClientRect().left >= innerWidth - 1) return false; // a closed side menu
+      }
+      return true;
+    }).slice(0, 5).map((e) => `ekranın kenarında kesiliyor: ${e.outerHTML.replace(/\s+/g, ' ').slice(0, 90)}`));
     await page.evaluate(AXE);
     const found = await page.evaluate(async () => {
       const r = await axe.run(document, { resultTypes: ['violations'], runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] });
@@ -28,6 +40,6 @@ for (const file of pages) {
       .filter((e) => !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY|OPTION|BODY)$/.test(e.tagName) && e.tabIndex < 0 && !/overlay|backdrop|modal/i.test(`${e.id} ${e.className}`) && !/^\s*event\.stopPropagation/.test(e.getAttribute('onclick')))
       .map((e) => `klavyeyle ulaşılamıyor: ${e.outerHTML.slice(0, 90)}`));
     await close();
-    expect(verdict('gorunum', file, [...wide, ...found, ...dead])).toEqual([]);
+    expect(verdict('gorunum', file, [...wide, ...cut, ...found, ...dead])).toEqual([]);
   });
 }
