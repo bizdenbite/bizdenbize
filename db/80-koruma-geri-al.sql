@@ -18,7 +18,6 @@ drop function if exists public.bb_last_message();
 drop function if exists public.bb_guard();
 drop function if exists public.bb_guard_profile();
 drop function if exists public.bb_check_profile();
-drop function if exists public.bb_sync_email();
 drop function if exists public.bb_guard_expert();
 drop function if exists public.bb_phone_confirmed(text);
 drop function if exists public.bb_event_changed();
@@ -31,5 +30,7 @@ drop function if exists public.bb_check_conversation();
 drop function if exists public.bb_check_message();
 drop function if exists public.bb_check_pair(uuid);
 drop function if exists public.bb_check_follow();
+select bb_yedek.tetik_geri('public.experts', 'experts_guard_trg'), bb_yedek.tetik_geri('public.swap_offers', 'swap_offers_guard_trg'), bb_yedek.tetik_geri('public.messages', 'trg_touch_conversation_on_message');
+select bb_yedek.geri('guard_profile_privileged_columns', false), bb_yedek.geri('bb_is_admin', false);
 
 commit;

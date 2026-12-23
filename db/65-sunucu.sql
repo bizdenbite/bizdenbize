@@ -1,7 +1,7 @@
 -- BizdenBize 65: sunucu fonksiyonlarının ihtiyaçları
 --
--- NE YAPAR   E-posta, bülten, fiyat tahmini ve iletişim formu için gerçek bir sınır (saatte kaç kez) ve AbiBOT cevap veremeyince hakkın geri verilmesi.
--- NE YAPMAZ  Hiçbir izni kapatmaz. Sınır tablosunda ad, e-posta veya IP adresi durmaz: yalnız geri çevrilemeyen bir özet, iki gün.
+-- NE YAPAR   E-posta, bülten, fiyat tahmini ve iletişim formu için gerçek bir sınır (saatte kaç kez) ve AbiBOT cevap veremeyince hakkın geri verilmesi. AbiBOT'un günlük sayacını yalnız sunucu ilerletir.
+-- NE YAPMAZ  Sayfaların kullandığı hiçbir izni kapatmaz. Sınır tablosunda ad, e-posta veya IP adresi durmaz: yalnız geri çevrilemeyen bir özet, iki gün.
 -- SIRA       10-temel.sql'den sonra. Önce sandbox, sonra canlı. Birden çok kez çalıştırılabilir.
 -- GERİ ALMA  db/65-sunucu-geri-al.sql
 
@@ -46,6 +46,12 @@ create trigger bb_check before insert on public.contact_messages for each row ex
 
 revoke all on function public.bb_rate_limit(text, integer, integer), public.bb_abibot_refund(uuid), public.bb_check_contact() from public, anon, authenticated;
 grant execute on function public.bb_rate_limit(text, integer, integer), public.bb_abibot_refund(uuid) to service_role;
+-- AbiBOT'un günlük sayacını yalnız sunucu ilerletir
+do $$ declare f text; begin
+  for f in select p.oid::regprocedure::text from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('abibot_consume_request', 'abibot_consume_prompt') loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
 
 commit;
 

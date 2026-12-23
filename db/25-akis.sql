@@ -72,14 +72,9 @@ begin
 end $$;
 revoke all on function public.bb_count_reactions() from public, anon, authenticated;
 
-create table if not exists bb_yedek.tetikler (tablo text, ad text, metin text, primary key (tablo, ad)); -- for the way back
-do $$ declare r record; begin -- the old counters would count a second time
-  for r in select t.tgname, t.tgrelid::regclass as tbl, pg_get_triggerdef(t.oid) as def from pg_trigger t join pg_proc f on f.oid = t.tgfoid
-    where not t.tgisinternal and t.tgrelid in ('public.post_likes'::regclass, 'public.comments'::regclass) and t.tgname <> 'bb_count_reactions' and f.prosrc ~* 'likes_count|comments_count' loop
-    insert into bb_yedek.tetikler values (r.tbl::text, r.tgname, r.def) on conflict do nothing;
-    execute format('drop trigger %I on %s', r.tgname, r.tbl);
-  end loop;
-end $$;
+-- the old counters would count a second time
+select bb_yedek.tetik_sakla('public.' || c.relname, t.tgname) from pg_trigger t join pg_class c on c.oid = t.tgrelid join pg_proc f on f.oid = t.tgfoid
+  where not t.tgisinternal and c.oid in ('public.post_likes'::regclass, 'public.comments'::regclass) and t.tgname <> 'bb_count_reactions' and f.prosrc ~* 'likes_count|comments_count';
 drop trigger if exists bb_count_reactions on public.post_likes;
 create trigger bb_count_reactions after insert or delete on public.post_likes for each row execute function public.bb_count_reactions();
 drop trigger if exists bb_count_reactions on public.comments;
@@ -117,14 +112,16 @@ drop trigger if exists bb_check_post on public.comments;
 create trigger bb_check_post before insert or update of content, image_urls on public.comments for each row execute function public.bb_check_post();
 
 -- 4. Eski bildirimler: zil yalnız bu sitenin sayfalarını açar ------------------------------
--- Aynı kural bb-ortak.js içindeki bbLink'te. Boşaltılan bağlantılar geri alma için saklanır.
+-- Aynı kural bb-ortak.js içindeki bbLink'te. Kendi sayfalarımızın tam adresi sayfa adına kısalır, yoksa eski bildirim "okundu" yapılamaz. Boşaltılan bağlantılar geri alma için saklanır.
+update public.notifications set link = coalesce(nullif(regexp_replace(link, '^https://(www\.)?bizdenbize\.com/?', '', 'i'), ''), 'index.html') where link ~* '^https://(www\.)?bizdenbize\.com(/|$)';
 create table if not exists bb_yedek.baglantilar (id text primary key, link text not null);
 insert into bb_yedek.baglantilar select n.id::text, n.link from public.notifications n
-  where n.link !~* '^/?(gorus/)?[a-z0-9-]+(\.html)?([?#][\w\-=&%.~+/:]*)?$' and n.link !~* '^https://(www\.)?bizdenbize\.com(/|$)' on conflict do nothing;
+  where n.link !~* '^/?(gorus/)?[a-z0-9-]+(\.html)?([?#][\w\-=&%.~+/:]*)?$' on conflict do nothing;
 update public.notifications n set link = null from bb_yedek.baglantilar b where b.id = n.id::text and n.link = b.link;
 
 -- 5. "Mahallede Bugün": tanıtımın kime ait olduğu ve ücretli olup olmadığı -------------------
 alter table public.community_news add column if not exists ref_id text, add column if not exists sponsored boolean not null default false;
+select bb_yedek.genislet('community_news', 'community_news_kind_check', 'expert'), bb_yedek.genislet('community_news', 'community_news_kind_check', 'business'); -- "Uzman tanıtımı" ve "İşletme tanıtımı"
 
 commit;
 

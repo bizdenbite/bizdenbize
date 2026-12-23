@@ -10,6 +10,7 @@ drop trigger if exists zz_bb_signup on auth.users;
 drop trigger if exists bb_check on public.verification_documents;
 drop trigger if exists bb_document_added on public.verification_documents;
 drop function if exists public.bb_signup();
+drop function if exists public.bb_username(text, uuid);
 drop function if exists public.bb_document_added();
 select bb_yedek.geri('admin_set_verification');
 

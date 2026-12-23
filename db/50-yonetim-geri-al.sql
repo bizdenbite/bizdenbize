@@ -21,5 +21,12 @@ drop function if exists public.bb_admin_remove_content(text, text, text);
 drop function if exists public.bb_admin_reports(text);
 drop function if exists public.bb_admin_counts();
 drop function if exists public.bb_count(text, text);
+drop view if exists public.my_moderation_actions;
+do $$ declare m text := (select y.metin from bb_yedek.gorunumler y where y.ad = 'my_moderation_actions'); begin
+  delete from bb_yedek.gorunumler y where y.ad = 'my_moderation_actions';
+  if coalesce(m, '') = '' then return; end if; -- önceden böyle bir görünüm yoktu
+  execute m;
+end $$;
+select bb_yedek.daralt('jobs', 'jobs_status_check'), bb_yedek.daralt('businesses', 'businesses_status_check'), bb_yedek.daralt('webinars', 'webinars_status_check');
 
 commit;

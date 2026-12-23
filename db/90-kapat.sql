@@ -2,7 +2,8 @@
 --
 -- NE YAPAR   Aşağıdaki tablolarda bütün eski kuralları kaldırır ve her tablo için tek, kısa bir kural yazar. Ziyaretçi (girişsiz) yalnız
 --            yayınlanmış yazıları ve kaynakları okur, iletişim formunu gönderir. Dosyalar yalnız kendi klasörüne yüklenir.
--- NE YAPMAZ  Hiçbir satırı silmez veya değiştirmez.
+--            Üye listesindeki e-posta adresleri, giriş yapılan adresle eşitlenir.
+-- NE YAPMAZ  Hiçbir satırı silmez, e-posta kopyasından başka hiçbir alanı değiştirmez.
 -- SIRA       EN SON: 10-88 çalıştıktan VE yeni sayfalar yayına girdikten sonra. Önce sandbox, sonra canlı. Eski sayfalar bundan sonra çalışmaz.
 -- GERİ ALMA  db/90-kapat-geri-al.sql eski kuralları aynen geri yükler (ilk çalıştırmada bb_yedek içinde saklanır).
 
@@ -117,6 +118,10 @@ do $$ declare v text; begin
   for v in select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('v', 'm') loop
     execute format('revoke insert, update, delete, truncate, references, trigger on public.%I from public, anon, authenticated', v);
   end loop;
+  -- Yalnız eski sayfaların okuduğu görünümler; yenileri profiles_public, experts_public ve events tablosunu kullanıyor
+  foreach v in array array['events_public', 'expert_cards_public', 'expert_rating_summary'] loop
+    if to_regclass('public.' || v) is not null then execute format('revoke all on public.%I from public, anon, authenticated', v); end if;
+  end loop;
 end $$;
 
 -- Dosyalar: herkes yalnız <kendi kimliği>/… içine yazar. Yazı görselleri, podcast ve grup resimleri yalnız yönetici.
@@ -143,8 +148,31 @@ do $$ declare t text; begin
   end loop;
 end $$;
 
+-- Üye listesindeki e-posta adresi, giriş yapılan adresin kopyasıdır: yönetici üyeyi adresiyle bulur. Yukarıdaki kuraldan sonra doldurulur, böylece yalnız üyenin kendisi ve yönetici okur.
+-- Kopyada bir sorun olursa kayıt ve adres değişikliği yine çalışır.
+select bb_yedek.sakla('sync_user_email', false);
+create or replace function public.sync_user_email() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  begin
+    update public.profiles set email = new.email where id = new.id;
+  exception when others then raise warning 'sync_user_email: %', sqlerrm;
+  end;
+  return null;
+end $$;
+revoke all on function public.sync_user_email() from public, anon, authenticated;
+select bb_yedek.tetik_sakla('auth.users', 'on_auth_user_email_updated');
+create trigger on_auth_user_email_updated after insert or update of email on auth.users for each row execute function public.sync_user_email();
+do $$ declare r record; begin
+  for r in select p.id, u.email from public.profiles p join auth.users u on u.id = p.id where u.email is not null and p.email is distinct from u.email loop
+    begin update public.profiles set email = r.email where id = r.id;
+    exception when unique_violation then raise notice 'Atlandı, bu adres başka bir üyenin profilinde yazıyor: %', r.id; end;
+  end loop;
+end $$;
+
 commit;
 
--- KONTROL (yalnız okur): ilk sütun boş kalmalı (kuralı kapalı tablo yok), ikincisi yalnız blog_posts, contact_messages ve resources olmalı
+-- KONTROL (yalnız okur): ilk sütun boş kalmalı (kuralı kapalı tablo yok), ikincisi yalnız blog_posts, contact_messages ve resources olmalı, üçüncüsü 0
 select (select string_agg(c.relname, ', ') from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and not c.relrowsecurity) as korumasiz_tablolar,
-  (select string_agg(distinct g.table_name, ', ' order by g.table_name) from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee = 'anon') as ziyaretciye_acik;
+  (select string_agg(distinct g.table_name, ', ' order by g.table_name) from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee = 'anon') as ziyaretciye_acik,
+  (select count(*) from public.profiles p join auth.users u on u.id = p.id where u.email is not null and p.email is distinct from u.email) as farkli_adres;

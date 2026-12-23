@@ -33,8 +33,53 @@ begin
   end if;
   delete from bb_yedek.fonksiyonlar y where y.ad = p_ad;
 end $$;
-revoke all on function bb_yedek.sakla(text, boolean), bb_yedek.geri(text, boolean) from public, anon, authenticated;
+-- Bir sütunun "yalnız şu değerler" listesine değer ekler. Eski liste saklanır, geri alma onu geri koyar
+create table if not exists bb_yedek.listeler (tablo text, kural text, metin text not null, primary key (tablo, kural));
+create or replace function bb_yedek.genislet(p_tablo text, p_kural text, p_deger text) returns void language plpgsql set search_path = '' as $$
+declare d text := (select pg_catalog.pg_get_constraintdef(c.oid) from pg_catalog.pg_constraint c where c.conrelid = pg_catalog.to_regclass('public.' || p_tablo) and c.conname = p_kural and c.contype = 'c');
+begin
+  if d is null or position('ARRAY[' in d) = 0 or position(quote_literal(p_deger) in d) > 0 then return; end if; -- böyle bir liste yok ya da değer zaten içinde
+  insert into bb_yedek.listeler values (p_tablo, p_kural, d) on conflict do nothing;
+  execute format('alter table public.%I drop constraint %I, add constraint %I %s', p_tablo, p_kural, p_kural, regexp_replace(d, 'ARRAY\[', 'ARRAY[' || quote_literal(p_deger) || '::text, '));
+end $$;
+create or replace function bb_yedek.daralt(p_tablo text, p_kural text) returns void language plpgsql set search_path = '' as $$
+declare d text := (select l.metin from bb_yedek.listeler l where l.tablo = p_tablo and l.kural = p_kural);
+begin
+  if d is null then return; end if;
+  execute format('alter table public.%I drop constraint if exists %I, add constraint %I %s', p_tablo, p_kural, p_kural, d);
+  delete from bb_yedek.listeler l where l.tablo = p_tablo and l.kural = p_kural;
+exception when check_violation then raise notice '% geniş kalıyor: yeni değeri kullanan kayıt var, bu zararsız.', p_kural;
+end $$;
+-- Yerine yenisi gelen eski tetikleyici: tanımı saklanır, geri alma onu aynen geri koyar
+create table if not exists bb_yedek.tetikler (tablo text, ad text, metin text not null, primary key (tablo, ad));
+create or replace function bb_yedek.tetik_sakla(p_tablo text, p_ad text) returns void language plpgsql set search_path = '' as $$
+declare d text := (select pg_catalog.pg_get_triggerdef(t.oid) from pg_catalog.pg_trigger t where t.tgrelid = pg_catalog.to_regclass(p_tablo) and t.tgname = p_ad and not t.tgisinternal);
+begin
+  if d is null then return; end if;
+  insert into bb_yedek.tetikler values (p_tablo, p_ad, d) on conflict do nothing;
+  execute format('drop trigger %I on %s', p_ad, p_tablo);
+end $$;
+create or replace function bb_yedek.tetik_geri(p_tablo text, p_ad text) returns void language plpgsql set search_path = '' as $$
+declare d text := (select y.metin from bb_yedek.tetikler y where y.tablo = p_tablo and y.ad = p_ad);
+begin
+  if d is null then return; end if;
+  execute format('drop trigger if exists %I on %s', p_ad, p_tablo);
+  execute d;
+  delete from bb_yedek.tetikler y where y.tablo = p_tablo and y.ad = p_ad;
+end $$;
+revoke all on function bb_yedek.sakla(text, boolean), bb_yedek.geri(text, boolean), bb_yedek.genislet(text, text, text), bb_yedek.daralt(text, text), bb_yedek.tetik_sakla(text, text), bb_yedek.tetik_geri(text, text) from public, anon, authenticated;
 select bb_yedek.sakla('bb_is_approved', false);
+
+-- Eski fonksiyonlar tabloları kısa adıyla yazıyor ("profiles"). Yeni fonksiyonların içinden çağrılınca da bulsunlar diye nereye bakacakları yazılır.
+-- sync_user_email: 90-kapat.sql içinde
+create table if not exists bb_yedek.yollar (imza text primary key);
+do $$ declare f text; begin
+  for f in select format('public.%I(%s)', p.proname, oidvectortypes(p.proargtypes)) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.proname !~ '^bb_' and p.proname <> 'sync_user_email'
+      and not exists (select 1 from unnest(p.proconfig) c where c like 'search_path=%') and not exists (select 1 from pg_depend d where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e') loop
+    execute format('alter function %s set search_path = public, pg_temp', f);
+    insert into bb_yedek.yollar values (f) on conflict do nothing;
+  end loop;
+end $$;
 
 
 -- 1. Kim soruyor? ------------------------------------------------------------------
@@ -209,6 +254,7 @@ begin
   present := coalesce(present, false);
 end $$;
 
+select bb_yedek.genislet('reports', 'reports_reason_check', 'wrong'); -- "Yanlış bilgi"
 create or replace function public.bb_report(p_type text, p_id text, p_reason text, p_details text default null) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := public.bb_member(); v_owner uuid; v_body text; v_id uuid;
@@ -227,8 +273,9 @@ begin
   end if;
   if not found or (v_owner is null and v_body is null) then raise exception 'Bu içerik artık yok.'; end if;
   if v_owner = me then raise exception 'Kendi içeriğini bildiremezsin. İstersen silebilirsin.'; end if;
+  -- "type" eski listedeki altı türden biridir (eski panel onu okur), asıl tür "target_type" içinde durur
   insert into public.reports (reporter_id, type, reason, details, status, reported_user_id, target_type, target_id, target_text)
-    values (me, p_type, p_reason, nullif(left(trim(p_details), 1000), ''), 'pending', v_owner, p_type, p_id, left(v_body, 2000))
+    values (me, case when p_type in ('user', 'expert', 'post', 'comment', 'message') then p_type when p_type = 'group_post' then 'post' when p_type = 'blog_comment' then 'comment' else 'listing' end, p_reason, nullif(left(trim(p_details), 1000), ''), 'pending', v_owner, p_type, p_id, left(v_body, 2000))
     returning id into v_id;
   perform public.bb_notify_admins('report', 'Yeni bildirim', 'Bir üye bir içeriği bildirdi. Lütfen incele.', 'admin.html');
   return v_id;
@@ -316,7 +363,7 @@ create table if not exists bb_yedek.yeni_izinler (tablo text, izin text, primary
 insert into bb_yedek.kuralsiz select c.relname, '10' from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and not c.relrowsecurity
   and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.policyname = 'bb_read_own') on conflict do nothing;
 do $$
-declare r record;
+declare r record; me text;
 begin
   for r in select * from (values ('posts', 'author_id'), ('comments', 'author_id'), ('group_posts', 'author_id'), ('blog_comments', 'user_id'), ('classified_listings', 'created_by'), ('emlak_listings', 'created_by'),
       ('jobs', 'author_id'), ('job_seekers', 'user_id'), ('tutors', 'user_id'), ('seeker_requests', 'user_id'), ('swap_offers', 'user_id'), ('event_registrations', 'user_id'), ('webinar_registrations', 'user_id'),
@@ -324,13 +371,15 @@ begin
     if to_regclass('public.' || r.t) is null then raise notice 'tablo yok: %', r.t; continue; end if;
     execute format('alter table public.%I enable row level security', r.t);
     execute format('drop policy if exists bb_read_own on public.%I', r.t);
-    execute format('create policy bb_read_own on public.%I for select to authenticated using (%I = (select auth.uid()))', r.t, r.o);
+    -- group_posts: oradaki eski yazma kuralı aynı tabloyu okuyor; bizimkinde de alt sorgu olursa Postgres "sonsuz döngü" der
+    me := case when r.t = 'group_posts' then 'auth.uid()' else '(select auth.uid())' end;
+    execute format('create policy bb_read_own on public.%I for select to authenticated using (%I = %s)', r.t, r.o, me);
     if not has_any_column_privilege('authenticated', 'public.' || r.t, 'select') then -- yalnız bazı sütunlar açıksa öyle kalır
       execute format('grant select on public.%I to authenticated', r.t); insert into bb_yedek.yeni_izinler values (r.t, 'select') on conflict do nothing;
     end if;
     if r.t in ('businesses', 'experts', 'doctors', 'webinars', 'blog_submissions') then continue; end if; -- bunları yönetici kaldırır
     execute format('drop policy if exists bb_delete_own on public.%I', r.t);
-    execute format('create policy bb_delete_own on public.%I for delete to authenticated using (%I = (select auth.uid()))', r.t, r.o);
+    execute format('create policy bb_delete_own on public.%I for delete to authenticated using (%I = %s)', r.t, r.o, me);
     if not has_table_privilege('authenticated', 'public.' || r.t, 'delete') then
       execute format('grant delete on public.%I to authenticated', r.t); insert into bb_yedek.yeni_izinler values (r.t, 'delete') on conflict do nothing;
     end if;

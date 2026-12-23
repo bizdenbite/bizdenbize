@@ -41,6 +41,16 @@ begin
   return jsonb_populate_record(new, n);
 end $$;
 
+-- Yönetici, koda yazılmış bir üye numarasından değil, üyelikteki yönetici işaretinden tanınır: ikinci bir yönetici de üye engelleyebilir
+select bb_yedek.sakla('bb_is_admin', false), bb_yedek.sakla('guard_profile_privileged_columns', false);
+create or replace function public.bb_is_admin() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin)
+$$;
+do $$ declare d text := pg_get_functiondef(to_regprocedure('public.guard_profile_privileged_columns()')); begin
+  if d is not null then execute regexp_replace(d, 'auth\.uid\(\) = ''[0-9a-f-]{36}''::uuid', 'public.bb_is_admin()'); end if;
+end $$;
+
 -- Üyelik: yalnız kendi hesabını dondurup açabilir (approved ↔ deactivated)
 create or replace function public.bb_guard_profile() returns trigger
 language plpgsql set search_path = '' as $$
@@ -96,14 +106,14 @@ begin
     ('profiles', array['+first_name,last_name,username,bio,city,country,avatar_url,languages,interests,onboarding_completed,updated_at,status', 'is_admin=false', 'is_premium=false', 'is_verified=false', 'expert_credits=0', 'abibot_credits=0', 'total_credits_purchased=0', 'free_review_used=false', 'last_probono_at=null',
        'daily_prompts_used=0', 'daily_prompts_date=null', 'daily_prompts_reset_at=null', 'email=null']),
     ('experts', array['+title,bio,field,categories,languages,website,address,phone,phone_verified,phone_verified_at,whatsapp_enabled,whatsapp_number,whatsapp_consent,offers_probono,probono_slots_total,free_consult,free_consult_note,updated_at', 'status=pending', 'is_active=false', 'is_verified=false', 'rating=0', 'response_count=0', 'avg_response_hours=null', 'probono_slots_used=0', 'stripe_ready=false', 'stripe_account_id=null', '?title,categories']),
-    ('businesses', array['status=pending', 'is_verified=false', 'is_featured=false', 'rating=0', 'review_count=0', 'claim_status=null', 'claim_user=null', 'claimed_at=null', 'source=null', 'created_by', 'created_at', '?name,address,phone,website']),
+    ('businesses', array['status=pending', 'is_verified=false', 'is_featured=false', 'rating=0', 'review_count=0', 'claim_status=unclaimed', 'claimed_by=null', 'claimed_at=null', 'source=null', 'created_by', 'created_at', '?name,address,phone,website']),
     ('events', array['status=pending', 'is_featured=false', 'rsvp_count=0', 'created_at', '?title,description,venue,city,event_date,event_note,registration_url,link_url,organizer_name,organizer_info,contact_info,agenda,target_audience']),
     ('webinars', array['status=pending', 'host_type=community', 'kind=upcoming', 'is_featured=false', 'recording_url=null', 'created_at', '?title,description,topic,host_name,event_date,event_time']),
     ('jobs', array['status=pending', 'is_featured=false', 'expires_at', 'created_at', '?title,description,company,contact_name,salary,email,whatsapp,website']),
     ('tutors', array['status=pending', 'verified=false', 'featured=false', 'rating=0', 'review_count=0', 'expires_at', 'created_at', '?name,subject,description,city,contact,price_label']),
     ('swap_offers', array['status=pending', 'verified=false', 'featured=false', 'expires_at', 'created_at', '?city,destination,description']),
     ('seeker_requests', array['expires_at', 'created_at']), ('emlak_listings', array['featured=false', 'expires_at', 'created_at']), ('classified_listings', array['featured=false', 'expires_at', 'created_at']),
-    ('doctors', array['active=false', 'verified=false', 'created_at']),
+    ('doctors', array['active=false', 'verified=false', 'rating=null', 'review_count=0', 'reviews=0', 'created_at']),
     ('posts', array['likes_count=0', 'comments_count=0', 'is_pinned=false', 'created_at']), ('comments', array['post_id', 'created_at']),
     ('messages', array['is_read=false', 'conversation_id', 'sender_id', 'content', 'created_at']), ('notifications', array['user_id', 'type', 'title', 'body', 'link', 'created_at']),
     ('business_reviews', array['helpful_count=0', 'business_id', 'created_at']),
@@ -116,26 +126,15 @@ begin
   end loop;
 end $$;
 
+-- Bunların işini artık bb_guard ve bb_last_message yapar. İkisi birden çalışınca eskisi, "yeniden onaya düşer" kuralını ve kısaltılmış son mesajı geri çevirirdi.
+select bb_yedek.tetik_sakla('public.experts', 'experts_guard_trg'), bb_yedek.tetik_sakla('public.swap_offers', 'swap_offers_guard_trg'), bb_yedek.tetik_sakla('public.messages', 'trg_touch_conversation_on_message');
+
 drop trigger if exists bb_guard_profile on public.profiles;
 create trigger bb_guard_profile before update on public.profiles for each row execute function public.bb_guard_profile();
 drop trigger if exists bb_check_profile on public.profiles;
 create trigger bb_check_profile before insert or update of first_name, last_name, username, city, country, bio, avatar_url on public.profiles for each row execute function public.bb_check_profile();
 drop trigger if exists bb_guard_expert on public.experts;
 create trigger bb_guard_expert before insert or update on public.experts for each row execute function public.bb_guard_expert();
-
--- Giriş e-postası değişince profildeki kopyası da değişir. Kopyada bir sorun olursa giriş e-postası yine değişir.
-create or replace function public.bb_sync_email() returns trigger
-language plpgsql security definer set search_path = '' as $$
-begin
-  begin
-    update public.profiles set email = new.email where id = new.id;
-  exception when others then raise warning 'bb_sync_email: %', sqlerrm;
-  end;
-  return null;
-end $$;
-revoke all on function public.bb_sync_email() from public, anon, authenticated;
-drop trigger if exists bb_sync_email on auth.users;
-create trigger bb_sync_email after update of email on auth.users for each row when (old.email is distinct from new.email) execute function public.bb_sync_email();
 
 -- Üye, henüz işlenmemiş kendi silme talebini geri alabilir (profile.html)
 grant delete on public.deletion_requests to authenticated;

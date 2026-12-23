@@ -18,8 +18,8 @@ alter table public.moderation_actions
 alter table public.contact_messages
   add column if not exists status text not null default 'new'; -- 'new' veya 'answered'
 alter table public.businesses
-  add column if not exists claim_status text,
-  add column if not exists claim_user uuid references public.profiles (id) on delete set null,
+  add column if not exists claim_status text default 'unclaimed',
+  add column if not exists claimed_by uuid references public.profiles (id) on delete set null,
   add column if not exists claimed_at timestamptz;
 
 -- Bir tablo yoksa 0 sayılır
@@ -79,8 +79,8 @@ begin
   end if;
   execute format('delete from public.%I where id::text = $1', x.t) using p_id;
   insert into public.moderation_actions (user_id, action, reason_code, reason_text, legal_basis, created_by, target_type, target_id, target_text)
-    values (v.owner, 'remove_content', 'rules_violation', left(trim(p_reason), 500), 'terms', me, p_type, p_id, left(v.body, 2000));
-  update public.reports r set status = 'resolved', reviewed_at = now() where r.target_type = p_type and r.target_id = p_id and coalesce(r.status, 'pending') in ('pending', 'open');
+    values (v.owner, 'content_removed', 'rules_violation', left(trim(p_reason), 500), 'terms', me, p_type, p_id, left(v.body, 2000));
+  update public.reports r set status = 'actioned', reviewed_at = now() where r.target_type = p_type and r.target_id = p_id and coalesce(r.status, 'pending') in ('pending', 'open');
   perform public.bb_notify(v.owner, 'moderation', 'Bir içeriğin kaldırıldı', 'Sebep: ' || left(trim(p_reason), 500) || E'\nKatılmıyorsan iletişim sayfasından bize yazabilirsin.', 'iletisim.html');
   return coalesce(pics, '{}');
 end $$;
@@ -121,8 +121,8 @@ begin
   select x.* into b from public.businesses x where x.id = p_business_id and coalesce(x.status, 'approved') = 'approved' for update;
   if not found then raise exception 'Bu işletme bulunamadı.'; end if;
   if b.owner_id is not null or b.claim_status = 'pending' then return 'already_claimed'; end if;
-  if (select count(*) from public.businesses x where x.claim_user = me and x.claim_status = 'pending') >= 3 then raise exception 'İncelenmeyi bekleyen üç talebin var. Önce onların sonucunu bekle.'; end if;
-  update public.businesses set claim_status = 'pending', claim_user = me, claimed_at = now() where id = p_business_id;
+  if (select count(*) from public.businesses x where x.claimed_by = me and x.claim_status = 'pending') >= 3 then raise exception 'İncelenmeyi bekleyen üç talebin var. Önce onların sonucunu bekle.'; end if;
+  update public.businesses set claim_status = 'pending', claimed_by = me, claimed_at = now() where id = p_business_id;
   perform public.bb_notify_admins('business_claim', 'Yeni sahiplik talebi', b.name, 'admin.html');
   return 'ok';
 end $$;
@@ -135,12 +135,12 @@ begin
   select x.* into b from public.businesses x where x.id = p_business and x.claim_status = 'pending' for update;
   if not found then raise exception 'Bu işletme için bekleyen bir talep yok. Sayfayı yenile.'; end if;
   if p_accept then
-    if b.claim_user is null then raise exception 'Talep eden üye bulunamadı. Hesabını silmiş olabilir; talebi reddet.'; end if;
-    update public.businesses set owner_id = b.claim_user, claim_status = 'verified', is_verified = true, claim_user = null where id = p_business;
-    perform public.bb_notify(b.claim_user, 'business_claim', 'Sahiplik talebin onaylandı', b.name || ' artık senin. Bilgilerini düzenleyebilirsin.', 'business-detail.html?id=' || p_business);
+    if b.claimed_by is null then raise exception 'Talep eden üye bulunamadı. Hesabını silmiş olabilir; talebi reddet.'; end if;
+    update public.businesses set owner_id = b.claimed_by, claim_status = 'verified', is_verified = true, claimed_by = null where id = p_business;
+    perform public.bb_notify(b.claimed_by, 'business_claim', 'Sahiplik talebin onaylandı', b.name || ' artık senin. Bilgilerini düzenleyebilirsin.', 'business-detail.html?id=' || p_business);
   else
-    update public.businesses set claim_status = null, claim_user = null, claimed_at = null where id = p_business;
-    perform public.bb_notify(b.claim_user, 'business_claim', 'Sahiplik talebin onaylanmadı', b.name || coalesce(': ' || nullif(trim(p_note), ''), ''), 'business-detail.html?id=' || p_business);
+    update public.businesses set claim_status = 'unclaimed', claimed_by = null, claimed_at = null where id = p_business;
+    perform public.bb_notify(b.claimed_by, 'business_claim', 'Sahiplik talebin onaylanmadı', b.name || coalesce(': ' || nullif(trim(p_note), ''), ''), 'business-detail.html?id=' || p_business);
   end if;
 end $$;
 
@@ -152,7 +152,7 @@ begin
   if length(trim(coalesce(p_title, ''))) < 3 then raise exception 'Lütfen bir başlık yaz.'; end if;
   if p_link is not null and p_link !~ '^/?(gorus/)?[A-Za-z0-9_-]+(\.html)?([?#][^\s"''<>]*)?$' and p_link !~ '^https://(www\.)?bizdenbize\.com(/[^\s"''<>]*)?$' then raise exception 'Bağlantı bu siteden bir sayfa olmalı, örneğin blog.html.'; end if;
   insert into public.notifications (user_id, type, title, body, link)
-    select p.id, 'announcement', left(trim(p_title), 200), left(p_body, 1000), p_link from public.profiles p
+    select p.id, 'announcement', left(trim(p_title), 200), left(p_body, 1000), regexp_replace(regexp_replace(p_link, '^https://(www\.)?bizdenbize\.com/?', ''), '^$', 'index.html') from public.profiles p -- zilde yalnız sayfanın adı durur
     where p.status = 'approved' and (p_user is null or p.id = p_user) and (p_city is null or public.bb_fold(p.city) = public.bb_fold(p_city));
   get diagnostics n = row_count;
   if n = 0 then raise exception 'Bu seçime uyan üye yok. Bildirim gönderilmedi.'; end if;
@@ -194,6 +194,9 @@ end $$;
 -- BEFORE olmalı: sonra çalışırsa tablolar arasındaki bağlar silmeyi durdurur ya da satırdan üyeyi önce çıkarır, o satır bulunmaz.
 alter table public.reports alter column reporter_id drop not null;
 alter table public.moderation_actions alter column user_id drop not null; -- sahibi olmayan içerik de kaldırılabilir
+alter table if exists public.group_reports alter column reporter_id drop not null;
+-- "Reddedildi" bu üç tabloda henüz yok: panel yazar, gönderen kendi listesinde görür
+select bb_yedek.genislet('jobs', 'jobs_status_check', 'rejected'), bb_yedek.genislet('businesses', 'businesses_status_check', 'rejected'), bb_yedek.genislet('webinars', 'webinars_status_check', 'rejected');
 create or replace function public.bb_account_gone() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare x record;
@@ -211,8 +214,8 @@ begin
     if x.is_probono then update public.profiles p set last_probono_at = null where p.id = x.user_id; end if; -- gönüllü destek hakkı geri gelir
   end loop;
   -- İşletme sahipsiz kalır, bekleyen sahiplik talebi düşer
-  update public.businesses b set owner_id = null, is_verified = false, claim_status = null where b.owner_id = old.id;
-  update public.businesses b set claim_user = null, claim_status = null where b.claim_user = old.id;
+  update public.businesses b set owner_id = null, is_verified = false, claim_status = 'unclaimed' where b.owner_id = old.id;
+  update public.businesses b set claimed_by = null, claim_status = 'unclaimed' where b.claimed_by = old.id;
   update public.profiles p set invited_by = null where p.invited_by = old.id and p.id <> old.id; -- silinen satırın kendisi burada değiştirilemez
   -- Geri kalan her şey: gone = satır silinir, değilse yalnız üyenin numarası çıkar. Tablo ya da sütun yoksa atlanır.
   for x in select y.t, y.o as c, true as gone from public.bb_types() y where y.k not in ('user', 'expert', 'business', 'doctor')
@@ -243,6 +246,17 @@ begin
     when others then get stacked diagnostics v_stop = table_name; return coalesce(nullif(v_stop, ''), sqlstate);
   end;
 end $$;
+
+-- Üye kendisi hakkındaki kararı ve sebebini okur (giriş sayfası gösterir). Yöneticinin iç notu bu görünümde yoktur.
+create table if not exists bb_yedek.gorunumler (ad text primary key, metin text not null);
+insert into bb_yedek.gorunumler values ('my_moderation_actions', coalesce((select format('create view public.my_moderation_actions%s as %s revoke all on public.my_moderation_actions from public, anon, authenticated, service_role; %s', ' with (' || array_to_string(c.reloptions, ', ') || ')', pg_get_viewdef(c.oid),
+    (select string_agg(format('grant select on public.my_moderation_actions to %I;', g.grantee), ' ') from information_schema.role_table_grants g where g.table_schema = 'public' and g.table_name = c.relname and g.privilege_type = 'SELECT' and g.grantee in ('anon', 'authenticated', 'service_role')))
+  from pg_class c where c.oid = to_regclass('public.my_moderation_actions')), '')) on conflict do nothing;
+drop view if exists public.my_moderation_actions;
+create view public.my_moderation_actions with (security_barrier = true) as
+  select a.id, a.user_id, a.action, a.reason_code, a.reason_text, a.legal_basis, a.created_at, a.automated from public.moderation_actions a where a.user_id = (select auth.uid());
+revoke all on public.my_moderation_actions from public, anon, authenticated;
+grant select on public.my_moderation_actions to authenticated, service_role;
 
 do $$ declare f text; begin
   revoke all on function public.bb_count(text, text), public.bb_account_gone() from public, anon, authenticated;

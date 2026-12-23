@@ -6,6 +6,12 @@
 
 begin;
 
+-- Önce adres kopyaları boşaltılır, sonra eski kurallar gelir. Asıl adres giriş bilgisinde durur, orada hiçbir şey değişmez.
+drop trigger if exists on_auth_user_email_updated on auth.users;
+select bb_yedek.geri('sync_user_email', false);
+select bb_yedek.tetik_geri('auth.users', 'on_auth_user_email_updated');
+update public.profiles set email = null where email is not null;
+
 do $$
 declare p record; g record;
 begin

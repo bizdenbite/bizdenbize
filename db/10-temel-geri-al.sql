@@ -19,6 +19,7 @@ drop function if exists public.bb_renew_listing(text, text);
 alter table public.doctors alter column created_by drop default;
 alter table public.businesses alter column created_by drop default;
 drop function if exists public.bb_report(text, text, text, text);
+select bb_yedek.daralt('reports', 'reports_reason_check');
 drop function if exists public.bb_target(text, text);
 drop function if exists public.bb_types();
 drop function if exists public.bb_member_stats(text);
@@ -29,6 +30,10 @@ drop function if exists public.bb_fold(text);
 drop function if exists public.bb_admin();
 drop function if exists public.bb_member();
 select bb_yedek.geri('bb_is_approved', false);
+do $$ declare f text; begin
+  for f in select y.imza from bb_yedek.yollar y where to_regprocedure(y.imza) is not null loop execute format('alter function %s reset search_path', f); end loop;
+  delete from bb_yedek.yollar;
+end $$;
 
 do $$ declare r record; begin -- eskiden kapalı olan satır kuralı ve eskiden olmayan izinler
   for r in select k.tablo from bb_yedek.kuralsiz k where k.dosya = '10' and to_regclass('public.' || quote_ident(k.tablo)) is not null loop execute format('alter table public.%I disable row level security', r.tablo); end loop;

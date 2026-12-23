@@ -11,12 +11,14 @@ drop trigger if exists bb_check_post on public.posts;
 drop trigger if exists bb_check_post on public.comments;
 drop function if exists public.bb_feed(text, text, text, timestamptz, uuid, integer), public.bb_count_reactions(), public.bb_check_post();
 drop index if exists public.bb_posts_newest, public.bb_posts_of_member, public.bb_comments_of_post, public.bb_bookmarks_of_member, public.bb_follows_of_member;
+select bb_yedek.tetik_geri(y.tablo, y.ad) from bb_yedek.tetikler y where y.tablo in ('public.post_likes', 'public.comments');
 do $$ declare r record; begin
-  for r in select * from bb_yedek.tetikler loop
-    execute format('drop trigger if exists %I on %s', r.ad, r.tablo); execute r.metin;
+  for r in select b.* from bb_yedek.baglantilar b loop
+    begin update public.notifications n set link = r.link where n.id::text = r.id and n.link is null;
+    exception when check_violation then null; -- veritabanı böyle bir bağlantıyı artık kabul etmiyor: boş kalır
+    end;
   end loop;
-  delete from bb_yedek.tetikler;
 end $$;
-update public.notifications n set link = b.link from bb_yedek.baglantilar b where b.id = n.id::text and n.link is null;
 delete from bb_yedek.baglantilar;
+select bb_yedek.daralt('community_news', 'community_news_kind_check');
 commit;
