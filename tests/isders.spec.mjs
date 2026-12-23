@@ -483,6 +483,15 @@ test('Taleplerim: her adım kendi fonksiyonuyla gidiyor, düğmeler duruma göre
   await close();
 });
 
+test('bildirimden gelince doğru talep listesi açılıyor', async ({ browser }) => {
+  for (const [from, tab] of [['gelen', 'Gelen Talepler'], ['giden', 'Gönderdiklerim']]) {
+    const { page, close } = await open(browser, `ev-takasi.html?talepler=${from}`, { 'GET swap_bookings': () => [booking(1)] });
+    await expect(page.locator('#requests-list > div')).toHaveCount(1);
+    await expect(page.locator('.req-tab.active')).toHaveText(tab);
+    await close();
+  }
+});
+
 test('sekme hızlı değişince liste seçili sekmenin kalıyor', async ({ browser }) => {
   const { page, close } = await open(browser, 'ev-takasi.html', { 'GET swap_bookings': async (q) => {
     if (q.has('host_user_id')) return [booking(2, { host_user_id: ME, guest_user_id: OTHER, offer_city: 'Bonn' })];

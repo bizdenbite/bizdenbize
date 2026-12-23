@@ -50,7 +50,7 @@ begin
   insert into public.swap_bookings (offer_id, host_user_id, guest_user_id, offer_city, offer_destination, check_in, check_out, points_needed, guest_message, status)
     values (p_offer::text, o.user_id, me, left(coalesce(p_offer_city, o.city), 120), left(coalesce(p_offer_destination, o.destination), 120), p_check_in, p_check_out, nights, nullif(trim(p_message), ''), 'requested')
     returning id into v_id;
-  perform public.bb_notify(o.user_id, 'swap_request', 'Evin için bir konaklama talebi var', nights || ' gece, ' || to_char(p_check_in, 'DD.MM.YYYY') || ' – ' || to_char(p_check_out, 'DD.MM.YYYY'), 'ev-takasi.html');
+  perform public.bb_notify(o.user_id, 'swap_request', 'Evin için bir konaklama talebi var', nights || ' gece, ' || to_char(p_check_in, 'DD.MM.YYYY') || ' – ' || to_char(p_check_out, 'DD.MM.YYYY'), 'ev-takasi.html?talepler=gelen');
   return v_id;
 end $$;
 
@@ -70,7 +70,7 @@ begin
     end if;
   end if;
   update public.swap_bookings set status = case when p_accept then 'accepted' else 'declined' end where id = p_booking;
-  perform public.bb_notify(b.guest_user_id, 'swap_answer', case when p_accept then 'Konaklama talebin kabul edildi' else 'Konaklama talebin kabul edilmedi' end, b.offer_city, 'ev-takasi.html');
+  perform public.bb_notify(b.guest_user_id, 'swap_answer', case when p_accept then 'Konaklama talebin kabul edildi' else 'Konaklama talebin kabul edilmedi' end, b.offer_city, 'ev-takasi.html?talepler=giden');
 end $$;
 
 create or replace function public.bb_swap_cancel(p_booking uuid) returns void
@@ -82,7 +82,8 @@ begin
   if b.status not in ('requested', 'accepted') then raise exception 'Bu talep artık iptal edilemez.'; end if;
   if b.status = 'accepted' and b.check_in <= current_date then raise exception 'Konaklama başladı, artık iptal edilemez. Bir sorun varsa bize yaz.'; end if;
   update public.swap_bookings set status = 'cancelled' where id = p_booking;
-  perform public.bb_notify(case when me = b.host_user_id then b.guest_user_id else b.host_user_id end, 'swap_answer', 'Bir konaklama iptal edildi', b.offer_city, 'ev-takasi.html');
+  perform public.bb_notify(case when me = b.host_user_id then b.guest_user_id else b.host_user_id end, 'swap_answer', 'Bir konaklama iptal edildi', b.offer_city,
+    'ev-takasi.html?talepler=' || case when me = b.host_user_id then 'giden' else 'gelen' end);
 end $$;
 
 -- İki taraf onayladıysa ve çıkış günü geçtiyse puanlar bir kez aktarılır

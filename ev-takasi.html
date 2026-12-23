@@ -1473,11 +1473,11 @@ async function submitStayRequest() {
 }
 
 let _requestsTab = 'guest';
-async function openRequestsModal() {
+function openRequestsModal(tab = 'guest') {
   if (!window._currentSession) { bbLogin(); return; }
   document.getElementById('requests-modal').classList.add('open');
   document.body.style.overflow = 'hidden';
-  setRequestsTab('guest');
+  setRequestsTab(tab);
 }
 function closeRequestsModal() { document.getElementById('requests-modal').classList.remove('open'); document.body.style.overflow=''; }
 
@@ -1641,8 +1641,9 @@ async function submitReview() {
 document.addEventListener("DOMContentLoaded", async function() {
   await window._authReady;
   if (window._currentSession) { loadMyPoints(); loadOwn(); }
+  const address = new URLSearchParams(window.location.search), listingId = address.get('listing');
+  if (address.has('talepler')) openRequestsModal(address.get('talepler') === 'gelen' ? 'host' : 'guest'); // from a notice
   await renderSwaps();
-  const listingId = new URLSearchParams(window.location.search).get('listing');
   if (!listingId || !window._swaps) return;
   if (swapById(listingId)) { openDetail(listingId); return; }
   const note = document.getElementById('list-note');
