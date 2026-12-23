@@ -19,16 +19,16 @@
     .sub{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:18px}
     .card{background:var(--white);border:1px solid var(--sand);border-radius:18px;padding:22px;margin-bottom:16px}
     .deadline{font-size:15px;font-weight:700;margin-bottom:4px}
-    .deadline.warn{color:var(--red)}
+    .deadline.warn{color:var(--red)}.deadline.ok{color:var(--green)}
     .hint{font-size:13px;color:var(--muted);line-height:1.55}
     label.f{display:block;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
     select,input[type=file]{width:100%;padding:11px 12px;border:1.5px solid var(--sand);border-radius:9px;font:inherit;font-size:14px;background:#fff}
     .btn{width:100%;margin-top:16px;padding:13px;background:var(--red);color:#fff;border:0;border-radius:9px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
-    .btn:disabled{background:var(--sand);cursor:not-allowed}
+    .btn:disabled{opacity:.7;cursor:wait}
     .doc{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--warm);font-size:13.5px}
     .doc:first-child{border-top:0}
     .pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;align-self:flex-start}
-    .p-submitted{background:#FFF4D6;color:#8A6500}.p-accepted{background:#DDF3E6;color:var(--green)}.p-rejected{background:#FBE0E0;color:var(--red)}
+    .p-submitted{background:#FFF4D6;color:#8A6500}.p-accepted{background:#DDF3E6;color:var(--green)}.p-rejected{background:#FBE0E0;color:#C42020}
     .msg{font-size:13.5px;margin-top:12px;line-height:1.5}.msg.err{color:var(--red)}.msg.ok{color:var(--green)}
   </style>
   <link rel="stylesheet" href="brand.css">
@@ -44,119 +44,132 @@
 
 <script type="module">
   import { createClient } from '/supabase.js';
-  const supabase = createClient('https://wxjudojlwksivhzjnmim.supabase.co', 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303');
+  const sb = createClient('https://wxjudojlwksivhzjnmim.supabase.co', 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303');
+  const $ = (id) => document.getElementById(id);
 
-  // Zweisprachig direkt in der Seite (wie charta.js) — nicht über das Wörterbuch.
-  const L = (window.BB_LANG === 'de') ? 'de' : 'tr';
+  // Both languages stand here (like in charta.js), not in the dictionary lang-de.js.
   const TX = {
     de: {
-      back:'← Zur Nachbarschaft', load:'Lädt …', title:'Nachweise hochladen',
+      back:'← Zurück', load:'Lädt …', title:'Nachweise hochladen',
+      failed:'Laden fehlgeschlagen', failedHint:'Prüfe deine Internetverbindung und versuche es noch einmal.', retry:'Noch einmal versuchen',
       sub:'Damit dein Profil öffentlich gelistet werden kann, brauchen wir einen offiziellen Nachweis (z. B. Gewerbeanmeldung, Kammerausweis, Diplom oder Zulassung). Unser Team prüft ihn von Hand.',
       left:(d,h)=>`Noch ${d} Tag(e) und ${h} Std. bis zum Ablauf der Frist`, over:'Die Frist ist abgelaufen',
-      deadlineHint:'Ohne gültigen Nachweis innerhalb von 7 Tagen nach der Registrierung wird deine Registrierung automatisch gelöscht.',
+      newMember:'Wenn du bis dahin keinen Nachweis hochlädst, kann dein Konto gelöscht werden.',
+      oldMember:'Wenn du bis dahin keinen Nachweis hochlädst, wird nur dein Antrag zurückgenommen. Dein Konto bleibt.',
+      inReview:'Dein Nachweis wird geprüft', inReviewHint:'So lange läuft keine Frist. Das Ergebnis findest du in deinen Benachrichtigungen.',
       docType:'Art des Nachweises', file:'Datei (PDF, JPG oder PNG, höchstens 10 MB)', upload:'Hochladen', uploading:'Wird hochgeladen …',
       types:{gewerbe:'Gewerbeanmeldung',kammer:'Kammerausweis / Kammermitgliedschaft',diplom:'Diplom / Abschluss',zulassung:'Zulassung / Approbation',other:'Sonstiger Nachweis'},
+      who:'Außer dir kann nur unser Team den Nachweis öffnen. Er dient nur der Prüfung und wird mit deinem Konto gelöscht. Soll er früher gelöscht werden, schreib an support@bizdenbize.com.',
       yourDocs:'Deine hochgeladenen Nachweise',
-      st:{submitted:'In Prüfung',accepted:'Bestätigt',rejected:'Abgelehnt'},
+      st:{submitted:'In Prüfung',accepted:'Bestätigt',rejected:'Abgelehnt'}, reason:'Grund:',
       okUp:'Hochgeladen. Unser Team prüft den Nachweis – bis dahin bleibt dein Profil bestehen.',
-      noFile:'Bitte wähle eine Datei aus.', tooBig:'Die Datei ist größer als 10 MB.', badType:'Erlaubt sind nur PDF, JPG und PNG.',
+      noFile:'Bitte wähle eine Datei aus.', badType:'Erlaubt sind nur PDF, JPG und PNG.',
       errUp:'Das Hochladen hat nicht geklappt. Bitte versuche es noch einmal.',
       notReq:'Für dein Konto ist kein Nachweis nötig.', verified:'Dein Nachweis ist bestätigt – dein Profil kann gelistet werden.',
-      rejected:'Dein Nachweis wurde abgelehnt. Bitte schreib an support@bizdenbize.com.', none:'Noch nichts hochgeladen.'
+      rejected:'Dein Nachweis wurde nicht angenommen', rejectedHint:'Du kannst unten einen neuen hochladen. Bei Fragen schreib an support@bizdenbize.com.', none:'Noch nichts hochgeladen.'
     },
     tr: {
-      back:'← Mahalleme dön', load:'Yükleniyor …', title:'Belge Yükle',
+      back:'← Geri', load:'Yükleniyor …', title:'Belge Yükle',
+      failed:'Yüklenemedi', failedHint:'İnternet bağlantını kontrol edip tekrar dene.', retry:'Tekrar dene',
       sub:'Profilinin herkese açık listelenebilmesi için resmi bir belgeye (Gewerbe kaydı, oda belgesi, diploma veya ruhsat) ihtiyacımız var. Ekibimiz belgeyi elle inceler.',
       left:(d,h)=>`Sürenin dolmasına ${d} gün ${h} saat kaldı`, over:'Süre doldu',
-      deadlineHint:'Kayıttan itibaren 7 gün içinde geçerli belge yüklenmezse kaydın otomatik olarak silinir.',
+      newMember:'Bu süre içinde belge yüklemezsen hesabın silinebilir.',
+      oldMember:'Bu süre içinde belge yüklemezsen yalnız başvurun geri alınır. Hesabın kalır.',
+      inReview:'Belgen incelemede', inReviewHint:'Bu sırada süre işlemez. Sonucu bildirimlerinde görürsün.',
       docType:'Belge türü', file:'Dosya (PDF, JPG veya PNG, en fazla 10 MB)', upload:'Yükle', uploading:'Yükleniyor …',
       types:{gewerbe:'Ticaret kaydı (Gewerbeanmeldung)',kammer:'Oda belgesi / oda üyeliği',diplom:'Diploma / mezuniyet belgesi',zulassung:'Ruhsat / izin belgesi',other:'Diğer belge'},
+      who:'Belgeni senden başka yalnız ekibimiz açabilir. Yalnız doğrulama için kullanılır ve hesabın silinince silinir. Daha önce silinmesini istersen support@bizdenbize.com adresine yaz.',
       yourDocs:'Yüklediğin belgeler',
-      st:{submitted:'İncelemede',accepted:'Onaylandı',rejected:'Reddedildi'},
+      st:{submitted:'İncelemede',accepted:'Onaylandı',rejected:'Reddedildi'}, reason:'Sebep:',
       okUp:'Yüklendi. Ekibimiz belgeyi inceleyecek; o zamana kadar profilin silinmez.',
-      noFile:'Lütfen bir dosya seç.', tooBig:'Dosya 10 MB’tan büyük.', badType:'Yalnızca PDF, JPG ve PNG kabul edilir.',
+      noFile:'Lütfen bir dosya seç.', badType:'Yalnızca PDF, JPG ve PNG kabul edilir.',
       errUp:'Yükleme başarısız oldu. Lütfen tekrar dene.',
       notReq:'Hesabın için belge gerekmiyor.', verified:'Belgen onaylandı – profilin listelenebilir.',
-      rejected:'Belgen reddedildi. Lütfen support@bizdenbize.com adresine yaz.', none:'Henüz bir şey yüklenmedi.'
+      rejected:'Belgen kabul edilmedi', rejectedHint:'Aşağıdan yeni bir belge yükleyebilirsin. Soruların için: support@bizdenbize.com', none:'Henüz bir şey yüklenmedi.'
     }
-  }[L];
+  }[window.BB_LANG === 'de' ? 'de' : 'tr'];
 
-  document.getElementById('t-back').textContent = TX.back;
-  document.getElementById('t-load').textContent = TX.load;
-  const $ = (id) => document.getElementById(id);
-  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const LOCALE = L === 'de' ? 'de-DE' : 'tr-TR';
+  $('t-back').textContent = TX.back;
+  $('t-load').textContent = TX.load;
+
+  let me, arrived = null; // arrived: a file that is stored, but not on the list yet
+
+  const card = (title, text, kind = '') => `<div class="card"><p class="deadline ${kind}">${title}</p><p class="hint">${text}</p></div>`;
 
   async function load() {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { location.href = 'login.html'; return; }
-    const uid = session.user.id;
-    const { data: prof } = await supabase.from('profiles')
-      .select('verification_status, verification_deadline').eq('id', uid).single();
-    const { data: docs } = await supabase.from('verification_documents')
-      .select('doc_type, original_name, status, submitted_at').eq('profile_id', uid)
-      .order('submitted_at', { ascending: false });
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return bbLogin();
+    me = session.user.id;
+    const [own, list, charta] = await Promise.all([
+      sb.from('profiles').select('verification_status, verification_deadline').eq('id', me).maybeSingle(),
+      sb.from('verification_documents').select('doc_type, original_name, status, submitted_at, review_note').eq('profile_id', me).order('submitted_at', { ascending: false }),
+      sb.from('charta_acceptances').select('source').eq('user_id', me).eq('charta', 'business'),
+    ]);
+    if (own.error || list.error || charta.error || !own.data) {
+      $('page').innerHTML = `<h1>${TX.title}</h1><div class="card"><p class="deadline">${TX.failed}</p><p class="hint">${TX.failedHint}</p><button type="button" class="btn" id="retry-btn">${TX.retry}</button></div>`;
+      $('retry-btn').addEventListener('click', load);
+      return;
+    }
 
-    const status = prof && prof.verification_status;
+    const { verification_status: status, verification_deadline: deadline } = own.data;
+    const inReview = list.data.some((d) => d.status !== 'rejected'); // then the deadline does not count
+    const last = list.data[0];
     let html = `<h1>${TX.title}</h1>`;
-
-    if (!prof || status === 'not_required') {
+    if (status === 'not_required') {
       html += `<div class="card"><p class="hint">${TX.notReq}</p></div>`;
     } else if (status === 'verified') {
-      html += `<div class="card"><p class="deadline" style="color:var(--green)">✅ ${TX.verified}</p></div>`;
-    } else if (status === 'rejected') {
-      html += `<div class="card"><p class="deadline warn">${TX.rejected}</p></div>`;
+      html += `<div class="card"><p class="deadline ok">✅ ${TX.verified}</p></div>`;
     } else {
-      const ms = new Date(prof.verification_deadline).getTime() - Date.now();
-      const over = ms <= 0;
-      const d = Math.max(0, Math.floor(ms / 864e5)), h = Math.max(0, Math.floor((ms % 864e5) / 36e5));
-      html += `<p class="sub">${TX.sub}</p>
-        <div class="card"><p class="deadline ${over || d < 2 ? 'warn' : ''}">⏳ ${over ? TX.over : TX.left(d, h)}</p>
-        <p class="hint">${TX.deadlineHint}<br>${new Date(prof.verification_deadline).toLocaleString(LOCALE)}</p></div>
-        <div class="card">
+      html += `<p class="sub">${TX.sub}</p>`;
+      if (inReview) html += card(`🔎 ${TX.inReview}`, TX.inReviewHint);
+      else if (status === 'rejected' || last) html += card(TX.rejected, (last?.review_note ? `${TX.reason} <span data-no-translate>${escBB(last.review_note)}</span><br>` : '') + TX.rejectedHint, 'warn');
+      if (deadline && !inReview && status === 'pending_verification') {
+        const ms = new Date(deadline) - Date.now();
+        const d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 36e5);
+        // who was a member before applying keeps the account
+        const oldMember = charta.data.length && charta.data.every((c) => c.source === 'upgrade');
+        html += card(`⏳ ${ms <= 0 ? TX.over : TX.left(d, h)}`,
+          `${oldMember ? TX.oldMember : TX.newMember}<br>${bbDate(deadline, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`, d < 2 ? 'warn' : '');
+      }
+      html += `<div class="card">
           <label class="f" for="doc-type">${TX.docType}</label>
-          <select id="doc-type">${Object.entries(TX.types).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select>
+          <select id="doc-type">${Object.entries(TX.types).map(([k, v]) => `<option value="${k}">${escBB(v)}</option>`).join('')}</select>
           <label class="f" for="doc-file">${TX.file}</label>
           <input type="file" id="doc-file" accept="application/pdf,image/jpeg,image/png">
-          <button class="btn" id="doc-btn">${TX.upload}</button>
-          <div class="msg" id="doc-msg"></div>
+          <button type="button" class="btn" id="doc-btn">${TX.upload}</button>
+          <div class="msg" id="doc-msg" role="status"></div>
+          <p class="hint" style="margin-top:12px">${TX.who}</p>
         </div>`;
     }
 
-    html += `<div class="card"><div class="deadline" style="margin-bottom:6px">${TX.yourDocs}</div>` +
-      ((docs && docs.length)
-        ? docs.map(x => `<div class="doc"><span>${esc(TX.types[x.doc_type] || x.doc_type)}<br><span class="hint">${esc(x.original_name || '')} · ${new Date(x.submitted_at).toLocaleDateString(LOCALE)}</span></span><span class="pill p-${esc(x.status)}">${esc(TX.st[x.status] || x.status)}</span></div>`).join('')
-        : `<p class="hint">${TX.none}</p>`) + `</div>`;
+    html += `<div class="card"><div class="deadline" style="margin-bottom:6px">${TX.yourDocs}</div>` + (list.data.map((d) => `
+      <div class="doc"><span>${escBB(TX.types[d.doc_type] || d.doc_type)}<br><span class="hint"><span data-no-translate>${escBB(d.original_name)}</span> · ${bbDate(d.submitted_at)}</span></span><span class="pill p-${escBB(d.status)}">${escBB(TX.st[d.status] || d.status)}</span></div>`).join('')
+      || `<p class="hint">${TX.none}</p>`) + '</div>';
     $('page').innerHTML = html;
-
-    const btn = $('doc-btn');
-    if (btn) btn.onclick = () => upload(uid);
+    $('doc-btn')?.addEventListener('click', upload);
   }
 
-  async function upload(uid) {
-    const msg = $('doc-msg'), btn = $('doc-btn'), f = $('doc-file').files[0];
-    msg.className = 'msg'; msg.textContent = '';
-    if (!f) { msg.className = 'msg err'; msg.textContent = TX.noFile; return; }
-    if (f.size > 10 * 1024 * 1024) { msg.className = 'msg err'; msg.textContent = TX.tooBig; return; }
-    if (!['application/pdf', 'image/jpeg', 'image/png'].includes(f.type)) { msg.className = 'msg err'; msg.textContent = TX.badType; return; }
+  function say(text, kind = 'err') {
+    if (!$('doc-msg')) return;
+    $('doc-msg').className = `msg ${kind}`;
+    $('doc-msg').textContent = text;
+  }
 
-    btn.disabled = true; btn.textContent = TX.uploading;
-    const safe = f.name.replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80);
-    const path = `${uid}/${Date.now()}_${safe}`;           // Ordner = eigene user_id (Storage-Richtlinie)
+  async function upload() {
+    const file = $('doc-file').files[0], btn = $('doc-btn');
+    if (!file) return say(TX.noFile);
+    if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.type)) return say(TX.badType);
+    btn.disabled = true; btn.textContent = TX.uploading; say('');
     try {
-      const up = await supabase.storage.from('verification-docs').upload(path, f, { contentType: f.type });
-      if (up.error) throw up.error;
-      const ins = await supabase.from('verification_documents')
-        .insert({ profile_id: uid, doc_type: $('doc-type').value, storage_path: path, original_name: f.name.slice(0, 200) });
-      if (ins.error) {                                       // Datei ohne Datenbankzeile zählt nicht → wieder entfernen
-        await supabase.storage.from('verification-docs').remove([path]);
-        throw ins.error;
-      }
+      // Only the entry failed last time? Then the file is already there and is not sent again.
+      if (arrived?.file !== file) arrived = { file, path: (await bbUpload('verification-docs', file, 2400)).path };
+      const { error } = await sb.from('verification_documents').insert({ profile_id: me, doc_type: $('doc-type').value, storage_path: arrived.path, original_name: file.name.slice(0, 200) });
+      if (error) throw new Error(error.code === 'P0001' ? error.message : TX.errUp); // P0001: a sentence of the database
+      arrived = null;
       await load();
-      const m2 = $('doc-msg'); if (m2) { m2.className = 'msg ok'; m2.textContent = TX.okUp; }
+      say(TX.okUp, 'ok');
     } catch (e) {
-      console.error('[nachweis] Upload fehlgeschlagen', e);
-      msg.className = 'msg err'; msg.textContent = TX.errUp;
+      say(e.message);
       btn.disabled = false; btn.textContent = TX.upload;
     }
   }
