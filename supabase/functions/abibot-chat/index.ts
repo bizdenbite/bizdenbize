@@ -1,8 +1,11 @@
 // abibot-chat — BizdenBize / AbiBOT
-// ADIM 1: sistem promptları sunucuda, oturum zorunlu, limit sunucuda.
+// Sistem promptları, oturum kontrolü ve sınırlar sunucudadır. Tarayıcı yalnız soru, resim ve PDF gönderir;
+// başka rol veya parça gelirse istek reddedilir. Cevap üretilemezse günlük hak geri verilir.
 //
-// İstemci ARTIK systemPrompt GÖNDEREMEZ. Gönderirse yok sayılır.
-// Prompt değişikliği = bu dosyayı düzenle + Deploy. GitHub'a gerek yok.
+// Prompt değişikliği = bu dosyayı düzenle, testleri çalıştır, sonra yayınla. Önce db/60-vergi.sql ve db/65-sunucu.sql çalışmış olmalı.
+// Test: node --test tests/functions.test.mjs ve node tools/taxcalc.test.mjs
+
+import { caller, cors, reply, rpc, rows } from '../_shared/ortak.ts';
 
 // Girdi tavanları — sınırsız metin = sınırsız token = sınırsız fatura.
 const MAX_TRANSLATE_CHARS = 8000;
@@ -11,17 +14,31 @@ const MAX_ATTACH_CHARS    = 20000000;  // base64 aller Bilder/PDFs zusammen (~15
 const MAX_ATTACHMENTS     = 4;
 const MAX_MESSAGES        = 30;
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+// Anthropic'in okuyabildiği türler. HEIC gibi başka türler bütün sohbeti kilitler.
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
-const json = (body, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  });
+/**
+ * Tarayıcıdan gelen sohbeti yeniden kurar: yalnız user/assistant, yalnız metin, base64 resim ve base64 PDF.
+ * Uymayan tek bir parça varsa null döner.
+ */
+function cleanMessages(messages) {
+  const out = [];
+  for (const m of messages) {
+    if (m?.role !== 'user' && m?.role !== 'assistant') return null;
+    if (typeof m.content === 'string') { out.push({ role: m.role, content: m.content }); continue; }
+    if (!Array.isArray(m.content) || !m.content.length) return null;
+    const content = [];
+    for (const b of m.content) {
+      if (b?.type === 'text' && typeof b.text === 'string') { content.push({ type: 'text', text: b.text }); continue; }
+      const src = b?.source, ok = src?.type === 'base64' && typeof src.data === 'string' && m.role === 'user';
+      if (ok && b.type === 'image' && IMAGE_TYPES.includes(src.media_type)) content.push({ type: 'image', source: { type: 'base64', media_type: src.media_type, data: src.data } });
+      else if (ok && b.type === 'document' && src.media_type === 'application/pdf') content.push({ type: 'document', source: { type: 'base64', media_type: src.media_type, data: src.data } });
+      else return null;
+    }
+    out.push({ role: m.role, content });
+  }
+  return out[out.length - 1]?.role === 'user' ? out : null;
+}
 
 // ──────────────────────────────────────────────────────────────
 // ORTAK KURALLAR — her kategoriye eklenir.
@@ -213,22 +230,12 @@ const LANG_INSTRUCTS = {
 // dann nennt der Bot gar keine Zahlen (siehe Steuer-Prompt).
 const MAX_TAX_FACTS = 300;
 
-async function loadTaxFacts(baseUrl, serviceKey) {
+async function loadTaxFacts() {
   try {
-    const url = baseUrl + '/rest/v1/tax_facts'
-      + '?select=fact_key,tax_year,label_de,label_tr,value_text,value_num,note,source_name,source_url'
-      + '&active=eq.true&verified_at=not.is.null'
-      + '&order=tax_year.desc,fact_key.asc&limit=' + MAX_TAX_FACTS;
-    const res = await fetch(url, {
-      headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey },
-    });
-    if (!res.ok) {
-      console.error('[abibot-chat] tax_facts load failed', res.status, await res.text());
-      return [];
-    }
-    const rows = await res.json();
-    return Array.isArray(rows) ? rows : [];
-  } catch (_e) {
+    return (await rows('tax_facts?select=fact_key,tax_year,label_de,label_tr,value_text,value_num,note,source_name,source_url'
+      + '&active=eq.true&verified_at=not.is.null&order=tax_year.desc,fact_key.asc&limit=' + MAX_TAX_FACTS)) || [];
+  } catch (e) {
+    console.error('[abibot-chat] tax_facts load failed', e?.message || e);
     return [];
   }
 }
@@ -434,6 +441,8 @@ function computeTaxEstimate(d, factRows) {
   if (d.wage_tax_paid_lohnsteuer == null) missing.push('wage_tax_paid_lohnsteuer');
   if (d.marital_status == null) missing.push('marital_status');
 
+  if (d.marital_status === 'married' && d.spouse_lives_in_germany == null) missing.push('spouse_lives_in_germany');
+
   const splitting = d.marital_status === 'married' && d.spouse_lives_in_germany === true && d.joint_assessment !== false;
   if (splitting) {
     if (d.spouse_gross_income_brutto == null) missing.push('spouse_gross_income_brutto');
@@ -542,7 +551,7 @@ function computeTaxEstimate(d, factRows) {
 
   if (d.has_children) warnings.push('children_not_included');
   if (d.other_income) warnings.push('other_income_not_included');
-  if (d.marital_status === 'married' && !splitting) warnings.push('married_no_splitting');
+  if (d.marital_status === 'married' && !splitting) warnings.push(d.spouse_lives_in_germany ? 'married_separate' : 'married_no_splitting');
   if (d.soli_paid == null && est > 0) warnings.push('soli_paid_unknown');
 
   // Spanne: geschätzte Vorsorge ±15 %, sonst ±3 % der Steuer (Rundung, kleine Abweichungen).
@@ -567,35 +576,21 @@ function computeTaxEstimate(d, factRows) {
 
 // TaxAbiBot-Formular: gespeicherte Angaben pro Nutzer und Steuerjahr
 // (public.tax_returns, tax_returns_migration.sql). Formular und Chat teilen sie.
-async function loadTaxReturn(baseUrl, serviceKey, userId) {
+async function loadTaxReturn(userId) {
   try {
-    const url = baseUrl + '/rest/v1/tax_returns?select=tax_year,data'
-      + '&user_id=eq.' + encodeURIComponent(userId)
-      + '&order=updated_at.desc&limit=1';
-    const res = await fetch(url, { headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey } });
-    if (!res.ok) {
-      console.error('[abibot-chat] tax_returns load failed', res.status, await res.text());
-      return null;
-    }
-    const rows = await res.json();
-    return Array.isArray(rows) && rows[0] ? rows[0] : null;
-  } catch (_e) {
+    return (await rows('tax_returns?select=tax_year,data&user_id=eq.' + encodeURIComponent(userId) + '&order=updated_at.desc&limit=1'))[0] || null;
+  } catch (e) {
+    console.error('[abibot-chat] tax_returns load failed', e?.message || e);
     return null;
   }
 }
 
-async function saveTaxReturn(baseUrl, serviceKey, userId, data) {
-  if (!data?.tax_year) return;
+// Yalnız değişen alanlar yazılır: üye aynı anda formda başka bir kutuyu doldurduysa silinmez.
+async function saveTaxReturn(userId, before, after) {
+  if (!after?.tax_year) return;
+  const set = Object.fromEntries(Object.entries(after).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(before?.[k])));
   try {
-    const res = await fetch(baseUrl + '/rest/v1/tax_returns?on_conflict=user_id,tax_year', {
-      method: 'POST',
-      headers: {
-        apikey: serviceKey, Authorization: 'Bearer ' + serviceKey,
-        'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal',
-      },
-      body: JSON.stringify({ user_id: userId, tax_year: data.tax_year, data }),
-    });
-    if (!res.ok) console.error('[abibot-chat] tax_returns save failed', res.status, await res.text());
+    await rpc('bb_tax_merge', { p_user: userId, p_year: after.tax_year, p_set: set });
   } catch (e) {
     console.error('[abibot-chat] tax_returns save failed', e?.message || e);
   }
@@ -618,54 +613,29 @@ function lastUserText(messages) {
     if (!m || m.role !== 'user') continue;
     if (typeof m.content === 'string') return m.content;
     if (Array.isArray(m.content)) {
-      const t = m.content.find((b) => b && b.type === 'text');
-      return t?.text || '';
+      return m.content.filter((b) => b?.type === 'text').map((b) => b.text).join('\n');
     }
     return '';
   }
   return '';
 }
 
-// Günlük hak kontrolü. p_consume=false sadece bakar, true harcar.
-async function checkQuota(baseUrl, serviceKey, userId, consume) {
-  const res = await fetch(baseUrl + '/rest/v1/rpc/abibot_consume_prompt', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: serviceKey,
-      Authorization: 'Bearer ' + serviceKey,
-    },
-    body: JSON.stringify({ p_user: userId, p_consume: !!consume }),
-  });
-  if (!res.ok) {
-    console.error('[abibot-chat] RPC failed', res.status, await res.text());
+// Tek satır dönen sayaç fonksiyonu; hata olursa null (o zaman cevap verilmez).
+async function counter(name, args) {
+  try {
+    const r = await rpc(name, args);
+    return (Array.isArray(r) ? r[0] : r) || null;
+  } catch (e) {
+    console.error('[abibot-chat] ' + name, e?.message || e);
     return null;
   }
-  const rows = await res.json();
-  const row = Array.isArray(rows) ? rows[0] : rows;
-  return row || null;
 }
-
-// Her istek için sayaç — konu dışı ve çeviri dahil, SONUÇTAN BAĞIMSIZ.
-// Amaç: cevaplanmayan ama yine de Anthropic'e giden çağrıları sınırlamak.
-async function consumeRequest(baseUrl, serviceKey, userId) {
-  const res = await fetch(baseUrl + '/rest/v1/rpc/abibot_consume_request', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: serviceKey,
-      Authorization: 'Bearer ' + serviceKey,
-    },
-    body: JSON.stringify({ p_user: userId }),
-  });
-  if (!res.ok) {
-    console.error('[abibot-chat] RPC failed', res.status, await res.text());
-    return null;
-  }
-  const rows = await res.json();
-  const row = Array.isArray(rows) ? rows[0] : rows;
-  return row || null;
-}
+// Günlük hak: consume=false yalnız bakar, true harcar.
+const checkQuota = (userId, consume) => counter('abibot_consume_prompt', { p_user: userId, p_consume: !!consume });
+// Her istek sayılır (konu dışı ve çeviri dahil): cevapsız ama ücretli çağrılar da sınırlı kalsın.
+const consumeRequest = (userId) => counter('abibot_consume_request', { p_user: userId });
+// Cevap üretilemedi: harcanan hak geri verilir.
+const refund = (userId) => rpc('bb_abibot_refund', { p_user: userId }).catch((e) => console.error('[abibot-chat] refund', e?.message || e));
 
 // Sonnet 5.5 denkt standardmäßig (adaptive thinking): content[0] ist dann
 // ein leerer "thinking"-Block, kein Text. Deshalb alle text-Blöcke einsammeln.
@@ -689,10 +659,11 @@ async function callAnthropic(key, system, messages, maxTokens, opts = {}) {
     },
     body: JSON.stringify(body),
   });
-  const data = await res.json();
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    console.error('[abibot-chat] Anthropic error', res.status, JSON.stringify(data.error || data));
-    throw new Error(data.error?.message || 'Anthropic API error');
+    console.error('[abibot-chat] Anthropic error', res.status, JSON.stringify(data.error || data).slice(0, 500));
+    // 400: çoğunlukla okunamayan resim veya şifreli PDF. Sayfa bunu ayrı bir cümleyle söyler.
+    throw Object.assign(new Error(res.status === 400 && opts.attachments ? 'attachment_unreadable' : 'ai_unavailable'), { known: true });
   }
   const text = (data.content || [])
     .filter((b) => b && b.type === 'text')
@@ -707,42 +678,24 @@ async function callAnthropic(key, system, messages, maxTokens, opts = {}) {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return new Response('ok', { headers: cors(req) });
   }
+  const json = (body, status = 200) => reply(req, body, status);
+  let spentBy = null; // hakkı harcanan üye; cevap gelmezse geri verilir
 
   try {
-    const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
-    const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY');
-    const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     const ANTHROPIC_KEY = Deno.env.get('ANTHROPIC_API_KEY');
-
-    if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SERVICE_KEY) {
-      return json({ error: 'auth not configured' }, 500);
-    }
     if (!ANTHROPIC_KEY) {
       return json({ error: 'API key not configured' }, 500);
     }
 
     // ── 1. OTURUM ZORUNLU ──────────────────────────────────────
-    const authHeader = req.headers.get('Authorization') || '';
-    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-
-    if (!token || token === SUPABASE_ANON_KEY || token.startsWith('sb_publishable_')) {
+    const user = await caller(req);
+    if (!user) {
       return json({ error: 'Oturum gerekli.' }, 401);
     }
 
-    const userRes = await fetch(SUPABASE_URL + '/auth/v1/user', {
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token },
-    });
-    if (!userRes.ok) {
-      return json({ error: 'Oturum geçersiz.' }, 401);
-    }
-    const user = await userRes.json();
-    if (!user?.id) {
-      return json({ error: 'Oturum geçersiz.' }, 401);
-    }
-
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
     const mode = body?.mode === 'translate' ? 'translate'
       : body?.mode === 'tax_estimate' ? 'tax_estimate' : 'chat';
     const brand = body?.brand === 'abibot' ? 'abibot' : 'bizdenbize';
@@ -752,7 +705,7 @@ Deno.serve(async (req) => {
     // Das Formular ruft das bei Änderungen auf (entprellt).
     if (mode === 'tax_estimate') {
       const data = mergeTaxData(body?.taxData);
-      const rows = await loadTaxFacts(SUPABASE_URL, SERVICE_KEY);
+      const rows = await loadTaxFacts();
       let taxEstimate = null;
       try {
         taxEstimate = computeTaxEstimate(data, rows);
@@ -767,7 +720,7 @@ Deno.serve(async (req) => {
     // buranın tamamen dışındaydı: onay durumu kontrol edilmiyordu,
     // hiçbir sayaç harcanmıyordu ve metin uzunluğu sınırsızdı; yani
     // geçerli oturumu olan herkes sınırsız ücretli çağrı yapabiliyordu.
-    const reqGate = await consumeRequest(SUPABASE_URL, SERVICE_KEY, user.id);
+    const reqGate = await consumeRequest(user.id);
     if (!reqGate) {
       return json({ error: 'Limit kontrolü yapılamadı.' }, 500);
     }
@@ -802,12 +755,15 @@ Deno.serve(async (req) => {
     }
 
     // ── 3. SOHBET ──────────────────────────────────────────────
-    const messages = body?.messages;
-    if (!messages || !Array.isArray(messages) || messages.length === 0) {
+    if (!Array.isArray(body?.messages) || body.messages.length === 0) {
       return json({ error: 'messages array required' }, 400);
     }
-    if (messages.length > MAX_MESSAGES) {
+    if (body.messages.length > MAX_MESSAGES) {
       return json({ error: 'too_many_messages', max: MAX_MESSAGES }, 413);
+    }
+    const messages = cleanMessages(body.messages);
+    if (!messages) {
+      return json({ error: 'bad_message' }, 400);
     }
     // Bilder/PDFs (base64) getrennt vom Text messen. Vorher zählte das
     // base64 eines Fotos zum Textlimit, deshalb scheiterte JEDER Upload mit 413.
@@ -840,7 +796,7 @@ Deno.serve(async (req) => {
     // ── 3a. GÜNLÜK HAK — önce sadece BAK, harcama ──────────────
     // Kapsam dışı sorular üyenin hakkından düşmesin diye hak,
     // ancak gerçek bir cevap üretileceği anda harcanıyor.
-    const quota = await checkQuota(SUPABASE_URL, SERVICE_KEY, user.id, false);
+    const quota = await checkQuota(user.id, false);
 
     if (!quota) {
       return json({ error: 'Limit kontrolü yapılamadı.' }, 500);
@@ -898,10 +854,11 @@ Reply with ONLY the word YES or NO.`,
     }
 
     // ── 3c. HAKKI ŞİMDİ HARCA (cevap üretilmeden hemen önce) ───
-    const spent = await checkQuota(SUPABASE_URL, SERVICE_KEY, user.id, true);
+    const spent = await checkQuota(user.id, true);
     if (!spent) {
       return json({ error: 'Limit kontrolü yapılamadı.' }, 500);
     }
+    if (spent.allowed) spentBy = user.id;
     if (!spent.allowed) {
       return json({
         error: 'daily_limit',
@@ -911,10 +868,10 @@ Reply with ONLY the word YES or NO.`,
     }
 
     // ── 3d. ASIL CEVAP ─────────────────────────────────────────
-    const taxFactRows = category === 'tax' ? await loadTaxFacts(SUPABASE_URL, SERVICE_KEY) : [];
+    const taxFactRows = category === 'tax' ? await loadTaxFacts() : [];
     // Bisher gesammelte Angaben: aus dem Steuerformular (tax_returns), zuletzt bearbeitetes Jahr.
     // Das Frontend schickt nichts mehr mit, damit gelöschte Daten nicht zurückkommen.
-    const savedReturn = category === 'tax' ? await loadTaxReturn(SUPABASE_URL, SERVICE_KEY, user.id) : null;
+    const savedReturn = category === 'tax' ? await loadTaxReturn(user.id) : null;
     const priorTaxData = category === 'tax' ? mergeTaxData(savedReturn?.data) : {};
     const extra = category === 'tax'
       ? formatTaxFacts(taxFactRows)
@@ -928,11 +885,14 @@ Reply with ONLY the word YES or NO.`,
       buildSystemPrompt(category, brand, extra),
       messages,
       8000,
+      { attachments: attachCount > 0 },
     );
 
     if (!answer) {
+      await refund(spentBy);
       return json({ error: 'empty_answer' }, 502);
     }
+    spentBy = null; // cevap var: hak harcanmış sayılır
 
     const { text: answerText, taxData } = category === 'tax'
       ? splitTaxData(answer)
@@ -945,7 +905,7 @@ Reply with ONLY the word YES or NO.`,
       taxOut = { ...(taxData || {}), extracted_data: merged };
       // Nur speichern, wenn der Bot etwas Neues erfasst hat.
       if (JSON.stringify(merged) !== JSON.stringify(priorTaxData)) {
-        await saveTaxReturn(SUPABASE_URL, SERVICE_KEY, user.id, merged);
+        await saveTaxReturn(user.id, savedReturn?.tax_year === merged.tax_year ? priorTaxData : {}, merged);
       }
       try {
         taxEstimate = computeTaxEstimate(merged, taxFactRows);
@@ -963,7 +923,8 @@ Reply with ONLY the word YES or NO.`,
     });
 
   } catch (err) {
-    console.error('[abibot-chat] unhandled', err?.stack || err);
-    return json({ error: err.message }, 500);
+    if (spentBy) await refund(spentBy);
+    if (!err?.known) console.error('[abibot-chat] unhandled', err?.stack || err);
+    return json({ error: err?.known ? err.message : 'server' }, err?.message === 'attachment_unreadable' ? 422 : 502);
   }
 });

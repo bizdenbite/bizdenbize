@@ -10,6 +10,7 @@ begin;
 
 -- Genel koruma. Yazılış:  'alan=değer' yeni kayıtta bu değer, değişiklikte eskisi kalır  ·  'alan' değişiklikte eskisi kalır
 --                         '?a,b,c'     bunlardan biri değişirse onaylı kayıt yeniden 'pending' olur
+--                         '+a,b,c'     değişiklikte yalnız bunlar değişebilir, listede olmayan her alan eskisi gibi kalır
 create or replace function public.bb_guard() returns trigger
 language plpgsql set search_path = '' as $$
 declare n jsonb := to_jsonb(new); o jsonb; a text; c text; again boolean := false;
@@ -21,6 +22,9 @@ begin
       if tg_op = 'UPDATE' then
         foreach c in array string_to_array(substr(a, 2), ',') loop again := again or (n -> c) is distinct from (o -> c); end loop;
       end if;
+      continue;
+    elsif left(a, 1) = '+' then
+      if tg_op = 'UPDATE' then n := o || (select jsonb_object_agg(k, n -> k) from unnest(string_to_array(substr(a, 2), ',')) k where n ? k); end if;
       continue;
     end if;
     c := split_part(a, '=', 1);
@@ -63,9 +67,9 @@ do $$
 declare r record;
 begin
   for r in select * from (values
-    ('profiles', array['is_admin=false', 'is_premium=false', 'is_verified=false', 'expert_credits=0', 'abibot_credits=0', 'total_credits_purchased=0', 'free_review_used=false', 'last_probono_at=null',
-       'daily_prompts_used=0', 'daily_prompts_date=null', 'email=null', 'invited_by', 'created_at']),
-    ('experts', array['status=pending', 'is_active=false', 'is_verified=false', 'rating=0', 'response_count=0', 'avg_response_hours=null', 'probono_slots_used=0', 'created_at', '?title,categories']),
+    ('profiles', array['+first_name,last_name,username,bio,city,country,avatar_url,languages,interests,onboarding_completed,welcome_email_sent,updated_at,status', 'is_admin=false', 'is_premium=false', 'is_verified=false', 'expert_credits=0', 'abibot_credits=0', 'total_credits_purchased=0', 'free_review_used=false', 'last_probono_at=null',
+       'daily_prompts_used=0', 'daily_prompts_date=null', 'daily_prompts_reset_at=null', 'email=null']),
+    ('experts', array['+title,bio,field,categories,languages,website,address,phone,phone_verified,phone_verified_at,whatsapp_enabled,whatsapp_number,whatsapp_consent,offers_probono,probono_slots_total,free_consult,free_consult_note,updated_at', 'status=pending', 'is_active=false', 'is_verified=false', 'rating=0', 'response_count=0', 'avg_response_hours=null', 'probono_slots_used=0', '?title,categories']),
     ('businesses', array['status=pending', 'is_verified=false', 'is_featured=false', 'rating=0', 'review_count=0', 'claim_status=null', 'claim_user=null', 'claimed_at=null', 'source=null', 'created_at', '?name,address,phone,website']),
     ('events', array['status=pending', 'is_featured=false', 'rsvp_count=0', 'created_at', '?title,description,venue,city,event_date,registration_url,link_url,organizer_name']),
     ('webinars', array['status=pending', 'is_featured=false', 'recording_url=null', 'created_at', '?title,description,topic,host_name,event_date']),

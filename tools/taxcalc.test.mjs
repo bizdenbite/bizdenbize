@@ -1,4 +1,4 @@
-// Test für den TaxAbiBot-Steuerrechner in abibot-chat.new.ts.
+// Test für den TaxAbiBot-Steuerrechner in supabase/functions/abibot-chat/index.ts.
 // Aufruf: node tools/taxcalc.test.mjs
 // Zieht den Block zwischen "TAX-CALC START" und "TAX-CALC END" heraus und prüft ihn
 // mit den Werten aus tax_facts_rechner_werte.sql (2025, 2026).
@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const root = new URL('..', import.meta.url);
-const src = readFileSync(new URL('abibot-chat.new.ts', root), 'utf8');
+const src = readFileSync(new URL('supabase/functions/abibot-chat/index.ts', root), 'utf8');
 const block = src.slice(src.indexOf('// === TAX-CALC START ==='), src.indexOf('// === TAX-CALC END ==='));
 const calc = new Function(block + '\nreturn { computeTaxEstimate, tarif32a, incomeTax, mergeTaxData, factsForYear, soli };')();
 
@@ -97,6 +97,16 @@ assert.ok(r.refund > calc.computeTaxEstimate(single, rows).refund);
 r = calc.computeTaxEstimate({ ...single, marital_status: 'married', spouse_lives_in_germany: false }, rows);
 assert.ok(!r.splitting);
 assert.ok(r.warnings.includes('married_no_splitting'));
+
+// Verheiratet, Frage zum Ehepartner offen → nachfragen statt eine falsche Begründung nennen
+r = calc.computeTaxEstimate({ ...single, marital_status: 'married' }, rows);
+assert.equal(r.status, 'missing_data');
+assert.deepEqual(r.missing, ['spouse_lives_in_germany']);
+
+// Beide in Deutschland, aber Einzelveranlagung → eigener Hinweis
+r = calc.computeTaxEstimate({ ...single, marital_status: 'married', spouse_lives_in_germany: true, joint_assessment: false }, rows);
+assert.equal(r.status, 'ok');
+assert.ok(r.warnings.includes('married_separate') && !r.warnings.includes('married_no_splitting'));
 
 // Unterhalt ohne Ländergruppen-Faktor → nicht eingerechnet, Hinweis
 r = calc.computeTaxEstimate({ ...single, family_support_turkey: true, support_payments_eur: 3000 }, rows);

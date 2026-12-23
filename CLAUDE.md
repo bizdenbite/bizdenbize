@@ -28,8 +28,8 @@ Pages have up to 3,000 lines. Never read one as a whole.
 | Admin | `admin.html`, `blog-admin.html`, `admin-steuer.html` |
 | Shared by all pages | `bb-ortak.js` (first script in `<head>`; its head comment lists all helpers) |
 | Shared by many pages | `lang.js` + `lang-de.js` (German), `auth-gate.js`, `site-footer.js`, `nav-msg-badge.js`, `legal-footer.js` |
-| Server functions | `abibot-chat.new.ts`, `notify-user (5).ts`, `estimate-price.ts`, `newsletter-function-brevo.ts`. Deployed by hand in Supabase: the live version can be newer, ask for it |
-| Database | `*.sql` in the root. The live database can differ: ask for the result of `sandbox/schema-export.sql` |
+| Server functions | `supabase/functions/<name>/index.ts`, shared parts in `_shared/ortak.ts`, tests in `tests/functions.test.mjs`. Deployed by hand in Supabase: the live version can be newer, ask for it |
+| Database | `db/<number>-<topic>.sql`, run in this order, each with its `-geri-al.sql` (the way back). The `*.sql` in the root are history. The live database can differ: ask for the result of `sandbox/schema-export.sql` |
 
 ## Code rules
 - **What comes from the database or from a member is text, never HTML.** Use `textContent` or `escBB(...)`, for links and pictures `escBB(bbUrl(...))`. Never build an `onclick="..."` from it: use `data-` attributes and `addEventListener`; for an id alone `bbId(...)` is enough.

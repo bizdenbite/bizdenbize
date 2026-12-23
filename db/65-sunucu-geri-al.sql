@@ -1,0 +1,15 @@
+-- BizdenBize 65: geri alma
+--
+-- NE YAPAR   65-sunucu.sql ile gelen her şeyi kaldırır.
+-- NE YAPMAZ  Hiçbir üye verisini silmez (sınır tablosunda yalnız geçici özetler durur).
+-- SIRA       Dosyalar ters sırayla geri alınır: 90, 80, 65, 60, 50, 40, 30, 20, 10. Yeni sayfalar yayındayken geri alma: önce sayfaları geri al.
+
+begin;
+
+drop trigger if exists bb_check on public.contact_messages;
+drop function if exists public.bb_check_contact();
+drop function if exists public.bb_abibot_refund(uuid);
+drop function if exists public.bb_rate_limit(text, integer, integer);
+drop table if exists public.rate_limits;
+
+commit;
