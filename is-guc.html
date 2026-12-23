@@ -418,10 +418,11 @@
       <!-- Type toggle -->
       <div role="group" aria-labelledby="p-type-label">
         <div class="field-label" id="p-type-label">İlan Türü</div>
+        <input type="hidden" id="p-kind" value="job">
         <div class="type-toggle">
-          <button class="type-btn active job" aria-pressed="true" onclick="selectPostType('job',this)">💼 İş İlanı</button>
-          <button class="type-btn gig" aria-pressed="false" onclick="selectPostType('gig',this)">⚡ Hizmet / Freelance</button>
-          <button class="type-btn" aria-pressed="false" onclick="selectPostType('seeker',this)">👤 İş Arıyorum</button>
+          <button class="type-btn active job" aria-pressed="true" data-kind="job" onclick="selectPostType('job')">💼 İş İlanı</button>
+          <button class="type-btn gig" aria-pressed="false" data-kind="gig" onclick="selectPostType('gig')">⚡ Hizmet / Freelance</button>
+          <button class="type-btn" aria-pressed="false" data-kind="seeker" onclick="selectPostType('seeker')">👤 İş Arıyorum</button>
         </div>
       </div>
       <!-- Title -->
@@ -840,7 +841,7 @@
   const __jobDraft = bbDraft({
     key:'bb_draft_is_veren',
     fields:[
-      {id:'p-title',type:'text'},{id:'p-location',type:'select'},{id:'p-cat',type:'select'},
+      {id:'p-kind',type:'text'},{id:'p-title',type:'text'},{id:'p-location',type:'select'},{id:'p-cat',type:'select'},
       {id:'p-worktype',type:'select'},{id:'p-price',type:'text'},{id:'p-desc',type:'textarea'},
       {id:'p-name',type:'text'},{id:'p-website',type:'text'},{id:'p-email',type:'text'},{id:'p-whatsapp',type:'text'}
     ]
@@ -849,7 +850,7 @@
     document.getElementById('post-modal').classList.add('open');
     document.body.style.overflow = 'hidden';
     __jobDraft.restore();
-    syncContactFields(selectedPostType);
+    selectPostType(document.getElementById('p-kind').value);
   }
 
   let successTimer = 0;
@@ -868,9 +869,11 @@
     document.querySelectorAll('input[name="bundle"]')[0].checked = true;
   }
 
-  function selectPostType(type, btn) {
+  function selectPostType(type) {
     selectedPostType = type;
-    document.querySelectorAll('.type-btn').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
+    const kind = document.getElementById('p-kind');
+    if (kind.value !== type) { kind.value = type; kind.dispatchEvent(new Event('input')); } // the draft keeps it
+    document.querySelectorAll('.type-btn').forEach(b => { const on = b.dataset.kind === type; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
     document.getElementById('price-label').textContent = type === 'gig' ? 'Fiyat' : 'Ücret / Bütçe';
     syncContactFields(type);
   }
@@ -895,13 +898,15 @@
     const title = document.getElementById('p-title').value.trim();
     const desc  = document.getElementById('p-desc').value.trim();
     const err   = document.getElementById('p-error');
-    if (!title || !desc) {
-      err.textContent = 'Lütfen en azından başlık ve açıklama girin.';
-      err.style.display = 'block'; return;
-    }
-    err.style.display = 'none';
-    const typeMap = { job:'is_ilani', gig:'hizmet', seeker:'is_ariyorum' };
     const isEmp = selectedPostType === 'job';
+    const email = isEmp ? document.getElementById('p-email').value.trim() : '', whatsapp = isEmp ? document.getElementById('p-whatsapp').value.trim() : '';
+    const wrong = !title || !desc ? 'Lütfen en azından başlık ve açıklama girin.'
+      : email && !bbMail(email) ? 'Geçerli bir e-posta adresi yaz.'
+      : whatsapp && !bbPhone(whatsapp) ? 'Numaranı ülke koduyla yaz (örn: +49 151 234 5678).' : ''; // otherwise nobody would see a button
+    err.textContent = wrong;
+    err.style.display = wrong ? 'block' : 'none';
+    if (wrong) return;
+    const typeMap = { job:'is_ilani', gig:'hizmet', seeker:'is_ariyorum' };
     const nm = (document.getElementById('p-name')?.value || '').trim();
     const payload = {
       author_id:    session.user.id,
@@ -916,8 +921,8 @@
       salary:       document.getElementById('p-price').value.trim() || null,
       description:  desc,
       website:      (document.getElementById('p-website')?.value || '').trim() || null,
-      email:        isEmp ? ((document.getElementById('p-email')?.value || '').trim() || null) : null,
-      whatsapp:     isEmp ? ((document.getElementById('p-whatsapp')?.value || '').trim() || null) : null
+      email:        email || null,
+      whatsapp:     whatsapp || null
     };
     const btn = document.getElementById('post-submit-btn');
     btn.disabled = true;

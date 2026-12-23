@@ -179,7 +179,7 @@
     if (answer && answer.ok && (!back || (body && body.length))) return back ? body[0] : undefined;
     if (body) console.error('Not saved:', table, body.code || 'no row', body.message || '');
     const why = body && body.code === 'P0001' ? body.message // a sentence from our own database rules
-      : answer ? 'Kaydedilemedi. Sayfayı yenileyip tekrar dene. Sorun sürerse support@bizdenbize.com adresine yaz.' : 'Kaydedilemedi. İnternetini kontrol edip tekrar dene.';
+      : answer ? 'Kaydedilemedi. Yazdığını kopyala, sayfayı yenile ve tekrar dene. Sorun sürerse support@bizdenbize.com adresine yaz.' : 'Kaydedilemedi. İnternetini kontrol edip tekrar dene.';
     throw Object.assign(new Error(why), { code: body && body.code });
   };
   window.bbRefused = async function (me) {

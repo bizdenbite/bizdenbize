@@ -163,15 +163,31 @@ test('uzmanın cevabı: kabul edilmezse yazı duruyor, kaydolunca üyeye e-posta
 });
 
 test('uzman bilgisini değiştirince yalnız değişen alan gidiyor ve sayfa "Onay bekliyor" diyor', async ({ browser }) => {
-  const { page, sent, close } = await open(browser, PROFILE, asExpert([], { 'PATCH experts': (body) => ({ ...own, ...body, status: 'pending' }) })); // the database decides about the state
+  const { page, sent, close } = await open(browser, PROFILE, asExpert([question(1, { expert_id: EXPERT })], { 'PATCH experts': (body) => ({ ...own, ...body, status: 'pending' }) })); // the database decides about the state
   await expect(page.locator('#expert-hero')).not.toContainText('Onay bekliyor');
+  await expect(page.locator('.owner-card textarea')).toBeVisible();
   await page.getByRole('button', { name: 'Düzenle' }).click();
   await page.fill('#exp-title', 'Rechtsanwalt');
   await page.click('#exp-save');
   await expect(page.locator('#owner-expertise')).toContainText('Değişikliğin onay bekliyor');
   await expect(page.locator('#expert-hero')).toContainText('Onay bekliyor');
   await expect(page.locator('#expert-hero')).toContainText('Rechtsanwalt');
+  await expect(page.locator('.owner-card')).toContainText('Profilin onaylanınca burada yanıt yazabilirsin.'); // an answer would be refused now
+  await expect(page.locator('.owner-card textarea')).toHaveCount(0);
   expect(sent().map((s) => [s.name, s.body])).toEqual([['PATCH experts', { title: 'Rechtsanwalt' }]]);
+  await close();
+});
+
+test('kabul edilmemiş uzmana "onay bekliyor" denmiyor; "(0)" yazılan numaranın WhatsApp bağlantısı çalışıyor', async ({ browser }) => {
+  const off = await open(browser, PROFILE, asExpert([], { experts_public: [], experts: [{ ...own, status: 'rejected', is_active: false }], 'PATCH experts': (body) => ({ ...own, ...body, status: 'rejected', is_active: false }) }));
+  await off.page.getByRole('button', { name: 'Düzenle' }).click();
+  await off.page.fill('#exp-title', 'Rechtsanwalt');
+  await off.page.click('#exp-save');
+  await expect(off.page.locator('#owner-expertise')).toContainText('Kaydedildi.');
+  await expect(off.page.locator('#owner-expertise')).not.toContainText('onay bekliyor');
+  await off.close();
+  const { page, close } = await open(browser, PROFILE, { experts_public: [{ ...person, whatsapp_number: '+49 (0)151 2345678' }] });
+  await expect(page.locator('a[href^="https://wa.me/"]').first()).toHaveAttribute('href', /wa\.me\/491512345678(\?|$)/);
   await close();
 });
 

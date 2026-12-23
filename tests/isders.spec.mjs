@@ -259,6 +259,37 @@ test('iş ilanı: işverenin e-postası ve WhatsApp numarası ilan açılınca i
   await close();
 });
 
+test('iş ilanı: iletişim bilgisi kimsenin göremeyeceği gibi yazılırsa kaydedilmiyor', async ({ browser }) => {
+  const { page, sent, close } = await open(browser, 'is-guc.html');
+  const save = page.locator('#post-submit-btn'), jobs = () => sent.filter((s) => s.name === 'POST jobs').map((s) => s.body);
+  await page.getByRole('button', { name: '+ İlan Ver' }).click();
+  await fillForm(page);
+  for (const [email, whatsapp, text] of [['is@ornek', '', 'Geçerli bir e-posta adresi yaz.'], ['is@example.com', '176 1234567', 'Numaranı ülke koduyla yaz (örn: +49 151 234 5678).']]) {
+    await page.locator('#p-email').fill(email); await page.locator('#p-whatsapp').fill(whatsapp);
+    await save.click();
+    await expect(page.locator('#p-error')).toHaveText(text);
+  }
+  expect(jobs()).toEqual([]);
+  await page.locator('#p-whatsapp').fill('0176 1234567');
+  await save.click();
+  await expect.poll(jobs).toEqual([expect.objectContaining({ listing_type: 'is_ilani', email: 'is@example.com', whatsapp: '0176 1234567' })]);
+  await close();
+});
+
+test('iş ilanı taslağı ilanın türünü de saklıyor', async ({ browser }) => {
+  const { page, close } = await open(browser, 'is-guc.html');
+  const kind = page.getByRole('button', { name: 'İş Arıyorum' });
+  await page.getByRole('button', { name: '+ İlan Ver' }).click();
+  await kind.click();
+  await page.locator('#p-title').fill('Garsonluk arıyorum');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('bb_draft_is_veren') || '')).toContain('Garsonluk');
+  await page.evaluate(() => { closePostModal(); selectPostType('job'); document.getElementById('p-title').value = ''; openPostModal(); }); // as after a new start
+  await expect(page.locator('#p-title')).toHaveValue('Garsonluk arıyorum');
+  await expect(kind).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#employer-contact')).toBeHidden();
+  await close();
+});
+
 test('iş ilanı taslağı bütün alanları saklıyor', async ({ browser }) => {
   const { page, close } = await open(browser, 'is-guc.html');
   const text = { 'p-title': 'Garson', 'p-name': 'Örnek GmbH', 'p-website': 'https://example.com', 'p-email': 'is@example.com', 'p-whatsapp': '0176 1234567' };
@@ -274,7 +305,7 @@ test('iş ilanı taslağı bütün alanları saklıyor', async ({ browser }) => 
 
 test('ders verenler: üstteki sayılar süzgeçle değişmiyor, iletişim ilan açılınca geliyor', async ({ browser }) => {
   const { page, asked, close } = await open(browser, 'nachhilfe.html', { 'GET tutors': (q) => (mine(q) ? [] : q.has('id') ? [{ contact: '0176 123 45 67' }] : [
-    tutor(1, { name: 'İpek', subject: 'Tarih', price_type: 'free' }), tutor(2, { rating: 4.5, review_count: 3 }), tutor(3, { status: 'pending' }),
+    tutor(1, { name: 'İpek', subject: 'Tarih', price_type: 'free' }), tutor(2, { rating: 4.5, review_count: 3 }), tutor(3, { status: 'pending' }), tutor(4, { status: 'rejected' }),
   ]) });
   const cards = page.locator('.tutor-card');
   await expect(cards).toHaveCount(2); // the one that waits for approval is not in the list
@@ -292,6 +323,19 @@ test('ders verenler: üstteki sayılar süzgeçle değişmiyor, iletişim ilan a
   await cards.click();
   await page.getByRole('button', { name: 'WhatsApp' }).click();
   expect(await page.evaluate(() => window.opened)).toMatch(/^https:\/\/wa\.me\/491761234567\?text=/);
+  await close();
+});
+
+test('ders verenin iletişimi yüklenemezse bunu söylüyor, yeniden denenebiliyor', async ({ browser }) => {
+  let broken = true;
+  const { page, close } = await open(browser, 'nachhilfe.html', { 'GET tutors': (q) => (mine(q) ? [] : q.has('id') ? (broken ? FAIL : [{ contact: '0176 123 45 67' }]) : [tutor(1, { user_id: null })]) });
+  await page.locator('.tutor-card').click();
+  const box = page.locator('#dm-contact-text');
+  await expect(box).toContainText('Yüklenemedi');
+  broken = false;
+  await box.getByRole('button', { name: 'Tekrar dene' }).click();
+  await expect(page.getByRole('button', { name: 'WhatsApp' })).toBeVisible();
+  await expect(box).toBeHidden();
   await close();
 });
 
@@ -445,6 +489,16 @@ test('konaklama talebi: tarih ve puan denetleniyor, bir kez gidiyor, ev sahibine
   expect(steps.map((s) => s.name)).toEqual(['POST rpc/bb_swap_request', 'POST messages']);
   expect(steps[0].body).toEqual({ p_offer: uid(1), p_check_in: day(12), p_check_out: day(15), p_message: 'Merhaba' });
   expect(steps[1].body.content).toContain("Ev: Köln & 'Ren'");
+  await close();
+});
+
+test('konaklama talebi: Almanca kullanan misafirin talebi de ev sahibine Türkçe gidiyor', async ({ browser }) => {
+  const { page, sent, close } = await open(browser, 'ev-takasi.html', { 'GET swap_offers': (q) => (mine(q) ? [] : [swap(1)]), 'POST rpc/bb_swap_balance': () => 5, 'POST rpc/bb_swap_request': () => uid(8) }, { lang: 'de' });
+  await page.locator('.swap-card').click();
+  await page.locator('#detail-modal').getByRole('button', { name: /anfragen/i }).click();
+  await page.locator('#rq-checkin').fill(day(12)); await page.locator('#rq-checkout').fill(day(13));
+  await page.locator('#request-footer button').first().click();
+  await expect.poll(() => sent.find((s) => s.name === 'POST messages')?.body.content).toMatch(/^📅 Konaklama talebi gönderdim\.\nEv: Köln\nTarihler: .*\(1 gece\)\nPuan: 1\nTalebi “Taleplerim”/);
   await close();
 });
 

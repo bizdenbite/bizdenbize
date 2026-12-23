@@ -333,7 +333,7 @@
     </div>
     <div class="trust-box">
       <div class="trust-icon">🛡️</div>
-      <div><div class="trust-title">Onaylı üyeler</div><div class="trust-text">Her üyeliği ekibimiz onaylar. Bu bir kimlik kontrolü değildir. Para transferi olmaz.</div></div>
+      <div><div class="trust-title">E-postası doğrulanmış üyeler</div><div class="trust-text">Üyeler e-posta adresini doğrular. Bu bir kimlik kontrolü değildir. Para transferi olmaz.</div></div>
     </div>
   </aside>
 
@@ -519,7 +519,7 @@
       </div>
       <div class="info-grid" id="d-info-grid"></div>
       <div><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px;">Açıklama</div><div style="font-size:13px;color:var(--ink);line-height:1.7;" id="d-desc" data-no-translate></div><div id="d-desc-translate-wrap" style="margin-top:4px;"></div></div>
-      <div class="trust-box"><div class="trust-icon">🛡️</div><div><div class="trust-title">Güvenli Takas</div><div class="trust-text">Her üyeliği ekibimiz onaylar. Bu bir kimlik kontrolü değildir. Para istemek yasaktır. Şüpheli bir durum görürsen bize bildir.</div></div></div>
+      <div class="trust-box"><div class="trust-icon">🛡️</div><div><div class="trust-title">Güvenli Takas</div><div class="trust-text">Üyeler e-posta adresini doğrular. Bu bir kimlik kontrolü değildir. Para istemek yasaktır. Şüpheli bir durum görürsen bize bildir.</div></div></div>
       <div style="text-align:right;" id="d-report"><button onclick="bbReport('swap', window._currentDetailOffer.id)" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;text-decoration:underline;padding:2px 0;">🚩 Bu ilanı bildir</button></div>
       <div class="trust-box" id="d-points-box" style="background:rgba(201,168,76,.07);border-color:rgba(201,168,76,.2);"><div class="trust-icon">🪙</div><div><div class="trust-title" style="color:#7D6626;">Puanla Konaklama</div><div class="trust-text">Karşılıklı takas yapmak zorunda değilsiniz. "Konaklama Talep Et" ile puanınızı kullanarak tek taraflı kalabilirsiniz — ev sahibi daha sonra puanlarını başka bir yerde kullanır.</div></div></div>
       <div style="font-size:11px;color:var(--muted);padding:8px 0;border-top:1px dashed var(--warm);">⚠️ BizdenBize takas anlaşmalarından sorumlu değildir. Taşınmadan önce detayları yazılı olarak netleştirin.</div>
@@ -743,7 +743,7 @@ function filterAndRenderSwaps() {
         <div class="card-footer">
           <div class="card-user">
             <div class="card-avatar" aria-hidden="true">${escBB(name.split(' ').map(n => n[0]).join('').slice(0, 2))}</div>
-            <span class="card-username">${escBB(name)}</span>
+            <span class="card-username" data-no-translate>${escBB(name)}</span>
             ${rating ? `<span style="font-size:11px;color:#8B712A;margin-left:4px;">⭐ ${escBB(rating.avg_rating)} (${escBB(rating.review_count)})</span>` : ''}
           </div>
           ${s.user_id === _myId ? `
@@ -1188,7 +1188,7 @@ async function openRequestModal(offer) {
   if (gate.pending.length) {
     showReviewToast(`📝 ${gate.pending.length} geçmiş takas deneyiminizi henüz değerlendirmediniz. Taleplerim'den değerlendirebilirsiniz.`);
   }
-  document.getElementById('rq-host-info').innerHTML = `<strong data-no-translate>${escBB(window._nameOf(offer.user_id))}</strong>'in ${escBB(offer.city)} şehrindeki evi için talep gönderiyorsunuz.`;
+  document.getElementById('rq-host-info').innerHTML = `<strong data-no-translate>${escBB(window._nameOf(offer.user_id))}</strong> · ${escBB(offer.city)} şehrindeki ev için talep gönderiyorsun.`;
   document.getElementById('rq-checkin').value = '';
   document.getElementById('rq-checkout').value = '';
   const anytime = offer.availability_type === 'anytime' || !offer.available_from || !offer.available_to;
@@ -1234,18 +1234,10 @@ async function messageHostAboutRequest(offer, checkIn, checkOut, nights, note) {
     .or(`and(participant_1.eq.${me},participant_2.eq.${host}),and(participant_1.eq.${host},participant_2.eq.${me})`);
   if (!thread.error && !thread.data.length) thread = await sb.from('conversations').insert({ participant_1: me, participant_2: host }).select('id');
   if (thread.error) throw thread.error;
-  const { error } = await sb.from('messages').insert({
-    conversation_id: thread.data[0].id,
-    sender_id: me,
-    content: [
-      '📅 Konaklama talebi gönderdim.',
-      `Ev: ${offer.city}`,
-      `Tarihler: ${formatDate(checkIn)} – ${formatDate(checkOut)} (${nights} gece)`,
-      `Puan: ${nights}`,
-      note ? `Notum: ${note}` : '',
-      'Talebi “Taleplerim” bölümünden onaylayabilir veya reddedebilirsin.'
-    ].filter(Boolean).map(bbText).join('\n')
-  });
+  // Not in the language of the guest: we do not know in which one the host reads the page.
+  const dates = `${formatDate(checkIn)} – ${formatDate(checkOut)}`;
+  const lines = ['📅 Konaklama talebi gönderdim.', `Ev: ${offer.city}`, `Tarihler: ${dates} (${nights} gece)`, `Puan: ${nights}`, note && `Notum: ${note}`, 'Talebi “Taleplerim” bölümünden onaylayabilir veya reddedebilirsin.']; // stays Turkish
+  const { error } = await sb.from('messages').insert({ conversation_id: thread.data[0].id, sender_id: me, content: lines.filter(Boolean).join('\n') });
   if (error) throw error;
 }
 

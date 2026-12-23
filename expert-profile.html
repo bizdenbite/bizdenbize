@@ -474,7 +474,7 @@
         </label>
         <input id="exp-free-note" type="text" value="${escBB(e.free_consult_note || '')}" maxlength="120" placeholder="Örn: ilk 15 dakika ücretsiz" aria-label="Ücretsiz hizmetin kısa açıklaması" style="${e.free_consult ? '' : 'display:none;'}width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;">
       </div>
-      <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px;">Unvanını veya uzmanlık alanlarını değiştirirsen ekibimiz profilini yeniden onaylar. O zamana kadar listede görünmezsin.</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px;">Unvanını veya uzmanlık alanlarını değiştirirsen ekibimiz profilini yeniden onaylar. O zamana kadar listede görünmezsin ve soru cevaplayamazsın.</div>
       <div id="exp-msg" role="alert" style="display:none;font-size:12px;margin-bottom:8px;"></div>
       <div style="display:flex;gap:8px;">
         <button id="exp-save" onclick="saveExpertise()" style="padding:9px 18px;background:var(--navy,#003399);color:#fff;border:none;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Kaydet</button>
@@ -522,7 +522,8 @@
     Object.assign(own, data);
     Object.keys(next).forEach(k => { expert[k] = own[k]; });
     document.getElementById('expert-hero').outerHTML = heroHtml();
-    renderOwnerExpertise(isLive() ? 'Kaydedildi.' : 'Kaydedildi. Değişikliğin onay bekliyor.');
+    renderOwnerExpertise(own.status === 'pending' ? 'Kaydedildi. Değişikliğin onay bekliyor.' : 'Kaydedildi.');
+    renderMyReviews(); // while waiting for approval no question can be answered
   };
 
   function injectOwnerPanel() {
@@ -879,7 +880,7 @@
       ? `<span class="badge badge-verified">✓ Doğrulandı</span>` : '';
 
     const website = bbUrl(String(expert.website || '').replace(/^http:/i, 'https:'));
-    const whatsapp = String(expert.whatsapp_number || '').replace(/\D/g, '').replace(/^00/, '');
+    const whatsapp = String(expert.whatsapp_number || '').replace(/\(0\)|\D/g, '').replace(/^00/, '');
     const isOwner = expert.profile_id === session.user.id;
 
     let note = '';

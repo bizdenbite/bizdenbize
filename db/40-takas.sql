@@ -30,7 +30,7 @@ declare me uuid := public.bb_member(); o public.swap_offers; nights int := p_che
 begin
   perform 1 from public.profiles p where p.id = me for no key update; -- iki pencereden aynı anda istenirse puan iki kez harcanmaz
   select x.* into o from public.swap_offers x where x.id::text = p_offer and coalesce(x.active, true) and coalesce(x.status, 'approved') = 'approved'
-    and coalesce(x.expires_at, 'infinity') > now();
+    and coalesce(x.expires_at, 'infinity') > now() and exists (select 1 from public.profiles p where p.id = x.user_id and p.status = 'approved'); -- kapatılan üyenin evine gidilmez
   if not found or o.user_id is null then raise exception 'Bu ilan artık yayında değil.'; end if;
   if o.user_id = me then raise exception 'Kendi ilanın için talep gönderemezsin.'; end if;
   if o.listing_kind = 'seeking' then raise exception 'Bu ilan konaklama arıyor, ev sunmuyor.'; end if;

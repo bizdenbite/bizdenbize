@@ -229,7 +229,7 @@ test('reddedilen ilan: beş ilanı olan sınırı, olmayan üyelik onayını oku
   for (const { list, table } of PAGES) {
     for (const [own, answer, text] of [
       [5, refused('42501', 'new row violates row-level security policy'), /^İlan sınırına ulaştın\./], [1, refused('42501', 'new row violates row-level security policy'), /^İlan kaydedilemedi\. Üyeliğin henüz onaylanmamış olabilir\./],
-      [0, refused('P0001', 'Bu fotoğraf eklenemedi. Lütfen yeniden seç.'), 'Bu fotoğraf eklenemedi. Lütfen yeniden seç.'], [0, FAIL, 'Kaydedilemedi. Sayfayı yenileyip tekrar dene. Sorun sürerse support@bizdenbize.com adresine yaz.'],
+      [0, refused('P0001', 'Bu fotoğraf eklenemedi. Lütfen yeniden seç.'), 'Bu fotoğraf eklenemedi. Lütfen yeniden seç.'], [0, FAIL, 'Kaydedilemedi. Yazdığını kopyala, sayfayı yenile ve tekrar dene. Sorun sürerse support@bizdenbize.com adresine yaz.'],
     ]) {
       const rows = Array.from({ length: own }, (_, n) => item(n, { created_by: ME }));
       const { page, log, close } = await open(browser, list, { [`GET ${table}`]: rowsOf(rows), [`GET ${PAGES.find((p) => p.table !== table).table}`]: () => [], [`POST ${table}`]: () => answer });

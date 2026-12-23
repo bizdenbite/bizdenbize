@@ -2,7 +2,7 @@
 //   node tools/almanca.mjs                    number of missing texts per page
 //   node tools/almanca.mjs saglik.html        the missing texts of one page (or of one script: bb-ortak.js), with their lines
 //   node tools/almanca.mjs saglik.html --json the same as {"Türkçe": ""}, ready to be filled in
-// {n} stands for a changing part ("{n} üye"). Texts of members (data-no-translate) are not counted.
+// {n} stands for a changing part ("{n} üye"). Not counted: texts of members (data-no-translate) and code lines that end with "// stays Turkish".
 import fs from 'node:fs';
 import { parse } from 'acorn';
 import { JSDOM } from 'jsdom';
@@ -84,7 +84,9 @@ function missing(file) {
   const { window } = new JSDOM(isScript ? '' : html);
   const lineOf = (needle) => { const i = html.indexOf(needle); return i < 0 ? 0 : html.slice(0, i).split('\n').length; };
   const found = new Map();
+  const lines = html.split('\n');
   const judge = (raw, line) => {
+    if (/\/\/ stays Turkish$/.test(lines[line - 1])) return;
     const variants = ['7', 'Berlin', ''].map((x) => tidy(raw.replaceAll(GAP, x)));
     if (!variants[2] || variants.slice(0, 2).some(known) || !isTurkish(tidy(raw.replaceAll(GAP, ' ')))) return;
     const key = tidy(raw.replaceAll(GAP, '{n}'));

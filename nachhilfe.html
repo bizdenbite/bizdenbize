@@ -437,7 +437,7 @@
         </select>
       </div>
       <div><label class="field-label" for="sk-desc">Ek Bilgi</label><textarea class="field-input" id="sk-desc" rows="2" placeholder="Çocuğun yaşı, hangi konuda zorlanıyor..."></textarea></div>
-      <div class="field-hint" style="margin-top:0;">🔒 Üyeler yalnız dersi, seviyeyi ve şehri görür ve sana buradan mesaj yazar. Adını, bütçeni ve ek bilgiyi yalnız sen ve ekibimiz görür. Çocuğun adını veya sağlık bilgisini yazma.</div>
+      <div class="field-hint" style="margin-top:0;">🔒 Üyeler dersi, seviyeyi ve şehri görür. Sana yazmak isteyen üye profilindeki adını da görür. Bu formdaki adı, bütçeyi ve ek bilgiyi yalnız sen ve ekibimiz görür. Çocuğun adını veya sağlık bilgisini yazma.</div>
       <div id="sk-error" role="alert" style="display:none;font-size:12px;color:var(--red);padding:8px 12px;background:rgba(212,43,43,.06);border-radius:8px;border-left:2px solid var(--red);"></div>
     </div>
     <div class="modal-footer" id="sk-footer"><button style="flex:1;padding:13px;background:var(--gold);color:var(--ink);border:none;font-family:inherit;cursor:pointer;border-radius:9px;font-size:14px;font-weight:600;" onclick="submitSeek()">İlanı Gönder →</button></div>
@@ -486,7 +486,7 @@ async function renderTutors() {
     bbLoadFailed(grid, renderTutors);
     return;
   }
-  window._tutors = rows.filter(t => t.status !== 'pending');
+  window._tutors = rows.filter(t => !t.status || t.status === 'approved');
   document.getElementById('stat-total').textContent = window._tutors.length;
   document.getElementById('stat-free').textContent = window._tutors.filter(t => t.price_type === 'free').length;
   filterAndRender();
@@ -585,9 +585,10 @@ async function openDetail(id) {
 
   const turn = ++detailTurn;
   if (mine) return;
-  const [row] = await sbGet('tutors', 'select=contact&id=eq.' + bbId(t.id)).catch(() => []);
+  const found = await sbGet('tutors', 'select=contact&id=eq.' + bbId(t.id)).catch(() => null);
   if (turn !== detailTurn) return;
-  const contact = (row && row.contact) || '';
+  if (!found) { contactText.hidden = false; bbLoadFailed(contactText, () => openDetail(id)); return; }
+  const contact = (found[0] && found[0].contact) || '';
   const mail = bbMail(contact), phone = bbPhone(contact);
   contactBtn.style.display = '';
   if (mail) {
