@@ -27,18 +27,16 @@
       background: rgba(250,247,242,.95); backdrop-filter: blur(14px);
       border-bottom: 1px solid rgba(212,197,169,.4); z-index: 100;
     }
-    .nav-left { display: flex; align-items: center; gap: 16px; }
     .nav-logo-link { display: flex; align-items: center; text-decoration: none; }
     .nav-logo-link img { height: 44px; width: auto; }
-    .nav-tabs { display: flex; gap: 2px; }
-    .nav-tab { padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; border: none; background: none; font-family: 'Instrument Sans', sans-serif; transition: all .15s; text-decoration: none; }
-    .nav-tab:hover { background: var(--warm); color: var(--ink); }
-    .nav-tab.active { background: var(--navy); color: var(--white); }
     .nav-right { display: flex; align-items: center; gap: 10px; }
     .nav-notif { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--sand); background: none; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; position: relative; transition: border-color .2s; }
     .nav-notif:hover { border-color: var(--navy); }
     .notif-dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); border: 2px solid var(--cream); }
     .nav-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    #notif-panel { right: 64px; }
+    @media (max-width: 480px) { #notif-panel { right: 8px; } }
 
     /* ── SHELL ── */
     .shell { flex: 1; display: grid; grid-template-columns: 320px 1fr; overflow: hidden; }
@@ -53,11 +51,11 @@
     .search-bar { display: flex; align-items: center; gap: 8px; background: var(--cream); border: 1.5px solid var(--sand); border-radius: 9px; padding: 8px 12px; transition: border-color .2s; }
     .search-bar:focus-within { border-color: var(--navy); }
     .search-bar input { border: none; background: none; outline: none; font-size: 13px; font-family: 'Instrument Sans', sans-serif; color: var(--ink); width: 100%; }
-    .search-bar input::placeholder { color: var(--sand); }
+    .search-bar input::placeholder { color: var(--muted); }
 
     /* Filter tabs */
     .filter-tabs { display: flex; gap: 4px; padding: 10px 20px; border-bottom: 1px solid rgba(212,197,169,.2); flex-shrink: 0; }
-    .filter-tab { padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; border: 1.5px solid transparent; cursor: pointer; font-family: 'Instrument Sans', sans-serif; color: var(--muted); background: none; transition: all .15s; }
+    .filter-tab { padding: 5px 12px; white-space: nowrap; border-radius: 20px; font-size: 12px; font-weight: 600; border: 1.5px solid transparent; cursor: pointer; font-family: 'Instrument Sans', sans-serif; color: var(--muted); background: none; transition: all .15s; }
     .filter-tab:hover { color: var(--ink); }
     .filter-tab.active { background: var(--navy); color: var(--white); }
 
@@ -66,14 +64,13 @@
     .conv-items::-webkit-scrollbar { width: 3px; }
     .conv-items::-webkit-scrollbar-thumb { background: var(--sand); border-radius: 2px; }
 
-    .conv-item { display: flex; align-items: center; gap: 12px; padding: 14px 20px; cursor: pointer; transition: background .15s; border-bottom: 1px solid rgba(212,197,169,.15); position: relative; }
+    .conv-item { width: 100%; text-align: left; font-family: inherit; color: inherit; background: none; border: none; display: flex; align-items: center; gap: 12px; padding: 14px 20px; cursor: pointer; transition: background .15s; border-bottom: 1px solid rgba(212,197,169,.15); position: relative; }
     .conv-item:hover { background: var(--cream); }
     .conv-item.active { background: rgba(27,58,140,.05); border-left: 3px solid var(--navy); padding-left: 17px; }
     .conv-item.unread .ci-preview { color: var(--ink); font-weight: 500; }
     .conv-item.unread .ci-name { font-weight: 700; }
 
     .ci-avatar { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: var(--white); position: relative; }
-    .ci-online { position: absolute; bottom: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--green); border: 2px solid var(--white); }
     .ci-body { flex: 1; min-width: 0; }
     .ci-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
     .ci-name { font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -83,6 +80,14 @@
 
     /* Context tag */
     .ci-context { display: inline-block; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 10px; background: rgba(212,197,169,.3); color: var(--muted); margin-top: 3px; }
+
+    /* "Loading", "nothing here", "could not be loaded" */
+    .msg-hint { padding: 40px 20px; text-align: center; color: var(--muted); font-size: 13px; }
+    #active-messages .msg-hint, #notif-list .msg-hint { padding: 20px; }
+    #user-results .msg-hint { padding: 16px; font-size: 12px; }
+    .again-btn { margin-top: 10px; padding: 7px 14px; border-radius: 8px; border: 1.5px solid var(--sand); background: var(--white); color: var(--ink); font: 600 12.5px 'Instrument Sans', sans-serif; cursor: pointer; }
+    .again-btn:hover { border-color: var(--navy); }
+    .older-btn { align-self: center; margin: 0 0 6px; }
 
     /* ── CHAT PANEL ── */
     .chat-panel { display: flex; flex-direction: column; overflow: hidden; }
@@ -98,7 +103,6 @@
     .ch-back { display:none; background:none; border:none; font-size:30px; line-height:1; color:var(--ink,#1A1208); cursor:pointer; padding:0 6px 0 0; flex-shrink:0; }
     @media (max-width:768px){ .ch-back { display:block; } }
     .ch-avatar { width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: var(--white); position: relative; }
-    .ch-online { position: absolute; bottom: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--green); border: 2px solid var(--white); }
     .ch-info { flex: 1; }
     .ch-name { font-size: 15px; font-weight: 600; color: var(--ink); }
     .ch-status { font-size: 12px; color: var(--muted); margin-top: 1px; }
@@ -129,79 +133,31 @@
     .msg-avatar-sm { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--white); margin-bottom: 2px; }
     .msg-col { display: flex; flex-direction: column; align-items: flex-start; max-width: 68%; min-width: 0; }
     .msg-row.mine .msg-col { align-items: flex-end; }
-    .bubble { max-width: 100%; padding: 10px 14px; font-size: 14px; line-height: 1.55; overflow-wrap: break-word; }
+    .bubble { max-width: 100%; padding: 10px 14px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
     .bubble.them { background: var(--white); border: 1px solid var(--sand); color: var(--ink); border-radius: 4px 14px 14px 14px; }
     .bubble.mine { background: var(--navy); color: var(--white); border-radius: 14px 4px 14px 14px; }
     .bubble.system { background: rgba(201,168,76,.1); border: 1px solid rgba(201,168,76,.3); color: var(--muted); font-size: 12px; border-radius: 8px; text-align: center; max-width: 100%; }
     .msg-time { font-size: 10px; color: var(--muted); margin-top: 3px; padding: 0 4px; }
     .msg-row.mine .msg-time { text-align: right; }
-    .msg-status { font-size: 10px; color: rgba(255,255,255,.5); }
 
-    /* ── PER-MESSAGE TRANSLATE ── */
-    .msg-translate-wrap { position: relative; display: inline-block; margin-left: 6px; }
     .msg-row.mine .msg-time { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
     .msg-row:not(.mine) .msg-time { display: flex; align-items: center; gap: 2px; }
-    .msg-translate-btn {
-      background: none; border: none; cursor: pointer; font-size: 11px;
-      color: var(--muted); padding: 1px 4px; border-radius: 5px; line-height: 1;
-    }
-    .msg-translate-btn:hover { background: var(--warm); color: var(--ink); }
-    .msg-translate-dropdown {
-      display: none; position: fixed;
-      background: #fff; border: 1px solid var(--sand); border-radius: 10px;
-      box-shadow: 0 6px 20px rgba(26,18,8,.14); padding: 6px; z-index: 500; white-space: nowrap;
-    }
-    .msg-translate-dropdown.open { display: block; }
-    .msg-translate-opt {
-      display: block; width: 100%; text-align: left; background: none; border: none;
-      padding: 6px 10px; border-radius: 7px; font-size: 12.5px; cursor: pointer;
-      color: var(--ink); font-family: 'Instrument Sans', sans-serif;
-    }
-    .msg-translate-opt:hover { background: var(--warm); }
-    .msg-translation-box {
-      margin-top: 4px; padding: 8px 10px; border-radius: 10px; font-size: 12.5px;
-      line-height: 1.5; background: var(--warm); color: var(--ink); max-width: 100%;
-    }
-    .msg-row.mine .msg-translation-box { background: rgba(255,255,255,.15); color: #fff; }
-    .msg-translation-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
-    .msg-translation-lang { font-size: 10.5px; font-weight: 700; color: var(--muted); }
-    .msg-row.mine .msg-translation-lang { color: rgba(255,255,255,.7); }
-    .msg-translation-close { background: none; border: none; cursor: pointer; font-size: 13px; color: inherit; opacity: .6; padding: 0 2px; }
-    .msg-translation-close:hover { opacity: 1; }
-
-    /* Image message */
-    .bubble-img { max-width: 220px; border-radius: 10px; display: block; background: var(--warm); height: 140px; display: flex; align-items: center; justify-content: center; font-size: 36px; }
-
-    /* Listing card in chat */
-    .bubble-listing { background: var(--white); border: 1px solid var(--sand); border-radius: 12px; padding: 12px; max-width: 240px; cursor: pointer; transition: all .15s; }
-    .bubble-listing:hover { border-color: var(--navy); }
-    .bl-icon { font-size: 28px; margin-bottom: 6px; }
-    .bl-price { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--ink); }
-    .bl-title { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .bl-link { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 600; color: var(--navy); }
-
-    /* Typing indicator */
-    .typing-row { display: flex; align-items: center; gap: 8px; }
-    .typing-bubble { background: var(--white); border: 1px solid var(--sand); border-radius: 4px 14px 14px 14px; padding: 10px 14px; display: flex; gap: 4px; align-items: center; }
-    .td { width: 7px; height: 7px; border-radius: 50%; background: var(--sand); animation: bounce .9s ease-in-out infinite; }
-    .td:nth-child(2) { animation-delay: .15s; }
-    .td:nth-child(3) { animation-delay: .3s; }
-    @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+    /* 🌐 of translate-widget.js, smaller than on the cards of other pages */
+    .msg-time .msg-translate-wrap { margin-left: 6px; }
+    .msg-time .msg-translate-btn { font-size: 11px; padding: 1px 4px; }
 
     /* ── INPUT BAR ── */
     .input-bar { padding: 14px 20px; border-top: 1px solid rgba(212,197,169,.35); background: var(--white); flex-shrink: 0; }
-    .input-actions-top { display: flex; gap: 6px; margin-bottom: 8px; }
-    .ia-btn { padding: 5px 12px; border-radius: 20px; border: 1.5px solid var(--sand); background: var(--cream); font-size: 11px; font-weight: 500; cursor: pointer; font-family: 'Instrument Sans', sans-serif; color: var(--muted); transition: all .15s; display: flex; align-items: center; gap: 4px; }
-    .ia-btn:hover { border-color: var(--navy); color: var(--navy); }
     .input-wrap { display: flex; gap: 10px; align-items: flex-end; background: var(--cream); border: 1.5px solid var(--sand); border-radius: 12px; padding: 10px 14px; transition: border-color .2s; }
     .input-wrap:focus-within { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(27,58,140,.08); }
     .conv-group { border-bottom: 6px solid var(--warm, #F0EAE0); }
     .cg-header { display: flex; align-items: center; gap: 10px; padding: 12px 16px 8px; }
-    .cg-thumb { width: 40px; height: 40px; border-radius: 8px; background: var(--warm, #F0EAE0); font-size: 20px; flex-shrink: 0; }
+    .cg-thumb { width: 40px; height: 40px; border-radius: 8px; background: var(--warm) center/cover; font-size: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .cg-header .cb-link { white-space: nowrap; }
     .cg-title { font-size: 13px; font-weight: 700; color: var(--ink, #1A1208); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cg-sub { font-size: 11px; color: var(--muted, #6B5E4E); margin-top: 1px; }
     #msg-input { flex: 1; border: none; background: none; outline: none; resize: none; font-family: 'Instrument Sans', sans-serif; font-size: 14px; color: var(--ink); min-height: 22px; max-height: 100px; line-height: 1.5; }
-    #msg-input::placeholder { color: var(--sand); }
+    #msg-input::placeholder { color: var(--muted); }
     .send-btn { width: 36px; height: 36px; border-radius: 8px; background: var(--navy); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .15s, transform .1s; flex-shrink: 0; }
     .send-btn:hover { background: var(--navy2); }
     .send-btn:active { transform: scale(.95); }
@@ -217,7 +173,7 @@
     .user-search { display: flex; align-items: center; gap: 8px; background: var(--cream); border: 1.5px solid var(--sand); border-radius: 9px; padding: 10px 14px; margin-bottom: 16px; }
     .user-search input { border: none; background: none; outline: none; font-size: 14px; font-family: 'Instrument Sans', sans-serif; color: var(--ink); width: 100%; }
     .user-results { display: flex; flex-direction: column; gap: 4px; }
-    .user-result { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; cursor: pointer; transition: background .15s; }
+    .user-result { width: 100%; text-align: left; font-family: inherit; color: inherit; background: none; border: none; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; cursor: pointer; transition: background .15s; }
     .user-result:hover { background: var(--warm); }
     .ur-avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--white); flex-shrink: 0; }
     .ur-name { font-size: 14px; font-weight: 500; color: var(--ink); }
@@ -234,80 +190,6 @@
     }
   
     /* ── MOBILE NAV ── */
-    .hamburger {
-      display: none; flex-direction: column; gap: 5px;
-      background: none; border: none; cursor: pointer;
-      padding: 6px; border-radius: 8px; transition: background .15s;
-      flex-shrink: 0;
-    }
-    .hamburger:hover { background: var(--warm, #F0EAE0); }
-    .hamburger span {
-      display: block; width: 22px; height: 2px;
-      background: var(--ink, #1A1208); border-radius: 2px;
-      transition: transform .3s, opacity .3s;
-    }
-    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-    .hamburger.open span:nth-child(2) { opacity: 0; }
-    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-    .mobile-menu {
-      display: none; position: fixed;
-      top: 58px; left: 0; right: 0; bottom: 0;
-      background: var(--white, #fff); z-index: 99;
-      flex-direction: column; overflow-y: auto;
-      border-top: 1px solid rgba(212,197,169,.4);
-      animation: slideDown .2s ease;
-    }
-    .mobile-menu.open { display: flex; }
-    @keyframes slideDown {
-      from { opacity: 0; transform: translateY(-8px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    .mm-user {
-      display: flex; align-items: center; gap: 14px;
-      padding: 20px 24px;
-      background: var(--navy, #003399);
-    }
-    .mm-avatar {
-      width: 46px; height: 46px; border-radius: 50%;
-      background: var(--red, #D42B2B); color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px; font-weight: 700; flex-shrink: 0;
-    }
-    .mm-name { font-size: 15px; font-weight: 600; color: #fff; }
-    .mm-status { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 2px; }
-    .mm-links { display: flex; flex-direction: column; padding: 12px 16px; gap: 2px; flex: 1; }
-    .mm-link {
-      display: flex; align-items: center; gap: 14px;
-      padding: 13px 12px; border-radius: 10px;
-      font-size: 15px; font-weight: 500;
-      color: var(--ink, #1A1208); text-decoration: none;
-      transition: background .15s; cursor: pointer;
-    }
-    .mm-link:hover { background: var(--warm, #F0EAE0); }
-    .mm-link.active { background: rgba(27,58,140,.07); color: var(--navy, #003399); font-weight: 600; }
-    .mm-link-icon { font-size: 20px; width: 28px; text-align: center; flex-shrink: 0; }
-    .mm-badge {
-      margin-left: auto; font-size: 10px; font-weight: 700;
-      padding: 2px 8px; border-radius: 20px;
-      background: var(--red, #D42B2B); color: #fff;
-    }
-    .mm-divider { height: 1px; background: rgba(212,197,169,.35); margin: 8px 16px; }
-    .mm-section-label {
-      font-size: 10px; font-weight: 600; letter-spacing: .09em;
-      text-transform: uppercase; color: var(--muted, #6B5E4E);
-      padding: 8px 24px 4px;
-    }
-    .mm-footer {
-      padding: 16px 24px 32px;
-      border-top: 1px solid rgba(212,197,169,.25);
-    }
-    .mm-logout {
-      display: flex; align-items: center; gap: 10px;
-      font-size: 14px; color: var(--red, #D42B2B);
-      background: none; border: none; cursor: pointer;
-      font-family: inherit; font-weight: 500; padding: 8px 0;
-    }
 
     @media (max-width:900px) { .nav-primary { display:none!important; } .bottom-tabbar { display:flex!important; } body{ padding-bottom:64px; } }
 
@@ -319,7 +201,7 @@
       background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;
     }
     .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
-    .nav-primary a.active{background:var(--warm);color:var(--red);}
+    .nav-primary a.active{background:var(--warm);color:#C32828;}
 
     /* ── KEŞFET PANEL (desktop) ── */
     .kesfet-panel{
@@ -360,35 +242,15 @@
     .kesfet-sheet-title{font-size:15px;font-weight:700;color:var(--ink);}
     .kesfet-sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
     @media (max-width: 480px) {
-      .nav-search { display: none !important; }
-    }
-    @media (max-width: 480px) {
-      .nav-search { display: none !important; }
       nav { padding: 0 12px; }
       .nav-logo-link img { height: 34px; }
       .nav-right { gap: 6px; }
       .nav-notif { width: 32px; height: 32px; }
       .nav-avatar { width: 32px; height: 32px; }
-      .hamburger { padding: 5px; }
+      .nav-msg, .nav-logout { display: none; } /* no room: 💬 is this page, "Çıkış" is also on the page behind the picture */
     }
 
-
   .cb-text { flex: 1; min-width: 240px; }
-
-
-  @keyframes popIn {
-    from { transform: scale(.95); opacity: 0; }
-    to   { transform: scale(1);   opacity: 1; }
-  }
-
-
-  /* Toggle switch */
-
-
-  .cm-cat.open .cm-chevron { transform: rotate(180deg); }
-
-  .cm-cat.open .cm-cat-body { display: block; }
-
 
   </style>
 
@@ -446,26 +308,11 @@
   <div style="flex:1;"></div>
   <div class="nav-right">
     <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
-    <button class="nav-notif" id="notif-bell-btn" onclick="toggleNotifPanel(event)">🔔<div class="notif-dot" id="notif-dot" style="display:none;"></div></button><div id="notif-panel" style="display:none;position:absolute;top:54px;right:64px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:0;width:320px;max-height:420px;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.12);z-index:300;"><div style="padding:14px 16px;border-bottom:1px solid #F0EAE0;font-size:14px;font-weight:700;color:#1A1208;">Bildirimler</div><div id="notif-list"><div style="padding:20px;text-align:center;font-size:13px;color:#6B5E4E;">Yükleniyor...</div></div></div>
+    <button class="nav-notif" id="notif-bell-btn" onclick="toggleNotifPanel()" title="Bildirimler" aria-label="Bildirimler">🔔<div class="notif-dot" id="notif-dot" style="display:none;"></div></button><div id="notif-panel" style="display:none;position:absolute;top:54px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:0;width:320px;max-height:420px;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.12);z-index:300;"><div style="padding:14px 16px;border-bottom:1px solid #F0EAE0;font-size:14px;font-weight:700;color:#1A1208;">Bildirimler</div><div id="notif-list"><div style="padding:20px;text-align:center;font-size:13px;color:#6B5E4E;">Yükleniyor...</div></div></div>
     <a class="nav-avatar" id="nav-avatar" href="profile.html" title="Profilim" style="position:relative;text-decoration:none;">—</a>
-    <button onclick="bbSignOut()" style="background:none;border:1px solid var(--sand);border-radius:8px;font-size:11.5px;font-weight:600;cursor:pointer;padding:6px 10px;color:var(--muted);font-family:'Instrument Sans',sans-serif;white-space:nowrap;">Çıkış</button>
+    <button class="nav-logout" onclick="if (confirm('Çıkış yapmak istediğine emin misin?')) bbLogout()" style="background:none;border:1px solid var(--sand);border-radius:8px;font-size:11.5px;font-weight:600;cursor:pointer;padding:6px 10px;color:var(--muted);font-family:'Instrument Sans',sans-serif;white-space:nowrap;">Çıkış</button>
   </div>
 </nav>
-<script>
-  function bbSignOut() {
-    if (!confirm('Çıkış yapmak istediğine emin misin?')) return;
-    (async () => {
-      try {
-        const { supabase } = await import('./bizdenbize-client.js');
-        await supabase.auth.signOut();
-      } catch(e) {}
-      localStorage.removeItem('bb_auth_token');
-      localStorage.removeItem('bb_user');
-      Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
-      window.location.href = 'login.html';
-    })();
-  }
-</script>
 
 <!-- KEŞFET SHEET (mobile) -->
 <div class="kesfet-sheet-overlay" id="kesfet-sheet-overlay" onclick="closeKesfetSheet()"></div>
@@ -532,7 +379,6 @@
   })();
 </script>
 
-
 <div style="background:var(--warm,#F0EAE0);border-bottom:1px solid rgba(212,197,169,.5);padding:8px 24px;font-size:11px;color:var(--muted,#6B5E4E);text-align:center;">
   🔒 Güvenliğiniz için mesajlar saklanır ve bir şikayet durumunda incelenebilir.
 </div>
@@ -544,22 +390,22 @@
     <div class="cl-header">
       <div class="cl-top">
         <span class="cl-title">Mesajlar</span>
-        <button class="new-msg-btn" onclick="openNewMsg()" title="Yeni mesaj">+</button>
+        <button class="new-msg-btn" onclick="openNewMsg()" title="Yeni mesaj" aria-label="Yeni mesaj">+</button>
       </div>
       <div class="search-bar">
         <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--sand);flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input placeholder="Kişi veya mesaj ara..." oninput="filterConvs(this.value)">
+        <input placeholder="Kişi veya mesaj ara..." aria-label="Kişi veya mesaj ara" oninput="filterConvs(this.value)">
       </div>
     </div>
 
     <div class="filter-tabs">
       <button class="filter-tab active" onclick="filterTab(this,'all')">Tümü</button>
-      <button class="filter-tab" onclick="filterTab(this,'unread')">Okunmamış <span id="unread-count" style="background:var(--red);color:#fff;padding:1px 5px;border-radius:10px;font-size:10px;margin-left:2px">0</span></button>
+      <button class="filter-tab" onclick="filterTab(this,'unread')">Okunmamış <span id="unread-count" style="background:var(--red);color:#fff;padding:1px 5px;border-radius:10px;font-size:10px;margin-left:2px;display:none"></span></button>
       <button class="filter-tab" onclick="filterTab(this,'listings')">İlanlar</button>
     </div>
 
     <div class="conv-items" id="conv-items">
-      <div style="padding:40px 20px;text-align:center;color:var(--muted);font-size:13px;">Yükleniyor...</div>
+      <div class="msg-hint">Yükleniyor...</div>
     </div>
   </aside>
 
@@ -580,19 +426,19 @@
           <div class="ch-status" id="ch-status"></div>
         </div>
         <div class="ch-actions" style="position:relative;">
-          <button class="ch-btn" title="Profili gör" id="ch-profile-link">👤</button>
-          <button class="ch-btn" title="Diğer" onclick="window.toggleChatMenu(event)">⋮</button>
+          <button class="ch-btn" title="Profili gör" aria-label="Profili gör" onclick="chatMenuGoProfile()">👤</button>
+          <button class="ch-btn" id="chat-more-btn" title="Diğer" aria-label="Diğer" onclick="toggleChatMenu()">⋮</button>
           <div id="chat-more-menu" style="display:none;position:absolute;top:38px;right:0;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:200;min-width:180px;overflow:hidden;">
-            <button onclick="window.chatMenuGoProfile()" style="display:block;width:100%;text-align:left;padding:10px 14px;background:none;border:none;font-size:13px;color:var(--ink,#1A1208);cursor:pointer;">👤 Profile Git</button>
-            <button onclick="window.chatMenuReport()" style="display:block;width:100%;text-align:left;padding:10px 14px;background:none;border:none;font-size:13px;color:var(--ink,#1A1208);cursor:pointer;">🚩 İçeriği Bildir</button>
-            <button id="chat-block-btn" onclick="window.chatMenuToggleBlock()" style="display:block;width:100%;text-align:left;padding:10px 14px;background:none;border:none;font-size:13px;color:var(--red,#D42B2B);cursor:pointer;">🚫 Kullanıcıyı Engelle</button>
+            <button onclick="chatMenuGoProfile()" style="display:block;width:100%;text-align:left;padding:10px 14px;background:none;border:none;font-size:13px;color:var(--ink,#1A1208);cursor:pointer;">👤 Profile Git</button>
+            <button onclick="chatMenuReport()" style="display:block;width:100%;text-align:left;padding:10px 14px;background:none;border:none;font-size:13px;color:var(--ink,#1A1208);cursor:pointer;">🚩 İçeriği Bildir</button>
+            <button id="chat-block-btn" onclick="chatMenuToggleBlock()" style="display:block;width:100%;text-align:left;padding:10px 14px;background:none;border:none;font-size:13px;color:var(--red,#D42B2B);cursor:pointer;">🚫 Kullanıcıyı Engelle</button>
           </div>
         </div>
       </div>
 
       <div class="context-banner" id="context-banner" style="display:none;">
         <div class="cb-icon">🛍️</div>
-        <div class="cb-text" id="context-banner-text"></div>
+        <div class="cb-text" data-de="In dieser Unterhaltung geht es um eine <strong>Anzeige</strong>">Bu konuşma bir <strong>ilan</strong> hakkında</div>
         <a class="cb-link" id="context-banner-link" href="classifieds.html">İlanı gör →</a>
       </div>
 
@@ -600,8 +446,8 @@
 
       <div class="input-bar">
         <div class="input-wrap">
-          <textarea id="msg-input" placeholder="Mesaj yaz..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
-          <button class="send-btn" id="send-btn" onclick="sendMsg()">
+          <textarea id="msg-input" placeholder="Mesaj yaz..." aria-label="Mesajın" maxlength="4000" rows="1"></textarea>
+          <button class="send-btn" id="send-btn" onclick="sendMsg()" title="Gönder" aria-label="Gönder">
             <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           </button>
         </div>
@@ -617,872 +463,485 @@
     <h3>Yeni Mesaj</h3>
     <div class="user-search">
       <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--sand);flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-      <input placeholder="İsim veya şehir ara..." oninput="searchUsers(this.value)" id="user-search-input">
+      <input placeholder="İsim veya şehir ara..." aria-label="İsim veya şehir ara" oninput="searchUsers(this.value)" id="user-search-input">
     </div>
-    <div class="user-results" id="user-results">
-      <div style="padding:16px;text-align:center;font-size:12px;color:var(--muted);">İsim yazmaya başlayın...</div>
-    </div>
+    <div class="user-results" id="user-results"></div>
   </div>
 </div>
 
+<script src="translate-widget.js"></script>
 <script type="module">
-  // Maskiert HTML-Sonderzeichen. Eingefuegt beim Sicherheits-Audit 10.10.2026:
-  // Mitgliedertexte (Namen, Titel, Beschreibungen) gingen vorher unveraendert
-  // in die Seite und konnten dort eigenes HTML/JS mitbringen.
-  function escBB(v) {
-    return String(v ?? '')
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
   import { createClient } from '/supabase.js';
   const SUPABASE_URL  = 'https://wxjudojlwksivhzjnmim.supabase.co';
   const SUPABASE_ANON = 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303';
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON);
-  window.supabase = supabase;
 
-  const AVATAR_COLORS = ['#D42B2B','#003399','#1E7B4B','#C9A84C','#534AB7','#854F0B'];
+  const $ = (id) => document.getElementById(id);
+  const list = $('conv-items'), box = $('active-messages'), input = $('msg-input');
+  const CONVERSATION = ['id', 'participant_1', 'participant_2', 'listing_id', 'last_message', 'last_message_at', 'created_at'].join();
+  const MESSAGE = ['id', 'sender_id', 'content', 'is_read', 'created_at'].join();
+  const STEP = 50; // messages loaded at a time
+
+  let me = null;              // my id
+  let ready = false;          // everything was loaded once
+  let conversations = [];     // rows of the table, with otherId and unread (number of new messages)
+  let current = null;         // the one in the chat panel. A new one has no id: it is stored together with its first message
+  let messages = [];          // of the current conversation, the oldest first
+  let hasOlder = false;       // are there more on the server?
+  let filter = 'all', search = '';
+  let blocked = new Set();    // members I blocked
+  let channel = null;
+  const people = new Map();   // id → { first_name, last_name, city }, null for a former member
+  const listings = new Map(); // id → { title, photos, page }, null when it is gone
+
+  // ── Small helpers ──
+  const rowsOf = ({ data, error }) => { if (error) throw error; return data; };
+  const hint = (text) => `<div class="msg-hint">${text}</div>`;
+  function failed(where, again) {
+    where.innerHTML = hint('Yüklenemedi.<br><button type="button" class="again-btn">Tekrar dene</button>');
+    where.querySelector('button').onclick = again;
+  }
+  const AVATAR_COLORS = ['#D42B2B', '#003399', '#1E7B4B', '#897234', '#534AB7', '#854F0B'];
   function colorFor(id) {
     let hash = 0;
     for (let i = 0; i < id.length; i++) hash = id.charCodeAt(i) + ((hash << 5) - hash);
     return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
   }
-  function initialsFor(first, last) {
-    return ((first?.[0] || '') + (last?.[0] || '')).toUpperCase() || '?';
+  const initials = (p) => [p?.first_name, p?.last_name].map((s) => [...(s || '')][0] || '').join('').toLocaleUpperCase('tr') || '?';
+  const nameOf = (c) => {
+    const p = people.get(c.otherId);
+    return p ? [p.first_name, p.last_name].filter(Boolean).join(' ') || 'Üye' : 'Eski üye';
+  };
+  const clock = (iso) => new Date(iso).toLocaleTimeString(window.BB_LANG === 'de' ? 'de-DE' : 'tr-TR', { hour: '2-digit', minute: '2-digit' });
+  // today → the given text, then "Dün", the day of the week, the date
+  function dayLabel(iso, today, year) {
+    const midnight = (d) => new Date(d).setHours(0, 0, 0, 0);
+    const days = Math.round((midnight(Date.now()) - midnight(iso)) / 864e5);
+    if (days < 2) return days < 1 ? today : 'Dün';
+    return bbDate(iso, days < 7 ? { weekday: 'long' } : { day: '2-digit', month: '2-digit', year });
   }
 
-  let me = null;
-  let conversations = [];   // enriched with other-participant profile + unread count
-  let activeConvId = null;
-  let activeMessages = [];
-  let msgChannel = null;
-
+  // ── Loading ──
   async function init() {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { window.location.href = 'login.html'; return; }
-    me = session.user;
-
-    const { data: myProfile } = await supabase.from('profiles').select('first_name, last_name').eq('id', me.id).single();
-    const navAvatar = document.getElementById('nav-avatar');
-    if (navAvatar) navAvatar.textContent = initialsFor(myProfile?.first_name, myProfile?.last_name);
-
-    await loadConversations();
-
-    window._myBlockedIds = new Set();
+    if (!session) { bbLogin(); return; }
+    me = session.user.id;
+    list.innerHTML = hint('Yükleniyor...');
+    loadNotifications();
     try {
-      const { data: blocks } = await supabase.from('blocked_users').select('blocked_id').eq('blocker_id', me.id);
-      window._myBlockedIds = new Set((blocks||[]).map(b => b.blocked_id));
-    } catch(e) { console.error('Block list load error:', e); }
+      const [profile, blocks] = await Promise.all([
+        supabase.from('profiles').select('first_name,last_name,status').eq('id', me).maybeSingle().then(rowsOf),
+        supabase.from('blocked_users').select('blocked_id').eq('blocker_id', me).then(rowsOf),
+        loadConversations(),
+      ]);
+      if (profile?.status !== 'approved') { location.replace('login.html'); return; }
+      $('nav-avatar').textContent = initials(profile);
+      blocked = new Set(blocks.map((b) => b.blocked_id));
+      await openFromAddress();
+      ready = true;
+    } catch (e) {
+      console.warn('messages:', e.message);
+      failed(list, init);
+    }
+  }
 
-    const params = new URLSearchParams(window.location.search);
-    const withId = params.get('with');
-    const refText = params.get('ref');
-    const listingId = params.get('listing');
-    if (withId && withId !== me.id) {
-      const convId = await findOrCreateConversation(withId, listingId);
-      if (convId) {
-        await loadConversations();
-        await openConv(convId);
-        if (refText) {
-          const inp = document.getElementById('msg-input');
-          if (inp) { inp.value = decodeURIComponent(refText) + '\n'; inp.focus(); if (window.autoResize) autoResize(inp); }
-        }
-      }
+  // messages.html?with=<member>&listing=<listing>&ref=<first text>
+  async function openFromAddress() {
+    const params = new URLSearchParams(location.search), ref = (params.get('ref') || '').trim();
+    const [other, listing] = ['with', 'listing'].map((k) => (/^[\da-f-]{36}$/i.test(params.get(k)) ? params.get(k) : null));
+    if (!other || other === me) return;
+    await openWith(other, listing);
+    if (ref && !input.value) {
+      input.value = ref + '\n';
+      autoResize(input);
+      input.focus();
     }
   }
 
   async function loadConversations() {
-    const { data: rows } = await supabase.from('conversations')
-      .select('*')
-      .or(`participant_1.eq.${me.id},participant_2.eq.${me.id}`)
-      .order('last_message_at', { ascending: false, nullsFirst: false });
-
-    const convRows = rows || [];
-    const otherIds = [...new Set(convRows.map(c => c.participant_1 === me.id ? c.participant_2 : c.participant_1))];
-
-    let profileMap = {};
-    if (otherIds.length) {
-      const { data: profiles } = await supabase.from('profiles').select('id, first_name, last_name, city').in('id', otherIds);
-      (profiles || []).forEach(p => profileMap[p.id] = p);
+    const found = rowsOf(await supabase.from('conversations').select(CONVERSATION)
+      .or(`participant_1.eq.${me},participant_2.eq.${me}`)
+      .order('last_message_at', { ascending: false, nullsFirst: false }));
+    found.forEach((c) => { c.otherId = c.participant_1 === me ? c.participant_2 : c.participant_1; });
+    const newest = found.slice(0, 100).map((c) => c.id); // the ids stand in the address, which must not get too long
+    const [unread] = await Promise.all([
+      newest.length ? supabase.from('messages').select('conversation_id').eq('is_read', false).neq('sender_id', me).in('conversation_id', newest).then(rowsOf) : [],
+      learn(found),
+    ]);
+    for (const row of found) {
+      row.unread = unread.filter((m) => m.conversation_id === row.id).length;
+      const known = conversations.find((c) => c.id === row.id); // stays the same object, "current" points to it
+      if (known) Object.assign(known, row); else conversations.push(row);
     }
-
-    let unreadMap = {};
-    if (convRows.length) {
-      const { data: unreadRows } = await supabase.from('messages')
-        .select('conversation_id')
-        .in('conversation_id', convRows.map(c => c.id))
-        .eq('is_read', false)
-        .neq('sender_id', me.id);
-      (unreadRows || []).forEach(m => unreadMap[m.conversation_id] = (unreadMap[m.conversation_id] || 0) + 1);
-    }
-
-    // Enrich with listing info (title) for listing-scoped conversations
-    // Listings can come from either the classifieds table or the emlak table —
-    // check both and remember which one each id came from, so the "İlanı gör"
-    // link always points at the right detail page.
-    let listingMap = {};
-    const listingIds = [...new Set(convRows.map(c => c.listing_id).filter(Boolean))];
-    if (listingIds.length) {
-      const [clRes, emRes] = await Promise.all([
-        supabase.from('classified_listings').select('id, title, photos, price, status').in('id', listingIds),
-        supabase.from('emlak_listings').select('id, title, photos, price, status, tip').in('id', listingIds)
-      ]);
-      (clRes.data || []).forEach(l => listingMap[l.id] = { ...l, _kind: 'classified' });
-      (emRes.data || []).forEach(l => listingMap[l.id] = { ...l, _kind: 'emlak' });
-    }
-
-    conversations = convRows.map(c => {
-      const otherId = c.participant_1 === me.id ? c.participant_2 : c.participant_1;
-      return { ...c, otherId, otherProfile: profileMap[otherId] || null,
-               listing: c.listing_id ? (listingMap[c.listing_id] || null) : null,
-               unreadCount: unreadMap[c.id] || 0 };
-    });
-
-    renderConvList();
+    const real = current && !current.id && !$('send-btn').disabled // while the first message is sent, sendMsg() takes care of it
+      && conversations.find((c) => c.otherId === current.otherId && c.listing_id === current.listing_id);
+    if (real) openConv(real); // the other member wrote first
+    drawList();
   }
 
-  function timeLabel(iso) {
-    if (!iso) return '';
-    const d = new Date(iso);
-    const now = new Date();
-    const sameDay = d.toDateString() === now.toDateString();
-    if (sameDay) return d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-    const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
-    if (d.toDateString() === yesterday.toDateString()) return 'Dün';
-    const diffDays = Math.floor((now - d) / 86400000);
-    if (diffDays < 7) return d.toLocaleDateString('tr-TR', { weekday: 'long' });
-    return d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' });
+  // Asks for the names and listings of these conversations that are not known yet
+  async function learn(convs) {
+    const who = [...new Set(convs.map((c) => c.otherId))].filter((id) => !people.has(id));
+    const what = [...new Set(convs.map((c) => c.listing_id))].filter((id) => id && !listings.has(id));
+    const [names, goods, homes] = await Promise.all([
+      byIds('profiles_public', 'id,first_name,last_name,city', who),
+      byIds('classified_listings', 'id,title,photos', what),
+      byIds('emlak_listings', 'id,title,photos', what),
+    ]);
+    who.forEach((id) => people.set(id, null));
+    what.forEach((id) => listings.set(id, null));
+    names.forEach((p) => people.set(p.id, p));
+    goods.forEach((l) => listings.set(l.id, { ...l, page: 'listing-detail.html' }));
+    homes.forEach((l) => listings.set(l.id, { ...l, page: 'emlak-detail.html' }));
+  }
+  async function byIds(table, columns, ids) {
+    const parts = [];
+    for (let i = 0; i < ids.length; i += 100) parts.push(supabase.from(table).select(columns).in('id', ids.slice(i, i + 100)).then(rowsOf));
+    return (await Promise.all(parts)).flat();
   }
 
-  function dateSepLabel(iso) {
-    const d = new Date(iso);
-    const now = new Date();
-    if (d.toDateString() === now.toDateString()) return 'Bugün';
-    const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
-    if (d.toDateString() === yesterday.toDateString()) return 'Dün';
-    const diffDays = Math.floor((now - d) / 86400000);
-    if (diffDays < 7) return d.toLocaleDateString('tr-TR', { weekday: 'long' });
-    return d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  }
+  // nav-msg-badge.js calls this when the member comes back to the page or a notification arrives
+  window.loadConversations = async () => {
+    if (!ready) return;
+    try {
+      await loadConversations();
+      if (current?.id) await loadMessages(current);
+    } catch (e) { console.warn('messages:', e.message); } // what is on the screen stays
+  };
 
-  function listingDetailUrl(listing, id) {
-    const kind = listing ? listing._kind : null;
-    return (kind === 'emlak' ? 'emlak-detail.html?id=' : 'listing-detail.html?id=') + id;
-  }
-
-  function convItemHtml(c, opts) {
-    opts = opts || {};
-    const p = c.otherProfile;
-    const name = escapeHtml(p ? `${p.first_name || ''} ${p.last_name || ''}`.trim() : 'Kullanıcı');
-    const initials = initialsFor(p?.first_name, p?.last_name);
-    const color = colorFor(c.otherId);
-    const preview = escapeHtml(c.last_message || 'Henüz mesaj yok');
-    const type = c.unreadCount > 0 ? 'unread' : 'all';
-    const listingType = c.listing_id ? ' listings' : '';
-    // in grouped mode we hide the per-item listing tag (the group header already shows it)
-    const listingTag = (!opts.grouped && c.listing_id)
-      ? `<span class="ci-context">🛍️ ${c.listing ? escapeHtml(c.listing.title) : 'İlan hakkında'}</span>` : '';
+  // ── List of conversations ──
+  function itemHtml(c) {
+    const p = people.get(c.otherId), listing = listings.get(c.listing_id);
     return `
-      <div class="conv-item ${c.id === activeConvId ? 'active' : ''} ${c.unreadCount > 0 ? 'unread' : ''}" data-id="${c.id}" data-type="${type}${listingType}" onclick="openConv('${c.id}')">
-        <div class="ci-avatar" style="background:${color}">${initials}</div>
+      <button type="button" class="conv-item${c === current ? ' active' : ''}${c.unread ? ' unread' : ''}" data-id="${bbId(c.id)}" aria-current="${c === current}">
+        <div class="ci-avatar" style="background:${colorFor(c.otherId)}" aria-hidden="true">${escBB(initials(p))}</div>
         <div class="ci-body">
           <div class="ci-top">
-            <span class="ci-name">${name}</span>
-            <span class="ci-time">${timeLabel(c.last_message_at || c.created_at)}</span>
+            <span class="ci-name"${p ? ' data-no-translate' : ''}>${escBB(nameOf(c))}</span>
+            <span class="ci-time">${dayLabel(c.last_message_at || c.created_at, clock(c.last_message_at || c.created_at))}</span>
           </div>
-          <div class="ci-preview">${preview}</div>
-          ${listingTag}
+          <div class="ci-preview"${c.last_message ? ' data-no-translate' : ''}>${escBB(c.last_message || 'Henüz mesaj yok')}</div>
+          ${c.listing_id && filter !== 'listings' ? `<span class="ci-context">🛍️ <span${listing ? ' data-no-translate' : ''}>${escBB(listing?.title || 'İlan hakkında')}</span></span>` : ''}
         </div>
-        ${c.unreadCount > 0 ? `<div class="unread-dot"></div>` : ''}
+        ${c.unread ? '<div class="unread-dot" title="Okunmamış"></div>' : ''}
+      </button>`;
+  }
+
+  // Filter "İlanlar": every listing with the conversations about it
+  function groupHtml(id, convs) {
+    const listing = listings.get(id), unread = convs.reduce((n, c) => n + c.unread, 0);
+    const photo = bbUrl(listing?.photos?.[0]), own = photo.startsWith(SUPABASE_URL + '/storage/v1/object/public/'); // only pictures from our own storage
+    return `
+      <div class="conv-group">
+        <div class="cg-header">
+          <div class="cg-thumb"${own ? ` style="background-image:url('${escBB(photo)}');"` : ''}>${own ? '' : '🛍️'}</div>
+          <div style="flex:1;min-width:0;">
+            <div class="cg-title"${listing ? ' data-no-translate' : ''}>${escBB(listing?.title || 'İlan')}</div>
+            <div class="cg-sub"><span>${convs.length} kişi</span>${unread ? ` · <span style="color:var(--red);font-weight:600;">${unread} yeni</span>` : ''}</div>
+          </div>
+          ${listing ? `<a class="cb-link" href="${listing.page}?id=${bbId(id)}">İlanı gör →</a>` : ''}
+        </div>
+        ${convs.map(itemHtml).join('')}
       </div>`;
   }
 
-  let convGroupMode = false;  // toggled by the İlanlar filter
+  const EMPTY = { all: 'Sonuç bulunamadı.', unread: 'Okunmamış mesaj yok.', listings: 'İlanlarla ilgili mesaj yok.' };
+  function drawList() {
+    const words = bbFold(search);
+    const shown = conversations.sort((a, b) => new Date(b.last_message_at || b.created_at) - new Date(a.last_message_at || a.created_at))
+      .filter((c) => (filter === 'all' || (filter === 'unread' ? c.unread || c === current : c.listing_id))
+        && (!words || bbFold(`${nameOf(c)} ${c.last_message || ''} ${listings.get(c.listing_id)?.title || ''}`).includes(words)));
+    const focused = list.contains(document.activeElement) && document.activeElement.dataset.id;
+    if (!conversations.length) list.innerHTML = hint('Henüz mesajınız yok. Yeni bir konuşma başlatın.');
+    else if (!shown.length) list.innerHTML = hint(EMPTY[words ? 'all' : filter]);
+    else if (filter === 'listings') list.innerHTML = [...new Set(shown.map((c) => c.listing_id))].map((id) => groupHtml(id, shown.filter((c) => c.listing_id === id))).join('');
+    else list.innerHTML = shown.map(itemHtml).join('');
+    if (focused) list.querySelector(`[data-id="${focused}"]`)?.focus();
 
-  function renderConvList() {
-    const container = document.getElementById('conv-items');
-    if (!conversations.length) {
-      container.innerHTML = `<div style="padding:40px 20px;text-align:center;color:var(--muted);font-size:13px;">Henüz mesajınız yok. Yeni bir konuşma başlatın.</div>`;
-      updateUnreadBadge();
-      return;
-    }
-
-    if (convGroupMode) {
-      // Group by listing: show each listing with all its buyer conversations under it
-      const listingConvs = conversations.filter(c => c.listing_id);
-      if (!listingConvs.length) {
-        container.innerHTML = `<div style="padding:40px 20px;text-align:center;color:var(--muted);font-size:13px;">İlanlarla ilgili mesaj yok.</div>`;
-        updateUnreadBadge();
-        return;
-      }
-      const groups = {};
-      listingConvs.forEach(c => { (groups[c.listing_id] = groups[c.listing_id] || []).push(c); });
-      let html = '';
-      Object.keys(groups).forEach(lid => {
-        const convs = groups[lid];
-        const listing = convs[0].listing;
-        const title = listing ? escapeHtml(listing.title) : 'İlan';
-        const photo = (listing && listing.photos && listing.photos.length) ? listing.photos[0] : null;
-        const unreadTotal = convs.reduce((n,c)=>n+(c.unreadCount||0),0);
-        html += `
-          <div class="conv-group">
-            <div class="cg-header">
-              <div class="cg-thumb" style="${photo ? `background-image:url('${escapeHtml(photo)}');background-size:cover;background-position:center;` : 'display:flex;align-items:center;justify-content:center;'}">${photo ? '' : '🛍️'}</div>
-              <div style="flex:1;min-width:0;">
-                <div class="cg-title">${title}</div>
-                <div class="cg-sub">${convs.length} kişi${unreadTotal>0?` · <span style="color:var(--red);font-weight:600;">${unreadTotal} yeni</span>`:''}</div>
-              </div>
-              <a href="${listingDetailUrl(listing, lid)}" onclick="event.stopPropagation()" title="İlanı gör" style="font-size:12px;color:var(--navy,#003399);text-decoration:none;font-weight:600;white-space:nowrap;">İlanı gör →</a>
-            </div>
-            ${convs.map(c => convItemHtml(c, {grouped:true})).join('')}
-          </div>`;
-      });
-      container.innerHTML = html;
-      updateUnreadBadge();
-      return;
-    }
-
-    container.innerHTML = conversations.map(c => convItemHtml(c)).join('');
-    updateUnreadBadge();
+    const unread = conversations.filter((c) => c.unread).length;
+    $('unread-count').textContent = unread;
+    $('unread-count').style.display = unread ? 'inline-block' : 'none';
   }
-
-  function updateUnreadBadge() {
-    const badge = document.getElementById('unread-count');
-    const count = conversations.filter(c => c.unreadCount > 0).length;
-    if (badge) {
-      badge.textContent = count;
-      badge.style.display = count > 0 ? 'inline-block' : 'none';
-    }
-  }
-
-  window.toggleChatMenu = function(event) {
-    event.stopPropagation();
-    const menu = document.getElementById('chat-more-menu');
-    menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
-  };
-  document.addEventListener('click', () => {
-    const menu = document.getElementById('chat-more-menu');
-    if (menu) menu.style.display = 'none';
+  list.addEventListener('click', (e) => {
+    const item = e.target.closest('.conv-item');
+    if (item) openConv(conversations.find((c) => c.id === item.dataset.id));
   });
+  window.filterTab = (btn, type) => {
+    document.querySelectorAll('.filter-tab').forEach((t) => t.classList.toggle('active', t === btn));
+    filter = type;
+    drawList();
+  };
+  window.filterConvs = (text) => { search = text; drawList(); };
 
-  window.chatMenuGoProfile = function() {
-    const conv = conversations.find(c => c.id === activeConvId);
-    if (conv) window.location.href = `profil.html?id=${conv.otherId}`;
+  // ── One conversation ──
+  // The conversation with this member: the one there is, or a new one
+  async function openWith(otherId, listing_id = null) {
+    const ours = conversations.filter((c) => c.otherId === otherId);
+    const conv = (listing_id ? ours.find((c) => c.listing_id === listing_id) : ours.find((c) => c.unread) || ours.find((c) => !c.listing_id) || ours[0])
+      || { id: null, otherId, listing_id, unread: 0 };
+    await learn([conv]);
+    openConv(conv);
+  }
+
+  function openConv(conv) {
+    current = conv;
+    messages = [];
+    hasOlder = false;
+    document.body.classList.add('chat-open'); // phone: the chat instead of the list
+    $('empty-state').style.display = 'none';
+    $('active-conv').style.display = 'flex';
+
+    const p = people.get(conv.otherId), listing = listings.get(conv.listing_id);
+    $('ch-avatar').textContent = initials(p);
+    $('ch-avatar').style.background = colorFor(conv.otherId);
+    $('ch-name').textContent = nameOf(conv);
+    $('ch-name').toggleAttribute('data-no-translate', !!p);
+    $('ch-status').textContent = p?.city ? `📍 ${p.city}` : '';
+    $('context-banner').style.display = conv.listing_id ? 'flex' : 'none';
+    $('context-banner-link').hidden = !listing;
+    if (listing) $('context-banner-link').href = `${listing.page}?id=${bbId(listing.id)}`;
+    drawBlock();
+
+    input.value = draftOf(conv);
+    autoResize(input);
+    drawList();
+    listen(conv);
+    if (conv.id) { box.innerHTML = hint('Yükleniyor...'); loadMessages(conv); } else drawMessages();
+  }
+  window.backToConvList = () => {
+    current = null;
+    listen(null);
+    document.body.classList.remove('chat-open');
+    $('active-conv').style.display = 'none';
+    $('empty-state').style.display = 'flex';
+    drawList();
   };
 
-  window._reportTarget = null;
-  window.chatMenuReport = function() {
-    const conv = conversations.find(c => c.id === activeConvId);
-    if (!conv) return;
-    window._reportTarget = { userId: conv.otherId, conversationId: activeConvId };
-    document.getElementById('rp-reason').value = '';
-    document.getElementById('rp-details').value = '';
-    document.getElementById('rp-error').style.display = 'none';
-    document.getElementById('rp-success').style.display = 'none';
-    document.getElementById('rp-form-fields').style.display = 'block';
-    document.getElementById('rp-actions').style.display = 'flex';
-    document.getElementById('report-modal-overlay').style.display = 'flex';
-    document.getElementById('chat-more-menu').style.display = 'none';
-  };
-  window.closeReportModal = function() {
-    document.getElementById('report-modal-overlay').style.display = 'none';
-  };
-  window.submitReport = async function() {
-    const reason = document.getElementById('rp-reason').value;
-    const details = document.getElementById('rp-details').value.trim();
-    const err = document.getElementById('rp-error');
-    if (!reason) { err.textContent = 'Lütfen bir sebep seçin.'; err.style.display = 'block'; return; }
-    err.style.display = 'none';
-    const t = window._reportTarget;
-    if (!t) return;
-    const btn = document.getElementById('rp-submit-btn');
-    btn.disabled = true;
-    const { error } = await supabase.from('reports').insert({
-      reporter_id: me.id, type: 'message', reason, details: details || null, status: 'pending',
-      reported_user_id: t.userId, reported_conversation_id: t.conversationId
-    });
-    btn.disabled = false;
+  // The newest messages; with the button "Daha eski mesajlar" those before the oldest one on the screen
+  async function loadMessages(conv, olderBtn) {
+    let ask = supabase.from('messages').select(MESSAGE).eq('conversation_id', conv.id);
+    if (olderBtn) {
+      olderBtn.disabled = true;
+      ask = ask.lt('created_at', messages[0].created_at);
+    }
+    const { data, error } = await ask.order('created_at', { ascending: false }).limit(STEP);
+    if (current !== conv) return; // another conversation was opened in the meantime
     if (error) {
-      console.error('Report submit error:', error);
-      err.textContent = 'Bildirim gönderilemedi.';
-      err.style.display = 'block';
+      console.warn('messages:', error.message);
+      if (olderBtn) {
+        olderBtn.textContent = 'Yüklenemedi. Tekrar dene';
+        olderBtn.disabled = false;
+      } else if (!messages.length) failed(box, () => loadMessages(conv));
       return;
     }
-    document.getElementById('rp-form-fields').style.display = 'none';
-    document.getElementById('rp-actions').style.display = 'none';
-    document.getElementById('rp-success').style.display = 'block';
-    setTimeout(() => window.closeReportModal(), 2000);
-  };
+    // Nothing but new ones: there may be more between them and those on the screen, so it begins again with the newest
+    if (!olderBtn && data.length === STEP && !data.some((m) => messages.some((x) => x.id === m.id))) messages = [];
+    const before = lookOf(messages), fromBottom = box.scrollHeight - box.scrollTop;
+    if (olderBtn || !messages.length) hasOlder = data.length === STEP;
+    messages = [...new Map([...messages, ...data].map((m) => [m.id, m])).values()].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    if (olderBtn || !messages.length || lookOf(messages) !== before) drawMessages();
+    if (olderBtn) box.scrollTop = box.scrollHeight - fromBottom;
+    if (conv.unread || data.some((m) => m.sender_id !== me && !m.is_read)) markRead(conv);
+  }
+  const lookOf = (all) => all.map((m) => m.id + (m.sender_id === me && m.is_read)).join(); // changes when the screen has to change
 
-  window.chatMenuToggleBlock = async function() {
-    const conv = conversations.find(c => c.id === activeConvId);
-    if (!conv) return;
-    const isBlocked = window._myBlockedIds.has(conv.otherId);
-    document.getElementById('chat-more-menu').style.display = 'none';
-    if (isBlocked) {
-      const { error } = await supabase.from('blocked_users').delete().eq('blocker_id', me.id).eq('blocked_id', conv.otherId);
-      if (!error) window._myBlockedIds.delete(conv.otherId);
-    } else {
-      if (!confirm('Bu kullanıcıyı engellemek istediğinize emin misiniz? Artık size mesaj gönderemeyecek.')) return;
-      const { error } = await supabase.from('blocked_users').insert({ blocker_id: me.id, blocked_id: conv.otherId });
-      if (!error) window._myBlockedIds.add(conv.otherId);
-    }
-    openConv(activeConvId);
-  };
-
-  window.backToConvList = function(){
-    document.body.classList.remove('chat-open');  // mobile: show list again
-    activeConvId = null;
-  };
-  window.openConv = async function(id) {
-    __msgDraftSave();  // preserve any unsent text in the conversation we're leaving
-    activeConvId = id;
-    document.body.classList.add('chat-open');  // mobile: show chat, hide list
-    document.getElementById('empty-state').style.display = 'none';
-    document.getElementById('active-conv').style.display = 'flex';
-
-    const conv = conversations.find(c => c.id === id);
-    if (!conv) return;
-
-    const p = conv.otherProfile;
-    const name = p ? `${p.first_name || ''} ${p.last_name || ''}`.trim() : 'Kullanıcı';
-    document.getElementById('ch-avatar').textContent = initialsFor(p?.first_name, p?.last_name);
-    document.getElementById('ch-avatar').style.background = colorFor(conv.otherId);
-    document.getElementById('ch-name').textContent = name;
-    document.getElementById('ch-status').textContent = p?.city ? `📍 ${p.city}` : '';
-    document.getElementById('ch-profile-link').onclick = () => window.location.href = `profil.html?id=${conv.otherId}`;
-    document.getElementById('chat-more-menu').style.display = 'none';
-    const blockBtn = document.getElementById('chat-block-btn');
-    if (window._myBlockedIds && window._myBlockedIds.has(conv.otherId)) {
-      blockBtn.textContent = '✓ Engeli Kaldır';
-      blockBtn.style.color = 'var(--muted,#6B5E4E)';
-    } else {
-      blockBtn.textContent = '🚫 Kullanıcıyı Engelle';
-      blockBtn.style.color = 'var(--red,#D42B2B)';
-    }
-
-    const banner = document.getElementById('context-banner');
-    if (conv.listing_id) {
-      banner.style.display = 'flex';
-      document.getElementById('context-banner-text').innerHTML = `Bu konuşma bir <strong>ilan</strong> hakkında`;
-      const bannerLink = document.getElementById('context-banner-link');
-      if (bannerLink) bannerLink.href = listingDetailUrl(conv.listing, conv.listing_id);
-    } else {
-      banner.style.display = 'none';
-    }
-
-    document.querySelectorAll('.conv-item').forEach(i => i.classList.remove('active'));
-    const item = document.querySelector(`.conv-item[data-id="${id}"]`);
-    if (item) { item.classList.add('active'); item.classList.remove('unread'); const dot = item.querySelector('.unread-dot'); if (dot) dot.remove(); }
-
-    const msgInp = document.getElementById('msg-input');
-    if (msgInp) { msgInp.value = __msgDraftLoad(id); if (window.autoResize) autoResize(msgInp); }
-
-    await loadMessages(id);
-    await markRead(id);
-    subscribeToConversation(id);
-  };
-
-  async function loadMessages(convId) {
-    const { data } = await supabase.from('messages').select('*').eq('conversation_id', convId).order('created_at', { ascending: true });
-    activeMessages = data || [];
-    renderMessages();
+  function messageHtml(m, above) {
+    const mine = m.sender_id === me, day = (x) => new Date(x.created_at).toDateString();
+    return `${above && day(above) === day(m) ? '' : `<div class="date-sep">${dayLabel(m.created_at, 'Bugün', 'numeric')}</div>`}
+      <div class="msg-row${mine ? ' mine' : ''}">
+        ${mine ? '' : `<div class="msg-avatar-sm" style="background:${colorFor(current.otherId)}" aria-hidden="true">${escBB(initials(people.get(current.otherId)))}</div>`}
+        <div class="msg-col" data-msg-id="${bbId(m.id)}">
+          <div class="bubble ${mine ? 'mine' : 'them'}" data-no-translate>${escBB(m.content)}</div>
+          <div class="msg-time">${clock(m.created_at)}${mine ? ` <span>${m.is_read ? '✓✓' : '✓'}</span>` : ''}${mhTranslateMenuHtml('.bubble')}</div>
+        </div>
+      </div>`;
+  }
+  function drawMessages() {
+    box.innerHTML = (hasOlder ? '<button type="button" class="again-btn older-btn">Daha eski mesajlar</button>' : '')
+      + (messages.map((m, i) => messageHtml(m, messages[i - 1])).join('') || hint('Henüz mesaj yok. İlk mesajı gönderin!'));
+    box.scrollTop = box.scrollHeight;
+  }
+  box.addEventListener('click', (e) => { if (e.target.matches('.older-btn')) loadMessages(current, e.target); });
+  function addMessage(m) { // one more at the end: the others stay as they are, with their translations
+    if (messages.some((x) => x.id === m.id)) return;
+    messages.push(m);
+    if (messages.length === 1) { drawMessages(); return; }
+    box.insertAdjacentHTML('beforeend', messageHtml(m, messages.at(-2)));
+    box.scrollTop = box.scrollHeight;
   }
 
-  function renderMessages() {
-    const container = document.getElementById('active-messages');
-    if (!activeMessages.length) {
-      container.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12px;padding:20px;">Henüz mesaj yok. İlk mesajı gönderin!</div>`;
-      return;
-    }
-    let lastDateStr = null;
-    const conv = conversations.find(c => c.id === activeConvId);
-    const p = conv?.otherProfile;
-    const color = colorFor(conv?.otherId || '');
-    const initials = initialsFor(p?.first_name, p?.last_name);
-
-    let html = '';
-    activeMessages.forEach(m => {
-      const d = new Date(m.created_at);
-      const dateStr = d.toDateString();
-      if (dateStr !== lastDateStr) {
-        html += `<div class="date-sep">${dateSepLabel(m.created_at)}</div>`;
-        lastDateStr = dateStr;
-      }
-      const mine = m.sender_id === me.id;
-      const time = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-      const translateMenu = `<span class="msg-translate-wrap">
-          <button class="msg-translate-btn" onclick="toggleMsgTranslateMenu(this)" title="Çevir">🌐</button>
-          <div class="msg-translate-dropdown">
-            <button class="msg-translate-opt" onclick="translateMsg(this,'tr','${m.id}')">🇹🇷 Türkçe</button>
-            <button class="msg-translate-opt" onclick="translateMsg(this,'de','${m.id}')">🇩🇪 Almanca</button>
-            <button class="msg-translate-opt" onclick="translateMsg(this,'en','${m.id}')">🇬🇧 İngilizce</button>
-          </div>
-        </span>`;
-      if (mine) {
-        html += `<div class="msg-row mine"><div class="msg-col" data-msg-id="${m.id}"><div class="bubble mine">${escapeHtml(m.content)}</div><div class="msg-time">${time} <span class="msg-status">${m.is_read ? '✓✓' : '✓'}</span>${translateMenu}</div></div></div>`;
-      } else {
-        html += `<div class="msg-row"><div class="msg-avatar-sm" style="background:${color}">${initials}</div><div class="msg-col" data-msg-id="${m.id}"><div class="bubble them">${escapeHtml(m.content)}</div><div class="msg-time">${time}${translateMenu}</div></div></div>`;
-      }
-    });
-    container.innerHTML = html;
-    container.scrollTop = container.scrollHeight;
+  async function markRead(conv) {
+    const { error } = await supabase.rpc('mark_conversation_read', { p_conversation_id: conv.id });
+    if (error) { console.warn('mark_conversation_read:', error.message); return; }
+    conv.unread = 0;
+    drawList();
+    window.__refreshMsgBadge?.(); // the number in the menu bar
   }
 
-  function escapeHtml(s) {
-    const d = document.createElement('div');
-    d.textContent = s || '';
-    return d.innerHTML;
-  }
-
-  // ── PER-MESSAGE TRANSLATE ──
-  // Reuses the same abibot-chat Edge Function AbiBOT's own translate feature
-  // uses — no new backend needed. Translations are ephemeral: they clear on
-  // the next renderMessages() call (e.g. a new message arriving), which is a
-  // reasonable tradeoff for a live chat rather than persisting translated
-  // text across re-renders.
-  window.toggleMsgTranslateMenu = function(btn) {
-    const dropdown = btn.nextElementSibling;
-    const isOpen = dropdown.classList.contains('open');
-    document.querySelectorAll('.msg-translate-dropdown.open').forEach(d => d.classList.remove('open'));
-    if (isOpen) return;
-
-    // Position as position:fixed, calculated from the button's real screen
-    // location — this escapes the messages list's overflow-y:auto container,
-    // which was clipping the old position:absolute dropdown when a message
-    // sat near the top of the scrollable area.
-    dropdown.classList.add('open'); // show first (off-screen calc) so offsetHeight/Width are real
-    const rect = btn.getBoundingClientRect();
-    const ddH = dropdown.offsetHeight;
-    const ddW = dropdown.offsetWidth;
-    const spaceAbove = rect.top;
-    const openUpward = spaceAbove >= (ddH + 12);
-    dropdown.style.top = openUpward ? (rect.top - ddH - 4) + 'px' : (rect.bottom + 4) + 'px';
-    let left = rect.left;
-    if (left + ddW > window.innerWidth - 8) left = window.innerWidth - ddW - 8;
-    if (left < 8) left = 8;
-    dropdown.style.left = left + 'px';
-  };
-  document.addEventListener('click', e => {
-    if (!e.target.closest('.msg-translate-wrap')) {
-      document.querySelectorAll('.msg-translate-dropdown.open').forEach(d => d.classList.remove('open'));
-    }
-  });
-  document.getElementById('active-messages')?.addEventListener('scroll', () => {
-    document.querySelectorAll('.msg-translate-dropdown.open').forEach(d => d.classList.remove('open'));
-  });
-
-
-  async function mhAuthToken() {
-    try {
-      if (window._authReady) { try { await window._authReady; } catch (e) {} }
-      if (window._currentSession && window._currentSession.access_token) {
-        return window._currentSession.access_token;
-      }
-      var c = window.supabase;
-      if (c && c.auth && typeof c.auth.getSession === 'function') {
-        var r = await c.auth.getSession();
-        if (r && r.data && r.data.session) return r.data.session.access_token;
-      }
-    } catch (e) {}
-    return null;
-  }
-
-  const msgLangNames = { tr: '🇹🇷 Türkçe', de: '🇩🇪 Almanca', en: '🇬🇧 İngilizce' };
-
-  window.translateMsg = async function(optBtn, lang, msgId) {
-    optBtn.closest('.msg-translate-dropdown').classList.remove('open');
-    const col = document.querySelector(`.msg-col[data-msg-id="${msgId}"]`);
-    if (!col) return;
-    const original = (activeMessages.find(m => String(m.id) === String(msgId)) || {}).content;
-    if (!original) return;
-
-    const existing = col.querySelector('.msg-translation-box');
-    if (existing) existing.remove();
-    const box = document.createElement('div');
-    box.className = 'msg-translation-box';
-    box.innerHTML = `
-      <div class="msg-translation-header">
-        <span class="msg-translation-lang">${msgLangNames[lang]}</span>
-        <button class="msg-translation-close" onclick="this.closest('.msg-translation-box').remove()">✕</button>
-      </div>
-      <div class="msg-translation-text">⏳ Çeviriliyor...</div>`;
-    col.appendChild(box);
-
-    try {
-      const _tok = await mhAuthToken();
-      if (!_tok) {
-        const _t0 = box.querySelector('.msg-translation-text');
-        if (_t0) _t0.textContent = 'Çeviri için giriş yapmalısın.';
-        return;
-      }
-      // mode:'translate' SART. Eskiden messages[] gonderiliyordu; o chat
-      // yoluna dusuyor, gunluk soru hakkini harciyor ve AbiBOT'un hukuk
-      // personasi ile cevap uretiyordu — ceviri degil.
-      const res = await fetch(SUPABASE_URL + '/functions/v1/abibot-chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + _tok },
-        body: JSON.stringify({ mode: 'translate', lang: lang, text: original }),
-      });
-      const d = await res.json();
-      const translatedEl = box.querySelector('.msg-translation-text');
-      if (translatedEl) translatedEl.textContent = d.answer || 'Çeviri alınamadı.';
-    } catch (e) {
-      const translatedEl = box.querySelector('.msg-translation-text');
-      if (translatedEl) translatedEl.textContent = 'Çeviri başarısız oldu. Lütfen tekrar deneyin.';
-    }
-  };
-
-  async function markRead(convId) {
-    // Mark received messages read via a SECURITY DEFINER RPC. Direct UPDATEs are
-    // blocked (messages has no UPDATE policy), so this is the only way is_read persists.
-    const { error } = await supabase.rpc('mark_conversation_read', { p_conversation_id: convId });
-    if (error) console.warn('markRead failed:', error.message);
-    const conv = conversations.find(c => c.id === convId);
-    if (conv) conv.unreadCount = 0;
-    updateUnreadBadge();
-  }
-
-  function subscribeToConversation(convId) {
-    if (msgChannel) supabase.removeChannel(msgChannel);
-    msgChannel = supabase.channel('messages-' + convId)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${convId}` }, payload => {
-        if (payload.new.sender_id === me.id) return; // already rendered optimistically
-        activeMessages.push(payload.new);
-        renderMessages();
-        markRead(convId);
+  // New messages of the open conversation arrive by themselves
+  function listen(conv) {
+    if (channel) supabase.removeChannel(channel);
+    channel = conv?.id ? supabase.channel('messages-' + conv.id)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conv.id}` }, ({ new: m }) => {
+        if (current !== conv) return;
+        addMessage(m);
+        if (m.sender_id !== me) markRead(conv);
       })
-      .subscribe();
+      .subscribe() : null;
   }
 
-  // ── PER-CONVERSATION DRAFT AUTOSAVE ──
-  // Protects unsent typed text if the tab is discarded/reloaded, and — as a
-  // side effect — stops unsent text from one conversation leaking into
-  // another when switching chats.
-  function __msgDraftKey(id){ return 'bb_draft_msg:'+id; }
-  function __msgDraftSave(){
-    try{
-      if(!activeConvId) return;
-      const el=document.getElementById('msg-input');
-      const val=(el && el.value) || '';
-      if(val.trim()===''){ localStorage.removeItem(__msgDraftKey(activeConvId)); }
-      else { localStorage.setItem(__msgDraftKey(activeConvId), JSON.stringify({t:Date.now(), v:val})); }
-    }catch(e){}
+  // ── Writing ──
+  // What was typed but not sent is kept in this browser for three days, per member and listing. bbLogout() deletes it.
+  const draftKey = (c) => `bb_draft_msg:${c.otherId}:${c.listing_id || ''}`;
+  function saveDraft() {
+    if (input.value.trim()) localStorage.setItem(draftKey(current), JSON.stringify({ t: Date.now(), v: input.value }));
+    else localStorage.removeItem(draftKey(current));
   }
-  function __msgDraftLoad(id){
-    try{
-      const raw=localStorage.getItem(__msgDraftKey(id));
-      if(!raw) return '';
-      const obj=JSON.parse(raw);
-      const TTL=1000*60*60*24*3; // 3 days
-      if(!obj || !obj.t || (Date.now()-obj.t)>TTL){ localStorage.removeItem(__msgDraftKey(id)); return ''; }
-      return obj.v || '';
-    }catch(e){ return ''; }
-  }
-  function __msgDraftClear(id){ try{ localStorage.removeItem(__msgDraftKey(id)); }catch(e){} }
-  let __msgDraftTimer=null;
-  (function attachMsgDraftAutosave(){
-    const el=document.getElementById('msg-input');
-    if(!el) return;
-    el.addEventListener('input', function(){
-      clearTimeout(__msgDraftTimer);
-      __msgDraftTimer=setTimeout(__msgDraftSave, 500);
-    });
-    window.addEventListener('beforeunload', __msgDraftSave);
-  })();
-
-  window.sendMsg = async function() {
-    const input = document.getElementById('msg-input');
-    const text = (input.value || '').trim();
-    if (!text) { return; }                       // never send empty
-    if (!activeConvId) { alert('Konuşma henüz hazır değil, lütfen bir an bekleyin.'); return; }
-
-    const conv = conversations.find(c => c.id === activeConvId);
-    if (conv && window._myBlockedIds.has(conv.otherId)) {
-      alert('Bu kullanıcıyı engellediniz. Mesaj göndermek için önce engeli kaldırmalısınız.');
-      return;
-    }
-
-    const btn = document.getElementById('send-btn');
-    btn.disabled = true;
-
-    const { data, error } = await supabase.from('messages').insert({
-      conversation_id: activeConvId, sender_id: me.id, content: text
-    }).select().single();
-
-    btn.disabled = false;
-    if (error) {
-      console.error('Send failed:', error);
-      // Surface the real reason instead of always blaming a block
-      const code = error.code || '';
-      const msg = (error.message || '').toLowerCase();
-      if (code === '42501' || msg.includes('row-level security') || msg.includes('policy')) {
-        alert('Mesaj gönderilemedi: bu konuşmaya yazma izniniz yok. (Karşı taraf sizi engellemiş olabilir.)');
-      } else if (code === '23502' || msg.includes('null value') || msg.includes('not-null')) {
-        alert('Mesaj gönderilemedi: mesaj boş görünüyor. Lütfen tekrar deneyin.');
-      } else {
-        alert('Mesaj gönderilemedi. Hata: ' + (error.message || 'bilinmiyor'));
-      }
-      return;
-    }
-    if (!data) { alert('Mesaj kaydedilemedi, lütfen tekrar deneyin.'); return; }
-
-    activeMessages.push(data);
-    renderMessages();
-    input.value = '';
-    input.style.height = 'auto';
-    __msgDraftClear(activeConvId);
-
-    const conv2 = conversations.find(c => c.id === activeConvId);
-    if (conv2) { conv2.last_message = text; conv2.last_message_at = data.created_at; }
-    conversations.sort((a, b) => new Date(b.last_message_at || b.created_at) - new Date(a.last_message_at || a.created_at));
-    renderConvList();
-  };
-
-  function handleKey(e) {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); window.sendMsg(); }
-  }
-  window.handleKey = handleKey;
-
-  window.autoResize = function(el) {
+  const stored = (key) => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
+  const draftOf = (c) => stored(draftKey(c)).v || '';
+  Object.keys(localStorage).filter((k) => k.startsWith('bb_draft_msg:') && !(stored(k).t > Date.now() - 3 * 864e5)).forEach((k) => localStorage.removeItem(k));
+  input.addEventListener('input', () => { autoResize(input); saveDraft(); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+  });
+  function autoResize(el) {
     el.style.height = 'auto';
     el.style.height = Math.min(el.scrollHeight, 100) + 'px';
-  };
-
-  window.filterTab = function(btn, type) {
-    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-    btn.classList.add('active');
-    if (type === 'listings') {
-      convGroupMode = true;
-      renderConvList();   // re-render grouped by listing
-      return;
-    }
-    // leaving grouped mode → flat list, then apply filter
-    if (convGroupMode) { convGroupMode = false; renderConvList(); }
-    document.querySelectorAll('.conv-item').forEach(item => {
-      if (type === 'all') { item.style.display = 'flex'; return; }
-      const t = item.dataset.type || '';
-      item.style.display = t.includes(type) ? 'flex' : 'none';
-    });
-  };
-
-  window.filterConvs = function(val) {
-    const q = val.toLowerCase();
-    document.querySelectorAll('.conv-item').forEach(item => {
-      const name = item.querySelector('.ci-name')?.textContent.toLowerCase() || '';
-      const prev = item.querySelector('.ci-preview')?.textContent.toLowerCase() || '';
-      item.style.display = (name.includes(q) || prev.includes(q)) ? 'flex' : 'none';
-    });
-  };
-
-  // ===== New conversation =====
-  async function findOrCreateConversation(otherId, listingId) {
-    // When a listingId is given, scope the thread to that listing (one thread per listing per buyer).
-    // Otherwise, find the general person-to-person thread (no listing).
-    let q = supabase.from('conversations')
-      .select('id')
-      .or(`and(participant_1.eq.${me.id},participant_2.eq.${otherId}),and(participant_1.eq.${otherId},participant_2.eq.${me.id})`);
-    q = listingId ? q.eq('listing_id', listingId) : q.is('listing_id', null);
-    const { data: existing } = await q.maybeSingle();
-    if (existing) return existing.id;
-
-    const insertRow = { participant_1: me.id, participant_2: otherId };
-    if (listingId) insertRow.listing_id = listingId;
-    const { data: created, error } = await supabase.from('conversations')
-      .insert(insertRow)
-      .select().single();
-    if (error) { console.error('Could not start conversation:', error); return null; }
-    return created.id;
   }
 
-  window.openNewMsg = function() {
-    document.getElementById('new-msg-modal').classList.add('open');
-    document.getElementById('user-search-input').value = '';
-    document.getElementById('user-results').innerHTML = `<div style="padding:16px;text-align:center;font-size:12px;color:var(--muted);">İsim yazmaya başlayın...</div>`;
+  window.sendMsg = async function () {
+    const conv = current, typed = input.value, text = typed.trim(), btn = $('send-btn');
+    if (!conv || !text || btn.disabled) return;
+    btn.disabled = true;
+    try {
+      if (!conv.id) {
+        Object.assign(conv, rowsOf(await supabase.from('conversations')
+          .insert({ participant_1: me, participant_2: conv.otherId, listing_id: conv.listing_id }).select(CONVERSATION).single()));
+        conversations = [conv, ...conversations.filter((c) => c.id !== conv.id)]; // it may have come with the list in the meantime
+        if (current === conv) listen(conv);
+      }
+      const sent = rowsOf(await supabase.from('messages')
+        .insert({ conversation_id: conv.id, sender_id: me, content: text }).select(MESSAGE).single());
+      localStorage.removeItem(draftKey(conv));
+      Object.assign(conv, { last_message: text, last_message_at: sent.created_at });
+      if (current === conv) {
+        if (input.value.startsWith(typed)) input.value = input.value.slice(typed.length); // what was typed while it was sent stays
+        autoResize(input);
+        saveDraft();
+        addMessage(sent);
+      }
+      drawList();
+    } catch (e) { // the database refuses with a sentence for the member
+      console.warn('sendMsg:', e.message);
+      alert(e.code === 'P0001' ? e.message : 'Mesaj gönderilemedi. Yazdığın duruyor, biraz sonra tekrar dene.');
+    }
+    btn.disabled = false;
   };
-  window.closeNewMsg = function() { document.getElementById('new-msg-modal').classList.remove('open'); };
-  document.getElementById('new-msg-modal').addEventListener('click', function(e) { if (e.target === this) window.closeNewMsg(); });
 
-  let searchDebounce = null;
-  window.searchUsers = function(val) {
-    clearTimeout(searchDebounce);
-    const q = val.trim();
-    if (!q) {
-      document.getElementById('user-results').innerHTML = `<div style="padding:16px;text-align:center;font-size:12px;color:var(--muted);">İsim yazmaya başlayın...</div>`;
+  // ── Menu of the chat ──
+  window.toggleChatMenu = () => { const m = $('chat-more-menu'); m.style.display = m.style.display === 'none' ? 'block' : 'none'; };
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#chat-more-btn')) $('chat-more-menu').style.display = 'none';
+    if (!e.target.closest('#notif-bell-btn,#notif-panel')) $('notif-panel').style.display = 'none';
+  });
+  window.chatMenuGoProfile = () => { location.href = 'profil.html?id=' + bbId(current.otherId); };
+  window.chatMenuReport = () => (current.id ? bbReport('message', current.id) : bbReport('user', current.otherId));
+  function drawBlock() {
+    const is = blocked.has(current.otherId);
+    $('chat-block-btn').textContent = is ? '✓ Engeli Kaldır' : '🚫 Kullanıcıyı Engelle';
+    $('chat-block-btn').style.color = is ? '#6B5E4E' : '#D42B2B';
+  }
+  window.chatMenuToggleBlock = async function () {
+    const id = current.otherId, was = blocked.has(id);
+    if (!was && !confirm('Bu kullanıcıyı engellemek istediğinize emin misiniz? Artık size mesaj gönderemeyecek.')) return;
+    const table = supabase.from('blocked_users');
+    const { data, error } = was
+      ? await table.delete().eq('blocker_id', me).eq('blocked_id', id).select('blocked_id')
+      : await table.insert({ blocker_id: me, blocked_id: id }).select('blocked_id');
+    if (error || !data.length) {
+      console.warn('blocked_users:', error?.message);
+      alert(was ? 'Engel kaldırılamadı. Biraz sonra tekrar dene.' : 'Üye engellenemedi. Biraz sonra tekrar dene.');
       return;
     }
-    searchDebounce = setTimeout(async () => {
-      const { data } = await supabase.from('profiles')
-        .select('id, first_name, last_name, city')
-        .or(`first_name.ilike.%${q}%,last_name.ilike.%${q}%`)
-        // Nur aktive Mitglieder vorschlagen (31.10.2026). Wer sein Konto
-        // eingefroren hat, gesperrt oder noch nicht freigegeben ist,
-        // taucht in der Suche nicht mehr auf. Bestehende Unterhaltungen
-        // bleiben davon unberuehrt — die laden ihre Namen woanders.
-        .eq('status', 'approved')
-        .neq('id', me.id)
-        .limit(10);
+    if (was) blocked.delete(id); else blocked.add(id);
+    if (current) drawBlock();
+  };
 
-      const results = data || [];
-      const container = document.getElementById('user-results');
-      if (!results.length) {
-        container.innerHTML = `<div style="padding:16px;text-align:center;font-size:12px;color:var(--muted);">Sonuç bulunamadı.</div>`;
-        return;
-      }
-      container.innerHTML = results.map(u => {
-        const name = `${escBB(u.first_name || '')} ${escBB(u.last_name || '')}`.trim();
-        return `
-          <div class="user-result" onclick="window.startConv('${u.id}')">
-            <div class="ur-avatar" style="background:${colorFor(u.id)}">${escBB(initialsFor(u.first_name, u.last_name))}</div>
-            <div><div class="ur-name">${escBB(name)}</div><div class="ur-city">📍 ${escBB(u.city || 'Konum belirtilmedi')}</div></div>
-          </div>`;
-      }).join('');
+  // ── New conversation: search for a member ──
+  const results = $('user-results');
+  let searchTimer, searchNo = 0;
+  window.openNewMsg = () => {
+    $('user-search-input').value = '';
+    searchUsers('');
+    $('new-msg-modal').classList.add('open');
+  };
+  window.closeNewMsg = () => $('new-msg-modal').classList.remove('open');
+  $('new-msg-modal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeNewMsg(); });
+  window.searchUsers = (text) => {
+    clearTimeout(searchTimer);
+    const no = ++searchNo;
+    if (text.trim().length < 2) { results.innerHTML = hint('İsim yazmaya başlayın...'); return; }
+    searchTimer = setTimeout(async () => {
+      let found, problem;
+      try { found = await bbRpc('bb_search_members', { p_text: text.trim() }); } catch (e) { problem = e.message; }
+      if (no !== searchNo) return; // more was typed in the meantime
+      if (!found?.length) { results.innerHTML = hint(escBB(problem || 'Sonuç bulunamadı.')); return; }
+      found.forEach((p) => people.set(p.id, p));
+      results.innerHTML = found.map((p) => `
+        <button type="button" class="user-result" data-id="${bbId(p.id)}">
+          <div class="ur-avatar" style="background:${colorFor(p.id)}" aria-hidden="true">${escBB(initials(p))}</div>
+          <div><div class="ur-name" data-no-translate>${escBB(nameOf({ otherId: p.id }))}</div><div class="ur-city">📍 <span${p.city ? ' data-no-translate' : ''}>${escBB(p.city || 'Konum belirtilmedi')}</span></div></div>
+        </button>`).join('');
     }, 300);
   };
+  results.addEventListener('click', (e) => {
+    const member = e.target.closest('.user-result');
+    if (!member) return;
+    closeNewMsg();
+    openWith(member.dataset.id);
+  });
 
-  window.startConv = async function(otherId) {
-    window.closeNewMsg();
-    const convId = await findOrCreateConversation(otherId);
-    if (!convId) return;
-    await loadConversations();
-    window.openConv(convId);
+  // ── Notifications (as in mahallem.html) ──
+  function timeAgo(iso) {
+    const minutes = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000)), hours = Math.round(minutes / 60);
+    if (minutes < 1) return 'Az önce';
+    if (minutes < 60) return `${minutes} dk önce`;
+    return hours < 24 ? `${hours} saat önce` : `${Math.round(hours / 24)} gün önce`;
+  }
+  async function loadNotifications() {
+    if (!me) return;
+    const where = $('notif-list');
+    const { data, error } = await supabase.from('notifications').select('id,title,body,link,is_read,created_at')
+      .eq('user_id', me).order('created_at', { ascending: false }).limit(15);
+    if (error) { failed(where, loadNotifications); return; }
+    $('notif-dot').style.display = data.some((n) => !n.is_read) ? 'block' : 'none';
+    where.innerHTML = data.map((n) => `
+      <button type="button" class="notif-item" data-id="${bbId(n.id)}" data-link="${escBB(n.link)}" style="display:block;width:100%;text-align:left;font-family:inherit;padding:12px 16px;border:none;border-bottom:1px solid #F0EAE0;cursor:pointer;background:${n.is_read ? 'none' : '#FAF7F2'};">
+        <span style="font-size:13px;font-weight:600;color:#1A1208;display:flex;align-items:center;gap:6px;">
+          ${n.is_read ? '' : '<span style="width:7px;height:7px;border-radius:50%;background:var(--red);flex-shrink:0;"></span>'}
+          ${escBB(n.title)}
+        </span>
+        ${n.body ? `<span style="display:block;font-size:12px;color:#6B5E4E;margin-top:3px;line-height:1.4;">${escBB(n.body)}</span>` : ''}
+        <span style="display:block;font-size:11px;color:#6B5E4E;margin-top:4px;">${timeAgo(n.created_at)}</span>
+      </button>`).join('') || hint('Henüz bildiriminiz yok.');
+  }
+  window.loadNotifications = loadNotifications; // nav-msg-badge.js calls it too
+  $('notif-list').addEventListener('click', async (e) => {
+    const item = e.target.closest('.notif-item');
+    if (!item) return;
+    await supabase.from('notifications').update({ is_read: true }).eq('id', item.dataset.id);
+    const goal = bbLink(item.dataset.link);
+    if (goal && new URL(goal, location.href).origin === location.origin) location.href = goal; // only pages of this site
+    else loadNotifications();
+  });
+  window.toggleNotifPanel = () => {
+    const panel = $('notif-panel'), opening = panel.style.display === 'none';
+    panel.style.display = opening ? 'block' : 'none';
+    if (opening) loadNotifications();
   };
 
-  // type="module" kapsami window'a acilmaz. Asagidaki duz <script> blogu
-  // loadConversations'i cagirip ReferenceError veriyordu; bu da o blogun
-  // geri kalanini (window.loadNotifications dahil) komple olduruyordu.
-  window.loadConversations = loadConversations;
-
   init();
-  if (window.loadNotifications) window.loadNotifications();
 </script>
-<script>
-
-// ── NOTIFICATIONS (same logic as mahallem.html) ──
-function escapeHtmlNotif(s) {
-  return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function timeAgoNotif(iso) {
-  const diffMin = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  if (diffMin < 1) return 'Az önce';
-  if (diffMin < 60) return `${diffMin} dk önce`;
-  const diffHr = Math.round(diffMin / 60);
-  if (diffHr < 24) return `${diffHr} saat önce`;
-  return `${Math.round(diffHr / 24)} gün önce`;
-}
-window.loadNotifications = async function() {
-  const sb = window.supabase;
-  if (!sb) return;
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session) return;
-  const { data: notifs, error } = await sb.from('notifications')
-    .select('*').eq('user_id', session.user.id)
-    .order('created_at', { ascending: false }).limit(15);
-  const list = document.getElementById('notif-list');
-  if (list) {
-    if (error || !notifs || notifs.length === 0) {
-      list.innerHTML = '<div style="padding:20px;text-align:center;font-size:13px;color:#6B5E4E;">Henüz bildiriminiz yok.</div>';
-    } else {
-      list.innerHTML = notifs.map(n => `
-        <div class="notif-item" data-id="${n.id}" data-link="${escapeHtmlNotif(n.link || '')}" style="padding:12px 16px;border-bottom:1px solid #F0EAE0;cursor:pointer;${n.is_read ? '' : 'background:#FAF7F2;'}">
-          <div style="font-size:13px;font-weight:600;color:#1A1208;display:flex;align-items:center;gap:6px;">
-            ${n.is_read ? '' : '<span style="width:7px;height:7px;border-radius:50%;background:var(--red,#D42B2B);flex-shrink:0;"></span>'}
-            ${escapeHtmlNotif(n.title || '')}
-          </div>
-          ${n.body ? `<div style="font-size:12px;color:#6B5E4E;margin-top:3px;line-height:1.4;">${escapeHtmlNotif(n.body)}</div>` : ''}
-          <div style="font-size:11px;color:#D4C5A9;margin-top:4px;">${timeAgoNotif(n.created_at)}</div>
-        </div>
-      `).join('');
-      list.querySelectorAll('.notif-item').forEach(el => {
-        el.addEventListener('click', () => window.openNotification(el.dataset.id, el.dataset.link));
-      });
-    }
-  }
-  const unread = (notifs || []).filter(n => !n.is_read).length;
-  const dot = document.getElementById('notif-dot');
-  if (dot) dot.style.display = unread > 0 ? 'block' : 'none';
-};
-window.toggleNotifPanel = function(e) {
-  if (e) e.preventDefault();
-  const panel = document.getElementById('notif-panel');
-  if (!panel) return;
-  const opening = panel.style.display === 'none' || !panel.style.display;
-  panel.style.display = opening ? 'block' : 'none';
-  if (opening) window.loadNotifications();
-};
-// Der Link einer Benachrichtigung kommt aus der Datenbank und wurde frueher
-// ungeprueft geoeffnet. Bis zum 9.10. durfte dort JEDER hineinschreiben —
-// auch ohne Konto. Eine Nachricht in der Glocke sieht aus, als kaeme sie von
-// BizdenBize; fuehrte sie nach draussen, waere das ein Koeder mit unserem
-// Namen darauf. Die Datenbank laesst seit dem 9.10. nur noch interne Links
-// zu; hier wird es ein zweites Mal geprueft, denn aeltere Zeilen koennen
-// noch alles enthalten.
-//
-// Gefragt wird NICHT "beginnt mit /". Die Benachrichtigungen der
-// Nachrichtenfunktion heissen "messages.html?with=…" — ohne Schraegstrich und
-// trotzdem voellig in Ordnung. Eine Regel, die auf dem Schraegstrich besteht,
-// haette genau die verworfen; 23 solche Zeilen liegen in der Tabelle.
-//
-// Gefragt wird, ob der Link AUS DER SEITE HERAUSFUEHRT. Abgelehnt wird:
-//   • alles mit Schema          http: https: javascript: data: mailto:
-//   • alles, das mit // oder \\ beginnt — "//fremde-seite.de" ist fuer den
-//     Browser eine fremde Adresse, auch ohne http davor; "\\" und "/\"
-//     werden genauso behandelt
-//   • alles mit Steuerzeichen, damit "java<TAB>script:" nicht durchrutscht
-function istInternerPfad(link) {
-  const s = String(link || '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
-  if (!s) return false;
-  if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(s)) return false;
-  if (/^[/\\]{2}/.test(s)) return false;
-  return true;
-}
-
-window.openNotification = async function(id, link) {
-  const sb = window.supabase;
-  if (sb) { try { await sb.from('notifications').update({ is_read: true }).eq('id', id); } catch(e) {} }
-  if (link && istInternerPfad(link)) {
-    window.location.href = link;
-  } else {
-    if (link) console.warn('Bildirim bağlantısı yok sayıldı (site dışı):', link);
-    window.loadNotifications();
-  }
-};
-document.addEventListener('click', function(e) {
-  if (!e.target.closest('#notif-bell-btn') && !e.target.closest('#notif-panel')) {
-    const panel = document.getElementById('notif-panel');
-    if (panel) panel.style.display = 'none';
-  }
-});
-
-</script>
-
-
-<!-- REPORT MODAL -->
-<div id="report-modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(26,18,8,.5);z-index:9999;align-items:center;justify-content:center;" onclick="if(event.target===this)window.closeReportModal()">
-  <div style="background:#fff;border-radius:14px;padding:24px;max-width:380px;width:90%;">
-    <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin:0 0 16px;color:var(--ink,#1A1208);">🚩 Bildir</h3>
-    <div id="rp-form-fields">
-      <label style="font-size:12px;font-weight:600;color:var(--muted,#6B5E4E);display:block;margin-bottom:6px;">Sebep *</label>
-      <select id="rp-reason" style="width:100%;padding:10px;border:1px solid #D4C5A9;border-radius:8px;font-size:13px;margin-bottom:12px;box-sizing:border-box;">
-        <option value="">Seçin...</option>
-        <option value="harassment">😡 Taciz</option>
-        <option value="scam">💸 Dolandırıcılık</option>
-        <option value="suspicious">🕵️ Şüpheli Davranış</option>
-        <option value="inappropriate">🚫 Uygunsuz</option>
-        <option value="spam">📢 Spam</option>
-        <option value="other">📝 Diğer</option>
-      </select>
-      <label style="font-size:12px;font-weight:600;color:var(--muted,#6B5E4E);display:block;margin-bottom:6px;">Detay</label>
-      <textarea id="rp-details" rows="3" placeholder="Kısaca açıklayın (opsiyonel)" style="width:100%;padding:10px;border:1px solid #D4C5A9;border-radius:8px;font-size:13px;margin-bottom:12px;box-sizing:border-box;resize:vertical;"></textarea>
-    </div>
-    <div id="rp-error" style="display:none;font-size:12px;color:var(--red,#D42B2B);margin-bottom:12px;"></div>
-    <div id="rp-success" style="display:none;font-size:13px;color:#1E7B4B;margin-bottom:12px;text-align:center;">✅ Bildiriminiz alındı, teşekkürler.</div>
-    <div id="rp-actions" style="display:flex;gap:8px;">
-      <button onclick="window.closeReportModal()" style="flex:1;padding:11px;background:none;border:1.5px solid #D4C5A9;color:var(--muted,#6B5E4E);border-radius:9px;font-weight:600;cursor:pointer;">Vazgeç</button>
-      <button id="rp-submit-btn" onclick="window.submitReport()" style="flex:1;padding:11px;background:var(--red,#D42B2B);color:#fff;border:none;border-radius:9px;font-weight:700;cursor:pointer;">Bildir</button>
-    </div>
-  </div>
-</div>
 
   <script type="module" src="nav-msg-badge.js"></script>
   <script src="legal-footer.js" defer></script>

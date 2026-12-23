@@ -20,7 +20,7 @@ const FORMS = [
   ['kayıt', 'login.html?tab=register', null, (page) => page.click('#register-btn', { timeout: 4000 }), /POST \/auth\/v1\/signup/, false],
   ['görüş yazısı', 'gorus-gonder.html', null, press('gönder'), /POST .*\/blog_submissions/],
   ['paylaşım', 'mahallem.html', null, call('window.submitNewPost()'), /POST .*\/posts /],
-  ['özel mesaj', 'messages.html', call(`document.querySelector('[onclick^="openConv("]').click()`), call('sendMsg()'), /POST .*\/messages /],
+  ['özel mesaj', 'messages.html', call(`document.querySelector('.conv-item').click()`), call('sendMsg()'), /POST .*\/messages /],
   ['iş ilanı', 'is-guc.html', call('openPostModal()'), call('submitPost()'), /POST .*\/jobs /],
   ['ev takası', 'ev-takasi.html', call('openPostModal()'), call('submitPost()'), /POST .*\/swap_offers /],
   ['emlak ilanı', 'emlak.html', call('openModal()'), call('submitAd()'), /POST .*\/emlak_listings /],
