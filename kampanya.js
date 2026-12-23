@@ -6,30 +6,25 @@
    Name und Logo des Betriebs kommen LIVE aus public.businesses; ist
    der Betrieb nicht (mehr) freigegeben, wird die Kampanya nicht gezeigt.
 
-   Kennzeichnung (Werbung): sponsored = true -> "Reklam" / "Anzeige".
+   Kennzeichnung (Werbung): sponsored = true -> "Anzeige / Reklam" (Deutsch: "Anzeige").
 
    Benutzung:
-     var items = await BBCampaigns.load(restBase, headers);
+     var items = await BBCampaigns.load(restBase, headers, 4);   // höchstens 4; ohne Zahl alle
      BBCampaigns.rows(items, lang, { editor, max })   // kompakte Zeilen (Mahallem)
      BBCampaigns.tiles(items, lang, {})               // große Karten (Seite)
-   Fehlt das Skript oder schlägt etwas fehl, bleibt der Bereich leer.
+   Können sie nicht geladen werden, schlägt load() fehl: so sieht ein
+   Fehler nie aus wie "keine Kampanya".
    ============================================================ */
 (function () {
   'use strict';
 
   var T = {
-    tr: { pill: 'KAMPANYA', ad: 'Reklam', go: 'Fırsatı gör →', until: 'Son gün: ', del: 'Kaldır', locale: 'tr-TR' },
+    tr: { pill: 'KAMPANYA', ad: 'Anzeige / Reklam', go: 'Fırsatı gör →', until: 'Son gün: ', del: 'Kaldır', locale: 'tr-TR' },
     de: { pill: 'AKTION', ad: 'Anzeige', go: 'Zum Angebot →', until: 'Gültig bis: ', del: 'Entfernen', locale: 'de-DE' }
   };
-  var COLORS = ['#D42B2B', '#003399', '#1E7B4B', '#C9A84C', '#185FA5', '#7B4B8C'];
+  var COLORS = ['#D42B2B', '#003399', '#1E7B4B', '#897234', '#185FA5', '#7B4B8C'];
   var ID_OK = /^[A-Za-z0-9_-]{1,64}$/;
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-  function httpsOnly(u) { return (typeof u === 'string' && u.indexOf('https://') === 0) ? u : ''; }
   function langOf(l) { return l === 'de' ? 'de' : 'tr'; }
   function pick(lang, de, tr) { return lang === 'de' ? (de || tr) : (tr || de); }
   function fmt(d, loc) { try { return new Date(d).toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
@@ -48,7 +43,7 @@
       '.bbc-rs{font-size:12px;color:#6B5E4E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.bbc-bd{flex:0 0 auto;font-size:12px;font-weight:800;color:#fff;background:#D42B2B;border-radius:8px;padding:3px 8px;white-space:nowrap}' +
       '.bbc-ad{display:inline-block;font-size:10px;font-weight:700;background:#FDE8E8;color:#B0241F;border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:1px}' +
-      '.bbc-x{border:0;background:none;color:#999;cursor:pointer;font-size:14px;padding:2px 6px}' +
+      '.bbc-x{border:0;background:none;color:#6B5E4E;cursor:pointer;font-size:14px;padding:2px 6px}' +
       '.bbc-row:hover .bbc-rt{color:#B5451B}' +
       /* große Karten */
       '.bbc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}' +
@@ -63,26 +58,23 @@
       '.bbc-title{font-size:15px;font-weight:700;color:#1A1208;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}' +
       '.bbc-desc{font-size:13px;color:#4a3f33;line-height:1.5;margin-top:6px;overflow-wrap:anywhere}' +
       '.bbc-go{display:inline-block;align-self:center;margin-top:12px;font-size:12.5px;font-weight:700;color:#B0241F;background:#FDE8E8;border-radius:14px;padding:6px 14px;text-decoration:none}' +
-      '.bbc-until{font-size:11px;color:#8a7d6b;margin-top:8px}' +
+      '.bbc-until{font-size:11px;color:#6B5E4E;margin-top:8px}' +
       '.bbc-tile .bbc-x{position:absolute;top:6px;right:8px;color:#fff}';
     document.head.appendChild(st);
   }
 
   async function getJson(url, headers) {
-    try {
-      var r = await fetch(url, { headers: headers });
-      if (!r.ok) return [];
-      var j = await r.json();
-      return Array.isArray(j) ? j : [];
-    } catch (e) { return []; }
+    var r = await fetch(url, { headers: headers });
+    if (!r.ok) throw new Error(url.split('?')[0] + ': HTTP ' + r.status);
+    return r.json();
   }
 
-  async function load(rest, headers) {
-    var rows = await getJson(rest + 'campaigns?select=*&order=pinned.desc,created_at.desc&limit=100', headers);
-    var now = Date.now();
-    rows = rows.filter(function (c) {
-      return new Date(c.starts_at).getTime() <= now && new Date(c.expires_at).getTime() > now && ID_OK.test(String(c.business_id || ''));
-    });
+  async function load(rest, headers, max) {
+    var now = new Date().toISOString();
+    // a few more than are shown: a campaign disappears when its business is no longer approved
+    var rows = await getJson(rest + 'campaigns?select=id,business_id,badge,title_tr,title_de,description_tr,description_de,sponsored,expires_at'
+      + '&starts_at=lte.' + now + '&expires_at=gt.' + now + '&order=pinned.desc,created_at.desc&limit=' + (max ? max * 3 : 100), headers);
+    rows = rows.filter(function (c) { return ID_OK.test(String(c.business_id || '')); });
     if (!rows.length) return [];
     var ids = []; rows.forEach(function (c) { if (ids.indexOf(c.business_id) < 0) ids.push(c.business_id); });
     var biz = await getJson(rest + 'businesses?status=eq.approved&id=in.(' + ids.join(',') + ')&select=id,name,logo_url,image_url', headers);
@@ -91,17 +83,17 @@
     rows.forEach(function (c) {
       var b = map[String(c.business_id)];
       if (!b) return;
-      out.push({ c: c, name: b.name || '', logo: httpsOnly(b.logo_url) || httpsOnly(b.image_url),
+      out.push({ c: c, name: b.name || '', logo: bbUrl(b.logo_url) || bbUrl(b.image_url),
                  href: 'business-detail.html?id=' + encodeURIComponent(c.business_id) });
     });
-    return out;
+    return max ? out.slice(0, max) : out;
   }
 
   function logo(it, cls) {
     var col = COLORS[(it.name.charCodeAt(0) || 0) % COLORS.length];
     return it.logo
-      ? '<span class="' + cls + '"><img src="' + esc(it.logo) + '" alt="" loading="lazy"></span>'
-      : '<span class="' + cls + '" style="background:' + col + '">' + esc((it.name.trim()[0] || '?').toUpperCase()) + '</span>';
+      ? '<span class="' + cls + '"><img src="' + escBB(it.logo) + '" alt="" loading="lazy"></span>'
+      : '<span class="' + cls + '" style="background:' + col + '">' + escBB((it.name.trim()[0] || '?').toUpperCase()) + '</span>';
   }
 
   function rows(items, lang, opts) {
@@ -112,11 +104,11 @@
     return list.map(function (it) {
       var c = it.c, title = pick(lang, c.title_de, c.title_tr);
       return '<div style="display:flex;align-items:center">'
-        + '<a class="bbc-row" style="flex:1;min-width:0" href="' + esc(it.href) + '">' + logo(it, 'bbc-th')
-        + '<span class="bbc-rb"><span class="bbc-rt">' + esc(title) + (c.sponsored ? '<span class="bbc-ad">' + esc(X.ad) + '</span>' : '') + '</span>'
-        + '<span class="bbc-rs">' + esc(it.name) + '</span></span>'
-        + (c.badge ? '<span class="bbc-bd">' + esc(c.badge) + '</span>' : '') + '</a>'
-        + (editor ? '<button type="button" class="bbc-x" data-cdel="' + esc(c.id) + '" title="' + esc(X.del) + '" aria-label="' + esc(X.del) + '">✕</button>' : '')
+        + '<a class="bbc-row" style="flex:1;min-width:0" href="' + escBB(it.href) + '">' + logo(it, 'bbc-th')
+        + '<span class="bbc-rb"><span class="bbc-rt">' + escBB(title) + (c.sponsored ? '<span class="bbc-ad">' + escBB(X.ad) + '</span>' : '') + '</span>'
+        + '<span class="bbc-rs">' + escBB(it.name) + '</span></span>'
+        + (c.badge ? '<span class="bbc-bd">' + escBB(c.badge) + '</span>' : '') + '</a>'
+        + (editor ? '<button type="button" class="bbc-x" data-cdel="' + escBB(c.id) + '" title="' + escBB(X.del) + '" aria-label="' + escBB(X.del) + '">✕</button>' : '')
         + '</div>';
     }).join('');
   }
@@ -128,15 +120,15 @@
     return '<div class="bbc-grid">' + items.map(function (it) {
       var c = it.c, title = pick(lang, c.title_de, c.title_tr), desc = pick(lang, c.description_de, c.description_tr);
       return '<article class="bbc-tile">'
-        + '<div class="bbc-top"><span class="bbc-pill">' + esc(X.pill) + '</span>' + (c.sponsored ? '<span class="bbc-ad" style="background:rgba(255,255,255,.9)">' + esc(X.ad) + '</span>' : '')
-        + (c.badge ? '<div class="bbc-badge">' + esc(c.badge) + '</div>' : '') + '</div>'
+        + '<div class="bbc-top"><span class="bbc-pill">' + escBB(X.pill) + '</span>' + (c.sponsored ? '<span class="bbc-ad" style="background:rgba(255,255,255,.9)">' + escBB(X.ad) + '</span>' : '')
+        + (c.badge ? '<div class="bbc-badge">' + escBB(c.badge) + '</div>' : '') + '</div>'
         + logo(it, 'bbc-logo')
-        + '<div class="bbc-body"><div class="bbc-biz">' + esc(it.name) + '</div>'
-        + '<div class="bbc-title">' + esc(title) + '</div>'
-        + (desc ? '<div class="bbc-desc">' + esc(desc) + '</div>' : '')
-        + '<a class="bbc-go" href="' + esc(it.href) + '">' + esc(X.go) + '</a>'
-        + '<div class="bbc-until">' + esc(X.until + fmt(c.expires_at, X.locale)) + '</div></div>'
-        + (opts && opts.editor ? '<button type="button" class="bbc-x" data-cdel="' + esc(c.id) + '" title="' + esc(X.del) + '" aria-label="' + esc(X.del) + '">✕</button>' : '')
+        + '<div class="bbc-body"><div class="bbc-biz">' + escBB(it.name) + '</div>'
+        + '<div class="bbc-title">' + escBB(title) + '</div>'
+        + (desc ? '<div class="bbc-desc">' + escBB(desc) + '</div>' : '')
+        + '<a class="bbc-go" href="' + escBB(it.href) + '">' + escBB(X.go) + '</a>'
+        + '<div class="bbc-until">' + escBB(X.until + fmt(c.expires_at, X.locale)) + '</div></div>'
+        + (opts && opts.editor ? '<button type="button" class="bbc-x" data-cdel="' + escBB(c.id) + '" title="' + escBB(X.del) + '" aria-label="' + escBB(X.del) + '">✕</button>' : '')
         + '</article>';
     }).join('') + '</div>';
   }
