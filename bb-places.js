@@ -9,8 +9,8 @@
    ein. Die neue Schnittstelle (AutocompleteSuggestion) liefert nur
    die Vorschlaege; die Liste darunter zeichnen wir selbst.
 
-   Ein Baustein fuer vier Seiten (profile, profil, onboarding,
-   ev-takasi) statt vier Kopien, die auseinanderlaufen.
+   Ein Baustein fuer drei Seiten (profile, onboarding, ev-takasi)
+   statt drei Kopien, die auseinanderlaufen. Load it after bb-ortak.js.
 
    Benutzung — bewusst so, dass die Seiten ihre bisherigen Handler
    behalten koennen:
@@ -35,6 +35,19 @@
    Attribution: Google verlangt bei eigener Oberflaeche den Hinweis
    "Google Maps" im selben Kasten wie die Vorschlaege. Er steht als
    Fusszeile in der Liste.
+
+   A city field in one call (profile.html): the line below the field,
+   Google Maps from the first touch on, the suggestions:
+
+     var f = BBPlaces.field(input, {
+       chosen: function (city, country) {...},  // from the list; country '' when Google does not name it
+       off: function () {...}                   // no suggestions: a typed name has to do
+     });
+     f.works()                 // true as soon as Google has answered
+
+   One spelling for what is stored:
+     BBPlaces.city('Münih')           → 'München'
+     BBPlaces.country('Deutschland')  → 'Almanya'
    ============================================================ */
 (function () {
   'use strict';
@@ -51,19 +64,33 @@
   // Stadt. Ein Landkreis ist keine Stadt.
   var TYPEN = ['locality'];
 
-  // Google nennt manche Staedte mit ihrem englischen Namen ("Munich")
-  // und liefert dazu keinen Ort in den Details. Dann gilt der gewaehlte
-  // Name — auf Deutsch, damit alle vier Seiten dieselbe Schreibweise
-  // speichern und die Nachbarsuche exakt vergleichen kann.
-  var NAME_DE = {
-    'munich': 'München', 'cologne': 'Köln', 'nuremberg': 'Nürnberg',
-    'vienna': 'Wien', 'zurich': 'Zürich', 'geneva': 'Genf',
-    'brussels': 'Brüssel', 'hanover': 'Hannover', 'the hague': 'Den Haag',
-    'frankfurt': 'Frankfurt am Main'
-  };
-  function deutsch(name) {
-    return NAME_DE[String(name || '').trim().toLowerCase()] || name;
+  // One spelling for everybody, whatever was typed or came from Google: the city in German, the country in Turkish.
+  // Otherwise "Münih", "Munich" and "München" would be three places. A name that is not listed stays as it is.
+  function spelling(names) {
+    var right = Object.create(null);
+    Object.keys(names).forEach(function (name) {
+      [name].concat(names[name]).forEach(function (other) { right[bbFold(other)] = name; });
+    });
+    return function (v) {
+      var name = String(v == null ? '' : v).trim();
+      return right[bbFold(name)] || name;
+    };
   }
+  var city = spelling({
+    'München': ['Münih', 'Munich'], 'Köln': ['Kolonya', 'Cologne'], 'Nürnberg': ['Nuremberg'], 'Münster': [], 'Düsseldorf': [],
+    'Frankfurt am Main': ['Frankfurt'], 'Hannover': ['Hanover'], 'Wien': ['Viyana', 'Vienna'], 'Zürich': ['Zürih'],
+    'Genf': ['Cenevre', 'Geneva'], 'Brüssel': ['Brüksel', 'Brussels'], 'Den Haag': ['Lahey', 'The Hague']
+  });
+  var country = spelling({
+    'Almanya': ['Deutschland', 'Germany'], 'Avusturya': ['Österreich', 'Austria'], 'İsviçre': ['Schweiz', 'Switzerland', 'Suisse'],
+    'Hollanda': ['Niederlande', 'Netherlands', 'Holland'], 'Belçika': ['Belgien', 'Belgium', 'Belgique'], 'Fransa': ['Frankreich', 'France'],
+    'Türkiye': ['Türkei', 'Turkey'], 'Birleşik Krallık': ['Vereinigtes Königreich', 'United Kingdom', 'England', 'İngiltere'],
+    'İtalya': ['Italien', 'Italy', 'Italia'], 'İspanya': ['Spanien', 'Spain', 'España'], 'İsveç': ['Schweden', 'Sweden'],
+    'Danimarka': ['Dänemark', 'Denmark'], 'Norveç': ['Norwegen', 'Norway'], 'Polonya': ['Polen', 'Poland'],
+    'Çekya': ['Tschechien', 'Czechia', 'Czech Republic'], 'Lüksemburg': ['Luxemburg', 'Luxembourg'], 'Yunanistan': ['Griechenland', 'Greece'],
+    'Portekiz': ['Portugal'], 'Macaristan': ['Ungarn', 'Hungary'], 'Romanya': ['Rumänien', 'Romania'], 'Bulgaristan': ['Bulgarien', 'Bulgaria'],
+    'Kanada': ['Canada'], 'ABD': ['Vereinigte Staaten von Amerika', 'Vereinigte Staaten', 'United States', 'USA']
+  });
 
   var TXT_AUSGEFALLEN = 'Şehir önerileri şu an çalışmıyor — şehrinizi elle yazabilirsiniz.';
   var TXT_LAEUFT = 'Öneriler Google Maps\'ten geliyor.';
@@ -84,7 +111,8 @@
       _place: null,
       _cb: null,
       getPlace: function () { return this._place; },
-      onPlaceChanged: function (f) { this._cb = f; }
+      onPlaceChanged: function (f) { this._cb = f; },
+      works: function () { return antwortGesehen && !ausgefallen; }
     };
     input._bbPlaces = api;
 
@@ -266,7 +294,7 @@
       var name = textVon(pp.mainText) || textVon(pp.text);
       schliessen();
       anfrageNr++;   // laufende Anfragen verwerfen
-      input.value = deutsch(name);
+      input.value = city(name);
 
       function fertig(place) {
         api._place = place;
@@ -284,7 +312,7 @@
           var hatOrt = hatOrtKomp(komp);
           var nm = p.displayName || name;
           return {
-            name: hatOrt ? nm : deutsch(nm),
+            name: hatOrt ? nm : city(nm), // Google calls some cities by their English name and leaves out the place
             address_components: nurOrtAlsStadt(komp)
           };
         });
@@ -338,5 +366,44 @@
     return api;
   }
 
-  window.BBPlaces = { attach: attach };
+  // ── A city field with everything around it ──
+  // Google Maps is loaded when the member touches the field, not earlier: the line below the field and legal.html say so.
+  function field(input, opts) {
+    var ac = null, loaded = false, before = input.value;
+    var line = document.createElement('div');
+    line.id = 'maps-hinweis';
+    line.style.cssText = 'font-size:11px;color:var(--muted,#6B5E4E);margin-top:4px;line-height:1.4;';
+    line.textContent = 'Şehir alanına dokunduğunuzda şehir önerileri Google Maps\'ten yüklenir.';
+    input.insertAdjacentElement('afterend', line);
+
+    function load() {
+      if (loaded) return;
+      loaded = true;
+      before = input.value;
+      hinweis('Şehir önerileri yükleniyor...');
+      var s = document.createElement('script');
+      s.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyDWaa92cmVyEfJHMkImWe01RBq17HM9PNA&libraries=places&language=de&region=DE&callback=bbPlacesReady';
+      s.async = true;
+      s.onerror = function () { hinweis(TXT_AUSGEFALLEN); opts.off(); };
+      s.onload = function () { hinweis('Yazmaya başladığınızda öneriler Google Maps\'ten gelir.'); };
+      document.head.appendChild(s);
+    }
+    window.bbPlacesReady = function () { // Google calls this when it is ready
+      ac = attach(input, { onFehler: opts.off });
+      ac.onPlaceChanged(function () {
+        var place = ac.getPlace(), parts = place.address_components || [];
+        var part = function (type) {
+          var found = parts.filter(function (c) { return c.types.indexOf(type) !== -1; })[0];
+          return found && found.long_name;
+        };
+        opts.chosen(city(part('locality') || part('postal_town') || place.name), country(part('country')));
+      });
+      if (input.value !== before) input.dispatchEvent(new Event('input')); // typed while Google was loading
+    };
+    input.addEventListener('focus', load);
+    input.addEventListener('pointerdown', load); // on a phone the focus can come later
+    return { works: function () { return !!ac && ac.works(); } };
+  }
+
+  window.BBPlaces = { attach: attach, field: field, city: city, country: country };
 })();

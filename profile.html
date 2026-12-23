@@ -3,6 +3,8 @@
 <head>
   <script src="auth-gate.js"></script>
   <script src="bb-ortak.js"></script>
+  <script src="ilan-ortak.js"></script>
+  <script src="platform-config.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
@@ -10,6 +12,7 @@
 <style>
     :root{--red:#D42B2B;--cream:#FAF7F2;--warm:#F0EAE0;--sand:#D4C5A9;--ink:#1A1208;--deep:#002266; --deep:#002266;--muted:#6B5E4E;--gold:#C9A84C;--green:#1E7B4B;--navy:#003399;--white:#FFFFFF;}
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    [hidden]{display:none!important;}
     body{font-family:'Instrument Sans',sans-serif;background:var(--cream);color:var(--ink);}
 
     /* NAV */
@@ -18,14 +21,7 @@
     .nav-primary{display:flex;align-items:center;gap:2px;margin-left:10px;}
     .nav-primary a,.nav-kesfet-btn{display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;}
     .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
-    .nav-primary a.active{background:var(--warm);color:var(--red);}
-
-    .kesfet-panel{display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--sand);border-radius:14px;box-shadow:0 12px 32px rgba(26,18,8,.14);padding:18px;width:560px;z-index:250;}
-    .kesfet-panel.open{display:block;}
-    .kesfet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-    .kesfet-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:12.5px;font-weight:600;text-align:center;background:var(--cream);}
-    .kesfet-tile:hover{background:var(--warm);}
-    .kesfet-tile .e{font-size:22px;}
+    .nav-primary a.active{background:var(--warm);color:#C32828;}
 
     .nav-right{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto;}
     .nav-avatar{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer;}
@@ -36,13 +32,6 @@
     .bt-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 0;background:none;border:none;font-family:inherit;cursor:pointer;}
     .bt-item.active{color:var(--red);}
     .bt-icon{font-size:20px;}
-
-    .kesfet-sheet-overlay{display:none;position:fixed;inset:0;background:rgba(26,18,8,.35);z-index:350;}
-    .kesfet-sheet-overlay.open{display:block;}
-    .kesfet-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));z-index:351;max-height:75vh;overflow-y:auto;}
-    .kesfet-sheet-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-    .kesfet-sheet-title{font-size:15px;font-weight:700;color:var(--ink);}
-    .kesfet-sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
 
     /* LAYOUT */
     .page{padding:24px 24px 60px;max-width:920px;margin:0 auto;display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start;}
@@ -55,16 +44,15 @@
     .avatar-edit{position:absolute;bottom:2px;right:2px;width:28px;height:28px;background:var(--deep, #002266);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--white);transition:background .15s;}
     .avatar-edit:hover{background:var(--red);}
     .avatar-edit svg{width:13px;height:13px;stroke:#fff;stroke-width:2;}
-    #avatar-input{display:none;}
+    #avatar-input{position:absolute;bottom:2px;right:2px;width:28px;height:28px;opacity:0;} /* behind the pencil, so that the keyboard reaches it */
+    #avatar-input:focus-visible + .avatar-edit{outline:3px solid var(--navy);outline-offset:2px;}
     .profile-name{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--ink);margin-bottom:4px;}
     .profile-username{font-size:13px;color:var(--muted);margin-bottom:12px;}
     .profile-badges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;}
     .badge{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;}
     .badge-premium{background:rgba(201,168,76,.15);color:#8B6914;border:1px solid rgba(201,168,76,.3);}
     .badge-verified{background:rgba(30,123,75,.1);color:var(--green);border:1px solid rgba(30,123,75,.2);}
-    .badge-admin{background:rgba(212,43,43,.1);color:var(--red);border:1px solid rgba(212,43,43,.2);}
-    .badge-gold{background:rgba(201,168,76,.18);color:#8A6D00;border:1px solid rgba(201,168,76,.4);}
-    .badge-green{background:rgba(30,123,75,.1);color:var(--green);border:1px solid rgba(30,123,75,.2);}
+    .badge-admin{background:rgba(212,43,43,.1);color:#B82424;border:1px solid rgba(212,43,43,.2);}
     .profile-city{font-size:13px;color:var(--muted);margin-bottom:20px;}
     .profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;}
     .ps-item{background:var(--cream);border-radius:10px;padding:12px 8px;text-align:center;}
@@ -87,14 +75,31 @@
     .form-label{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px;}
     .form-input{width:100%;padding:10px 14px;border:1.5px solid var(--sand);border-radius:9px;font-family:'Instrument Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--white);outline:none;transition:border-color .2s;}
     .form-input:focus{border-color:var(--ink);}
+    .form-input[readonly]{background:var(--warm);cursor:not-allowed;}
+    .hint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4;}
+    .hint.good{color:var(--green);}
+    .hint.bad{color:#B82424;font-weight:600;}
     .form-textarea{resize:vertical;min-height:90px;line-height:1.6;}
     .tag-group{display:flex;flex-wrap:wrap;gap:6px;}
-    .tag-pill{padding:6px 14px;border-radius:20px;border:1.5px solid var(--sand);background:var(--cream);font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s;user-select:none;}
+    .tag-pill{font-family:inherit;padding:6px 14px;border-radius:20px;border:1.5px solid var(--sand);background:var(--cream);font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s;user-select:none;}
     .tag-pill:hover{border-color:var(--ink);color:var(--ink);}
-    .tag-pill.selected{background:var(--deep, #002266);border-color:var(--ink);color:var(--white);}
+    .tag-pill[aria-pressed=true]{background:var(--deep, #002266);border-color:var(--ink);color:var(--white);}
     .btn-save{padding:11px 28px;background:var(--green);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:background .15s;}
     .btn-save:hover{background:#176040;}
     .btn-save:disabled{background:var(--sand);cursor:not-allowed;}
+    #deletion-submit{background:#B02020;}
+    #deletion-submit:disabled{opacity:.45;}
+
+    .empty{text-align:center;padding:24px;color:var(--muted);font-size:13px;}
+    #own-section .own{padding:0;border:0;}
+    #own-section a{color:inherit;}
+    #own-section .own-post{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+    :is(#own-listings,#own-events,#own-posts):not([hidden]) ~ #own-note{display:none;}
+
+    .fold + .fold{border-top:1px solid var(--warm);}
+    .fold summary{padding:12px 0;font-size:14px;font-weight:600;cursor:pointer;}
+    .fold p{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px;}
+    .fold .btn-save{margin-bottom:16px;}
 
     .activity-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--warm);}
     .activity-item:last-child{border-bottom:none;}
@@ -102,10 +107,16 @@
     .activity-text{font-size:13px;color:var(--ink);line-height:1.5;}
     .activity-time{font-size:11px;color:var(--muted);margin-top:2px;}
 
-    #toast{position:fixed;bottom:24px;right:24px;background:var(--deep, #002266);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:999;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;}
+    #toast{position:fixed;bottom:24px;right:24px;background:var(--deep, #002266);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:999;max-width:440px;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;}
     #toast.show{opacity:1;transform:translateY(0);}
     #toast.error{background:var(--red);}
 
+    @media(max-width:900px){
+      .nav-primary{display:none!important;}
+      .bottom-tabbar{display:flex!important;}
+      body{padding-bottom:64px;}
+      #toast{left:16px;right:16px;bottom:80px;}
+    }
     @media(max-width:768px){
       .page{grid-template-columns:1fr;}
       .profile-card{position:static;}
@@ -131,22 +142,6 @@
     <a href="classifieds.html" id="np-ilanlar">🛍️ İlanlar</a>
     <button class="nav-kesfet-btn" onclick="toggleKesfet(event)" id="np-kesfet">🔍 Keşfet</button>
   </div>
-  <div class="kesfet-panel" id="kesfet-panel">
-    <div class="kesfet-grid">
-      <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
-      <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
-      <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
-      <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
-      <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
-      <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
-      <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
-      <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
-      <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
-      <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
-      <a class="kesfet-tile" href="blog.html"><span class="e">✍️</span>Görüşler</a>
-      <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
-    </div>
-  </div>
   <div style="flex:1;"></div>
   <div class="nav-right">
     <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
@@ -154,24 +149,28 @@
     <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
       <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
       <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
-      <button onclick="doLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+      <button onclick="bbLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
     </div>
   </div>
 </nav>
 
-<div class="page" id="page">
+<!-- Shown instead of the page when the own profile could not be loaded -->
+<div id="page-failed" hidden></div>
+
+<!-- inert: until the profile is there, nothing can be typed that would be overwritten -->
+<div class="page" id="page" inert>
   <!-- LEFT -->
   <div>
     <div class="profile-card">
       <div class="avatar-wrap">
-        <div class="avatar" id="avatar-display">?</div>
+        <div class="avatar" id="avatar-display" data-no-translate>?</div>
+        <input type="file" id="avatar-input" accept="image/*" aria-label="Fotoğraf değiştir">
         <label class="avatar-edit" for="avatar-input" title="Fotoğraf değiştir">
           <svg viewBox="0 0 24 24" fill="none"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </label>
-        <input type="file" id="avatar-input" accept="image/*" onchange="handleAvatarUpload(this)">
       </div>
-      <div class="profile-name" id="disp-name">—</div>
-      <div class="profile-username" id="disp-username">@—</div>
+      <div class="profile-name" id="disp-name" data-no-translate>—</div>
+      <div class="profile-username" id="disp-username" data-no-translate>@—</div>
       <div class="profile-badges" id="disp-badges"></div>
       <div class="profile-city" id="disp-city">📍 —</div>
       <div class="profile-stats">
@@ -180,19 +179,19 @@
           <div class="ps-label">Üye Tarihi</div>
         </div>
         <div class="ps-item">
-          <div class="ps-val" id="stat-listings">0</div>
+          <div class="ps-val" id="stat-listings">—</div>
           <div class="ps-label">İlanım</div>
         </div>
         <div class="ps-item">
-          <div class="ps-val" id="stat-questions">0</div>
+          <div class="ps-val" id="stat-questions">—</div>
           <div class="ps-label">Sorum</div>
         </div>
         <div class="ps-item">
-          <div class="ps-val" id="stat-reviews">0</div>
+          <div class="ps-val" id="stat-reviews">—</div>
           <div class="ps-label">Uzman Yanıtı</div>
         </div>
         <div class="ps-item">
-          <div class="ps-val" id="stat-followers">0</div>
+          <div class="ps-val" id="stat-followers">—</div>
           <div class="ps-label">Takipçilerim</div>
         </div>
       </div>
@@ -213,90 +212,95 @@
           <div class="credit-val" id="disp-expert-credits">0</div>
         </div>
       </div>
-      <!-- Only rendered for members who actually have an experts row -->
-      <div id="expert-box" style="display:none;margin-top:10px;"></div>
+      <!-- Only for members who applied as an expert -->
+      <div id="expert-box" style="margin:10px 0;" hidden></div>
+      <!-- Only for businesses and experts: they have to upload documents -->
+      <a href="nachweis.html" class="btn-public" id="documents-link" style="margin-bottom:10px;" hidden>📄 Belgelerim</a>
       <a href="#" class="btn-public" id="view-public-btn">👁 Herkese Açık Profilim →</a>
-      <button onclick="doLogout()" style="width:100%;margin-top:10px;padding:9px;background:none;border:1px solid var(--sand);border-radius:9px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;font-family:'Instrument Sans',sans-serif;">Çıkış Yap</button>
+      <button onclick="bbLogout()" style="width:100%;margin-top:10px;padding:9px;background:none;border:1px solid var(--sand);border-radius:9px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;font-family:'Instrument Sans',sans-serif;">Çıkış Yap</button>
     </div>
   </div>
 
   <!-- RIGHT -->
   <div>
-    <!-- My Listings & Activity Section -->
-    <div class="edit-section">
+    <!-- Own listings (drawn by bbOwnListings), events and posts. A list without entries stays hidden. -->
+    <div class="edit-section" id="own-section">
       <div class="section-title">📌 İlanlarım & Gönderilerim</div>
-      <div id="my-listings-list">
-        <div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">İlanlar yükleniyor...</div>
-      </div>
+      <div id="own-listings" hidden></div>
+      <div id="own-events" hidden></div>
+      <div id="own-posts" hidden></div>
+      <div class="empty" id="own-note">Yükleniyor...</div>
     </div>
 
-    <!-- Personal Info -->
+    <!-- Personal Info. Both "Kaydet" buttons save everything in the three boxes up to the interests. -->
     <div class="edit-section">
       <div class="section-title">👤 Kişisel Bilgiler</div>
       <div class="form-row">
-        <div class="form-group" style="margin-bottom:0;">
-          <label class="form-label">Ad</label>
-          <input class="form-input" type="text" id="inp-first-name" placeholder="Adınız">
+        <div>
+          <label class="form-label" for="inp-first-name">Ad</label>
+          <input class="form-input" type="text" id="inp-first-name" placeholder="Adınız" maxlength="60" autocomplete="given-name">
+          <div class="hint" id="first-name-hint" role="alert"></div>
         </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label class="form-label">Soyad</label>
-          <input class="form-input" type="text" id="inp-last-name" placeholder="Soyadınız">
+        <div>
+          <label class="form-label" for="inp-last-name">Soyad</label>
+          <input class="form-input" type="text" id="inp-last-name" placeholder="Soyadınız" maxlength="60" autocomplete="family-name">
         </div>
       </div>
       <div class="form-row">
-        <div class="form-group" style="margin-bottom:0;">
-          <label class="form-label">Kullanıcı Adı</label>
-          <input class="form-input" type="text" id="inp-username" placeholder="@kullaniciadi">
+        <div>
+          <label class="form-label" for="inp-username">Kullanıcı Adı</label>
+          <input class="form-input" type="text" id="inp-username" placeholder="@kullaniciadi" maxlength="40" autocomplete="off">
+          <div class="hint" id="username-hint" role="alert"></div>
         </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label class="form-label">Şehir</label>
-          <input class="form-input" type="text" id="inp-city" placeholder="Şehir yaz ve listeden seç" autocomplete="new-password">
-          <div id="city-hint" style="font-size:11px;color:var(--muted);margin-top:4px;">Listeden seçersen ülke otomatik dolar.</div>
+        <div>
+          <label class="form-label" for="inp-city">Şehir</label>
+          <input class="form-input" type="text" id="inp-city" placeholder="Şehir yaz ve listeden seç" maxlength="80" autocomplete="new-password">
+          <div class="hint" id="city-hint" role="status"></div>
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">Ülke</label>
-        <input class="form-input" type="text" id="inp-country" placeholder="Almanya" readonly style="background:var(--warm,#F0EAE0);cursor:not-allowed;">
+        <label class="form-label" for="inp-country">Ülke</label>
+        <input class="form-input" type="text" id="inp-country" placeholder="Almanya" maxlength="60" autocomplete="off">
       </div>
       <div class="form-group">
-        <label class="form-label">Hakkımda</label>
-        <textarea class="form-input form-textarea" id="inp-bio" placeholder="Kendinizden biraz bahsedin..."></textarea>
+        <label class="form-label" for="inp-bio">Hakkımda</label>
+        <textarea class="form-input form-textarea" id="inp-bio" placeholder="Kendinizden biraz bahsedin..." maxlength="2000"></textarea>
       </div>
-      <button class="btn-save" onclick="saveProfile()">Değişiklikleri Kaydet</button>
+      <button class="btn-save" data-save>Değişiklikleri Kaydet</button>
     </div>
 
     <!-- Languages -->
     <div class="edit-section">
-      <div class="section-title">🌍 Konuştuğum Diller</div>
-      <div class="tag-group" id="lang-tags">
-        <span class="tag-pill" data-val="tr" onclick="toggleTag(this,'languages')">🇹🇷 Türkçe</span>
-        <span class="tag-pill" data-val="de" onclick="toggleTag(this,'languages')">🇩🇪 Almanca</span>
-        <span class="tag-pill" data-val="en" onclick="toggleTag(this,'languages')">🇬🇧 İngilizce</span>
-        <span class="tag-pill" data-val="fr" onclick="toggleTag(this,'languages')">🇫🇷 Fransızca</span>
-        <span class="tag-pill" data-val="nl" onclick="toggleTag(this,'languages')">🇳🇱 Hollandaca</span>
-        <span class="tag-pill" data-val="ar" onclick="toggleTag(this,'languages')">🇸🇦 Arapça</span>
+      <div class="section-title" id="lang-title">🌍 Konuştuğum Diller</div>
+      <div class="tag-group" id="lang-tags" role="group" aria-labelledby="lang-title">
+        <button type="button" class="tag-pill" data-val="tr" aria-pressed="false">🇹🇷 Türkçe</button>
+        <button type="button" class="tag-pill" data-val="de" aria-pressed="false">🇩🇪 Almanca</button>
+        <button type="button" class="tag-pill" data-val="en" aria-pressed="false">🇬🇧 İngilizce</button>
+        <button type="button" class="tag-pill" data-val="fr" aria-pressed="false">🇫🇷 Fransızca</button>
+        <button type="button" class="tag-pill" data-val="nl" aria-pressed="false">🇳🇱 Hollandaca</button>
+        <button type="button" class="tag-pill" data-val="ar" aria-pressed="false">🇸🇦 Arapça</button>
       </div>
     </div>
 
     <!-- Interests -->
     <div class="edit-section">
-      <div class="section-title">✨ İlgi Alanlarım</div>
-      <div class="tag-group" id="interest-tags">
-        <span class="tag-pill" data-val="legal" onclick="toggleTag(this,'interests')">⚖️ Hukuki</span>
-        <span class="tag-pill" data-val="housing" onclick="toggleTag(this,'interests')">🏠 Konut</span>
-        <span class="tag-pill" data-val="employment" onclick="toggleTag(this,'interests')">💼 İş</span>
-        <span class="tag-pill" data-val="tax" onclick="toggleTag(this,'interests')">💶 Vergi</span>
-        <span class="tag-pill" data-val="education" onclick="toggleTag(this,'interests')">🎓 Eğitim</span>
-        <span class="tag-pill" data-val="health" onclick="toggleTag(this,'interests')">🏥 Sağlık</span>
-        <span class="tag-pill" data-val="business" onclick="toggleTag(this,'interests')">🏢 İşletme</span>
-        <span class="tag-pill" data-val="family" onclick="toggleTag(this,'interests')">👨‍👩‍👧 Aile</span>
-        <span class="tag-pill" data-val="culture" onclick="toggleTag(this,'interests')">🎭 Kültür</span>
-        <span class="tag-pill" data-val="sport" onclick="toggleTag(this,'interests')">⚽ Spor</span>
-        <span class="tag-pill" data-val="tech" onclick="toggleTag(this,'interests')">💻 Teknoloji</span>
-        <span class="tag-pill" data-val="food" onclick="toggleTag(this,'interests')">🍽️ Yemek</span>
+      <div class="section-title" id="interest-title">✨ İlgi Alanlarım</div>
+      <div class="tag-group" id="interest-tags" role="group" aria-labelledby="interest-title">
+        <button type="button" class="tag-pill" data-val="legal" aria-pressed="false">⚖️ Hukuki</button>
+        <button type="button" class="tag-pill" data-val="housing" aria-pressed="false">🏠 Konut</button>
+        <button type="button" class="tag-pill" data-val="employment" aria-pressed="false">💼 İş</button>
+        <button type="button" class="tag-pill" data-val="tax" aria-pressed="false">💶 Vergi</button>
+        <button type="button" class="tag-pill" data-val="education" aria-pressed="false">🎓 Eğitim</button>
+        <button type="button" class="tag-pill" data-val="health" aria-pressed="false">🏥 Sağlık</button>
+        <button type="button" class="tag-pill" data-val="business" aria-pressed="false">🏢 İşletme</button>
+        <button type="button" class="tag-pill" data-val="family" aria-pressed="false">👨‍👩‍👧 Aile</button>
+        <button type="button" class="tag-pill" data-val="culture" aria-pressed="false">🎭 Kültür</button>
+        <button type="button" class="tag-pill" data-val="sport" aria-pressed="false">⚽ Spor</button>
+        <button type="button" class="tag-pill" data-val="tech" aria-pressed="false">💻 Teknoloji</button>
+        <button type="button" class="tag-pill" data-val="food" aria-pressed="false">🍽️ Yemek</button>
       </div>
       <div style="margin-top:16px;">
-        <button class="btn-save" onclick="saveTags()">Tercihleri Kaydet</button>
+        <button class="btn-save" data-save>Tercihleri Kaydet</button>
       </div>
     </div>
 
@@ -304,17 +308,58 @@
     <div class="edit-section">
       <div class="section-title">📋 Son Sorularım</div>
       <div id="activity-list">
-        <div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">Yükleniyor...</div>
+        <div class="empty">Yükleniyor...</div>
       </div>
     </div>
 
-    <!-- HESAP DONDURMA — die Pause vor dem Loeschen.
-         Die Rueckseite stand schon komplett in login.html: der Kasten,
-         die Meldung und doReactivate(). Nur der Weg hinein fehlte, also
-         konnte der Zustand nie eintreten und die Reaktivierung war
-         toter Code. Dieser Abschnitt ist dieser Weg.
-         Er steht ABSICHTLICH ueber dem Loeschen: wer nur eine Pause
-         will, soll nicht loeschen muessen. -->
+    <!-- Account security -->
+    <div class="edit-section" id="security-section">
+      <div class="section-title">🔐 Hesap güvenliği</div>
+      <details class="fold">
+        <summary>Şifreyi değiştir</summary>
+        <form id="password-form" novalidate>
+          <input type="text" id="pw-user" autocomplete="username" hidden><!-- tells the password manager which account this is -->
+          <div class="form-group">
+            <label class="form-label" for="pw-now">Şimdiki şifre</label>
+            <input class="form-input" type="password" id="pw-now" autocomplete="current-password" maxlength="72" aria-describedby="pw-forgot">
+            <div class="hint" id="pw-forgot">Unuttuysan çıkış yap ve giriş sayfasında “Şifremi unuttum”a bas.</div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label class="form-label" for="pw-new">Yeni şifre</label>
+              <input class="form-input" type="password" id="pw-new" autocomplete="new-password" maxlength="72" aria-describedby="pw-rule">
+              <div class="hint" id="pw-rule">En az 8 karakter</div>
+            </div>
+            <div>
+              <label class="form-label" for="pw-again">Yeni şifre (tekrar)</label>
+              <input class="form-input" type="password" id="pw-again" autocomplete="new-password" maxlength="72">
+            </div>
+          </div>
+          <div id="pw-robot"></div>
+          <button class="btn-save">Şifreyi kaydet</button>
+        </form>
+      </details>
+      <details class="fold">
+        <summary>E-posta adresini değiştir</summary>
+        <form id="mail-form" novalidate>
+          <p>Şu anki adresin: <strong id="mail-now" data-no-translate></strong></p>
+          <div class="form-group">
+            <label class="form-label" for="mail-new">Yeni e-posta adresi</label>
+            <input class="form-input" type="email" id="mail-new" autocomplete="email" maxlength="200">
+          </div>
+          <button class="btn-save">Onay maili gönder</button>
+          <p id="mail-sent" role="status" hidden>Yeni adresine bir onay maili gönderdik, bağlantısına tıkla. Eski adresine de mail geldiyse onu da onayla. O zamana kadar şu anki adresinle giriş yaparsın.</p>
+        </form>
+      </details>
+      <details class="fold">
+        <summary>Öteki cihazlardan çıkış yap</summary>
+        <p>Hesabın başka bir telefonda veya bilgisayarda açık kaldıysa buradan kapat. Bu cihazda girişin açık kalır.</p>
+        <button class="btn-save" id="others-out">Öteki cihazlardan çıkış yap</button>
+      </details>
+    </div>
+
+    <!-- HESAP DONDURMA: the pause before deleting, therefore above it. Who only wants a pause does not have to delete.
+         login.html has the way back (doReactivate). -->
     <div class="edit-section" id="deactivate-section">
       <div class="section-title">😴 Hesabımı Dondur</div>
       <div style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:14px;">
@@ -329,607 +374,512 @@
           <li>Geri dönmek için giriş sayfasından &laquo;Hesabımı Yeniden Aktive Et&raquo; demen yeterli.</li>
         </ul>
       </div>
-      <button class="btn-save" id="deactivate-btn" onclick="deactivateAccount()"
-              style="background:var(--deep,#002266);">
-        Hesabımı dondur
-      </button>
+      <button class="btn-save" id="deactivate-btn" style="background:var(--deep,#002266);">Hesabımı dondur</button>
     </div>
 
-    <!-- HESAP SILME — Antrag, nicht Selbstloeschung.
-         Entscheidung vom 30.10.2026: das Mitglied stellt den Antrag,
-         Naz sichert die Daten und fuehrt aus. Diese Seite schreibt
-         deshalb nur eine Zeile in deletion_requests; sie fasst kein
-         Konto an. Der Inhalt wird in JS gerendert, weil es drei
-         Zustaende gibt (kein Antrag / offen / abgelehnt). -->
+    <!-- HESAP SILME: a request, the member does not delete the account himself (decision of 30.10.2026).
+         This page only writes a row into deletion_requests. Three states (none / waiting / refused), so it is drawn by renderDeletionBox. -->
     <div class="edit-section" id="deletion-section" style="border:1px solid rgba(212,43,43,.22);">
       <div class="section-title" style="color:#B02020;">🗑️ Hesabımı Sil</div>
       <div id="deletion-box">
-        <div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">Yükleniyor...</div>
+        <div class="empty">Yükleniyor...</div>
       </div>
     </div>
   </div>
 </div>
 
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 
+<!-- BOTTOM TAB BAR (mobile) -->
+<div class="bottom-tabbar" id="bottom-tabbar">
+  <a class="bt-item" href="mahallem.html" id="bt-mahallem"><span class="bt-icon">🏘️</span>Mahallem</a>
+  <a class="bt-item" href="abibot.html" id="bt-abibot"><span class="bt-icon">🤖</span>AbiBOT</a>
+  <a class="bt-item" href="classifieds.html" id="bt-ilanlar"><span class="bt-icon">🛍️</span>İlanlar</a>
+  <button class="bt-item" onclick="openKesfetSheet()" id="bt-kesfet"><span class="bt-icon">🔍</span>Keşfet</button>
+  <a class="bt-item" href="profile.html" id="bt-profil"><span class="bt-icon">👤</span>Profil</a>
+</div>
+
+<script src="bb-places.js"></script>
 <script>
-  // Maskiert HTML-Sonderzeichen. Eingefuegt beim Sicherheits-Audit 10.10.2026:
-  // Mitgliedertexte (Namen, Titel, Beschreibungen) gingen vorher unveraendert
-  // in die Seite und konnten dort eigenes HTML/JS mitbringen.
-  function escBB(v) {
-    return String(v ?? '')
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
   const SB_URL  = 'https://wxjudojlwksivhzjnmim.supabase.co';
   const SB_ANON = 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303';
-  const COLORS = ['#D42B2B','#003399','#1E7B4B','#C9A84C','#185FA5'];
+  const COLORS = ['#D42B2B','#185FA5','#1E7B4B','#897234','#534AB7']; // the same as in the menu (bbMenuPicture)
+  const EDITABLE = 'first_name,last_name,username,bio,city,country,languages,interests'; // the columns saveProfile() writes
+  const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // the same as in login.html
 
-  let token = null;
-  let currentUser = null;
-  let profile = null;
-  let selectedLangs = [];
-  let selectedInterests = [];
+  const $ = (id) => document.getElementById(id);
+  const value = (id) => $(id).value.trim();
+  let me = '';         // own id
+  let profile = null;  // own row, as the database has it
 
-  function doLogout() {
-    localStorage.removeItem('bb_auth_token');
-    localStorage.removeItem('bb_user');
-    Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
-    window.location.href = 'login.html';
+  let toastTimer = 0;
+  function toast(msg, ok = true) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.toggle('error', !ok);
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), ok ? 3500 : 8000); // an error takes longer to read
+  }
+  // The line below a field: '' (grey), 'good' or 'bad'
+  function hint(id, text = '', kind = '') {
+    $(id).textContent = text;
+    $(id).className = 'hint ' + kind;
+  }
+  // Runs what a button starts. Meanwhile the button waits. An error is shown, and what was typed stays.
+  async function once(button, waiting, work) {
+    const label = button.textContent;
+    button.disabled = true; button.textContent = waiting;
+    try { await work(); } catch (e) { console.warn(e); toast(e.message, false); }
+    button.disabled = false; button.textContent = label;
   }
 
-  function hdrs() {
-    return { 'apikey': SB_ANON, 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
-  }
+  // ── Loading ─────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', async () => {
+    await window._authReady; // made by the module script in <head>
+    if (!window._currentSession) { bbLogin(); return; }
+    me = window._currentSession.user.id;
+    load();
+  });
 
-  // An approved expert had no way in here to reach their own expert
-  // dashboard — the page only showed them as a BUYER of expert answers
-  // (Uzman Kredisi / Uzman Yanıtı), never as an expert themselves.
-  async function loadExpertStatus() {
-    const box = document.getElementById('expert-box');
-    if (!box || !currentUser) return;
-    let row = null;
+  async function load() {
+    let rows;
     try {
-      const rows = await sb(`experts?select=status&profile_id=eq.${currentUser.id}&limit=1`);
-      row = (rows || [])[0] || null;
-    } catch(e) { console.error('Expert status error:', e); return; }
-    if (!row) return;   // not an expert and never applied — show nothing
+      rows = await bbGet('profiles', `select=${EDITABLE},avatar_url,is_premium,is_verified,is_admin,abibot_credits,expert_credits,account_role,created_at&id=eq.${me}`);
+    } catch (e) {
+      console.error('Profile:', e);
+      $('page').hidden = true;
+      $('page-failed').hidden = false;
+      bbLoadFailed($('page-failed'), load);
+      return;
+    }
+    if (!rows.length) { location.replace('login.html'); return; } // there it says what to do
+    profile = rows[0];
+    $('page-failed').hidden = true;
+    $('page').hidden = false;
+    $('page').inert = false;
+    renderProfile();
+    fillForm();
+    loadExpertStatus();
+    loadQuestions();
+    loadFollowers();
+    loadOwn();
+    loadDeletionRequest();
+    $('mail-now').textContent = $('pw-user').value = window._currentSession.user.email;
+  }
 
-    const map = {
+  // The card on the left
+  function renderProfile() {
+    const name = [profile.first_name, profile.last_name].filter(Boolean).join(' ') || (window._currentSession.user.email || '').split('@')[0];
+    const letters = [profile.first_name, profile.last_name].map((n) => (n || '').charAt(0)).join('').toLocaleUpperCase('tr') || '?';
+    const picture = bbUrl(profile.avatar_url);
+    $('avatar-display').style.background = COLORS[letters.charCodeAt(0) % COLORS.length];
+    $('avatar-display').innerHTML = picture ? `<img src="${escBB(picture)}" alt="">` : escBB(letters);
+    bbMenuPicture();
+    $('disp-name').textContent = name;
+    $('disp-username').textContent = '@' + (profile.username || '—');
+    $('disp-city').innerHTML = '📍 ' + (profile.city
+      ? `<span data-no-translate>${escBB(profile.city)}</span>${profile.country ? `, <span>${escBB(profile.country)}</span>` : ''}` : '—');
+    $('disp-badges').innerHTML = [
+      profile.is_premium && '<span class="badge badge-premium">⭐ Premium</span>',
+      profile.is_verified && '<span class="badge badge-verified">✓ Doğrulandı</span>',
+      profile.is_admin && '<span class="badge badge-admin">🛡️ Admin</span>',
+    ].filter(Boolean).join('');
+    $('disp-abibot-credits').textContent = profile.abibot_credits || 0;
+    $('disp-expert-credits').textContent = profile.expert_credits || 0;
+    $('stat-since').textContent = profile.created_at ? new Date(profile.created_at).getFullYear() : '—';
+    $('documents-link').hidden = !['business', 'expert'].includes(profile.account_role);
+    $('view-public-btn').href = `profil.html?id=${bbId(me)}`;
+  }
+
+  function fillForm() {
+    [['inp-first-name', 'first_name'], ['inp-last-name', 'last_name'], ['inp-username', 'username'], ['inp-city', 'city'], ['inp-bio', 'bio']]
+      .forEach(([id, column]) => { $(id).value = profile[column] || ''; });
+    setCountry(profile.country);
+    hint('city-hint', profile.city ? 'Listeden seçersen ülke otomatik dolar.' : NO_CITY);
+    // Older profiles hold the visible text ("🇹🇷 Türkçe" or "🇹🇷 Türkisch"): there the flag tells which language it is
+    const sign = (text) => String(text).trim().split(' ')[0];
+    [['lang-tags', profile.languages], ['interest-tags', profile.interests]].forEach(([box, saved]) => {
+      $(box).querySelectorAll('button').forEach((b) => {
+        b.setAttribute('aria-pressed', (saved || []).some((v) => v === b.dataset.val || sign(v) === sign(b.textContent)));
+      });
+    });
+  }
+
+  // Did this member apply as an expert?
+  async function loadExpertStatus() {
+    let row;
+    try {
+      [row] = await bbGet('experts', `select=id,status&profile_id=eq.${me}&limit=1`);
+    } catch (e) { console.error('Expert status:', e); return; }
+    const v = row && {
       approved: { bg:'rgba(30,123,75,.08)', bd:'rgba(30,123,75,.3)', c:'#1E7B4B', t:'✅ Onaylı Uzman',
-                  sub:'Sorularınızı ve profilinizi yönetin.', href:'expert-panel.html', cta:'Uzman Paneli →' },
+                  sub:'Sorularınızı ve profilinizi yönetin.', href:`expert-profile.html?id=${bbId(row.id)}`, cta:'Uzman Paneli →' },
       pending:  { bg:'rgba(201,168,76,.08)', bd:'rgba(201,168,76,.35)', c:'#8a6d1f', t:'⏳ Uzman Başvurunuz İnceleniyor',
                   sub:'Onaylandığında size bildirim göndereceğiz.', href:'uzman-basvuru.html', cta:'Başvurumu Gör →' },
       rejected: { bg:'rgba(212,43,43,.06)', bd:'rgba(212,43,43,.25)', c:'#D42B2B', t:'Uzman başvurunuz onaylanmadı',
                   sub:'Detaylar için başvuru sayfasına bakın.', href:'uzman-basvuru.html', cta:'Detaylar →' }
-    };
-    const v = map[row.status];
+    }[row.status];
     if (!v) return;
-    box.style.display = 'block';
-    box.innerHTML = `<div style="background:${v.bg};border:1px solid ${v.bd};border-radius:12px;padding:12px 14px;">
+    $('expert-box').hidden = false;
+    $('expert-box').innerHTML = `<div style="background:${v.bg};border:1px solid ${v.bd};border-radius:12px;padding:12px 14px;">
       <div style="font-size:12.5px;font-weight:700;color:${v.c};margin-bottom:3px;">${v.t}</div>
       <div style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:9px;">${v.sub}</div>
       <a href="${v.href}" style="display:block;text-align:center;padding:8px;background:${v.c};color:#fff;border-radius:8px;font-size:12.5px;font-weight:700;text-decoration:none;">${v.cta}</a>
     </div>`;
   }
 
-  async function sb(path, opts = {}) {
-    // Vorher gab diese Funktion bei JEDEM Fehler ein leeres Array zurueck:
-    // bei 403, bei 500, bei Netzwerkausfall. Der Aufrufer konnte gar nicht
-    // merken, dass etwas schiefging — saveProfile() zeigte danach immer
-    // "Profil kaydedildi", auch wenn nichts gespeichert wurde.
-    const res = await fetch(`${SB_URL}/rest/v1/${path}`, { headers: hdrs(), ...opts });
-    if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
-
-    const text = await res.text();
-    const data = text ? JSON.parse(text) : [];
-
-    // SESSIZ BASARISIZLIK KORUMASI
-    // Blockiert RLS eine Zeile, antwortet PostgREST mit 200 und einem
-    // LEEREN ARRAY — kein Fehler, nichts geaendert. hdrs() sendet
-    // Prefer: return=representation, ein erfolgreiches Schreiben gibt
-    // also immer mindestens eine Zeile zurueck. Leeres Array heisst:
-    // es wurde nichts geschrieben.
-    const method = (opts.method || 'GET').toUpperCase();
-    if ((method === 'PATCH' || method === 'DELETE') && Array.isArray(data) && data.length === 0) {
-      throw new Error('Veritabanında hiçbir kayıt değişmedi (yetki yok ya da kayıt bulunamadı). DEĞİŞİKLİK KAYDEDİLMEDİ.');
-    }
-    return data;
+  async function loadFollowers() {
+    const { count, error } = await window._authSb.from('follows').select('follower_id', { count: 'exact', head: true }).eq('following_id', me);
+    $('stat-followers').textContent = error ? '—' : count;
   }
 
-  function toast(msg, ok = true) {
-    const t = document.getElementById('toast');
-    if (!t) return;
-    t.textContent = msg;
-    t.className = ok ? 'show' : 'show error';
-    setTimeout(() => t.className = '', 3000);
-  }
-
-  async function init() {
+  // The questions to experts: two numbers on the card and the newest six in their own box
+  async function loadQuestions() {
+    const el = $('activity-list');
+    let rows;
     try {
-      // Poll briefly for window._authReady / window._currentSession set up by top head script
-      for (let i = 0; i < 150 && !window._authReady; i++) {
-        await new Promise(r => setTimeout(r, 20));
-      }
-      await (window._authReady || Promise.resolve());
-
-      const session = window._currentSession;
-      if (!session || !session.user) {
-        window.location.replace('login.html');
-        return;
-      }
-
-      token = session.access_token;
-      currentUser = session.user;
-
-      const data = await sb(`profiles?id=eq.${currentUser.id}`);
-      profile = data?.[0];
-      if (!profile) {
-        window.location.replace('login.html');
-        return;
-      }
-
-      renderProfile();
-      loadStats();
-      loadActivity();
-      loadMyListings();
-      loadDeletionRequest();
+      rows = await bbGet('expert_reviews', `select=category,status,created_at&user_id=eq.${me}&order=created_at.desc`);
     } catch (e) {
-      console.error('Init error:', e);
-    }
-  }
-
-  function renderProfile() {
-    if (!profile || !currentUser) return;
-    const first = profile.first_name || '';
-    const last  = profile.last_name  || '';
-    const name  = `${first} ${last}`.trim() || (currentUser.email ? currentUser.email.split('@')[0] : 'Kullanıcı');
-    const ini   = ((first[0]||'')+(last[0]||'')).toUpperCase() || name[0]?.toUpperCase() || '?';
-    const color = COLORS[ini.charCodeAt(0) % COLORS.length];
-
-    const av = document.getElementById('avatar-display');
-    if (av) {
-      if (profile.avatar_url) {
-        av.innerHTML = `<img src="${profile.avatar_url}" alt="${escBB(name)}">`;
-      } else {
-        av.textContent = ini;
-        av.style.background = color;
-      }
-    }
-
-    const navAv = document.getElementById('nav-avatar');
-    if (navAv) {
-      if (profile.avatar_url) {
-        navAv.innerHTML = `<img src="${profile.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-      } else {
-        navAv.textContent = ini;
-        navAv.style.background = color;
-      }
-    }
-
-    const nameEl = document.getElementById('disp-name'); if (nameEl) nameEl.textContent = name;
-    const userEl = document.getElementById('disp-username'); if (userEl) userEl.textContent = `@${profile.username || '—'}`;
-    const cityEl = document.getElementById('disp-city'); if (cityEl) cityEl.textContent = profile.city ? `📍 ${profile.city}${profile.country ? ', ' + profile.country : ''}` : '📍 —';
-
-    const badges = [];
-    if (profile.is_premium) badges.push('<span class="badge badge-premium">⭐ Premium</span>');
-    if (profile.is_verified) badges.push('<span class="badge badge-verified">✓ Doğrulandı</span>');
-    if (profile.is_admin) badges.push('<span class="badge badge-admin">🛡️ Admin</span>');
-    const badgesEl = document.getElementById('disp-badges'); if (badgesEl) badgesEl.innerHTML = badges.join('');
-
-    const abiCredEl = document.getElementById('disp-abibot-credits'); if (abiCredEl) abiCredEl.textContent = profile.abibot_credits || 0;
-    const expCredEl = document.getElementById('disp-expert-credits'); if (expCredEl) expCredEl.textContent = profile.expert_credits || 0;
-    loadExpertStatus();
-
-    const since = profile.created_at ? new Date(profile.created_at).getFullYear() : '—';
-    const sinceEl = document.getElementById('stat-since'); if (sinceEl) sinceEl.textContent = since;
-
-    const fNameInp = document.getElementById('inp-first-name'); if (fNameInp) fNameInp.value = profile.first_name || '';
-    const lNameInp = document.getElementById('inp-last-name'); if (lNameInp) lNameInp.value  = profile.last_name  || '';
-    const uNameInp = document.getElementById('inp-username'); if (uNameInp) uNameInp.value   = profile.username   || '';
-    const cityInp = document.getElementById('inp-city'); if (cityInp) cityInp.value       = profile.city       || '';
-    const countryInp = document.getElementById('inp-country'); if (countryInp) countryInp.value = profile.country || '';
-    const bioInp = document.getElementById('inp-bio'); if (bioInp) bioInp.value           = profile.bio        || '';
-
-    selectedLangs = profile.languages || [];
-    document.querySelectorAll('#lang-tags .tag-pill').forEach(p => p.classList.toggle('selected', selectedLangs.includes(p.dataset.val)));
-
-    selectedInterests = profile.interests || [];
-    document.querySelectorAll('#interest-tags .tag-pill').forEach(p => p.classList.toggle('selected', selectedInterests.includes(p.dataset.val)));
-
-    const pubBtn = document.getElementById('view-public-btn'); if (pubBtn) pubBtn.href = `profil.html?id=${currentUser.id}`;
-  }
-
-  async function loadStats() {
-    try {
-      const [questions, reviews, followers] = await Promise.all([
-        sb(`expert_reviews?select=id&user_id=eq.${currentUser.id}`).catch(() => []),
-        sb(`expert_reviews?select=id&user_id=eq.${currentUser.id}&status=eq.answered`).catch(() => []),
-        sb(`follows?select=id&following_id=eq.${currentUser.id}`).catch(() => [])
-      ]);
-      const qEl = document.getElementById('stat-questions'); if (qEl) qEl.textContent = questions.length || 0;
-      const rEl = document.getElementById('stat-reviews'); if (rEl) rEl.textContent = reviews.length || 0;
-      const fEl = document.getElementById('stat-followers'); if (fEl) fEl.textContent = followers.length || 0;
-    } catch(e) {}
-  }
-
-  // ── LOAD USER'S SUBMITTED LISTINGS ──
-  async function loadMyListings() {
-    const container = document.getElementById('my-listings-list');
-    if (!container) return;
-
-    try {
-      const userEmail = currentUser.email || '';
-      const username = profile.username || '';
-
-      const [tutors, listings, jobs, swaps, webinars] = await Promise.all([
-        sb(`tutors?select=*&order=created_at.desc`).catch(() => []),
-        sb(`listings?select=*&order=created_at.desc`).catch(() => []),
-        sb(`jobs?select=*&author_id=eq.${currentUser.id}`).catch(() => []),
-        sb(`swap_offers?select=*&user_id=eq.${currentUser.id}`).catch(() => []),
-        sb(`webinars?select=*&created_by=eq.${currentUser.id}`).catch(() => [])
-      ]);
-
-      const myTutors = (tutors || []).filter(t => {
-        if (t.user_id && t.user_id === currentUser.id) return true;
-        if (userEmail && t.contact && t.contact.toLowerCase().includes(userEmail.toLowerCase())) return true;
-        if (profile.first_name && t.name && t.name.toLowerCase().includes(profile.first_name.toLowerCase())) return true;
-        return false;
-      });
-
-      const myListings = (listings || []).filter(l => {
-        if (l.created_by && l.created_by === currentUser.id) return true;
-        if (username && l.author === username) return true;
-        if (l.author === currentUser.id) return true;
-        return false;
-      });
-
-      const allItems = [];
-
-      myTutors.forEach(t => allItems.push({
-        id: t.id,
-        title: `${t.name} — ${t.subject}`,
-        typeLabel: '✏️ Nachhilfe',
-        status: t.active === true || t.status === 'approved' ? 'approved' : 'pending',
-        date: t.created_at || new Date().toISOString(),
-        table: 'tutors'
-      }));
-
-      myListings.forEach(l => allItems.push({
-        id: l.id,
-        title: l.title || 'İlan',
-        typeLabel: '🛍️ İlan',
-        status: l.status || 'approved',
-        date: l.created_at || new Date().toISOString(),
-        table: 'listings'
-      }));
-
-      (jobs || []).forEach(j => allItems.push({
-        id: j.id,
-        title: j.title || 'İş İlanı',
-        typeLabel: '💼 İş İlanı',
-        status: j.status === 'approved' ? 'approved' : 'pending',
-        date: j.created_at || new Date().toISOString(),
-        table: 'jobs'
-      }));
-
-      (swaps || []).forEach(s => allItems.push({
-        id: s.id,
-        title: `${s.city || ''} → ${s.destination || ''}`,
-        typeLabel: '🏠 Tatil Takası',
-        status: 'approved',
-        date: s.created_at || new Date().toISOString(),
-        table: 'swap_offers'
-      }));
-
-      (webinars || []).forEach(w => allItems.push({
-        id: w.id,
-        title: w.title || 'Webinar',
-        typeLabel: '🎥 Webinar',
-        status: w.status === 'approved' ? 'approved' : 'pending',
-        date: w.created_at || new Date().toISOString(),
-        table: 'webinars'
-      }));
-
-      // Deduplicate items
-      const uniqueItems = [];
-      const seen = new Set();
-      allItems.forEach(item => {
-        const key = `${item.table}_${item.id}`;
-        if (!seen.has(key)) {
-          seen.add(key);
-          uniqueItems.push(item);
-        }
-      });
-
-      uniqueItems.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-      const statEl = document.getElementById('stat-listings');
-      if (statEl) statEl.textContent = uniqueItems.length;
-
-      if (!uniqueItems.length) {
-        container.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">Henüz yayınlanmış veya bekleyen ilanınız bulunmuyor.</div>`;
-        return;
-      }
-
-      container.innerHTML = uniqueItems.map(item => {
-        const isApproved = item.status === 'approved';
-        const badgeHtml = isApproved 
-          ? '<span class="badge badge-green">✓ Yayında</span>' 
-          : '<span class="badge badge-gold">⏳ Yönetici Onayı Bekliyor</span>';
-        const formattedDate = new Date(item.date).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' });
-
-        return `
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--cream);border:1px solid var(--warm);border-radius:12px;margin-bottom:10px;gap:12px;">
-            <div style="flex:1;min-width:0;">
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
-                <span style="font-size:11px;font-weight:700;color:var(--navy);">${item.typeLabel}</span>
-                ${badgeHtml}
-              </div>
-              <div style="font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escBB(item.title)}</div>
-              <div style="font-size:11px;color:var(--muted);margin-top:2px;">Tarih: ${formattedDate}</div>
-            </div>
-            <button onclick="deleteMyListing('${item.table}', '${item.id}', this)" style="padding:6px 12px;background:none;border:1px solid rgba(212,43,43,.3);border-radius:7px;font-size:11px;color:var(--red);cursor:pointer;font-weight:600;flex-shrink:0;">Sil</button>
-          </div>`;
-      }).join('');
-
-    } catch (e) {
-      console.error('loadMyListings error:', e);
-      container.innerHTML = `<div style="text-align:center;padding:16px;color:var(--muted);font-size:13px;">İlanlar yüklenirken bir hata oluştu.</div>`;
-    }
-  }
-
-  window.deleteMyListing = async function(table, id, btn) {
-    if (!confirm('Bu ilanınızı silmek istediğinizden emin misiniz?')) return;
-    try {
-      await sb(`${table}?id=eq.${id}`, { method: 'DELETE' });
-      btn.closest('div').remove();
-      toast('✅ İlanınız silindi');
-    } catch (e) {
-      console.error('Silme hatası:', e);
-      toast('Silinemedi: ' + (e.message || 'bilinmeyen hata'), false);
-    }
-  };
-
-  async function loadActivity() {
-    const reviews = await sb(`expert_reviews?select=category,status,created_at,rating&user_id=eq.${currentUser.id}&order=created_at.desc&limit=6`).catch(() => []);
-    const CAT_ICONS = {legal:'⚖️',visa:'🛂',medical:'🏥',tax:'💶',housing:'🏠',employment:'💼',school:'🎓',insurance:'🚗',migration:'✈️'};
-    const el = document.getElementById('activity-list');
-    if (!el) return;
-    if (!reviews.length) {
-      el.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">Henüz aktivite yok.</div>`;
+      console.error('Questions:', e);
+      bbLoadFailed(el, loadQuestions);
       return;
     }
-    el.innerHTML = reviews.map(r => {
-      const date = new Date(r.created_at).toLocaleDateString('tr-TR', {day:'2-digit',month:'short',year:'numeric'});
-      const statusLabel = r.status === 'answered' ? '✅ Yanıtlandı' : r.status === 'pending' ? '⏳ Bekliyor' : '🔍 İnceleniyor';
+    const answered = (r) => r.status === 'answered' || r.status === 'closed';
+    $('stat-questions').textContent = rows.length;
+    $('stat-reviews').textContent = rows.filter(answered).length;
+    el.innerHTML = rows.slice(0, 6).map((r) => {
+      const topic = BB_CONFIG.categories.find((c) => c.id === r.category) || { icon: '❓', label: 'Diğer' };
       return `
         <div class="activity-item">
-          <div class="activity-icon" style="background:var(--warm);">${CAT_ICONS[r.category]||'❓'}</div>
+          <div class="activity-icon" style="background:var(--warm);">${topic.icon}</div>
           <div>
-            <div class="activity-text">${statusLabel} — ${r.category} sorusu</div>
-            <div class="activity-time">${date}</div>
+            <div class="activity-text"><span>${answered(r) ? '✅ Yanıtlandı' : r.status === 'pending' ? '⏳ Bekliyor' : '🔍 İnceleniyor'}</span> — <span>${escBB(topic.label)}</span></div>
+            <div class="activity-time">${bbDate(r.created_at, { day: '2-digit', month: 'short', year: 'numeric' })}</div>
           </div>
         </div>`;
-    }).join('');
+    }).join('') || '<div class="empty">Henüz aktivite yok.</div>';
   }
 
-  function toggleTag(el, field) {
-    el.classList.toggle('selected');
-    if (field === 'languages') {
-      selectedLangs = [...document.querySelectorAll('#lang-tags .tag-pill.selected')].map(p => p.dataset.val);
-    } else {
-      selectedInterests = [...document.querySelectorAll('#interest-tags .tag-pill.selected')].map(p => p.dataset.val);
-    }
+  // ── Own listings, events and posts ──────────────────────────
+  // Only what belongs to this member is asked for. All three lists look like the one bbOwnListings() draws.
+  async function loadOwn() {
+    await Promise.all([loadListings(), loadEvents(), loadPosts()]);
+    $('own-note').textContent = 'Henüz ilanın veya paylaşımın yok.'; // only visible while all three lists are hidden
+  }
+  // The name of an entry leads to the entry, as long as there is a page that shows it
+  const named = (icon, text, address) => `${icon} ${address ? `<a href="${address}" data-no-translate>` : '<span data-no-translate>'}${escBB(text)}${address ? '</a>' : '</span>'}`;
+
+  function loadListings() {
+    const online = (r) => !r.expires_at || new Date(r.expires_at) > Date.now();
+    const subject = (r) => `<span>${escBB(r.subject === 'Tarih' && window.BB_LANG === 'de' ? 'Geschichte' : r.subject)}</span>`; // "Tarih" is also "Datum"
+    return bbOwnListings({
+      box: 'own-listings', me, get: bbGet, changed: () => {},
+      drawn: (rows) => { $('stat-listings').textContent = rows ? rows.length : '—'; },
+      sources: [
+        { table: 'jobs', owner: 'author_id', columns: 'title,status', live: (r) => r.status === 'approved',
+          title: (r) => named('💼', r.title, r.status === 'approved' && online(r) && `is-guc.html?ilan=${bbId(r.id)}`) },
+        { table: 'classified_listings', owner: 'created_by', columns: 'title,status,photos', only: 'active=is.true', live: () => true, done: (r) => r.status === 'satildi' ? 'Satıldı' : '',
+          title: (r) => named('🛍️', r.title, online(r) && `listing-detail.html?id=${bbId(r.id)}`) },
+        { table: 'emlak_listings', owner: 'created_by', columns: 'title,tip,status,photos', only: 'active=is.true', live: () => true, done: (r) => r.status !== 'dolu' ? '' : r.tip === 'satilik' ? 'Satıldı' : 'Kiralandı',
+          title: (r) => named('🏠', r.title, online(r) && `emlak-detail.html?id=${bbId(r.id)}`) },
+        { table: 'tutors', owner: 'user_id', columns: 'subject,status,active', live: (r) => r.active && r.status !== 'pending',
+          title: (r) => `✏️ <span>Özel ders veriyorum</span>: ${subject(r)}` },
+        { table: 'seeker_requests', owner: 'user_id', columns: 'subject,active', live: (r) => r.active,
+          title: (r) => `✏️ <span>Öğretmen arıyorum</span>: ${subject(r)}` },
+        { table: 'swap_offers', owner: 'user_id', columns: 'city,destination,status,availability_type,available_to', only: 'active=is.true', live: (r) => r.status === 'approved',
+          over: (r) => r.availability_type !== 'anytime' && !!r.available_to && r.available_to < bbToday(),
+          title: (r) => named('🔄', r.city + (r.destination ? ' → ' + r.destination : ''), r.status === 'approved' && online(r) && `ev-takasi.html?listing=${bbId(r.id)}`) },
+      ],
+    });
   }
 
-  async function saveProfile() {
-    // Von Hand getippte Staedte werden nicht gespeichert — genau so sind
-    // "Münih" und "Munich" entstanden. Den vorhandenen Wert unveraendert
-    // zu lassen ist erlaubt; nur neuer, unbestaetigter Text nicht.
-    const cityInp    = document.getElementById('inp-city');
-    const getippt    = (cityInp?.value || '').trim();
-    const gespeichert = (profile?.city || '').trim();
-    if (getippt && getippt !== gespeichert && getippt !== cityBestaetigt) {
-      const hint = document.getElementById('city-hint');
-      if (hint) {
-        hint.textContent = 'Lütfen şehri listeden seç — elle yazılan şehirler kaydedilmiyor.';
-        hint.style.color = 'var(--red,#D42B2B)';
-      }
-      cityInp.focus();
+  // Changing and cancelling is done on the pages of the events and webinars: the names lead there
+  async function loadEvents() {
+    const box = $('own-events');
+    const ask = (table) => bbGet(table, `select=id,title,event_date,status&created_by=eq.${me}&status=neq.removed&order=created_at.desc`);
+    let events, webinars;
+    try {
+      [events, webinars] = await Promise.all([ask('events'), ask('webinars')]);
+    } catch (e) {
+      console.error('Own events:', e);
+      box.hidden = false;
+      bbLoadFailed(box, loadEvents);
       return;
     }
-
-    const btn = document.querySelector('.btn-save');
-    btn.disabled = true; btn.textContent = 'Kaydediliyor...';
-    try {
-      const payload = {
-        first_name: document.getElementById('inp-first-name').value.trim(),
-        last_name:  document.getElementById('inp-last-name').value.trim(),
-        username:   document.getElementById('inp-username').value.trim().replace('@',''),
-        city:       document.getElementById('inp-city').value.trim(),
-        country:    document.getElementById('inp-country').value.trim(),
-        bio:        document.getElementById('inp-bio').value.trim(),
-        updated_at: new Date().toISOString()
-      };
-      await sb(`profiles?id=eq.${currentUser.id}`, { method:'PATCH', body: JSON.stringify(payload) });
-      Object.assign(profile, payload);
-      renderProfile();
-      toast('✅ Profil kaydedildi!');
-    } catch(e) {
-      console.error('Profil kaydetme hatası:', e);
-      toast('Kaydedilemedi: ' + (e.message || 'bilinmeyen hata'), false);
-    }
-    btn.disabled = false; btn.textContent = 'Değişiklikleri Kaydet';
-  }
-
-  async function saveTags() {
-    try {
-      await sb(`profiles?id=eq.${currentUser.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ languages: selectedLangs, interests: selectedInterests, updated_at: new Date().toISOString() })
-      });
-      profile.languages = selectedLangs;
-      profile.interests = selectedInterests;
-      toast('✅ Tercihler kaydedildi!');
-    } catch(e) {
-      console.error('Tercih kaydetme hatası:', e);
-      toast('Kaydedilemedi: ' + (e.message || 'bilinmeyen hata'), false);
-    }
-  }
-
-  async function handleAvatarUpload(input) {
-    const file = input.files[0];
-    if (!file) return;
-    if (file.size > 2 * 1024 * 1024) { toast('Dosya 2MB\'dan küçük olmalı.', false); return; }
-
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      const dataUrl = e.target.result;
-      const avDisplay = document.getElementById('avatar-display');
-      if (avDisplay) avDisplay.innerHTML = `<img src="${dataUrl}" alt="Avatar">`;
-
-      try {
-        const ext = file.name.split('.').pop();
-        const path = `avatars/${currentUser.id}.${ext}`;
-        const uploadRes = await fetch(`${SB_URL}/storage/v1/object/avatars/${path}`, {
-          method: 'POST',
-          headers: { 'apikey': SB_ANON, 'Authorization': `Bearer ${token}`, 'Content-Type': file.type, 'x-upsert': 'true' },
-          body: file
-        });
-        if (uploadRes.ok) {
-          const publicUrl = `${SB_URL}/storage/v1/object/public/avatars/${path}`;
-          await sb(`profiles?id=eq.${currentUser.id}`, { method:'PATCH', body: JSON.stringify({ avatar_url: publicUrl }) });
-          profile.avatar_url = publicUrl;
-          toast('✅ Fotoğraf güncellendi!');
-        } else {
-          toast('Fotoğraf yüklenemedi.', false);
-        }
-      } catch(e) {
-        console.error('Avatar hatası:', e);
-        toast('Yüklenemedi: ' + (e.message || 'bilinmeyen hata'), false);
-      }
+    const row = (r, icon, address) => {
+      const state = r.status === 'rejected' ? 'Reddedildi' : r.event_date && r.event_date < bbToday() ? 'Süresi doldu' : r.status === 'approved' ? 'Yayında' : 'Onay bekliyor';
+      const color = { 'Yayında': '#1E7B4B', 'Onay bekliyor': '#8A6D00', 'Reddedildi': '#B82424' }[state] || 'inherit';
+      return `<div class="own-row"><div class="own-text"><strong>${named(icon, r.title, address)}</strong>
+        <div><strong style="color:${color}">${state}</strong>${r.event_date ? ` · ${bbDate(r.event_date + 'T00:00')}` : ''}</div></div></div>`;
     };
-    reader.readAsDataURL(file);
+    const rows = [...events.map((r) => row(r, '🎉', `event-detail.html?id=${bbId(r.id)}`)), ...webinars.map((r) => row(r, '🎥', 'webinar.html'))];
+    box.hidden = !rows.length;
+    box.innerHTML = `<details class="own" ${rows.length < 4 ? 'open' : ''}><summary>Etkinliklerim (${rows.length})</summary>${rows.join('')}</details>`;
   }
+
+  const posts = [];   // own posts on mahallem.html, newest first, as far as they are loaded
+  let postCount = 0;  // how many there are
+  async function loadPosts() {
+    const { data, count, error } = await window._authSb.from('posts').select('id,content,image_urls,created_at', { count: 'exact' })
+      .eq('author_id', me).order('created_at', { ascending: false }).range(posts.length, posts.length + 19);
+    if (error) {
+      console.error('Own posts:', error.message);
+      $('own-posts').hidden = false;
+      bbLoadFailed($('own-posts'), loadPosts);
+      return;
+    }
+    const first = posts.length;
+    posts.push(...data);
+    postCount = count;
+    renderPosts();
+    if (first && data.length) $('post-' + first).focus({ preventScroll: true }); // the keyboard goes on with the new ones
+  }
+  function renderPosts() {
+    const box = $('own-posts'), before = box.querySelector('details');
+    const open = before ? before.open : posts.length < 4;
+    box.hidden = !posts.length;
+    box.innerHTML = `<details class="own" ${open ? 'open' : ''}><summary>Paylaşımlarım (${postCount})</summary>` + posts.map((p, i) => `
+      <div class="own-row">
+        <div class="own-text"><a class="own-post" id="post-${i}" href="mahallem.html?post=${bbId(p.id)}" data-no-translate>${escBB(p.content)}</a><div>${bbDate(p.created_at)}</div></div>
+        <button type="button" class="list-btn" data-post="${i}" aria-describedby="post-${i}">Sil</button>
+      </div>`).join('') + (posts.length < postCount ? '<button type="button" class="list-btn" id="posts-more" style="margin:4px 0 10px;">Daha fazla göster</button>' : '') + '</details>';
+  }
+  $('own-posts').addEventListener('click', async (event) => {
+    const button = event.target.closest('#posts-more, [data-post]');
+    if (!button) return;
+    if (button.id === 'posts-more') { button.disabled = true; loadPosts(); return; }
+    const post = posts[button.dataset.post];
+    if (!confirm('Bu paylaşım silinsin mi? Yorumları da silinir.')) return;
+    button.disabled = true;
+    try {
+      await bbDelete('posts', post.id);
+    } catch (e) {
+      toast(e.message, false);
+      button.disabled = false;
+      return;
+    }
+    (post.image_urls || []).forEach((url) => bbRemoveUpload(url));
+    posts.splice(posts.indexOf(post), 1);
+    postCount--;
+    renderPosts();
+  });
+
+  // ── Changing the profile ────────────────────────────────────
+  const NO_CITY = 'Şehrini de yaz: Mahallem’de komşularını böyle görürsün.';
+  let chosenCity = ''; // the last one taken from the list
+
+  let typed = false;   // the list does not work: city and country are typed
+  let fits = true;     // the country in the field belongs to the city in the field
+
+  // The country comes with the choice from the list. It can be typed when the list does not know it.
+  function setCountry(country) {
+    $('inp-country').value = bbText(country || '');
+    $('inp-country').readOnly = !!country && !typed;
+    fits = !!country;
+  }
+  const cityField = BBPlaces.field($('inp-city'), {
+    chosen(city, country) {
+      chosenCity = $('inp-city').value = city;
+      setCountry(country);
+      hint('city-hint', '✓ ' + [city, bbText(country)].filter(Boolean).join(', '), 'good');
+    },
+    off() {
+      typed = true;
+      $('inp-country').readOnly = false;
+      hint('city-hint', 'Ülkeni de yaz.');
+    },
+  });
+  $('inp-city').addEventListener('input', () => {
+    const same = value('inp-city') === (profile.city || '');
+    if (same) setCountry(profile.country); else if (fits) setCountry(''); // once: afterwards the member may be typing it
+    if (!same && !typed) hint('city-hint', cityField.works() ? 'Listeden bir şehir seç — ülke kendiliğinden dolar.' : 'Listeden seçersen ülke otomatik dolar.');
+  });
+
+  ['lang-tags', 'interest-tags'].forEach((id) => $(id).addEventListener('click', (event) => {
+    const b = event.target.closest('button');
+    if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+  }));
+
+  // Both buttons save everything: names, city, text, languages and interests
+  document.querySelectorAll('[data-save]').forEach((b) => b.addEventListener('click', () => once(b, 'Kaydediliyor...', saveProfile)));
+  async function saveProfile() {
+    const city = BBPlaces.city(value('inp-city')), isNew = value('inp-city') !== (profile.city || '');
+    const picked = (id) => [...$(id).querySelectorAll('[aria-pressed="true"]')].map((b) => b.dataset.val);
+    hint('first-name-hint');
+    hint('username-hint');
+    if (!value('inp-first-name')) {
+      hint('first-name-hint', 'Adını yaz.', 'bad');
+      $('inp-first-name').focus();
+      return;
+    }
+    // While the list works, a new city has to come from it: so nobody ends up in a misspelled one
+    if (!city || (isNew && city !== chosenCity && cityField.works())) {
+      hint('city-hint', city ? 'Lütfen şehri listeden seç — elle yazılan şehirler kaydedilmiyor.' : NO_CITY, 'bad');
+      $('inp-city').scrollIntoView({ block: 'center' }); // no focus(): that would load Google Maps
+      return;
+    }
+    let saved;
+    try {
+      saved = await bbSave('profiles', {
+        first_name: value('inp-first-name'), last_name: value('inp-last-name'),
+        username: value('inp-username').replace(/[@\s]/g, '') || null, // '' would count as a name that only one member can have
+        city, country: BBPlaces.country(value('inp-country')), bio: value('inp-bio'),
+        languages: picked('lang-tags'), interests: picked('interest-tags'), updated_at: new Date().toISOString(),
+      }, me, EDITABLE);
+    } catch (e) {
+      if (e.code !== '23505') throw e;
+      hint('username-hint', 'Bu kullanıcı adı alınmış. Başka bir ad yaz.', 'bad');
+      $('inp-username').focus();
+      return;
+    }
+    Object.assign(profile, saved); // the database may have shortened something: show what is really there
+    renderProfile();
+    fillForm();
+    toast('✅ Profil kaydedildi!');
+  }
+
+  $('avatar-input').addEventListener('change', async (event) => {
+    const input = event.target, file = input.files[0];
+    input.value = ''; // the same file can be chosen again
+    if (!file) return;
+    input.disabled = true;
+    toast('Yükleniyor...');
+    try {
+      const { url } = await bbUpload('avatars', file, 400);
+      try {
+        await bbSave('profiles', { avatar_url: url }, me);
+      } catch (e) {
+        if (e.code) bbRemoveUpload(url); // without an answer the profile may already show it
+        throw e;
+      }
+      bbRemoveUpload(profile.avatar_url);
+      profile.avatar_url = url;
+      renderProfile();
+      toast('✅ Fotoğraf güncellendi!');
+    } catch (e) { toast(e.message, false); }
+    input.disabled = false;
+  });
+
+  // ── Account security ────────────────────────────────────────
+  // Supabase answers in English. The sentences are the ones of login.html.
+  function authError(error) {
+    const m = `${error.code || ''} ${error.message || ''}`.toLowerCase();
+    const known = [
+      [/invalid.login.credentials|invalid_credentials/, 'Şimdiki şifren doğru değil.'],
+      [/password should be at least|weak_password/, 'Bu şifre çok zayıf. En az 8 karakter yaz; harf, rakam ve işaret karıştır.'],
+      [/should be different|same_password/, 'Yeni şifre eskisinden farklı olmalı.'],
+      [/already been registered|email_exists/, 'Bu e-posta adresi kullanılamıyor. Başka bir adres yaz.'],
+      [/invalid email|validate email|email_address_invalid/, 'E-posta adresi geçersiz görünüyor.'],
+      [/for security purposes|rate.limit|too many request/, 'Çok fazla deneme yapıldı. Lütfen birkaç dakika sonra tekrar dene.'],
+      [/reauthentication/, 'Önce çıkış yapıp yeniden giriş yap, sonra tekrar dene.'],
+      [/captcha/, 'Robot kontrolü tamamlanamadı. Sayfayı yenileyip tekrar dene.'],
+    ].find(([pattern]) => pattern.test(m));
+    if (!known) console.error('Login service:', m);
+    return new Error(known ? known[1] : 'Şu an olmadı. İnternetini kontrol edip tekrar dene.');
+  }
+
+  let robot = null; // starts when somebody begins to use the form
+  $('password-form').addEventListener('focusin', () => { robot = robot || bbRobot($('pw-robot')); });
+  $('password-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const form = event.target, password = $('pw-new').value;
+    const wrong = !$('pw-now').value ? 'Şimdiki şifreni yaz.' : password.length < 8 ? 'Yeni şifre en az 8 karakter olmalı.' : password !== $('pw-again').value ? 'Yeni şifreler aynı değil.' : '';
+    if (wrong) { toast(wrong, false); return; }
+    once(form.querySelector('.btn-save'), 'Kaydediliyor...', async () => {
+      // The present password is tried with a login of its own, which this browser does not keep
+      const { createClient } = await import('/supabase.js');
+      const trial = createClient(SB_URL, SB_ANON, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'bb-trial' } }).auth;
+      const login = await trial.signInWithPassword({ email: window._currentSession.user.email, password: $('pw-now').value, options: { captchaToken: await robot.token() || undefined } });
+      robot.reset();
+      if (login.error) throw authError(login.error);
+      const { error } = await window._authSb.auth.updateUser({ password });
+      await (error ? trial.signOut({ scope: 'local' }) : window._authSb.auth.signOut({ scope: 'others' })); // the new password counts everywhere at once
+      if (error) throw authError(error);
+      form.reset();
+      form.parentElement.open = false;
+      toast('✅ Şifren değişti. Öteki cihazlarda yeniden giriş yapman gerekir.');
+    });
+  });
+
+  $('mail-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const form = event.target, email = value('mail-new').toLowerCase();
+    const wrong = !MAIL.test(email) ? 'E-posta adresi geçersiz görünüyor.' : email === window._currentSession.user.email ? 'Bu zaten şu anki adresin.' : '';
+    if (wrong) { toast(wrong, false); return; }
+    $('mail-sent').hidden = true;
+    once(form.querySelector('.btn-save'), 'Gönderiliyor...', async () => {
+      const { error } = await window._authSb.auth.updateUser({ email }, { emailRedirectTo: 'https://bizdenbize.com/login.html' });
+      if (error) throw authError(error);
+      $('mail-sent').hidden = false;
+    });
+  });
+
+  $('others-out').addEventListener('click', (event) => once(event.currentTarget, 'Gönderiliyor...', async () => {
+    const { error } = await window._authSb.auth.signOut({ scope: 'others' });
+    if (error) throw authError(error);
+    toast('✅ Öteki cihazlardan çıkış yapıldı.');
+  }));
 
   // ═══ HESAP DONDURMA ════════════════════════════════════════
-  // Setzt profiles.status auf 'deactivated' und meldet ab.
-  //
-  // WARUM DAS ABMELDEN NICHT KOSMETIK IST
-  // auth-gate.js sieht nur nach, ob ein Zeichen im Browserspeicher
-  // liegt — den Status prueft es NICHT. Bliebe die Sitzung bestehen,
-  // koennte die Person danach einfach mahallem.html aufrufen und
-  // waere drin, obwohl ihr Konto eingefroren ist. Erst beim naechsten
-  // Anmelden greift die Sperre in login.html.
-  async function deactivateAccount() {
-    if (!currentUser) { toast('Oturum bulunamadı, sayfayı yenile.', false); return; }
+  // Sets the own status to "deactivated" and logs out on every device: a login that is still open would not
+  // notice the pause, only login.html looks at the status.
+  $('deactivate-btn').addEventListener('click', (event) => {
     if (!confirm('Hesabın dondurulacak ve çıkış yapılacak.\n\nVerilerin silinmez. Geri dönmek istediğinde giriş yapıp «Hesabımı Yeniden Aktive Et» demen yeterli.\n\nDevam edilsin mi?')) return;
-
-    const btn = document.getElementById('deactivate-btn');
-    if (btn) { btn.disabled = true; btn.textContent = 'Donduruluyor...'; }
-
-    try {
-      // sb() wirft bei leerer Antwort auf PATCH — hier ist das richtig:
-      // blockiert die Datenbank die Aenderung, darf die Seite NICHT
-      // abmelden und so tun, als sei etwas geschehen.
-      await sb(`profiles?id=eq.${currentUser.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status: 'deactivated' })
-      });
-      toast('Hesabın donduruldu. Çıkış yapılıyor...');
-      setTimeout(doLogout, 1200);
-    } catch (e) {
-      console.error('Dondurma hatası:', e);
-      toast('Hesap dondurulamadı: ' + (e.message || 'bilinmeyen hata'), false);
-      if (btn) { btn.disabled = false; btn.textContent = 'Hesabımı dondur'; }
-    }
-  }
+    once(event.currentTarget, 'Donduruluyor...', async () => {
+      await bbSave('profiles', { status: 'deactivated' }, me);
+      await bbLogout('/login.html', true);
+    });
+  });
 
   // ═══ HESAP SİLME ═══════════════════════════════════════════
-  // Das Mitglied loescht nicht selbst, es BEANTRAGT. Eine Loeschung
-  // ist unumkehrbar und greift in Dinge ein, an denen andere haengen
-  // (Antworten, Nachrichten, Bewertungen) — deshalb geht sie ueber
-  // einen Menschen.
-  //
-  // Die Frist im Text ist bewusst 14 Tage, nicht 48 Stunden:
-  // gesetzlich ist ein Monat erlaubt, und 48 Stunden waeren ein
-  // Versprechen, das an einem Urlaubstag bricht. Willst du es
-  // trotzdem knapper, aendere die naechste Zeile — sie ist die
-  // EINZIGE Stelle, an der die Frist steht.
-  // 01.11.2026 auf 30 Tage geaendert. Hier standen "14 gün", die ich
-  // geschrieben hatte, ohne nachzusehen: in legal.html#privacy steht
-  // seit Langem "30 gün içinde kalıcı olarak silinir". Das Mitglied
-  // bekam also ein anderes Versprechen als die Erklaerung, der es
-  // zugestimmt hat. Die Erklaerung gilt.
-  //
-  // Diese Zeile ist die EINZIGE Stelle mit der Frist. Wird sie in
-  // legal.html geaendert, muss sie hier mitgeaendert werden.
-  //
-  // Am selben Tag geaendert: der Satz ueber die Aufbewahrung von
-  // Beschwerden. Er behauptete eine gesetzliche Pflicht und eine Dauer
-  // von zwei Jahren. Beides war nicht belegbar — die Dauer stammte aus
-  // dem Admin-Panel und wurde ungeprueft uebernommen. Zulaessig ist die
-  // Aufbewahrung als berechtigtes Interesse (Verteidigung gegen
-  // spaetere Ansprueche), und genau so steht es jetzt da.
-  //
-  // Der Erklaertext steht HIER und nicht im gerenderten Block: dort
-  // landete er im DOM, und die Pruefung fand die zitierten Woerter
-  // wieder, die sie gerade als entfernt bestaetigen sollte.
+  // The member asks for it, a person does it: deleting cannot be undone and touches things that belong to others too.
+  // The time limit stands only here, in the two German sentences with it (lang-de.js) and in legal.html (privacy): change them together.
+  // The sentence about reports names the defence against later claims and no duty by law: that is all we can prove.
   const DELETION_SLA = 'en geç 30 gün içinde';
+  const deletionDate = (iso) => bbDate(iso, { day: '2-digit', month: 'long', year: 'numeric' });
 
-  function deletionDate(iso) {
-    if (!iso) return '';
-    const d = new Date(iso);
-    if (isNaN(d)) return '';
-    return d.toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' });
-  }
-
-  // Zustand holen. Faellt das aus, bleibt der Mail-Weg uebrig —
-  // besser ein ehrlicher Hinweis als ein Knopf, von dem ich nicht
-  // weiss, ob er einen zweiten Antrag anlegt.
+  // When this fails there is still the way by e-mail: better an honest note than a button that might send a second request.
   async function loadDeletionRequest() {
-    const box = document.getElementById('deletion-box');
-    if (!box || !currentUser) return;
     try {
-      const rows = await sb(`deletion_requests?select=id,status,created_at&user_id=eq.${currentUser.id}&order=created_at.desc&limit=1`);
-      renderDeletionBox((rows || [])[0] || null);
+      const [request] = await bbGet('deletion_requests', `select=id,status,created_at&user_id=eq.${me}&order=created_at.desc&limit=1`);
+      renderDeletionBox(request);
     } catch (e) {
-      console.error('Silme talebi okunamadı:', e);
-      box.innerHTML = `<div style="font-size:13px;color:var(--muted);line-height:1.6;">
-        Silme talebi durumu şu anda okunamıyor. Hesabını sildirmek istiyorsan
-        <a href="mailto:support@bizdenbize.com?subject=Hesap%20Silme%20Talebi" style="color:#B02020;font-weight:600;">support@bizdenbize.com</a>
-        adresine &laquo;Hesap Silme Talebi&raquo; konusuyla yaz.</div>`;
+      console.error('Deletion request:', e);
+      $('deletion-box').innerHTML = `<div style="font-size:13px;color:var(--muted);line-height:1.6;">
+        Silme talebi durumu şu anda okunamıyor. Hesabını sildirmek istiyorsan &laquo;Hesap Silme Talebi&raquo; konusuyla bize yaz:
+        <a href="mailto:support@bizdenbize.com?subject=Hesap%20Silme%20Talebi" style="color:#B02020;font-weight:600;">support@bizdenbize.com</a></div>`;
     }
   }
 
   function renderDeletionBox(req) {
-    const box = document.getElementById('deletion-box');
-    if (!box) return;
+    const box = $('deletion-box');
 
-    // Offener Antrag: kein zweiter Knopf. Zurueckziehen geht nur
-    // ueber eine Mail — das Mitglied darf die Zeile nicht aendern.
-    if (req && req.status === 'pending') {
+    // Waiting: no second request, but the member can take this one back
+    if (req && (req.status || 'pending') === 'pending') {
       box.innerHTML = `
         <div style="background:rgba(201,168,76,.09);border:1px solid rgba(201,168,76,.35);border-radius:11px;padding:13px 15px;">
-          <div style="font-size:13.5px;font-weight:700;color:#8a6d1f;margin-bottom:5px;">⏳ Silme talebin alındı</div>
+          <div style="font-size:13.5px;font-weight:700;color:#806415;margin-bottom:5px;">⏳ Silme talebin alındı</div>
           <div style="font-size:12.5px;color:var(--muted);line-height:1.65;">
             Talep tarihi: <strong>${escBB(deletionDate(req.created_at))}</strong><br>
             Verilerin yedeklendikten sonra hesabın kalıcı olarak silinecek —
             ${DELETION_SLA}. İşlem bittiğinde e-posta ile haber vereceğiz.
           </div>
-          <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-top:9px;padding-top:9px;border-top:1px solid rgba(201,168,76,.25);">
-            Vazgeçtin mi?
-            <a href="mailto:support@bizdenbize.com?subject=Hesap%20Silme%20Talebimi%20İptal%20Ediyorum" style="color:#8a6d1f;font-weight:600;">support@bizdenbize.com</a>
-            adresine yaz, talebini iptal edelim.
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:9px;padding-top:11px;border-top:1px solid rgba(201,168,76,.25);">
+            <span style="font-size:12px;color:var(--muted);">Vazgeçtin mi?</span>
+            <button type="button" class="list-btn" id="deletion-withdraw">Talebimi geri al</button>
           </div>
         </div>`;
+      $('deletion-withdraw').addEventListener('click', (event) => once(event.currentTarget, 'Gönderiliyor...', async () => {
+        await bbDelete('deletion_requests', req.id).catch(() => { throw new Error('Talebin geri alınamadı. support@bizdenbize.com adresine yaz, biz iptal edelim.'); });
+        renderDeletionBox(null);
+        toast('✅ Silme talebin geri alındı. Hesabın kalıyor.');
+      }));
       return;
     }
 
-    // Abgelehnt: der Weg bleibt offen, aber ehrlich beschriftet.
-    const abgelehnt = req && req.status === 'rejected'
+    // Refused: the way stays open, but it says so
+    const refused = req && req.status === 'rejected'
       ? `<div style="background:rgba(212,43,43,.05);border:1px solid rgba(212,43,43,.2);border-radius:10px;padding:11px 13px;margin-bottom:14px;font-size:12.5px;color:var(--muted);line-height:1.6;">
            ${escBB(deletionDate(req.created_at))} tarihli talebin işleme alınmadı.
            Nedenini öğrenmek için
@@ -938,7 +888,7 @@
          </div>`
       : '';
 
-    box.innerHTML = abgelehnt + `
+    box.innerHTML = refused + `
       <div style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:14px;">
         Hesabını kendin silemezsin — talebini alır, verilerini yedekler ve biz sileriz.
         Böylece başkalarının da bağlı olduğu içerikler (yanıtlar, mesajlar) düzgün temizlenir.
@@ -961,308 +911,33 @@
       </div>
 
       <label style="display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:var(--muted);line-height:1.55;cursor:pointer;margin-bottom:14px;">
-        <input type="checkbox" id="deletion-confirm" onchange="toggleDeletionButton()" style="margin-top:2px;flex-shrink:0;width:16px;height:16px;cursor:pointer;">
+        <input type="checkbox" id="deletion-confirm" style="margin-top:2px;flex-shrink:0;width:16px;height:16px;cursor:pointer;">
         <span>Hesabımın ve içeriklerimin kalıcı olarak silineceğini, bunun geri alınamayacağını anladım.</span>
       </label>
 
-      <button class="btn-save" id="deletion-submit" onclick="requestDeletion()" disabled
-              style="background:#B02020;opacity:.45;cursor:not-allowed;">
-        Hesabımı silmeyi talep et
-      </button>`;
+      <button class="btn-save" id="deletion-submit" disabled>Hesabımı silmeyi talep et</button>`;
+    $('deletion-confirm').addEventListener('change', (event) => { $('deletion-submit').disabled = !event.target.checked; });
+    $('deletion-submit').addEventListener('click', requestDeletion);
   }
 
-  function toggleDeletionButton() {
-    const cb  = document.getElementById('deletion-confirm');
-    const btn = document.getElementById('deletion-submit');
-    if (!cb || !btn) return;
-    btn.disabled = !cb.checked;
-    btn.style.opacity = cb.checked ? '1' : '.45';
-    btn.style.cursor  = cb.checked ? 'pointer' : 'not-allowed';
-  }
-
-  async function requestDeletion() {
-    const cb = document.getElementById('deletion-confirm');
-    if (!cb || !cb.checked) { toast('Önce onay kutusunu işaretle.', false); return; }
-    if (!currentUser) { toast('Oturum bulunamadı, sayfayı yenile.', false); return; }
+  // Writes one row, nothing else: no account is touched here
+  function requestDeletion(event) {
     if (!confirm('Hesabını silme talebin gönderilecek.\n\nOnayladığında hesabın ve tüm içeriklerin kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nDevam edilsin mi?')) return;
-
-    const btn = document.getElementById('deletion-submit');
-    if (btn) { btn.disabled = true; btn.textContent = 'Gönderiliyor...'; }
-
-    const raw = (document.getElementById('deletion-reason') || {}).value || '';
-    const reason = raw.trim().slice(0, 500);
-
-    try {
-      // Nur eine Zeile — kein Konto wird hier angefasst.
-      const rows = await sb('deletion_requests', {
-        method: 'POST',
-        body: JSON.stringify({ user_id: currentUser.id, reason: reason || null, status: 'pending' })
-      });
-      // POST ohne zurueckgegebene Zeile heisst: nichts geschrieben.
-      // sb() faengt das nur fuer PATCH/DELETE ab, hier also selbst.
-      if (!Array.isArray(rows) || rows.length === 0) {
-        throw new Error('Talep kaydedilmedi (veritabanı boş yanıt döndü).');
+    once(event.currentTarget, 'Gönderiliyor...', async () => {
+      let sent = true;
+      try {
+        await bbSave('deletion_requests', { user_id: me, reason: value('deletion-reason') || null });
+      } catch (e) {
+        if (e.code !== '23505') throw e;
+        sent = false; // there is one already, sent from another device
       }
-      toast('Silme talebin alındı. E-posta ile haber vereceğiz.');
-      renderDeletionBox(rows[0]);
-    } catch (e) {
-      console.error('Silme talebi gönderilemedi:', e);
-      const m = String(e && e.message || '');
-      if (/409|duplicate|unique/i.test(m)) {
-        // Der Teil-Index aus Skript 42 hat gegriffen. Mit await, sonst
-        // bleibt der Knopf auf "Gönderiliyor..." stehen, bis das
-        // Neuladen irgendwann durch ist.
-        toast('Zaten bekleyen bir silme talebin var.', false);
-        await loadDeletionRequest();
-        return;
-      }
-      toast('Talep gönderilemedi: ' + (m || 'bilinmeyen hata'), false);
-      if (btn) { btn.disabled = false; btn.textContent = 'Hesabımı silmeyi talep et'; }
-    }
+      await loadDeletionRequest();
+      if (sent) toast('Silme talebin alındı. E-posta ile haber vereceğiz.');
+      else toast('Zaten bekleyen bir silme talebin var.', false);
+    });
   }
-
-  init();
 </script>
 <script type="module" src="nav-msg-badge.js"></script>
-<script>
-// --- nav avatar menu + logout (was missing on this page) ---
-    function toggleAvatarMenu() { const menu = document.getElementById('avatar-menu'); menu.style.display = menu.style.display === 'none' ? 'block' : 'none'; }
-    document.addEventListener('click', function(e) { if (!e.target.closest('#nav-avatar') && !e.target.closest('#avatar-menu')) { const menu = document.getElementById('avatar-menu'); if (menu) menu.style.display = 'none'; } });
-
-  // ── ORTSSUCHE ──────────────────────────────────────────────────────
-  // Dieselbe Google-Ortssuche wie im Onboarding, mit language=de.
-  //
-  // Vorher war die Stadt hier ein freies Textfeld. Was das Onboarding
-  // sauber gesetzt hatte, konnte hier jeder ueberschreiben — und weil
-  // der Stadtfilter exakt vergleicht, fanden sich Nachbarn dann nicht
-  // mehr. Jetzt gibt es nur noch einen Weg, eine Stadt einzutragen.
-  //
-  // Unterschied zum Onboarding: dort ist das Feld leer und wird beim
-  // Tippen geleert. Hier steht schon ein Wert drin, und wer nur seine
-  // Bio aendert, soll nicht seine Stadt verlieren. Deshalb wird nichts
-  // geleert — stattdessen wird beim Speichern geprueft.
-
-  let cityBestaetigt = null;   // zuletzt aus der Liste gewaehlter Name
-
-  window.initProfilePlaces = function () {
-    const input = document.getElementById('inp-city');
-    if (!input || !window.google || !google.maps || !google.maps.places) return;
-
-    // Chrome ignoriert autocomplete="off"; der readonly-Trick verhindert,
-    // dass der Browser seine eigene Vorschlagsliste darueberlegt.
-    input.setAttribute('readonly', true);
-    setTimeout(() => input.removeAttribute('readonly'), 500);
-
-  // ── ÜLKE ADI: her yerde Türkçe ──
-  // Google'dan şehir adlarını doğru yazımla almak için dili Almancaya
-  // sabitledik (language=de). Yan etkisi: ülke adı da Almanca geliyor —
-  // "Deutschland". Platform baştan sona Türkçe olduğu için ülkeyi
-  // kaydetmeden önce Türkçeye çeviriyoruz. Tanımadığımız bir ülke
-  // gelirse Google'ın verdiği ad olduğu gibi kalır; uydurmuyoruz.
-  function ulkeAdiTr(ad) {
-    const a = String(ad || '').trim().toLowerCase();
-    const harita = {
-      'deutschland': 'Almanya', 'germany': 'Almanya', 'almanya': 'Almanya',
-      'österreich': 'Avusturya', 'osterreich': 'Avusturya', 'austria': 'Avusturya',
-      'schweiz': 'İsviçre', 'switzerland': 'İsviçre', 'suisse': 'İsviçre',
-      'niederlande': 'Hollanda', 'netherlands': 'Hollanda', 'holland': 'Hollanda',
-      'belgien': 'Belçika', 'belgium': 'Belçika', 'belgique': 'Belçika',
-      'frankreich': 'Fransa', 'france': 'Fransa',
-      'türkei': 'Türkiye', 'turkei': 'Türkiye', 'turkey': 'Türkiye',
-      'türkiye': 'Türkiye', 'turkiye': 'Türkiye',
-      'vereinigtes königreich': 'Birleşik Krallık', 'united kingdom': 'Birleşik Krallık',
-      'england': 'Birleşik Krallık',
-      'italien': 'İtalya', 'italy': 'İtalya', 'italia': 'İtalya',
-      'spanien': 'İspanya', 'spain': 'İspanya', 'españa': 'İspanya',
-      'schweden': 'İsveç', 'sweden': 'İsveç',
-      'dänemark': 'Danimarka', 'danemark': 'Danimarka', 'denmark': 'Danimarka',
-      'norwegen': 'Norveç', 'norway': 'Norveç',
-      'polen': 'Polonya', 'poland': 'Polonya',
-      'tschechien': 'Çekya', 'czechia': 'Çekya', 'czech republic': 'Çekya',
-      'luxemburg': 'Lüksemburg', 'luxembourg': 'Lüksemburg',
-      'griechenland': 'Yunanistan', 'greece': 'Yunanistan',
-      'portugal': 'Portekiz',
-      'ungarn': 'Macaristan', 'hungary': 'Macaristan',
-      'rumänien': 'Romanya', 'rumanien': 'Romanya', 'romania': 'Romanya',
-      'bulgarien': 'Bulgaristan', 'bulgaria': 'Bulgaristan',
-      'kanada': 'Kanada', 'canada': 'Kanada',
-      'vereinigte staaten von amerika': 'ABD', 'vereinigte staaten': 'ABD',
-      'united states': 'ABD', 'usa': 'ABD'
-    };
-    return harita[a] || String(ad || '').trim();
-  }
-
-  // ── ŞEHİR ADI: Türkçe yazılışı Almanca karşılığına çevirir ──
-  // Google'ın listesinde "Münih" gibi Türkçe adlar da çıkıyor ama bu
-  // kayıtlarda çoğu zaman adres bilgisi olmuyor. O yüzden adı kendimiz
-  // karşılıyoruz; böylece "Münih" yazan da "München" yazan da aynı
-  // mahalleye düşer. Tanımadığımız şehir olduğu gibi kalır.
-  function sehirAdiTr(ad) {
-    const a = String(ad || '').trim().toLowerCase();
-    const harita = {
-      'münih': 'München', 'munih': 'München', 'munich': 'München',
-      'kolonya': 'Köln', 'cologne': 'Köln', 'koln': 'Köln',
-      'nürnberg': 'Nürnberg', 'nurnberg': 'Nürnberg', 'nuremberg': 'Nürnberg',
-      'münster': 'Münster', 'munster': 'Münster',
-      'düsseldorf': 'Düsseldorf', 'dusseldorf': 'Düsseldorf',
-      'frankfurt': 'Frankfurt am Main',
-      'hanover': 'Hannover',
-      'viyana': 'Wien', 'vienna': 'Wien',
-      'zürih': 'Zürich', 'zurih': 'Zürich', 'zurich': 'Zürich',
-      'cenevre': 'Genf', 'geneva': 'Genf',
-      'brüksel': 'Brüssel', 'bruksel': 'Brüssel', 'brussels': 'Brüssel',
-      'lahey': 'Den Haag', 'the hague': 'Den Haag',
-      'amsterdam': 'Amsterdam'
-    };
-    return harita[a] || String(ad || '').trim();
-  }
-
-    // Places API (New): die alte Klasse Autocomplete ist in diesem
-    // Projekt nicht freischaltbar (LegacyApiNotActivatedMapError).
-    // bb-places.js liefert dieselbe place-Form wie frueher.
-    const ac = BBPlaces.attach(input);
-
-    // Kullanıcı yazmaya devam ederse önceki onay YEŞİL KALMAMALI.
-    // Eskiden "✓ München, Almanya" yazısı öylece duruyordu; kişi
-    // "Augsburg" yazarken ekranda hâlâ Münih onayı görünüyordu.
-    input.addEventListener('input', function () {
-      const hint = document.getElementById('city-hint');
-      if (!hint) return;
-      if (input.value.trim() === (cityBestaetigt || '')) return;
-      hint.textContent = 'Listeden bir şehir seç — ülke kendiliğinden dolar.';
-      hint.style.color = 'var(--muted)';
-    });
-
-    ac.onPlaceChanged(function () {
-      const place = ac.getPlace();
-
-      // Google bazen SADECE adı döndürür, adres bilgisi olmadan — Türkçe
-      // yazılan "Münih" böyle geliyor. Eskiden burada sessizce çıkıyorduk:
-      // hiçbir şey olmuyor, hiçbir uyarı çıkmıyordu ve kişi şehri
-      // kaydedemiyordu. Artık elimizdeki adı kullanıyoruz.
-      if (!place || !place.address_components) {
-        const sadeAd = sehirAdiTr(place && place.name ? place.name : input.value);
-        const hint0 = document.getElementById('city-hint');
-        if (sadeAd) {
-          input.value = sadeAd;
-          cityBestaetigt = sadeAd;
-          if (hint0) {
-            hint0.textContent = '✓ ' + sadeAd;
-            hint0.style.color = 'var(--green,#1E7B4B)';
-          }
-        } else if (hint0) {
-          hint0.textContent = 'Şehir alınamadı — listeden bir şehir seç.';
-          hint0.style.color = 'var(--red)';
-        }
-        return;
-      }
-
-      let city = '', country = '';
-      place.address_components.forEach(c => {
-        if ((c.types.includes('locality') || c.types.includes('postal_town')) && !city) city = c.long_name;
-        if (c.types.includes('administrative_area_level_1') && !city) city = c.long_name;
-        if (c.types.includes('country')) country = c.long_name;
-      });
-      country = ulkeAdiTr(country);
-      const name = sehirAdiTr(city || place.name || '');
-      input.value = name;
-      cityBestaetigt = name;
-      const cEl = document.getElementById('inp-country');
-      if (cEl && country) cEl.value = country;
-      const hint = document.getElementById('city-hint');
-      if (hint) {
-        hint.textContent = '✓ ' + name + (country ? ', ' + country : '');
-        hint.style.color = 'var(--green,#1E7B4B)';
-      }
-    });
-
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
-  };
-</script>
-  <script src="bb-places.js"></script>
-  <!-- Google Maps wird NICHT mehr beim Seitenaufruf geladen.
-
-       Vorher stand hier ein <script src="maps.googleapis.com…">. Das
-       lief beim blossen Oeffnen der Seite los: die IP-Adresse jedes
-       Besuchers ging an Google, und Maps legte Daten im Browser ab,
-       ohne dass jemand etwas angeklickt hatte.
-
-       § 25 TDDG verlangt dafuer eine Einwilligung, solange der
-       Zugriff nicht unbedingt erforderlich ist — und eine
-       Staedte-Autovervollstaendigung ist Komfort, nicht
-       Notwendigkeit.
-
-       Jetzt gilt dasselbe wie bei den Videos in der Videothek:
-       geladen wird, was der Mensch anfordert. Unter dem Feld steht
-       ein Hinweis; beruehrt jemand das Feld, wird nachgeladen. Wer
-       kein Stadtfeld benutzt, sendet nichts an Google. -->
-  <script>
-    (function () {
-      var FELD     = 'inp-city';
-      var RUECKRUF = 'initProfilePlaces';
-      var SCHLUESSEL = 'AIzaSyDWaa92cmVyEfJHMkImWe01RBq17HM9PNA';
-      var geladen = false;
-
-      function hinweisFeld() { return document.getElementById('maps-hinweis'); }
-
-      function laden() {
-        if (geladen) return;
-        geladen = true;
-        // Wo es einen Rueckfall auf Handeingabe gibt (Onboarding),
-        // beginnt dessen Frist JETZT — nicht beim Seitenaufruf.
-        if (typeof window._starteRueckfallFrist === 'function') {
-          window._starteRueckfallFrist();
-        }
-        var h = hinweisFeld();
-        if (h) h.textContent = 'Şehir önerileri yükleniyor...';
-        var s = document.createElement('script');
-        s.src = 'https://maps.googleapis.com/maps/api/js?key=' + SCHLUESSEL +
-                '&libraries=places&language=de&region=DE&callback=' + RUECKRUF;
-        s.async = true;
-        s.defer = true;
-        // Faellt das Laden aus, bleibt das Feld ein normales Textfeld.
-        // Niemand darf hier haengenbleiben.
-        s.onerror = function () {
-          var h2 = hinweisFeld();
-          if (h2) h2.textContent = 'Şehir önerileri şu an çalışmıyor — şehrinizi elle yazabilirsiniz.';
-        };
-        s.onload = function () {
-          var h2 = hinweisFeld();
-          if (h2) h2.textContent = 'Yazmaya başladığınızda öneriler Google Maps\'ten gelir.';
-        };
-        document.head.appendChild(s);
-      }
-      window._mapsLaden = laden;
-
-      function anhaengen() {
-        var feld = document.getElementById(FELD);
-        if (!feld) return;
-
-        // Der Hinweis steht da, BEVOR etwas geladen wird — sonst
-        // weiss niemand, was beim Antippen geschieht.
-        if (!hinweisFeld()) {
-          var h = document.createElement('div');
-          h.id = 'maps-hinweis';
-          h.style.cssText = 'font-size:11px;color:var(--muted,#6B5E4E);margin-top:4px;line-height:1.4;';
-          h.textContent = 'Şehir alanına dokunduğunuzda şehir önerileri Google Maps\'ten yüklenir.';
-          feld.parentNode.insertBefore(h, feld.nextSibling);
-        }
-
-        // focus genuegt: es ist die bewusste Handlung, mit der jemand
-        // die Vervollstaendigung anfordert. pointerdown kommt dazu,
-        // weil ein Antippen auf dem Handy den Fokus manchmal erst
-        // spaeter ausloest.
-        feld.addEventListener('focus', laden, { once: true });
-        feld.addEventListener('pointerdown', laden, { once: true });
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', anhaengen);
-      } else {
-        anhaengen();
-      }
-    })();
-  </script>
   <script src="legal-footer.js" defer></script>
   <script src="site-footer.js" defer></script>
 </body>

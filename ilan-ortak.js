@@ -1,4 +1,5 @@
-/* BizdenBize — helpers of the pages with listings: is-guc, nachhilfe, ev-takasi, classifieds, emlak, listing-detail, emlak-detail. Load it after bb-ortak.js.
+/* BizdenBize — helpers of the pages with listings (is-guc, nachhilfe, ev-takasi, classifieds, emlak, listing-detail, emlak-detail)
+   and of events, event-detail and webinar. Load it after bb-ortak.js.
 
    Page and database
    bbReady(start)                  as soon as the login is known: puts the member's picture into the menu, then start(own id or null)
@@ -6,6 +7,7 @@
    bbOnline()                      parameters for "everybody can see it": active and not over (classified_listings, emlak_listings)
    bbSave(table, data, id)         saves a new entry; with an id it changes this own entry. Fails with an Error whose message can be shown;
                                    its code is 42501 when the database refused without a sentence
+   bbSave(table, data, id, 'id,status')   the same, → these columns of the saved entry
    bbRefused(me)                   → that sentence for a new listing: five are online already, or the account is not approved yet
    bbDeleteListing(table, row)     asks, then deletes the own entry and its photos → true; false when the member said no
    bbNames(get, ids)               → function (id) → name of this member
@@ -25,6 +27,7 @@
      }],
      changed: fetchListings,       runs after an entry was deleted or renewed
      edit: (row) => …,             optional: adds a button "Düzenle"
+     drawn: (rows) => …,           optional: runs whenever the list was drawn; null when it could not be loaded
    })                              call it again after something was saved
 
    Lists
@@ -44,6 +47,12 @@
      .list()                       → [{ url } or { file }]
      .send(save)                   uploads the new ones, then save(addresses). Afterwards the files that were taken away are deleted;
                                    when saving was refused, the new ones
+
+   Events and webinars
+   bbToday()                       '2026-12-24': today on the clock of the member, for comparing with event_date
+   bbWeb('www.ornek.de')           'https://www.ornek.de/' for an address somebody typed; '' when it is none
+   bbMeeting('event', id)          → address of the online meeting ('event' or 'webinar'), '' without one. The database gives it only to people who take part
+   bbSaveMeeting('event', id, url, before)   stores it ('' deletes it); before: the address that is stored now
 
    Contact
    bbPhone('0176 123 45 67')       '491761234567', for wa.me/… and tel:+…; '' when it is no phone number
@@ -121,6 +130,7 @@
       console.error('Own listings:', e);
       box.hidden = false;
       bbLoadFailed(box, () => bbOwnListings(o));
+      if (o.drawn) o.drawn(null);
       return;
     }
     const before = box.querySelector('details');
@@ -137,6 +147,7 @@
           <div><strong style="color:${COLOR[state] || '#6B5E4E'}">${state}</strong>${state === 'Yayında' && r.expires_at ? ` · <span>Son gün: ${bbDate(r.expires_at)}</span>` : ''}</div></div>
         ${left < 7 * DAY && !past && state !== 'Reddedildi' ? button('renew', 'Yenile') : ''}${o.edit ? button('edit', 'Düzenle') : ''}${button('delete', 'Sil')}</div>`;
     }).join('') + '</details>';
+    if (o.drawn) o.drawn(rows.map(([, r]) => r));
 
     box.onclick = async (event) => {
       const b = event.target.closest('button[data-act]');
@@ -164,16 +175,17 @@
     return true;
   };
 
-  window.bbSave = async function (table, data, id) {
+  window.bbSave = async function (table, data, id, columns) {
     const jwt = await bbToken();
     if (!jwt) throw new Error('Kaydedilemedi. Yeniden giriş yapıp tekrar dene.');
-    const answer = await fetch(`${BASE}/rest/v1/${table}${id ? `?select=id&id=eq.${encodeURIComponent(id)}` : ''}`, {
+    const back = columns || (id ? 'id' : ''); // what the database sends back
+    const answer = await fetch(`${BASE}/rest/v1/${table}${back && `?select=${back}`}${id ? `&id=eq.${encodeURIComponent(id)}` : ''}`, {
       method: id ? 'PATCH' : 'POST',
-      headers: { apikey: KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json', Prefer: id ? 'return=representation' : 'return=minimal' },
+      headers: { apikey: KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json', Prefer: back ? 'return=representation' : 'return=minimal' },
       body: JSON.stringify(data),
     }).catch((e) => { console.error('Not sent:', e); return null; });
-    const body = answer && await answer.json().catch(() => null); // empty after a new entry
-    if (answer && answer.ok && (!id || (body && body.length))) return;
+    const body = answer && await answer.json().catch(() => null); // empty after a new entry without columns
+    if (answer && answer.ok && (!back || (body && body.length))) return back ? body[0] : undefined;
     if (body) console.error('Not saved:', table, body.code || 'no row', body.message || '');
     throw Object.assign(new Error(body && body.code === 'P0001' ? body.message : 'Kaydedilemedi. İnternetini kontrol edip tekrar dene.'), { code: body && body.code });
   };
@@ -337,6 +349,31 @@
         before = all.map((p) => p.url);
       },
     };
+  };
+
+  // ── Events and webinars ──
+  window.bbToday = () => new Date().toLocaleDateString('sv'); // Swedish dates look like 2026-12-24
+
+  window.bbWeb = function (v) {
+    const address = String(v == null ? '' : v).trim().replace(/^https?:\/\//i, '');
+    return /^[^\s/?#:@.]+(\.[^\s/?#:@.]+)+(:\d+)?([/?#]\S*)?$/.test(address) ? bbUrl('https://' + address) : '';
+  };
+
+  const MEETING = { event: ['event_meeting_links', 'event_id', 'meeting_url'], webinar: ['webinar_links', 'webinar_id', 'meeting_link'] };
+  window.bbMeeting = async function (kind, id) {
+    const [table, key, column] = MEETING[kind];
+    const [row] = await bbGet(table, `select=${column}&${key}=eq.${encodeURIComponent(id)}`);
+    return (row && row[column]) || '';
+  };
+  window.bbSaveMeeting = async function (kind, id, url, before) {
+    if (url === before) return;
+    const [table, key, column] = MEETING[kind];
+    const rows = () => window._authSb.from(table);
+    let saved = await (url ? rows().update({ [column]: url }) : rows().delete()).eq(key, id).select(key);
+    if (url && saved.data && !saved.data.length) saved = await rows().insert({ [key]: id, [column]: url }).select(key); // the first one
+    if (saved.data && saved.data.length) return;
+    console.error('Meeting not saved:', saved.error ? `${saved.error.code} ${saved.error.message}` : 'no row');
+    throw new Error('Kaydedilemedi. İnternetini kontrol edip tekrar dene.');
   };
 
   // ── Contact ──
