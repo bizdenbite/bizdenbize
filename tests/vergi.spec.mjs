@@ -13,7 +13,8 @@ async function open(browser, path, answers = {}, { clock, ...options } = {}) {
   const asked = [], sent = [];
   const early = {
     newContext: async (o) => {
-      const context = await browser.newContext({ ...o, permissions: ['clipboard-read', 'clipboard-write'] }), make = context.newPage.bind(context);
+      const permissions = browser.browserType().name() === 'chromium' ? ['clipboard-read', 'clipboard-write'] : []; // only Chrome knows them
+      const context = await browser.newContext({ ...o, permissions }), make = context.newPage.bind(context);
       context.newPage = async () => {
         const page = await make();
         if (clock) await page.clock.install();

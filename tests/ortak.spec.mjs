@@ -294,6 +294,17 @@ test('ana sayfa Almanca: alt bölüm de Almanca, sayfanın kendi çevirisi deği
   expect(all.foot).not.toMatch(/[ğış]/i);
 });
 
+test('sayfa daha başındayken başka sayfaya geçiliyorsa hata çıkmıyor', async ({ browser }) => {
+  // Safari tells the scripts "the page is ready" in that case too, although it has no body.
+  const { page, log, close } = await open(browser);
+  const html = '<!DOCTYPE html><html><head><script src="bb-ortak.js"></script><script>document.dispatchEvent(new Event("DOMContentLoaded"))</script></head><body>Tamam</body></html>';
+  await page.route('**/yarim.html', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));
+  await page.goto(new URL('yarim.html', page.url()).href);
+  await expect(page.locator('body')).toHaveText('Tamam');
+  expect(log.problems).toEqual([]);
+  await close();
+});
+
 test('dil düğmesi başka bir bağlantının üstünü örtmüyor', async ({ browser }) => {
   for (const path of ['sss.html', 'blog.html', 'handout.html']) {
     for (const width of [375, 1280]) {

@@ -289,6 +289,10 @@
   // The old login page left these two behind (id and e-mail address of the member); nothing reads them any more.
   try { localStorage.removeItem('bb_auth_token'); localStorage.removeItem('bb_user'); } catch (e) { /* storage is switched off */ }
 
+  // An iPhone enlarges the whole page when somebody taps a field with letters under 16 px, and leaves it like that.
+  // Only an iPhone knows -webkit-touch-callout: nothing changes on other devices.
+  document.head.insertAdjacentHTML('beforeend', '<style>@supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}</style>');
+
   // ── Menu ──
   function byId(id) { return document.getElementById(id); }
   function showMenu(yes) {
@@ -410,6 +414,7 @@
   });
 
   document.addEventListener('DOMContentLoaded', function () {
+    if (!document.body) return; // Safari: a page that is left from its head never gets a body
     reachable(document);
     windows(document);
     new MutationObserver(function (changes) {
@@ -491,7 +496,7 @@
 
   // ── Language ──
   document.addEventListener('DOMContentLoaded', function () {
-    if (document.body.hasAttribute('data-yalniz-turkce') && localStorage.getItem('bb_lang') === 'de') {
+    if (document.body && document.body.hasAttribute('data-yalniz-turkce') && localStorage.getItem('bb_lang') === 'de') {
       var note = document.createElement('p');
       note.lang = 'de'; note.textContent = 'Diese Seite gibt es zurzeit nur auf Türkisch.';
       note.style.cssText = 'margin:0;padding:10px 16px;background:#FFF4D6;color:#5C4400;font:14px/1.5 sans-serif;text-align:center';

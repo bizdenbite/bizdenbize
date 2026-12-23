@@ -65,10 +65,17 @@ const lostText = (page) => page.evaluate(() => {
   }
   return [...found].slice(0, 5);
 });
+// The pages as an iPhone shows them: bb-ortak.js gives every field letters of 16 px there
+const likeAnIphone = async (page) => {
+  const rule = await page.evaluate(() => [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).find((r) => /-webkit-touch-callout/.test(r.conditionText))?.cssRules[0].cssText);
+  expect(rule).toMatch(/^input, select, textarea \{ font-size: 16px !important; \}$/);
+  await page.addStyleTag({ content: rule });
+};
 // A link in a text has no space where a line could break
 for (const file of pages.filter((f) => !/^(index|login)\.html$/.test(f))) {
   test(`${file}: telefonda uzun bir bağlantı ya da kelime taşmıyor`, async ({ browser }) => {
     const { page, close } = await visit(browser, { path: address(file), loggedIn: true, mode: 'long', width: 375 });
+    await likeAnIphone(page);
     const found = [...await sideways(page), ...await cutOff(page), ...await lostText(page)];
     await close();
     expect(verdict('gorunum', file, found)).toEqual([]);
@@ -79,6 +86,7 @@ for (const file of pages.filter((f) => !/^(index|login)\.html$/.test(f))) {
 for (const file of pages.filter((f) => !/<body[^>]*data-yalniz-turkce/.test(fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')))) {
   test(`${file}: telefonda Almanca da taşmıyor`, async ({ browser }) => {
     const { page, close } = await visit(browser, { path: address(file), loggedIn: !/^(index|login)\.html$/.test(file), width: 375, lang: 'de' });
+    await likeAnIphone(page);
     const found = [...await sideways(page), ...await cutOff(page)];
     await close();
     expect(verdict('gorunum', file, found)).toEqual([]);
