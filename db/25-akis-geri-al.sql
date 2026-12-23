@@ -2,7 +2,7 @@
 --
 -- NE YAPAR   25-akis.sql ile gelen her şeyi kaldırır. Eski sayaçlar ve boşaltılan bildirim bağlantıları aynen geri gelir.
 -- NE YAPMAZ  Hiçbir satırı silmez. Yeniden sayılan sayılar doğru oldukları için kalır, community_news içindeki yeni sütunlar da.
--- SIRA       Dosyalar ters sırayla geri alınır: 90, 87, 85, 80, 65, 60, 55, 50, 40, 30, 25, 20, 10. Yeni sayfalar yayındayken geri alma: önce sayfaları geri al.
+-- SIRA       Dosyalar ters sırayla geri alınır: 90, 88, 87, 85, 80, 65, 60, 55, 50, 40, 30, 25, 20, 10. Yeni sayfalar yayındayken geri alma: önce sayfaları geri al.
 
 begin;
 drop trigger if exists bb_count_reactions on public.post_likes;

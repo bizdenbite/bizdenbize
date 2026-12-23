@@ -3,7 +3,7 @@
 -- NE YAPAR   Aşağıdaki tablolarda bütün eski kuralları kaldırır ve her tablo için tek, kısa bir kural yazar. Ziyaretçi (girişsiz) yalnız
 --            yayınlanmış yazıları ve kaynakları okur, iletişim formunu gönderir. Dosyalar yalnız kendi klasörüne yüklenir.
 -- NE YAPMAZ  Hiçbir satırı silmez veya değiştirmez.
--- SIRA       EN SON: 10-80 çalıştıktan VE yeni sayfalar yayına girdikten sonra. Önce sandbox, sonra canlı. Eski sayfalar bundan sonra çalışmaz.
+-- SIRA       EN SON: 10-88 çalıştıktan VE yeni sayfalar yayına girdikten sonra. Önce sandbox, sonra canlı. Eski sayfalar bundan sonra çalışmaz.
 -- GERİ ALMA  db/90-kapat-geri-al.sql eski kuralları aynen geri yükler (ilk çalıştırmada bb_yedek içinde saklanır).
 
 begin;
@@ -74,7 +74,7 @@ begin
     ('webinar_links',          '{adm} or ({ok} and (webinar_id in (select v.id from public.webinars v where v.created_by = {me}) or webinar_id in (select g.webinar_id from public.webinar_registrations g where g.user_id = {me})))',
                                '{adm} or ({ok} and webinar_id in (select v.id from public.webinars v where v.created_by = {me}))', '{adm} or ({ok} and webinar_id in (select v.id from public.webinars v where v.created_by = {me}))', '{adm} or ({ok} and webinar_id in (select v.id from public.webinars v where v.created_by = {me}))'),
     ('contact_messages',       '{adm}',                                                       'length(message) between 1 and 5000 and length(coalesce(name, '''')) <= 200 and length(coalesce(email, '''')) <= 200 and length(coalesce(subject, '''')) <= 300', '{adm}', '{adm}'),
-    ('suggestions',            'submitted_by = {me} or {adm}',                                'submitted_by = {me} and {ok}',                   '{adm}',                              '{adm}'),
+    ('suggestions',            'submitted_by = {me} or {adm}',                                'submitted_by = {me} and {ok} and (url is null or url ~* ''^https://'')', '{adm}',                              '{adm}'),
     ('deletion_requests',      'user_id = {me} or {adm}',                                     'user_id = {me}',                                 '{adm}',                              '{adm} or (user_id = {me} and coalesce(status, ''pending'') = ''pending'')'),
     ('abibot_sessions',        'user_id = {me}',                                              null,                                             null,                                 'user_id = {me}'),
     ('credit_transactions',    'user_id = {me} or {adm}',                                     null,                                             null,                                 null),
