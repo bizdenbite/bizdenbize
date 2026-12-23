@@ -47,3 +47,19 @@ for (const path of ['library.html', 'ogrenim.html']) {
     await close();
   });
 }
+
+test('Yasal sayfa: her bölümün adresi doğru sekmeyi açıyor, Türkçe ve Almanca aynı bölümleri anlatıyor', async ({ browser }) => {
+  const { page, log, close } = await visit(browser, { path: 'legal.html', loggedIn: false });
+  const sections = await page.$$eval('.legal-section[id], .contact-card[id]', (all) => all.map((x) => ({
+    id: x.id, tab: x.closest('.tab-panel').id,
+    parts: ['tr', 'de'].map((l) => x.querySelectorAll(`.ls-body[lang="${l}"] :is(p, tr)`).length),
+  })));
+  expect(sections.length).toBeGreaterThan(15);
+  for (const { id, tab, parts } of sections) {
+    await page.evaluate((x) => { location.hash = 'impressum'; location.hash = x; }, id);
+    await expect(page.locator('.tab-panel.active'), id).toHaveAttribute('id', tab);
+    expect(parts[0], `${id}: Türkçe ve Almanca paragraf sayısı`).toBe(parts[1]);
+  }
+  expect(log.problems).toEqual([]);
+  await close();
+});
