@@ -374,6 +374,26 @@ test('vergi hesabı: yıl değişince o yılın bilgileri geliyor, yalnız deği
   await close();
 });
 
+test('vergi hesabı: boş bırakılan eş bilgisi 0 sayılmıyor, soruluyor; çalışmıyorsa tek bir 0 yetiyor', async ({ browser }) => {
+  const { page, of, close } = await calculator(browser, fail(500)); // the saved values do not load: nothing stored may be replaced by a 0 nobody typed
+  await page.selectOption('#tc-ms', 'married_de');
+  await page.fill('#tc-gross', '50.000');
+  await page.fill('#tc-lst', '6.000');
+  await press(page);
+  await expect(page.locator('#tc-error')).toHaveText('Eşinin brüt ücretini yaz. Çalışmıyorsa 0 yaz.');
+  await expect(page.locator('#tc-sgross')).toBeFocused();
+  await page.fill('#tc-sgross', '30.000');
+  await press(page);
+  await expect(page.locator('#tc-error')).toHaveText('Eşinden kesilen gelir vergisini yaz. Kesinti yoksa 0 yaz.');
+  expect(of('abibot-chat')).toEqual([]);
+  expect(of('rpc/bb_tax_save')).toEqual([]);
+  await page.fill('#tc-sgross', '0');
+  await press(page);
+  await expect(page.locator('.tax-card')).toBeVisible();
+  expect(of('abibot-chat')[0].taxData).toMatchObject({ spouse_gross_income_brutto: 0, spouse_wage_tax_paid: 0 });
+  await close();
+});
+
 test('vergi hesabı: kaydedilemezse veya hesaplanamazsa bunu söylüyor', async ({ browser }) => {
   let broken = true;
   const { page, close } = await calculator(browser, fail(500), {

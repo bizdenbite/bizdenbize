@@ -379,23 +379,24 @@ function incomeTax(zve, f, splitting) {
 const r2 = (n) => Math.round(n * 100) / 100;
 const n0 = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
-// Werbungskosten einer Person (Anlage N).
+// Werbungskosten einer Person (Anlage N). Volle Kilometer (§ 9 Abs. 1 Nr. 4); der Pauschbetrag gilt höchstens bis zur Höhe des Lohns (§ 9a Satz 2).
 function werbungskosten(p, f, steps, who) {
-  const km = n0(p.km), days = n0(p.days);
+  const km = Math.floor(n0(p.km)), days = n0(p.days);
   const near = Math.min(km, 20), far = Math.max(km - 20, 0);
   const commute = r2(days * (near * f.entfernungspauschale_km1_20 + far * f.entfernungspauschale_ab_km21));
   const home = r2(Math.min(n0(p.homeDays) * f.homeoffice_tag, f.homeoffice_hoechstbetrag));
   const other = r2(n0(p.equipment) + n0(p.relocation) + n0(p.otherWk));
   const actual = r2(commute + home + other);
-  const used = Math.max(actual, f.arbeitnehmer_pauschbetrag);
-  const sfx = who ? ' (' + who + ')' : '';
-  if (commute) steps.push({ key: 'commute' + (who ? '_spouse' : ''), de: 'Entfernungspauschale' + sfx, tr: 'Yol götürü indirimi' + sfx, amount: commute, form: 'Anlage N' });
-  if (home) steps.push({ key: 'homeoffice' + (who ? '_spouse' : ''), de: 'Homeoffice-Pauschale' + sfx, tr: 'Evden çalışma götürü indirimi' + sfx, amount: home, form: 'Anlage N' });
-  if (other) steps.push({ key: 'other_wk' + (who ? '_spouse' : ''), de: 'Arbeitsmittel, Umzug, sonstige Werbungskosten' + sfx, tr: 'İş araçları, taşınma, diğer işe bağlı giderler' + sfx, amount: other, form: 'Anlage N' });
-  steps.push({
+  const flat = Math.min(f.arbeitnehmer_pauschbetrag, n0(p.gross));
+  const used = Math.max(actual, flat);
+  const sfx = who ? ' (' + who + ')' : '', sfxTr = who ? ' (eş)' : '';
+  if (commute) steps.push({ key: 'commute' + (who ? '_spouse' : ''), de: 'Entfernungspauschale' + sfx, tr: 'Yol götürü indirimi' + sfxTr, amount: commute, form: 'Anlage N' });
+  if (home) steps.push({ key: 'homeoffice' + (who ? '_spouse' : ''), de: 'Homeoffice-Pauschale' + sfx, tr: 'Evden çalışma götürü indirimi' + sfxTr, amount: home, form: 'Anlage N' });
+  if (other) steps.push({ key: 'other_wk' + (who ? '_spouse' : ''), de: 'Arbeitsmittel, Umzug, sonstige Werbungskosten' + sfx, tr: 'İş araçları, taşınma, diğer işe bağlı giderler' + sfxTr, amount: other, form: 'Anlage N' });
+  if (used) steps.push({
     key: 'werbungskosten' + (who ? '_spouse' : ''),
-    de: (actual > f.arbeitnehmer_pauschbetrag ? 'Werbungskosten gesamt' : 'Arbeitnehmer-Pauschbetrag (höher als Ihre Einzelkosten)') + sfx,
-    tr: (actual > f.arbeitnehmer_pauschbetrag ? 'İşe bağlı giderler toplamı' : 'Çalışan götürü indirimi (tek tek giderlerinizden yüksek)') + sfx,
+    de: (actual > flat ? 'Werbungskosten gesamt' : 'Arbeitnehmer-Pauschbetrag (höher als Ihre Einzelkosten)') + sfx,
+    tr: (actual > flat ? 'İşe bağlı giderler toplamı' : 'Çalışan götürü indirimi (tek tek giderlerinizden yüksek)') + sfxTr,
     amount: used, form: 'Anlage N',
   });
   return used;
@@ -484,8 +485,7 @@ function computeTaxEstimate(d, factRows) {
 
   let einkuenfte = 0, vors = 0, vorsEstimated = false, paid = 0, paidSoli = 0, paidKist = 0, lohnersatz = 0;
   for (const p of persons) {
-    const label = p.who ? ' (' + p.who + ')' : '';
-    steps.push({ key: 'gross' + (p.who ? '_spouse' : ''), de: 'Bruttoarbeitslohn' + label, tr: 'Brüt ücret' + label, amount: r2(n0(p.gross)), form: 'Anlage N' });
+    steps.push({ key: 'gross' + (p.who ? '_spouse' : ''), de: 'Bruttoarbeitslohn' + (p.who ? ' (' + p.who + ')' : ''), tr: 'Brüt ücret' + (p.who ? ' (eş)' : ''), amount: r2(n0(p.gross)), form: 'Anlage N' });
     const wk = werbungskosten(p, f, steps, p.who);
     einkuenfte += n0(p.gross) - wk;
     const v = vorsorge(p, f);
@@ -499,8 +499,10 @@ function computeTaxEstimate(d, factRows) {
   steps.push({ key: 'vorsorge', de: 'Vorsorgeaufwendungen (Renten-, Kranken-, Pflege-, Arbeitslosenversicherung)' + (vorsEstimated ? ' – geschätzt' : ''), tr: 'Sosyal sigorta primleri (emeklilik, sağlık, bakım, işsizlik)' + (vorsEstimated ? ' – tahmini' : ''), amount: r2(vors), form: 'Anlage Vorsorgeaufwand' });
   if (vorsEstimated) warnings.push('vorsorge_estimated');
 
-  const sa = f.sonderausgaben_pauschbetrag * (splitting ? 2 : 1);
-  steps.push({ key: 'sonderausgaben', de: 'Sonderausgaben-Pauschbetrag', tr: 'Özel giderler götürü indirimi', amount: sa, form: 'Anlage Sonderausgaben' });
+  // Gezahlte Kirchensteuer ist Sonderausgabe (§ 10 Abs. 1 Nr. 4); darunter gilt der Pauschbetrag (§ 10c).
+  const anyChurch = persons.some((p) => p.church === true);
+  const saFlat = f.sonderausgaben_pauschbetrag * (splitting ? 2 : 1), sa = Math.max(saFlat, anyChurch ? r2(paidKist) : 0);
+  steps.push({ key: 'sonderausgaben', de: sa > saFlat ? 'Gezahlte Kirchensteuer (Sonderausgabe)' : 'Sonderausgaben-Pauschbetrag', tr: sa > saFlat ? 'Ödenen kilise vergisi (özel gider)' : 'Özel giderler götürü indirimi', amount: sa, form: 'Anlage Sonderausgaben' });
 
   let unterhalt = 0;
   if (d.family_support_turkey && n0(d.support_payments_eur) > 0) {
@@ -535,7 +537,6 @@ function computeTaxEstimate(d, factRows) {
   steps.push({ key: 'soli', de: 'Solidaritätszuschlag', tr: 'Dayanışma vergisi', amount: soliDue });
 
   let kistDue = 0;
-  const anyChurch = persons.some((p) => p.church === true);
   if (anyChurch) {
     const rate = churchRate(d.federal_state, f);
     if (rate == null) {

@@ -744,7 +744,7 @@
           <div class="tc-field"><label for="tc-gross">Brüt yıllık ücret <i>(Bruttoarbeitslohn)</i></label><input id="tc-gross" inputmode="decimal" placeholder="örn. 42.000" required><div class="tc-hint">Lohnsteuerbescheinigung, satır 3</div></div>
           <div class="tc-field"><label for="tc-lst">Kesilen gelir vergisi <i>(Lohnsteuer)</i></label><input id="tc-lst" inputmode="decimal" placeholder="örn. 5.600" required><div class="tc-hint">Satır 4</div></div>
           <div class="tc-field tc-spouse"><label for="tc-sgross">Eşinin brüt ücreti</label><input id="tc-sgross" inputmode="decimal" placeholder="çalışmıyorsa 0"></div>
-          <div class="tc-field tc-spouse"><label for="tc-slst">Eşinden kesilen gelir vergisi</label><input id="tc-slst" inputmode="decimal" placeholder="0"></div>
+          <div class="tc-field tc-spouse"><label for="tc-slst">Eşinden kesilen gelir vergisi</label><input id="tc-slst" inputmode="decimal" placeholder="kesinti yoksa 0"></div>
           <div class="tc-field"><label for="tc-km">Ev – iş mesafesi (km, tek yön)</label><input id="tc-km" inputmode="decimal" placeholder="örn. 25"></div>
           <div class="tc-field"><label for="tc-days">İşe gidilen gün / yıl</label><input id="tc-days" inputmode="numeric" placeholder="örn. 210"></div>
           <div class="tc-field"><label for="tc-ho">Evden çalışılan gün / yıl</label><input id="tc-ho" inputmode="numeric" placeholder="örn. 10"></div>
@@ -799,7 +799,7 @@
           <span class="exp-text"><span class="exp-name">Uzman ekibimize bırak</span><span class="exp-cred">İlk müsait uzman yanıtlasın</span></span></label>
         <div id="esc-expert-list"></div>
       </fieldset>
-      <div class="tc-hint">Belirli bir uzman seçmezsen sorun, adın olmadan, bu konudaki onaylı uzmanlara gösterilir. Soru ve cevap hesabında saklanır.</div>
+      <div class="tc-hint">Belirli bir uzman seçmezsen sorun önce adın olmadan bu konudaki onaylı uzmanlara gösterilir. Soruyu cevaplayan uzman adını ve soyadını görür. Soru ve cevap hesabında saklanır.</div>
     </div>
     <div class="modal-foot">
       <div class="tc-error" id="esc-error" role="alert"></div>
@@ -1590,7 +1590,14 @@ ${format(text)}
         el.focus();
         return;
       }
-      if (v === null && el.closest('.tc-spouse')) v = 0; // "çalışmıyorsa 0"
+      if (v === null && el.closest('.tc-spouse')) { // empty is not "no wage": the result would be thousands of euros too high
+        if (id === 'tc-sgross' || tcParse($('tc-sgross').value) > 0) {
+          $('tc-error').textContent = id === 'tc-sgross' ? 'Eşinin brüt ücretini yaz. Çalışmıyorsa 0 yaz.' : 'Eşinden kesilen gelir vergisini yaz. Kesinti yoksa 0 yaz.';
+          el.focus();
+          return;
+        }
+        v = 0;
+      }
       if (v !== null) put(key, key.endsWith('_days') ? Math.round(v) : v);
       else if (key in saved) remove.push(key);
     }
