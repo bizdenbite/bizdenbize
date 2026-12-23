@@ -78,7 +78,7 @@ async function question(type: string, me: string, reviewId: unknown): Promise<Re
   const panel = `expert-profile.html?id=${expert.id}`;
   if (type === "expert_answered") {
     return sent(await send(r.user_id, "Uzman yanıtın hazır ✅", page("Uzman yanıtın hazır ✅",
-      text(hello(await profile(r.user_id), "değerli üyemiz")) + text(`<strong>${kind}</strong> konusundaki sorun yanıtlandı. Sorun ve yanıt özel olduğu için burada yazmıyoruz; sitede yalnız sen görürsün.`) + button("Yanıtı oku →", "abibot.html"))));
+      text(hello(await profile(r.user_id), "değerli üyemiz")) + text(`<strong>${kind}</strong> konusundaki sorun yanıtlandı. Sorun ve yanıt özel olduğu için burada yazmıyoruz; sitede yalnız sen görürsün.`) + button("Yanıtı oku →", `abibot.html?review=${reviewId}`))));
   }
   if (type === "question_rated") {
     return sent(await send(expert.profile_id, "Yanıtına puan verildi — BizdenBize", page("Yanıtına puan verildi",
@@ -87,7 +87,7 @@ async function question(type: string, me: string, reviewId: unknown): Promise<Re
   const toExpert = await send(expert.profile_id, "📩 Sana yeni bir soru var — BizdenBize", page("Yeni bir soru seni bekliyor 📩",
     text(hello(await profile(expert.profile_id), "değerli uzmanımız")) + text(`Bir üye sana <strong>${kind}</strong> konusunda soru sordu.`) + button("Soruyu aç →", panel)));
   const toMember = await send(me, "✉️ Sorun uzmana iletildi — BizdenBize", page("Sorun iletildi ✉️",
-    text(hello(await profile(me), "değerli üyemiz")) + text(`<strong>${kind}</strong> konusundaki sorunu <strong>${fullName(await profile(expert.profile_id)) || "uzmanımıza"}</strong> ilettik. Yanıt gelince e-posta göndereceğiz.`) + button("Sorularımı aç →", "abibot.html")));
+    text(hello(await profile(me), "değerli üyemiz")) + text(`<strong>${kind}</strong> konusundaki sorunu <strong>${fullName(await profile(expert.profile_id)) || "uzmanımıza"}</strong> ilettik. Yanıt gelince e-posta göndereceğiz.`) + button("Sorularımı aç →", `abibot.html?review=${reviewId}`)));
   return sent(toExpert && toMember);
 }
 

@@ -263,7 +263,10 @@ function formatTaxFacts(rows) {
 function splitTaxData(answer) {
   const re = /```json\s*([\s\S]*?)```\s*$/;
   const m = answer.match(re);
-  if (!m) return { text: answer, taxData: null };
+  if (!m) { // yarım kalan blok (cevap sınıra takıldı): görünmesin, yarısı da kaydedilmesin
+    const open = answer.lastIndexOf('```json');
+    return { text: open < 0 ? answer : answer.slice(0, open).trimEnd(), taxData: null };
+  }
   let taxData = null;
   try {
     const parsed = JSON.parse(m[1]);
@@ -607,13 +610,23 @@ async function saveTaxReturn(userId, before, after) {
   }
 }
 
-function buildSystemPrompt(category, brand, extra = '') {
+// Her soruda bütün sohbet (dosyalarla birlikte) yeniden gider. Bu işaretin önündeki her şey beş dakika saklanır ve sonraki soruda çok daha ucuza okunur.
+const CACHE = { cache_control: { type: 'ephemeral' } };
+
+// Önce hiç değişmeyen kurallar, sonra bu üyeye ait olan: böylece kurallar her üyede saklanan kopyadan okunur.
+function buildSystemPrompt(category, facts = '', own = '') {
   const cat = CATEGORY_PROMPTS[category] ? category : 'legal';
-  // abibot.eu'da AbiBOT kendini "BizdenBize platformunda" diye tanıtmaz.
-  const intro = brand === 'abibot'
-    ? `You are AbiBOT — Dijital Abiniz, a careful guide for the Turkish community living in Germany.`
-    : `You are AbiBOT — Dijital Abiniz, a careful guide for the Turkish community living in Germany, on the BizdenBize platform.`;
-  return intro + '\n' + BASE_RULES + '\n' + CATEGORY_PROMPTS[cat] + extra;
+  const intro = `You are AbiBOT — Dijital Abiniz, a careful guide for the Turkish community living in Germany, on the BizdenBize platform.`;
+  return [
+    { type: 'text', text: intro + '\n' + BASE_RULES + '\n' + CATEGORY_PROMPTS[cat] + facts, ...CACHE },
+    ...(own ? [{ type: 'text', text: own }] : []),
+  ];
+}
+function withCache(messages) {
+  const all = messages.map((m) => ({ ...m, content: typeof m.content === 'string' ? [{ type: 'text', text: m.content }] : m.content }));
+  const last = all[all.length - 1];
+  last.content = [...last.content.slice(0, -1), { ...last.content[last.content.length - 1], ...CACHE }];
+  return all;
 }
 
 // messages dizisindeki son kullanıcı mesajının düz metnini çıkarır
@@ -651,6 +664,7 @@ const refund = (userId) => rpc('bb_abibot_refund', { p_user: userId }).catch((e)
 // Sonnet 5.5 denkt standardmäßig (adaptive thinking): content[0] ist dann
 // ein leerer "thinking"-Block, kein Text. Deshalb alle text-Blöcke einsammeln.
 // opts.think = false → thinking aus ("between_tools"), für Themenfilter und Übersetzung.
+// Dönen: text ve cut (cevap uzunluk sınırına takıldı, yarım).
 async function callAnthropic(key, system, messages, maxTokens, opts = {}) {
   const think = opts.think !== false;
   const body = {
@@ -684,7 +698,7 @@ async function callAnthropic(key, system, messages, maxTokens, opts = {}) {
   if (!text) {
     console.error('[abibot-chat] empty answer', data.stop_reason, JSON.stringify(data.stop_details || null));
   }
-  return text;
+  return { text, cut: data.stop_reason === 'max_tokens' };
 }
 
 Deno.serve(async (req) => {
@@ -709,7 +723,6 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => null);
     const mode = body?.mode === 'translate' ? 'translate'
       : body?.mode === 'tax_estimate' ? 'tax_estimate' : 'chat';
-    const brand = body?.brand === 'abibot' ? 'abibot' : 'bizdenbize';
 
     // ── 1a. STEUERFORMULAR: nur rechnen, keine KI ──────────────
     // Kein Sprachmodell, keine Kosten → zählt nicht zum Tageslimit.
@@ -762,7 +775,7 @@ Deno.serve(async (req) => {
         4096,
         { think: false },
       );
-      return json({ answer: translated });
+      return json({ answer: translated.text, ...(translated.cut && { truncated: true }) });
     }
 
     // ── 3. SOHBET ──────────────────────────────────────────────
@@ -857,7 +870,7 @@ Reply with ONLY the word YES or NO.`,
         10,
         { think: false },
       );
-      if (verdict.trim().toUpperCase().startsWith('NO')) {
+      if (verdict.text.toUpperCase().startsWith('NO')) {
         return json({
           offTopic: true,
         });
@@ -884,18 +897,17 @@ Reply with ONLY the word YES or NO.`,
     // Das Frontend schickt nichts mehr mit, damit gelöschte Daten nicht zurückkommen.
     const savedReturn = category === 'tax' ? await loadTaxReturn(user.id) : null;
     const priorTaxData = category === 'tax' ? taxDataOf(savedReturn) : {};
-    const extra = category === 'tax'
-      ? formatTaxFacts(taxFactRows)
-        + `\nCHURCH CONSENT: ${churchAllowed(savedReturn) ? 'yes' : 'no'}\n`
+    const own = category === 'tax'
+      ? `\nCHURCH CONSENT: ${churchAllowed(savedReturn) ? 'yes' : 'no'}\n`
         + (Object.keys(priorTaxData).length
           ? '\nDATA ALREADY COLLECTED IN EARLIER TURNS (user\'s own data; do not ask again unless unclear):\n'
             + JSON.stringify(priorTaxData) + '\n'
           : '')
       : '';
-    const answer = await callAnthropic(
+    const { text: answer, cut } = await callAnthropic(
       ANTHROPIC_KEY,
-      buildSystemPrompt(category, brand, extra),
-      messages,
+      buildSystemPrompt(category, category === 'tax' ? formatTaxFacts(taxFactRows) : '', own),
+      withCache(messages),
       8000,
       { attachments: attachCount > 0 },
     );
@@ -929,6 +941,7 @@ Reply with ONLY the word YES or NO.`,
 
     return json({
       answer: answerText,
+      ...(cut && { truncated: true }), // sayfa "Yanıt yarım kaldı" der
       ...(category === 'tax' ? { taxData: taxOut, taxEstimate } : {}),
       used: spent.used,
       limit: spent.day_limit,

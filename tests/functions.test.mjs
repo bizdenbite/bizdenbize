@@ -29,7 +29,7 @@ globalThis.fetch = async (url, init = {}) => {
   calls.push({ url: String(url), path: u.pathname, host: u.host, method: init.method || 'GET', body, headers });
   if (u.host === 'api.resend.com') return answer({ id: 1 });
   if (u.host === 'api.brevo.com') return u.pathname.endsWith('doubleOptinConfirmation') ? answer(null, 204) : init.method === 'GET' ? answer({ listIds: state.lists ?? [3] }) : answer(null, 204);
-  if (u.host === 'api.anthropic.com') { const gate = body.max_tokens === 10; return gate ? answer({ content: [{ type: 'text', text: 'YES' }] }) : state.ai.status === 200 ? answer({ content: state.ai.text ? [{ type: 'text', text: state.ai.text }] : [] }) : answer({ error: { message: 'gizli ayrıntı' } }, state.ai.status); }
+  if (u.host === 'api.anthropic.com') { const gate = body.max_tokens === 10; return gate ? answer({ content: [{ type: 'text', text: 'YES' }] }) : state.ai.status === 200 ? answer({ stop_reason: state.ai.stop || 'end_turn', content: state.ai.text ? [{ type: 'text', text: state.ai.text }] : [] }) : answer({ error: { message: 'gizli ayrıntı' } }, state.ai.status); }
   if (u.host === 'generativelanguage.googleapis.com') { if (state.geminiDown) throw new Error('fetch failed ' + url); return answer({ candidates: [{ content: { parts: [{ text: '```json\n{"min": 100.4, "max": 200, "gerekce": "Uygun"}\n```' }] } }] }); }
   assert.equal(u.host, 'db.test', 'beklenmeyen adres: ' + url);
   if (u.pathname === '/auth/v1/user') { const who = (headers.get('authorization') || '').split('.')[1]; return state.profiles[who] ? answer({ id: who, email: who.slice(-1) + '@uye.test' }) : answer({}, 401); }
@@ -148,7 +148,7 @@ const taxChat = async (tax, extracted) => {
   calls = [];
   const r = await call(h, { category: 'tax', messages: [{ role: 'user', content: 'Vergi sorum var' }] }, { who: MEMBER });
   assert.equal(r.status, 200);
-  return { data: r.body.taxData.extracted_data, system: calls.filter((c) => c.host === 'api.anthropic.com').at(-1).body.system, saved: state.saved?.p_set };
+  return { data: r.body.taxData.extracted_data, system: calls.filter((c) => c.host === 'api.anthropic.com').at(-1).body.system.map((b) => b.text).join(''), saved: state.saved?.p_set };
 };
 
 test('abibot-chat: kilise bilgisi yalnız ayrıca izin verildiyse yapay zekâya gider ve saklanır', async () => {
@@ -157,7 +157,7 @@ test('abibot-chat: kilise bilgisi yalnız ayrıca izin verildiyse yapay zekâya 
   assert.match(no.system, /CHURCH CONSENT: no/); assert.doesNotMatch(no.system, /"church_|321/);
   assert.deepEqual(no.saved, { homeoffice_days: 30 }); assert.ok(!Object.keys(no.data).some((k) => k.includes('church')));
   const yes = await taxChat({ tax_year: 2025, data: { ...row, church_consent_at: '2026-12-23T10:00:00Z' } }, { spouse_church_member: true });
-  assert.match(yes.system, /CHURCH CONSENT: yes/); assert.match(yes.system, /"church_tax_paid":321/);
+  assert.match(yes.system, /CHURCH CONSENT: yes\n/); assert.match(yes.system, /"church_tax_paid":321/);
   assert.deepEqual(yes.saved, { spouse_church_member: true });
 });
 
@@ -168,6 +168,24 @@ test('abibot-chat: başka vergi yılına geçince önceki yılın rakamları o y
   assert.deepEqual(first.saved, { tax_year: 2024, gross_income_brutto: 38000 });
   const again = await taxChat([y2025, y2024], { tax_year: 2024, gross_income_brutto: 38000 });
   assert.deepEqual([again.saved, again.data], [{ gross_income_brutto: 38000 }, { tax_year: 2024, gross_income_brutto: 38000, homeoffice_days: 12 }]);
+});
+
+test('abibot-chat: yarım kalan cevap söyleniyor, yarım vergi verisi ne görünüyor ne kaydediliyor', async () => {
+  const h = await load('abibot-chat'), ask = (body) => call(h, { messages: [{ role: 'user', content: 'x' }], ...body }, { who: MEMBER });
+  Object.assign(state, { saved: undefined, ai: { status: 200, stop: 'max_tokens', text: 'Uzun cevap.\n```json\n{"extracted_data":{"homeoffice_days":30' } });
+  const tax = await ask({ category: 'tax' });
+  assert.deepEqual([tax.body.answer, tax.body.truncated, state.saved], ['Uzun cevap.', true, undefined]);
+  assert.equal((await ask({ mode: 'translate', text: 'Merhaba' })).body.truncated, true);
+  delete state.ai.stop; assert.ok(!('truncated' in (await ask({ category: 'legal' })).body));
+});
+
+test('abibot-chat: değişmeyen baş kısım saklanıyor; üyeye ait bilgi saklanan kuralların arkasında', async () => {
+  const h = await load('abibot-chat'); state.tax = { tax_year: 2025, data: { tax_year: 2025, gross_income_brutto: 45000 } };
+  const file = { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: 'QUJD' } };
+  await call(h, { category: 'tax', messages: [{ role: 'user', content: 'Bir' }, { role: 'assistant', content: 'İki' }, { role: 'user', content: [{ type: 'text', text: 'Üç' }, file] }] }, { who: MEMBER });
+  const { system, messages } = calls.filter((c) => c.host === 'api.anthropic.com').at(-1).body, marked = (list) => list.map((b) => !!b.cache_control);
+  assert.deepEqual(marked(system), [true, false]); assert.doesNotMatch(system[0].text, /45000|CHURCH CONSENT: (yes|no)\n/); assert.match(system[1].text, /45000/);
+  assert.deepEqual(messages.map((m) => marked(m.content)), [[false], [false], [false, true]]); assert.deepEqual(messages[2].content[1].source, file.source);
 });
 
 test('abibot-chat: vergi sohbeti yalnız değişen alanı kaydeder', async () => {

@@ -45,7 +45,7 @@ begin
     values (me, p_expert, p_category, case when p_language = 'de' then 'de' else 'tr' end, q, nullif(left(p_abibot_answer, 8000), ''), 'pending', 0, coalesce(p_probono, false),
       case when p_expert is not null then now() end)
     returning id into v_id;
-  perform public.bb_notify(me, 'expert_assigned', 'Sorun uzmana iletildi', 'Cevap gelince burada haber vereceğiz.', 'uzmanlar.html');
+  perform public.bb_notify(me, 'expert_assigned', 'Sorun uzmana iletildi', 'Cevap gelince burada haber vereceğiz.', 'abibot.html?review=' || v_id);
   if v_to is not null then perform public.bb_notify(v_to, 'new_review_request', 'Sana yeni bir soru var', left(q, 140), 'expert-profile.html?id=' || p_expert);
   else perform public.bb_notify_admins('new_review_request', 'Havuzda yeni bir soru var', left(q, 140), 'expert-panel.html'); end if;
   return jsonb_build_object('id', v_id, 'charged', 0, 'credits', (select coalesce(p.expert_credits, 0) from public.profiles p where p.id = me));
@@ -116,7 +116,7 @@ begin
   update public.expert_reviews set expert_response = a, status = 'answered', answered_at = now() where id = p_review;
   update public.experts e set probono_slots_used = (select count(*) from public.expert_reviews x where x.expert_id = e.id and x.is_probono and x.created_at >= date_trunc('month', now()))
     where e.id = r.expert_id and r.is_probono;
-  perform public.bb_notify(r.user_id, 'expert_answered', 'Uzman soruna cevap verdi', 'Cevabı okuyup puan verebilirsin.', 'abibot.html');
+  perform public.bb_notify(r.user_id, 'expert_answered', 'Uzman soruna cevap verdi', 'Cevabı okuyup puan verebilirsin.', 'abibot.html?review=' || p_review);
 end $$;
 
 create or replace function public.bb_rate_answer(p_review uuid, p_rating int, p_comment text default null) returns void
