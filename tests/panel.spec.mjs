@@ -433,7 +433,9 @@ for (const [list, texts] of Object.entries(SHOWN)) {
 }
 
 test('doktor önerisi adresi, telefonu, sigortası ve açıklamasıyla görünüyor', async ({ browser }) => {
-  const { page, tables, close } = await open(browser, '#content/doctors');
+  const own = rows(); own.doctors.push({ ...own.doctors[0], id: 99, name: 'Dr. Ekipten', languages: null, lang: 'Deutsch, Türkisch' });
+  const { page, tables, close } = await open(browser, '#content/doctors', { tables: own });
+  await expect(row(page, 'doctors', 'Dr. Ekipten')).toContainText('Deutsch, Türkisch'); // entries of the team have one text instead of a list
   const doctor = row(page, 'doctors', 'Dr. Aylin Kurt');
   for (const text of ['Ringstr. 5', '0221 555666', 'Her İkisi', 'Türkçe konuşuyor.', 'Türkçe, Almanca']) await expect(doctor.getByText(text), text).toBeVisible();
   await press(doctor, '✓ Onayla');
@@ -573,7 +575,7 @@ test('öneri kütüphaneye: konu, tür ve kurum önerisi doğru; adres temiz kay
   expect(await field(ask(page), 'Kategori *').locator('option').count()).toBe(15); // the 14 of library.html and "seç"
   await field(ask(page), 'Bağlantı *').fill('http://www.bamf.de/a');
   await press(ask(page), '📚 Kütüphaneye ekle');
-  await expect(ask(page).getByRole('alert')).toHaveText('Bağlantı https:// ile başlayan tam bir adres olmalı.');
+  await expect(ask(page).getByRole('alert')).toHaveText('Bağlantı https:// ile başlayan tam bir adres olmalı. Kendi sayfamız için: /sayfa.html');
   await field(ask(page), 'Bağlantı *').fill('https://www.bamf.de/a?b="c');
   await press(ask(page), '📚 Kütüphaneye ekle');
   await expect(toast(page)).toHaveText('📚 Kaynak eklendi, öneren üyeye haber verildi ✓');
@@ -619,6 +621,13 @@ test('kütüphane: "Kontrol ettim", "Bozuk" ve "Düzenle" gerçek sonucu söylü
   await field(ask(page), 'Bağlantı *').fill('https://verwaltung.bund.de/yeni');
   await press(ask(page), 'Kaydet');
   await expect(source.getByRole('link')).toHaveAttribute('href', 'https://verwaltung.bund.de/yeni');
+  await press(source, '✎ Düzenle');
+  await field(ask(page), 'Bağlantı *').fill('//example.com/form-rehberi.html'); // looks like one of our pages, leads elsewhere
+  await press(ask(page), 'Kaydet');
+  await expect(ask(page).getByRole('alert')).toContainText('Kendi sayfamız için: /sayfa.html');
+  await field(ask(page), 'Bağlantı *').fill('/form-rehberi.html');
+  await press(ask(page), 'Kaydet');
+  await expect(source.getByRole('link')).toHaveAttribute('href', '/form-rehberi.html');
   expect(tables.resources[0]).toMatchObject({ is_published: true, title: 'Anmeldung', lang: ['DE'] });
   await page.getByRole('searchbox', { name: 'Kaynak ara' }).fill('is & calisma');
   await expect(box(page, 'resources').locator('[data-id]')).toHaveCount(1);

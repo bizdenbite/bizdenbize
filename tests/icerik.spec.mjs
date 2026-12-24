@@ -27,6 +27,13 @@ test('SSS: sorular klavyeyle açılıyor ve kapanıyor', async ({ browser }) => 
   await close();
 });
 
+test('Kütüphane: kart başka sitedeki sayfayı da kendi rehberimizi de açıyor', async ({ browser }) => {
+  const { page, close } = await visit(browser, { path: 'library.html' });
+  const links = await page.locator('.resource-card').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+  expect(new Set(links)).toEqual(new Set(['https://example.com/a.png', '/form-rehberi.html']));
+  await close();
+});
+
 for (const path of ['library.html', 'ogrenim.html']) {
   test(`${path}: öneri üyenin kendi adıyla gidiyor, yalnız https adres kabul ediliyor`, async ({ browser }) => {
     const { page, log, close } = await visit(browser, { path });

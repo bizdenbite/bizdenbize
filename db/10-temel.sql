@@ -148,6 +148,7 @@ alter table public.seeker_requests add column if not exists user_id uuid default
 alter table public.doctors add column if not exists created_by uuid references public.profiles (id) on delete set null;
 alter table public.doctors alter column created_by set default auth.uid();
 alter table public.doctors add column if not exists languages text[];
+alter table public.doctors add column if not exists lang text;
 -- Önerilen işletme: sahibi değil, öneren. Kaynak: ekibin dışarıdan eklediği kayıtlarda dolu
 alter table public.businesses
   add column if not exists created_by uuid references public.profiles (id) on delete set null,
@@ -186,7 +187,8 @@ create or replace view public.expert_ratings_public with (security_barrier = tru
 
 -- Doktor listesi: kimin önerdiğini ve adresi üyeler görmez, onları yalnız ekip okur
 create or replace view public.doctors_public with (security_barrier = true) as
-  select d.id, d.name, d.city, d.specialty, d.phone, d.insurance, d.description, d.languages, d.verified
+  select d.id, d.name, d.city, d.specialty, d.phone, d.insurance, d.description,
+    coalesce(nullif(d.languages, '{}'), regexp_split_to_array(nullif(trim(d.lang), ''), '\s*,\s*')) as languages, d.verified -- ekibin eklediği kayıtlarda diller tek metin olarak "lang" sütununda
   from public.doctors d where d.active and (select public.bb_is_approved());
 
 -- Üyenin kendi yüklediği dosya mı? Kayda yazılan bir resim adresi başka bir üyenin dosyasını, başka bir siteyi ya da "../" ile başka bir yeri gösteremez.

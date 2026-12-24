@@ -462,10 +462,10 @@ test('doktor önerisi: seçenekler iki dilde aynı değeri kaydediyor, onay bilg
 test('sağlık konuları: kartlar kütüphanedeki gerçek kayıtlar; ruh sağlığı doktor listesine götürüyor', async ({ browser }) => {
   const entry = { category: 'medical', is_published: true, title: 'Krankenkasse', source: 'Bakanlık', description: 'Resmî sayfa', url: 'https://example.com/kk', caution: null };
   const doctors = { 'GET doctors_public': table([doctor(1), doctor(2, { specialty: 'Psychiatrie und Psychotherapie' })]) };
-  const { page, close } = await open(browser, 'saglik.html?section=kranken', { ...doctors, 'GET resources': table([entry, { ...entry, category: 'family', title: 'Kindergeld' }]) });
+  const { page, close } = await open(browser, 'saglik.html?section=kranken', { ...doctors, 'GET resources': table([entry, { ...entry, title: 'Rehberimiz', url: '/form-rehberi.html' }, { ...entry, category: 'family', title: 'Kindergeld' }]) });
   const cards = () => page.locator('.guide-card').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
-  await expect(page.locator('.guide-card')).toHaveCount(2);
-  expect(await cards()).toEqual(['https://example.com/kk', 'library.html']);
+  await expect(page.locator('.guide-card')).toHaveCount(3);
+  expect(await cards()).toEqual(['https://example.com/kk', '/form-rehberi.html', 'library.html']);
   await expect(page.getByText(/\d+ soru/)).toHaveCount(0); // the number of free questions stands in AbiBOT itself
   await page.locator('[data-section="ilac"]').click();
   await expect(page.getByText('Bu konu için henüz bir kaynak eklemedik.')).toBeVisible();

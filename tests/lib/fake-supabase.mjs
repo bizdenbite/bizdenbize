@@ -80,6 +80,7 @@ function value(col, i, mode, table) {
     if (col === 'category') return 'tax';
     if (col === 'type') return 'link';
     if (col === 'lang') return ['tr', 'de'];
+    if (col === 'url' && i === 1 && mode !== 'attack') return '/form-rehberi.html'; // the library also lists our own guides
   }
   if (col === 'slug') return `ornek-${i}`;
   if (col === 'id') return NUMERIC_ID.has(table) ? i + 1 : `3333333${i}-3333-4333-8333-33333333333${i}`;
