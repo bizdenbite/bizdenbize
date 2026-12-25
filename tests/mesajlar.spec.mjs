@@ -380,6 +380,49 @@ test('sayfaya dönünce liste ve açık sohbet yenileniyor, okunan mesaj sayıda
   await close();
 });
 
+test('açık sohbete gelen mesaj, sekme arkadayken okunmuş sayılmıyor; sekmeye dönünce hemen sayılıyor', async ({ browser }) => {
+  const all = [message(1)], live = liveRows();
+  const { page, asked, close } = await open(browser, 'messages.html', {
+    ...TALKS,
+    'GET messages': (query) => (query.get('select') === 'conversation_id' ? all.filter((m) => !m.is_read).map(() => ({ conversation_id: talk(1).id })) : [...all].reverse()),
+    'POST rpc/unread_message_count': () => all.filter((m) => !m.is_read).length,
+    'POST rpc/mark_conversation_read': () => { all.forEach((m) => { m.is_read = true; }); return []; },
+  }, { live });
+  const tab = (hidden) => page.evaluate((h) => { // the browser says so when another tab comes to the front, and when this one comes back
+    const now = Date.now;
+    Date.now = () => now() - 6e4; // the menu asked a moment ago and does not ask again; the minute is for slow computers
+    Object.defineProperties(document, { hidden: { configurable: true, get: () => h }, visibilityState: { configurable: true, get: () => (h ? 'hidden' : 'visible') } });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+  const read = () => asked.filter((q) => q.name === 'POST rpc/mark_conversation_read').map((q) => q.body.p_conversation_id);
+  const loaded = () => asked.filter((q) => q.name === 'GET messages' && q.query.get('limit')).length;
+  const arrives = (n) => { all.push(message(n, { is_read: false })); live.tell('messages', message(n, { conversation_id: talk(1).id, is_read: false })); };
+  const first = page.locator('.conv-item').first(), badge = page.locator('.nav-msg-badge');
+  await first.click();
+  await expect(page.locator('.bubble')).toHaveCount(1);
+  await expect.poll(live.tables).toEqual(['messages', 'messages', 'notifications']);
+
+  await tab(true);
+  arrives(2);
+  arrives(3);
+  await expect(page.locator('.bubble')).toHaveText(['Mesaj 1', 'Mesaj 2', 'Mesaj 3']);
+  await expect(badge).toHaveText('2');
+  await expect(first).toHaveClass(/unread/);
+  await expect.poll(loaded).toBeGreaterThan(1); // the open conversation has been loaded again as well
+  await page.waitForTimeout(300);
+  expect(read()).toEqual([]);
+
+  await tab(false);
+  await expect(badge).toBeHidden();
+  await expect(first).not.toHaveClass(/unread/);
+  expect(read()).toEqual([talk(1).id]);
+  await tab(true);
+  await tab(false); // nothing new: nothing to mark
+  arrives(4); // this one is seen at once
+  await expect.poll(read).toEqual([talk(1).id, talk(1).id]);
+  await close();
+});
+
 test('"İlanlar" ilana göre topluyor, resim sitenin kendi deposundan geliyor', async ({ browser }) => {
   const { page, close } = await open(browser, 'messages.html', {
     ...TALKS,

@@ -274,6 +274,7 @@
       <div id="reg-note"></div>
       <div id="reg-link-box" aria-live="polite"></div>
       <div id="reg-error" role="alert" style="display:none;font-size:12px;color:var(--red);padding:8px 12px;background:rgba(212,43,43,.06);border-radius:8px;border-left:2px solid var(--red);"></div>
+      <button type="button" id="reg-report-btn" onclick="bbReport('webinar', currentWebinar.id)" style="align-self:flex-start;background:none;border:none;padding:4px 0;font-size:12px;font-weight:600;color:var(--muted);text-decoration:underline;cursor:pointer;font-family:inherit;">🚩 Bu webinarı bildir</button>
     </div>
     <div class="modal-footer" id="reg-footer">
       <button class="btn-purple" id="reg-submit-btn" onclick="submitRegister()">Kayıt Ol →</button>
@@ -492,6 +493,7 @@ function showRegister(done){ // done: the sentence after a registration
   el('reg-note').textContent=w.status!=='approved' ? '⏳ Değişti, yeniden onay bekliyor' : !video && !joined && !isFree(w) ? 'Bu webinara buradan kayıt olunmuyor.' : '';
   el('reg-link-box').innerHTML='';
   el('reg-error').style.display='none';
+  el('reg-report-btn').hidden=w.created_by===ME;
 
   const button=el('reg-submit-btn');
   button.hidden=video || joined || !isFree(w) || w.status!=='approved';
@@ -588,7 +590,7 @@ async function cancelWebinar(id){
 }
 
 // ── Form ──
-let editingId=null, meetingLink='', closing=0; // the webinar in the form (null: a new one), its stored link, the clock that closes the window
+let editingId=null, meetingLink='', dayGone, closing=0; // the webinar in the form (null: a new one), its stored link, the check of its day, the clock that closes the window
 const field=id=>el('h-'+id);
 
 // An entry saved in German mode holds the German word. The sign or number in front of it is the same.
@@ -607,6 +609,7 @@ function openForm(w, link){
   meetingLink=link||'';
   set('title',v.title); set('desc',v.description); set('date',v.event_date); set('time',String(v.event_time||'19:00').slice(0,5));
   set('capacity',v.capacity); set('host',v.host_name); set('link',meetingLink);
+  dayGone=bbFromToday(field('date'), isRecorded(v)); // the day of a video may be long ago
   choose('topic', v.topic||(w?'📦 Diğer':'⚖️ Hukuk'));
   choose('duration', v.duration||'60 dakika');
   el('host-modal-title').textContent=w ? '✏️ Webinar Düzenle' : '🎥 Webinar Öner';
@@ -645,6 +648,7 @@ async function submitHost(){
 
   const link=bbWeb(val('link'));
   if(!val('title')||!val('desc')||!val('date')||!val('time')) return show('Lütfen zorunlu alanları doldur.');
+  if(dayGone()) return show(dayGone());
   if(!field('capacity').checkValidity()) return show('Kontenjan için 1 ile 100000 arasında bir sayı yaz ya da boş bırak.');
   if(val('link') && !link) return show('Bu bağlantı geçerli değil. Örnek: https://www.ornek.de');
 

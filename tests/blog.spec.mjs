@@ -676,6 +676,56 @@ test('yönetim, liste: yayınla / yayından kaldır; değişmeyen ya da reddedil
   await close();
 });
 
+test('yönetim, liste: yalnız taslak siliniyor, adıyla sorularak; silinmeyen "silindi" demiyor, formda açık olan yeni yazı olarak geri gelmiyor', async ({ browser }) => {
+  let answer;
+  const { page, sent, log, tables, close } = await admin(browser, { tables: { blog_posts: [OLD(), post(8, { title: 'Yarım yazı', is_published: false }), post(9, { title: 'Öteki taslak', is_published: false })] }, answers: { 'DELETE blog_posts': () => answer } });
+  const row = (title) => page.locator('.p-row').filter({ hasText: title }), remove = (title) => button(row(title), '🗑 Sil');
+  const gone = () => to(sent, 'DELETE blog_posts').map((s) => [s.query.get('id'), s.query.get('is_published')]);
+  await tab(page, 'posts');
+  await expect(remove('Yarım yazı')).toBeVisible();
+  await expect(remove('Eski yazı')).toHaveCount(0); // online: first "Yayından kaldır"
+
+  await button(row('Yarım yazı'), 'Düzenle').click();
+  await expect(page.locator('#f-title')).toHaveValue('Yarım yazı');
+  await page.locator('#f-body').fill('Kaydetmediğim metin');
+  await tab(page, 'posts');
+  await reply(page, false);
+  await remove('Yarım yazı').click();
+  expect(await said(page)).toEqual(['"Yarım yazı" silinsin mi? Varsa yorumları da silinir. Geri alınamaz.']);
+  expect(gone()).toEqual([]);
+
+  await reply(page, true);
+  answer = OFF;
+  await remove('Yarım yazı').click();
+  await expect.poll(() => log.dialogs.pop()).toBe('Silinemedi. Lütfen tekrar dene.');
+  await expect(remove('Yarım yazı')).toBeEnabled();
+  await expect(page.locator('#f-body')).toHaveValue('Kaydetmediğim metin');
+  answer = undefined;
+  await reply(page, true);
+  await remove('Yarım yazı').click();
+  await expect.poll(() => log.dialogs.pop()).toBe('Taslak silindi.');
+  expect(await said(page)).toEqual([expect.stringContaining('"Yarım yazı" silinsin mi?'), 'Formda kaydetmediğin değişiklikler var. Devam edersen silinir.']);
+  await expect(row('Yarım yazı')).toHaveCount(0);
+  await tab(page, 'write');
+  await expect(page.locator('#edit-label')).toHaveText('Yeni içerik');
+  for (const field of ['#f-title', '#f-slug', '#f-body']) await expect(page.locator(field)).toHaveValue('');
+  expect(await drafts(page)).toEqual([]);
+  await page.locator('#btn-save-draft').click();
+  await expect(page.locator('#write-msg')).toHaveText('Başlık gerekli.');
+  expect(to(sent, 'POST blog_posts')).toEqual([]);
+
+  await tab(page, 'posts');
+  await expect(row('Öteki taslak')).toContainText('Taslak');
+  tables.blog_posts.find((p) => p.id === 9).is_published = true; // somebody else puts it online
+  await remove('Öteki taslak').click();
+  await expect.poll(() => log.dialogs.pop()).toContain('Değişmedi');
+  await expect(row('Öteki taslak')).toContainText('Yayında');
+  expect(gone()).toEqual([...Array(2).fill(['eq.8', 'eq.false']), ['eq.9', 'eq.false']]);
+  expect(tables.blog_posts.map((p) => p.id)).toEqual([7, 9]);
+  expect(log.dialogs).toEqual([]);
+  await close();
+});
+
 test('yönetim, okur yazısı: konuk yazısı olarak taslak açılıyor; yarıda kalırsa söyleniyor, yeniden denenince ikinci taslak çıkmıyor', async ({ browser }) => {
   let broken = true;
   const { page, log, tables, close } = await admin(browser, { tables: { blog_submissions: [submission(4, { title: 'Berlin\'de İlk Yıl' })] }, answers: { 'PATCH blog_submissions': () => (broken ? FAIL : undefined) } });

@@ -57,6 +57,7 @@
     .ev-ticket{background:var(--red);}
     .ev-btn{background:none;border:1px solid var(--sand);border-radius:7px;padding:5px 10px;font-family:inherit;font-size:12px;color:var(--muted);cursor:pointer;}
     .ev-btn[data-act=remove]{color:var(--red);}
+    .report-btn{background:none;border:none;padding:4px 0;font-family:inherit;font-size:12px;font-weight:600;color:var(--muted);text-decoration:underline;cursor:pointer;}
     .ev-action:disabled,.ev-btn:disabled{opacity:.5;cursor:default;}
     .ev-joined{color:var(--green);}
     .ev-full{color:var(--muted);}
@@ -312,7 +313,7 @@
         bbGet('events', `select=${EV_COLUMNS}&created_by=eq.${evMe}&order=event_date.desc&limit=200`),
         bbGet('event_registrations', `select=event_id&user_id=eq.${evMe}&order=created_at.desc`),
         bbGet('event_reg_counts', 'select=event_id,registered'),
-        bbGet('webinars', `select=id,title,description,event_date,event_time,host_name,duration&status=eq.approved&event_date=gte.${today}&order=event_date.asc`),
+        bbGet('webinars', `select=id,created_by,title,description,event_date,event_time,host_name,duration&status=eq.approved&event_date=gte.${today}&order=event_date.asc`),
         bbGet('profiles', `select=is_admin&id=eq.${evMe}`),
       ]);
       // An event that was changed waits for approval again. Whoever is registered still sees it.
@@ -384,7 +385,7 @@
         <div class="ei-tags"><span class="ei-tag" style="background:${cat.color}1a;color:${cat.color}">${escBB(cat.label)}</span></div>
         <div class="ei-actions">${e.webinar ? '<a href="webinar.html" class="ev-action">🎥 Webinara Git →</a>'
           : (past ? '' : evAction(e)+(e.event_date?evButton('export',e,'📅 Takvime ekle'):'')+evState(e))
-          + (evIsMine(e) ? evButton('edit',e,'✏️ Düzenle')+evButton('remove',e,'🗑️ Sil') : '')}</div>
+          + (evIsMine(e) ? evButton('edit',e,'✏️ Düzenle')+evButton('remove',e,'🗑️ Sil') : '')}${e.created_by===evMe ? '' : evButton('report',e,'🚩 Bildir','report-btn')}</div>
       </div></div>`;
   }
 
@@ -407,7 +408,7 @@
 
   document.getElementById('events-list').addEventListener('click', event=>{
     const button=event.target.closest('button[data-act]');
-    if(button) ({ register:evRegister, cancel:evCancel, export:evExport, edit:evEdit, remove:evRemove })[button.dataset.act](button.dataset.id, button);
+    if(button) ({ register:evRegister, cancel:evCancel, export:evExport, edit:evEdit, remove:evRemove, report:evReport })[button.dataset.act](button.dataset.id, button);
   });
 
   // ── Own registration. The database counts the places. ──
@@ -425,6 +426,8 @@
   function evCancel(id, button){
     if(confirm('Kaydın iptal edilsin mi? Yerin başkasına açılır.')) evAsk('bb_cancel_event', id, button);
   }
+
+  const evReport=id=>bbReport(evFind(id).webinar ? 'webinar' : 'event', id);
 
   // ── Add to calendar (.ics file, whole day) ──
   function evExport(id){
@@ -484,7 +487,7 @@
   });
 
   // ── Form ──
-  let evEditId=null, evMeeting=''; // the event in the form (null: a new one) and its stored online link
+  let evEditId=null, evMeeting='', evDayGone; // the event in the form (null: a new one), its stored online link, the check of its day
   const evField=id=>document.getElementById('ev-'+id), evModal=document.getElementById('event-modal');
   const evDraft=bbDraft('bb_draft_event', ['title','category','type','capacity','date','note','venue','city','desc','audience','agenda','org-name','org-info','contact','meeting','link'].map(id=>'ev-'+id), ()=>evEditId===null);
 
@@ -507,6 +510,7 @@
     set('capacity',v.capacity); set('date',v.event_date); set('note',v.event_note); set('venue',v.venue); set('city',v.city); set('desc',v.description);
     set('audience',v.target_audience); set('agenda',v.agenda); set('org-name',v.organizer_name); set('org-info',v.organizer_info); set('contact',v.contact_info);
     set('meeting',evMeeting); set('link',v.registration_url||v.link_url);
+    evDayGone=bbFromToday(evField('date'));
     evTypeChanged();
     evField('modal-title').textContent=e ? 'Etkinliği Düzenle' : 'Etkinlik Öner';
     evField('submit-btn').textContent=e ? 'Değişiklikleri Kaydet →' : 'Öneriyi Gönder →';
@@ -562,6 +566,7 @@
     if(!val('title')) return show('Etkinlik adı gerekli.');
     if(!val('city')) return show('Şehir gerekli.');
     if(!val('date')) return show('Tarih gerekli.');
+    if(evDayGone()) return show(evDayGone());
     if(hosted && !evField('capacity').checkValidity()) return show('Kontenjan için 1 ile 100000 arasında bir sayı yaz ya da boş bırak.');
     if(address && !url) return show('Bu bağlantı geçerli değil. Örnek: https://www.ornek.de');
 

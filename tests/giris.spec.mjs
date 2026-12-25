@@ -91,6 +91,15 @@ test('giriş: Enter ile giriliyor, ardından istenen sayfa açılıyor', async (
   }));
 });
 
+test('giriş: eski ve kısa şifre geçmeye devam ediyor', async ({ browser }) => {
+  // When the shortest password is raised, the server still lets an older, shorter one in and only adds a note to its answer
+  const weak_password = { reasons: ['length'], message: 'Password should be at least 8 characters.' };
+  const { page, log, close } = await open(browser, 'login.html', { 'auth/token': { ...session, weak_password } }, visitor);
+  await login(page, { password: 'abc123' });
+  await expect.poll(() => log.left).toEqual(['/mahallem.html']);
+  await close();
+});
+
 test('giriş: yalnız bu sitenin sayfaları açılıyor, başka her adres akışa götürüyor', async ({ browser }) => {
   const others = ['https://example.com/', '//example.com', '/\\example.com', '\\\\example.com', '/%5Cexample.com', '%2F%2Fexample.com', '/\t/example.com', 'https:example.com', 'https:/\\example.com',
     'javascript:alert(1)', 'data:text/html,x', 'https://bizdenbize.com.example.com/a.html', 'https://bizdenbize.com@example.com', 'mahallem.html#access_token=x&type=signup', 'gorus/../../login.html', '/login', 'login.html?next=sss.html'];
