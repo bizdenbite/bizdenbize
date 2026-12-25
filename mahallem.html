@@ -1561,12 +1561,12 @@
   let bbtExpanded = false; // 'Tümünü göster' durumu (sayfa yenilenene kadar)
 
   async function loadTodayCard() {
-    const now = new Date(), moment = now.toISOString();
+    const now = new Date();
     const day = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     const each = (question, otherwise) => question.catch((e) => { console.error('Today card:', e); return otherwise; });
     const [news, webinars, events, isEditor] = await Promise.all([
       // Yalnızca şu an geçerli olanlar (redaktörler süresi dolanları da görebilir, ama kartta göstermeyiz)
-      each(read(`community_news?select=id,kind,title_tr,title_de,summary_tr,summary_de,url,pinned,ref_id,sponsored&starts_at=lte.${moment}&expires_at=gt.${moment}&order=pinned.desc,created_at.desc&limit=60`), null),
+      each(read(`community_news?select=id,kind,title_tr,title_de,summary_tr,summary_de,url,pinned,ref_id,sponsored&starts_at=lte.now&expires_at=gt.now&order=pinned.desc,created_at.desc&limit=60`), null), // "now" is the clock of the database: with that of the device, new entries were missing when it runs late
       each(read(`webinars?select=id,title,host_name,event_date,event_time&status=eq.approved&event_date=gte.${day}&order=event_date.asc,event_time.asc&limit=3`), null),
       each(read(`events?select=id,title,event_date,event_note,venue,city,created_at&status=eq.approved&event_date=gte.${day}&order=event_date.asc&limit=30`), null), // also for the newest events in popular.js
       each(bbRpc('bb_is_news_editor'), false),

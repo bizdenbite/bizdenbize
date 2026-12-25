@@ -619,7 +619,7 @@ test('gündem: tanıtımlar haber listesinde değil, ücretli kayıt işaretli, 
   const { page, asked, close } = await open(browser, 'gundem.html', { 'GET community_news': () => rows });
   const { query } = asked.find((q) => q.name === 'GET community_news'), items = page.locator('.gd-item');
   expect(query.get('kind')).toBe('in.(news,petition,announcement,development)'); // without the introductions (expert, business)
-  expect([query.get('starts_at'), query.get('expires_at')]).toEqual([expect.stringMatching(/^lte\./), expect.stringMatching(/^gt\./)]);
+  expect([query.get('starts_at'), query.get('expires_at')]).toEqual(['lte.now', 'gt.now']); // the clock of the database, not that of the device
   expect(query.get('select')).not.toContain('*');
   await expect(items).toHaveCount(3);
   await expect(page.locator('.gd-ad')).toHaveText(['Anzeige / Reklam']);

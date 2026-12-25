@@ -70,10 +70,9 @@
   }
 
   async function load(rest, headers, max) {
-    var now = new Date().toISOString();
     // a few more than are shown: a campaign disappears when its business is no longer approved
     var rows = await getJson(rest + 'campaigns?select=id,business_id,badge,title_tr,title_de,description_tr,description_de,sponsored,expires_at'
-      + '&starts_at=lte.' + now + '&expires_at=gt.' + now + '&order=pinned.desc,created_at.desc&limit=' + (max ? max * 3 : 100), headers);
+      + '&starts_at=lte.now&expires_at=gt.now&order=pinned.desc,created_at.desc&limit=' + (max ? max * 3 : 100), headers);
     rows = rows.filter(function (c) { return ID_OK.test(String(c.business_id || '')); });
     if (!rows.length) return [];
     var ids = []; rows.forEach(function (c) { if (ids.indexOf(c.business_id) < 0) ids.push(c.business_id); });
