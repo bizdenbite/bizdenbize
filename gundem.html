@@ -168,10 +168,9 @@
   let items = [];
 
   async function load() {
-    const now = new Date().toISOString();
     try {
       const r = await fetch('https://wxjudojlwksivhzjnmim.supabase.co/rest/v1/community_news?select=kind,title_tr,title_de,summary_tr,summary_de,url,pinned,sponsored,created_at,expires_at'
-        + `&kind=in.(${Object.keys(KINDS)})&starts_at=lte.${now}&expires_at=gt.${now}&order=pinned.desc,created_at.desc&limit=100`, {
+        + `&kind=in.(${Object.keys(KINDS)})&starts_at=lte.now&expires_at=gt.now&order=pinned.desc,created_at.desc&limit=100`, {
         headers: { apikey: 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303', Authorization: 'Bearer ' + await bbToken(), Accept: 'application/json' }
       });
       if (!r.ok) throw new Error('HTTP ' + r.status);

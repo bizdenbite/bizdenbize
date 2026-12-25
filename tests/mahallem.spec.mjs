@@ -405,6 +405,29 @@ test('Almanca modda düğmeler Almanca, üyelerin yazdıkları olduğu gibi', as
   await close();
 });
 
+// Found on the live site: the card asked with the clock of the device, but a new entry starts with the clock of the database.
+test('yeni gündem ve kampanya hemen görünüyor, cihazın saati geri kalsa da', async ({ browser }) => {
+  const rows = { community_news: [], campaigns: [] };
+  const time = (condition) => { const at = condition.slice(condition.indexOf('.') + 1); return at === 'now' ? Date.now() : Date.parse(at); }; // like the database: "now" is its own clock
+  const answers = { 'POST rpc/bb_is_news_editor': () => true, 'GET businesses': () => [{ id: 'b1', name: 'Fırın', category: 'saglik', city: 'Berlin' }] };
+  for (const [name, list] of Object.entries(rows)) {
+    answers[`GET ${name}`] = (body, query) => list.filter((r) => r.starts_at <= time(query.get('starts_at')) && r.expires_at > time(query.get('expires_at')));
+    answers[`POST ${name}`] = (body) => { list.push({ id: list.length + 1, ...body, starts_at: Date.now(), expires_at: Date.parse(body.expires_at) }); return list.slice(-1); };
+  }
+  const { page, close } = await open(browser, { answers });
+  await page.clock.setFixedTime(Date.now() - 60000); // the device is one minute late
+  await page.locator('#bbt-toggle').click();
+  await page.locator('#bbt-ttr').fill('Yeni haber');
+  await page.locator('.bbt-save').click();
+  await expect(page.locator('#bbt-card .bbt-item .bbt-ttl')).toHaveText(['Yeni haber']);
+  await page.locator('[data-add="c"]').click();
+  await page.locator('#bbp-biz').selectOption('b1');
+  await page.locator('#bbp-ttr').fill('Yeni indirim');
+  await page.locator('[data-form="c"] .bbp-save').click();
+  await expect(page.locator('.bbc-tile')).toContainText(['Yeni indirim']);
+  await close();
+});
+
 test('ücretli tanıtım her yerde işaretli; işletmenin türü seçilen dilde yazıyor; webinarın sunucusu görünüyor', async ({ browser }) => {
   for (const [lang, mark, choice, kinds] of [['tr', 'Anzeige / Reklam', 'Editörün seçimi', ['Doktor · Berlin', 'Eğitim · Berlin']], ['de', 'Anzeige', 'Redaktionelle Auswahl', ['Arzt · Berlin', 'Bildung · Berlin']]]) {
     const news = (id, more) => ({ id, kind: 'news', title_tr: 'Başlık', title_de: 'Titel', pinned: false, sponsored: false, ref_id: null, ...more });
