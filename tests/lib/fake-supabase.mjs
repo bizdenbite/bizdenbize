@@ -4,7 +4,7 @@
 // mode  normal  harmless sample rows
 //       attack  every free text and every address carries a script; it must never run
 //               (not in the member's own profile: nobody attacks himself)
-//       long    words without a space: a link in every longer text, a very long German word in titles and names
+//       long    words without a space: a link in every longer text, a very long German word and the long name of an authority in titles and names
 //       empty   no rows
 //       error   every request fails with 500
 
@@ -53,8 +53,8 @@ const IS_URL = /(_url|^url|^link|website|^image|^photo|^avatar|^logo)$/;
 const attackText = (c) => `q');__x('${c}');//" data-xq="${c}" q2="<img src=x onerror="__x('${c}')">`;
 const attackUrl = (c) => `javascript:__x('${c}')//');__x('${c}');//" data-xq="${c}" q="`;
 const LINK_IN = new Set(('bio content description body message text comment review question answer expert_response abibot_answer venue contact contact_info excerpt note notes about '
-  + 'guest_message last_message last_message_preview rating_comment response agenda target_audience event_note experience reason details summary description_tr description_de').split(' '));
-const longText = (c) => `Örnek ${LINK_IN.has(c) ? `https://www.instagram.com/${'bizdenbize'.repeat(8)}` : 'Donaudampfschifffahrtsgesellschaft'}`;
+  + 'guest_message last_message last_message_preview rating_comment response agenda target_audience event_note experience reason details summary description_tr description_de caution free_consult_note meeting_note organizer_info price_text review_note admin_note').split(' '));
+const longText = (c) => `Örnek ${LINK_IN.has(c) ? `https://www.instagram.com/${'bizdenbize'.repeat(8)}` : 'Donaudampfschifffahrtsgesellschaft, Bundesministerium für Familie, Senioren, Frauen und Jugend'}`;
 const freeText = (c, mode) => (mode === 'attack' ? attackText(c) : mode === 'long' ? longText(c) : `Örnek ${c}`);
 
 const FIXED = {
