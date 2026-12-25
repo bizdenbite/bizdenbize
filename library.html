@@ -2,8 +2,10 @@
 <html lang="tr">
 <head>
   <script src="auth-gate.js"></script>
+  <script src="bb-ortak.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
   <title>BizdenBize — Kütüphane</title>
   <meta property="og:site_name" content="BizdenBize">
   <meta property="og:title" content="BizdenBize — Topluluk Kütüphanesi">
@@ -17,7 +19,7 @@
 <style>
     :root {
       --red:#D42B2B; --red2:#E8393A; --cream:#FAF7F2; --warm:#F0EAE0;
-      --sand:#D4C5A9; --ink:#1A1208;--deep:#002266; --deep:#002266; --muted:#6B5E4E; --white:#FFFFFF;
+      --sand:#D4C5A9; --ink:#1A1208; --navy:#1B3A8C; --deep:#002266; --muted:#6B5E4E; --white:#FFFFFF;
       --gold:#C9A84C; --green:#1E7B4B; --blue:#185FA5;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -32,12 +34,7 @@
       border-bottom: 1px solid rgba(212,197,169,0.4);
       position: sticky; top: 0; z-index: 100;
     }
-    .nav-left { display: flex; align-items: center; gap: 4px; flex: 1; }
     .nav-logo-link { display: flex; align-items: center; flex-shrink: 0; margin-right: 8px; }
-    .nav-tabs { display: flex; gap: 2px; flex: 1; }
-    .nav-tab { padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; border: none; background: none; font-family: 'Instrument Sans', sans-serif; transition: all .15s; text-decoration: none; }
-    .nav-tab:hover { background: var(--warm); color: var(--ink); }
-    .nav-tab.active { background: var(--red); color: var(--white); }
     .nav-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
     .nav-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; cursor: pointer; }
 
@@ -83,7 +80,7 @@
       font-family: 'Instrument Sans', sans-serif; font-size: 14px; color: var(--ink);
       padding: 8px 0;
     }
-    .search-bar input::placeholder { color: var(--sand); }
+    .search-bar input::placeholder { color: var(--muted); }
     .search-btn {
       padding: 10px 20px; background: var(--red); color: var(--white);
       border: none; border-radius: 9px; font-size: 13px; font-weight: 600;
@@ -126,7 +123,7 @@
       cursor: pointer; font-family: inherit; transition: all .15s;
     }
     .type-btn:hover { border-color: var(--ink); color: var(--ink); }
-    .type-btn.active { border-color: var(--red); background: rgba(212,43,43,.07); color: var(--red); }
+    .type-btn.active { border-color: var(--red); background: rgba(212,43,43,.07); color: #B02020; }
 
     /* ── RESULTS COUNT ── */
     .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
@@ -156,7 +153,7 @@
     .card-type-icon.video { background: rgba(212,43,43,.08); }
 
     .card-meta { flex: 1; min-width: 0; }
-    .card-title { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.4; margin-bottom: 3px; }
+    .card-title { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.4; margin-bottom: 3px; overflow-wrap: anywhere; }
     .card-source { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .card-tags { display: flex; gap: 5px; flex-wrap: wrap; }
@@ -168,7 +165,7 @@
     .card-tag.country { background: rgba(24,95,165,.07); color: var(--blue); }
     .card-tag.verified { background: rgba(30,123,75,.08); color: var(--green); }
 
-    .card-desc { font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .card-desc { font-size: 12px; color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
 
     .card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--warm); }
     .card-lang { font-size: 10px; color: var(--muted); }
@@ -186,78 +183,12 @@
       .stats-bar { gap: 16px; }
       .resource-grid { grid-template-columns: 1fr; }
       .filters { gap: 6px; }
-      .nav-divider, .nav-title { display: none; }
     }
-  
-    /* ── MOBILE NAV ── */
-    .hamburger { display: none; flex-direction: column; justify-content: center; align-items: center; gap: 5px; width: 38px; height: 38px; background: var(--red); border: none; cursor: pointer; border-radius: 8px; flex-shrink: 0; transition: background .15s; }
-    .hamburger:hover { background: var(--red2); }
-    .hamburger span { display: block; width: 20px; height: 2.5px; background: #ffffff; border-radius: 2px; transition: all .3s ease; }
-    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-    .hamburger.open span:nth-child(2) { opacity: 0; }
-    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-    .mobile-menu { display: none; position: fixed; inset: 0; z-index: 200; flex-direction: column; background: var(--white); }
-    .mobile-menu.open { display: flex; }
-    .mm-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid var(--warm); height: 58px; }
-    .mm-links { display: flex; flex-direction: column; padding: 12px 16px; gap: 2px; flex: 1; overflow-y: auto; }
-    .mm-link { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 10px; text-decoration: none; color: var(--ink); font-size: 15px; font-weight: 500; transition: background .15s; }
-    .mm-link:hover { background: var(--warm); }
-    .mm-link.active { background: rgba(212,43,43,.07); color: var(--red); font-weight: 600; }
-    .mm-link-icon { font-size: 22px; width: 30px; text-align: center; flex-shrink: 0; }
-    .mm-footer { padding: 16px 20px; border-top: 1px solid var(--warm); }
-    @media (max-width: 768px) {
-      .nav-tabs { display: none !important; }
-      .hamburger { display: flex !important; }
-    }
-  
+
     /* ── DROPDOWN NAV ── */
     .nav-logo-link { display:flex;align-items:center;flex-shrink:0;margin-right:12px; }
-    .nav-menu { display:flex;gap:2px;flex:1;align-items:center; }
-    .nav-item { position:relative; }
-    .nav-item-btn {
-      display:flex;align-items:center;gap:5px;
-      padding:8px 12px; border-radius:7px;
-      font-size:13px;font-weight:500;color:var(--muted,#6B5E4E);
-      cursor:pointer;border:none;background:none;
-      font-family:'Instrument Sans',sans-serif;
-      transition:all .15s; white-space:nowrap;
-    }
-    .nav-item-btn:hover,.nav-item-btn.open { background:var(--warm,#F0EAE0);color:var(--ink,#1A1208); }
-    .nav-item-btn.active { background:var(--red,#D42B2B);color:#fff; }
-    .nav-item-btn .chevron { font-size:9px;opacity:.5;transition:transform .2s; }
-    .nav-item-btn.open .chevron { transform:rotate(180deg); }
-    .nav-dropdown {
-      display:none;position:absolute;top:calc(100% + 8px);left:0;
-      background:var(--white,#fff);border:1px solid rgba(212,197,169,.5);
-      border-radius:12px;padding:8px;min-width:200px;
-      box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;
-    }
-    .nav-dropdown.open { display:block;animation:dropIn .15s ease; }
-    @keyframes dropIn { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
-    .nav-dropdown a {
-      display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;
-      font-size:13px;font-weight:500;color:var(--ink,#1A1208);text-decoration:none;transition:background .12s;white-space:nowrap;
-    }
-    .nav-dropdown a:hover { background:var(--warm,#F0EAE0); }
-    .nav-dropdown a.active { color:var(--red,#D42B2B);font-weight:600; }
-    .nav-dropdown hr { border:none;border-top:1px solid var(--warm,#F0EAE0);margin:4px 0; }
+
     .nav-right { display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto; }
-    .hamburger { display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:38px;height:38px;background:var(--red,#D42B2B);border:none;cursor:pointer;border-radius:8px;flex-shrink:0; }
-    .hamburger:hover { background:#E8393A; }
-    .hamburger span { display:block;width:20px;height:2.5px;background:#fff;border-radius:2px;transition:all .3s; }
-    .hamburger.open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
-    .hamburger.open span:nth-child(2) { opacity:0; }
-    .hamburger.open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
-    .mobile-menu { display:none;position:fixed;inset:0;z-index:500;flex-direction:column;background:#fff;overflow-y:auto; }
-    .mobile-menu.open { display:flex; }
-    .mm-header { display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--warm,#F0EAE0);height:58px;flex-shrink:0; }
-    .mm-section { padding:12px 20px 4px; }
-    .mm-section-title { font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted,#6B5E4E);margin-bottom:6px; }
-    .mm-link { display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;text-decoration:none;color:var(--ink,#1A1208);font-size:14px;font-weight:500;transition:background .15s; }
-    .mm-link:hover { background:var(--warm,#F0EAE0); }
-    .mm-link.active { background:rgba(212,43,43,.07);color:#D42B2B;font-weight:600; }
-    .mm-link-icon { font-size:20px;width:28px;text-align:center;flex-shrink:0; }
-    .mm-footer { padding:16px 20px 32px;border-top:1px solid var(--warm,#F0EAE0);margin-top:auto; }
         @media (max-width:900px) { .nav-primary { display:none!important; } .bottom-tabbar { display:flex!important; } body{ padding-bottom:64px; } }
 
     /* ── SIMPLIFIED PRIMARY NAV ── */
@@ -268,21 +199,7 @@
       background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;
     }
     .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
-    .nav-primary a.active{background:var(--warm);color:var(--red);}
-
-    /* ── KEŞFET PANEL (desktop) ── */
-    .kesfet-panel{
-      display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);
-      background:#fff;border:1px solid var(--sand);border-radius:14px;
-      box-shadow:0 12px 32px rgba(26,18,8,.14);padding:18px;width:560px;z-index:250;
-    }
-    .kesfet-panel.open{display:block;}
-    .kesfet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-    .kesfet-tile{display:flex;flex-direction:column;align-items:center;gap:6px;
-      padding:14px 8px;border-radius:10px;text-decoration:none;color:var(--ink);
-      font-size:12.5px;font-weight:600;text-align:center;background:var(--cream);}
-    .kesfet-tile:hover{background:var(--warm);}
-    .kesfet-tile .e{font-size:22px;}
+    .nav-primary a.active{background:var(--warm);color:#C32828;}
 
     /* ── UTILITY: messages icon (matches existing notif-bell styling) ── */
     .nav-msg{position:relative;background:none;border:none;font-size:19px;cursor:pointer;
@@ -299,67 +216,7 @@
     .bt-item.active{color:var(--red);}
     .bt-icon{font-size:20px;}
 
-    /* ── KEŞFET SHEET (mobile) ── */
-    .kesfet-sheet-overlay{display:none;position:fixed;inset:0;background:rgba(26,18,8,.35);z-index:350;}
-    .kesfet-sheet-overlay.open{display:block;}
-    .kesfet-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;
-      border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));
-      z-index:351;max-height:75vh;overflow-y:auto;}
-    .kesfet-sheet-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-    .kesfet-sheet-title{font-size:15px;font-weight:700;color:var(--ink);}
-    .kesfet-sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-
-  
-    /* ── COUNTRY BAR ── */
-    .cbar-btn { padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:rgba(255,255,255,.6);cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:4px; }
-    .cbar-btn:hover { border-color:rgba(255,255,255,.5);color:#fff; }
-    .cbar-btn.active { border-color:var(--red);background:var(--red);color:#fff; }
-    .cbar-soon { opacity:.45;cursor:default!important; }
-    .cbar-soon:hover { border-color:rgba(255,255,255,.2)!important;color:rgba(255,255,255,.6)!important; }
-    .cbar-soon-badge { font-size:9px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.6);padding:1px 5px;border-radius:8px;font-weight:600; }
-
   </style>
-<script>
-  function toggleDropdown(id, btn) {
-    const dropdown = document.getElementById(id);
-    const isOpen = dropdown.classList.contains('open');
-    document.querySelectorAll('.nav-dropdown').forEach(d => d.classList.remove('open'));
-    document.querySelectorAll('.nav-item-btn').forEach(b => b.classList.remove('open'));
-    if (!isOpen) { dropdown.classList.add('open'); btn.classList.add('open'); }
-  }
-  document.addEventListener('click', e => {
-    if (!e.target.closest('.nav-item')) {
-      document.querySelectorAll('.nav-dropdown').forEach(d => d.classList.remove('open'));
-      document.querySelectorAll('.nav-item-btn').forEach(b => b.classList.remove('open'));
-    }
-  });
-  function toggleMenu() {
-    const hb = document.getElementById('hamburger');
-    const menu = document.getElementById('mobile-menu');
-    hb.classList.toggle('open');
-    menu.classList.toggle('open');
-    document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
-  }
-  (function() {
-    const page = window.location.pathname.split('/').pop() || 'mahallem.html';
-    document.querySelectorAll('.nav-dropdown a, .mm-link').forEach(a => {
-      if ((a.getAttribute('href')||'').split('?')[0] === page) a.classList.add('active');
-    });
-    document.querySelectorAll('.nav-item').forEach(item => {
-      if (item.querySelector('a.active')) item.querySelector('.nav-item-btn').classList.add('active');
-    });
-  })();
-
-  function setCbarCountry(c, btn) {
-    document.querySelectorAll('.cbar-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    if (typeof renderDoctors === 'function') renderDoctors();
-    if (typeof renderSwaps === 'function') renderSwaps();
-    if (typeof render === 'function') render();
-    if (typeof renderListings === 'function') renderListings();
-  }
-
-  </script>
   <script type="module">
     import { createClient } from '/supabase.js';
     const _authSb = createClient('https://wxjudojlwksivhzjnmim.supabase.co','sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303');
@@ -379,22 +236,6 @@
     <a href="classifieds.html" id="np-ilanlar">🛍️ İlanlar</a>
     <button class="nav-kesfet-btn" onclick="toggleKesfet(event)" id="np-kesfet">🔍 Keşfet</button>
   </div>
-  <div class="kesfet-panel" id="kesfet-panel">
-    <div class="kesfet-grid">
-      <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
-      <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
-      <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
-      <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
-      <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
-      <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
-      <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
-      <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
-      <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
-      <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
-      <a class="kesfet-tile" href="videolar.html"><span class="e">🎬</span>Videothek</a>
-      <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
-    </div>
-  </div>
   <div style="flex:1;"></div>
   <div class="nav-right">
     <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
@@ -402,78 +243,11 @@
     <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
       <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
       <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
-      <button onclick="doLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+      <button onclick="bbLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
     </div>
   </div>
-  <script>
-    function toggleAvatarMenu() { const menu = document.getElementById('avatar-menu'); menu.style.display = menu.style.display === 'none' ? 'block' : 'none'; }
-    document.addEventListener('click', function(e) { if (!e.target.closest('#nav-avatar') && !e.target.closest('#avatar-menu')) { const menu = document.getElementById('avatar-menu'); if (menu) menu.style.display = 'none'; } });
-    async function doLogout() { const { createClient } = await import('/supabase.js'); const sb = createClient('https://wxjudojlwksivhzjnmim.supabase.co', 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303'); await sb.auth.signOut(); Object.keys(localStorage).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); window.location.replace('/login.html'); }
-
-    // NOTE: window._authReady is created inside a deferred module script, which
-    // browsers DEFER until after all regular scripts run. Checking for it
-    // directly here would always find it undefined and silently skip — which is
-    // exactly the bug this replaces. Poll briefly for the session instead, so
-    // this doesn't depend on script execution order at all.
-    (function initNavAvatar() {
-      let waited = 0;
-      const timer = setInterval(async () => {
-        waited += 100;
-        const session = window._currentSession;
-        if (!session) {
-          if (waited >= 5000) clearInterval(timer); // give up quietly (e.g. logged out)
-          return;
-        }
-        clearInterval(timer);
-        const navAvatar = document.getElementById('nav-avatar');
-        if (!navAvatar) return;
-        try {
-          const r = await fetch(`https://wxjudojlwksivhzjnmim.supabase.co/rest/v1/profiles?id=eq.${session.user.id}&select=first_name,last_name,avatar_url`, {
-            headers: { apikey: 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303', Authorization: `Bearer ${session.access_token}` }
-          });
-          const rows = await r.json();
-          const p = rows[0] || {};
-          // Use ONLY the BizdenBize profile record — deliberately NOT the auth
-          // provider's metadata (e.g. a Google account picture/name), which can
-          // differ from the member's actual BizdenBize identity and would show
-          // a different avatar here than on mahallem/abibot/profile.
-          if (p.avatar_url) {
-            navAvatar.innerHTML = `<img src="${p.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-          } else {
-            const initials = ((p.first_name?.[0]||'') + (p.last_name?.[0]||'')).toUpperCase() || '?';
-            const colors = ['#D42B2B','#185FA5','#1E7B4B','#C9A84C','#534AB7'];
-            navAvatar.textContent = initials;
-            navAvatar.style.background = colors[initials.charCodeAt(0) % colors.length];
-          }
-        } catch(e) { console.error('Nav avatar load error:', e); }
-      }, 100);
-    })();
-  </script>
+  <script>bbMenuPicture();</script>
 </nav>
-
-<!-- KEŞFET SHEET (mobile) -->
-<div class="kesfet-sheet-overlay" id="kesfet-sheet-overlay" onclick="closeKesfetSheet()"></div>
-<div class="kesfet-sheet" id="kesfet-sheet" style="display:none;">
-  <div class="kesfet-sheet-header">
-    <div class="kesfet-sheet-title">Keşfet</div>
-    <button onclick="closeKesfetSheet()" style="background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;">×</button>
-  </div>
-  <div class="kesfet-sheet-grid">
-    <a class="kesfet-tile" href="is-guc.html"><span class="e">💼</span>İş İlanları</a>
-    <a class="kesfet-tile" href="business.html"><span class="e">🏢</span>İşletmeler</a>
-    <a class="kesfet-tile" href="uzmanlar.html"><span class="e">👨‍⚖️</span>Uzmanlar</a>
-    <a class="kesfet-tile" href="ogrenim.html"><span class="e">🎓</span>Öğrenim</a>
-    <a class="kesfet-tile" href="nachhilfe.html"><span class="e">✏️</span>Nachhilfe</a>
-    <a class="kesfet-tile" href="webinar.html"><span class="e">🎥</span>Webinarlar</a>
-    <a class="kesfet-tile" href="saglik.html"><span class="e">🏥</span>Sağlık</a>
-    <a class="kesfet-tile" href="emlak.html"><span class="e">🏠</span>Konut & Emlak</a>
-    <a class="kesfet-tile" href="ev-takasi.html"><span class="e">🔄</span>Tatil Takası</a>
-    <a class="kesfet-tile" href="library.html"><span class="e">📚</span>Kütüphane</a>
-      <a class="kesfet-tile" href="videolar.html"><span class="e">🎬</span>Videothek</a>
-    <a class="kesfet-tile" href="events.html"><span class="e">🎉</span>Etkinlikler</a>
-    <a class="kesfet-tile" href="messages.html"><span class="e">💬</span>Mesajlar</a>
-  </div>
-</div>
 
 <!-- BOTTOM TAB BAR (mobile) -->
 <div class="bottom-tabbar" id="bottom-tabbar">
@@ -484,37 +258,6 @@
   <a class="bt-item" href="profile.html" id="bt-profil"><span class="bt-icon">👤</span>Profil</a>
 </div>
 
-<script>
-  function toggleKesfet(e) {
-    e.stopPropagation();
-    document.getElementById('kesfet-panel').classList.toggle('open');
-  }
-  document.addEventListener('click', function(e) {
-    const panel = document.getElementById('kesfet-panel');
-    if (panel && panel.classList.contains('open') && !panel.contains(e.target) && e.target.id !== 'np-kesfet') {
-      panel.classList.remove('open');
-    }
-  });
-  function openKesfetSheet() {
-    document.getElementById('kesfet-sheet-overlay').classList.add('open');
-    document.getElementById('kesfet-sheet').style.display = 'block';
-  }
-  function closeKesfetSheet() {
-    document.getElementById('kesfet-sheet-overlay').classList.remove('open');
-    document.getElementById('kesfet-sheet').style.display = 'none';
-  }
-  (function() {
-    const page = window.location.pathname.split('/').pop() || 'mahallem.html';
-    const map = { 'mahallem.html': 'mahallem', 'abibot.html': 'abibot', 'classifieds.html': 'ilanlar', 'profile.html': 'profil' };
-    const key = map[page];
-    if (key) {
-      const npEl = document.getElementById('np-' + key);
-      const btEl = document.getElementById('bt-' + key);
-      if (npEl) npEl.classList.add('active');
-      if (btEl) btEl.classList.add('active');
-    }
-  })();
-</script>
 <!-- HERO -->
 <div class="hero">
   <div class="hero-inner">
@@ -522,7 +265,7 @@
     <h1>Topluluk <em>Bilgileri</em></h1>
     <p class="hero-sub">Almanya'daki Türkler için derlenmiş ücretsiz kaynaklar — formlar, rehberler, resmi bağlantılar ve daha fazlası.</p>
     <div class="search-bar">
-      <input type="text" id="search-input" placeholder="Kaynak ara... (örn: Kindergeld, Mietvertrag, Krankenkasse)" oninput="renderCards()">
+      <input type="search" id="search-input" aria-label="Kaynak ara" placeholder="Kaynak ara... (örn: Kindergeld, Mietvertrag, Krankenkasse)" oninput="renderCards()">
       <button class="search-btn" onclick="renderCards()">Ara</button>
     </div>
   </div>
@@ -533,7 +276,7 @@
   <div class="stat"><div class="stat-num" id="stat-total">—</div><div class="stat-label">Kaynak</div></div>
   <div class="stat"><div class="stat-num" id="stat-cats">—</div><div class="stat-label">Kategori</div></div>
   <div class="stat"><div class="stat-num" id="stat-verified">—</div><div class="stat-label">Doğrulanmış</div></div>
-  <div class="stat"><div class="stat-num" id="stat-lastcheck">—</div><div class="stat-label">Son kontrol</div></div>
+  <div class="stat"><div class="stat-num" id="stat-lastcheck" data-no-translate>—</div><div class="stat-label">Son kontrol</div></div>
 </div>
 
 <!-- DISCLAIMER -->
@@ -551,21 +294,14 @@
   </div>
 </div>
 
-<!-- COUNTRY BAR -->
-<div id="country-bar" style="background:var(--deep, #002266);border-bottom:none;padding:12px 24px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:58px;z-index:100;">
-  <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-right:4px;">Ülke</span>
-  <button class="cbar-btn active" onclick="setCbarCountry('all',this)">Tümü</button>
-  <button class="cbar-btn" onclick="setCbarCountry('de',this)">🇩🇪 DE</button>
-</div>
-
 <div class="page-body">
 
   <!-- EĞITIM PROMO -->
   <a href="ogrenim.html" style="display:flex;align-items:center;gap:16px;background:var(--navy);border-radius:14px;padding:18px 22px;margin-bottom:24px;text-decoration:none;transition:opacity .2s;" onmouseover="this.style.opacity='.9'" onmouseout="this.style.opacity='1'">
     <div style="font-size:32px;flex-shrink:0;">🎓</div>
     <div style="flex:1;">
-      <div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:#fff;margin-bottom:3px;">Avrupa'da Öğrenim Rehberi</div>
-      <div style="font-size:12px;color:rgba(255,255,255,.55);line-height:1.5;">Dil kursları, üniversite başvuruları, diploma denkliği ve Ausbildung için özel bir bölümümüz var.</div>
+      <div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:#fff;margin-bottom:3px;">Almanya'da Öğrenim Rehberi</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.8);line-height:1.5;">Dil kursları, üniversite başvuruları, diploma denkliği ve Ausbildung için özel bir bölümümüz var.</div>
     </div>
     <div style="color:var(--gold);font-size:20px;flex-shrink:0;">→</div>
   </a>
@@ -611,15 +347,6 @@
 </div>
 
 <script>
-  // Maskiert HTML-Sonderzeichen. Eingefuegt beim Sicherheits-Audit 10.10.2026:
-  // Mitgliedertexte (Namen, Titel, Beschreibungen) gingen vorher unveraendert
-  // in die Seite und konnten dort eigenes HTML/JS mitbringen.
-  function escBB(v) {
-    return String(v ?? '')
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
   // ── RESOURCE DATA ──
   // Admin-managed. Add new resources to this array.
   let resources = [];
@@ -653,7 +380,6 @@
     }
   }
 
-
   // ── STATE ──
   let activeFilters = { cat: 'all', type: 'all' };
 
@@ -666,11 +392,11 @@
   }
 
   function getFiltered() {
-    const q = document.getElementById('search-input').value.toLowerCase().trim();
+    const q = bbFold(document.getElementById('search-input').value.trim());
     return resources.filter(r => {
       if (activeFilters.cat !== 'all' && r.cat !== activeFilters.cat) return false;
       if (activeFilters.type !== 'all' && r.type !== activeFilters.type) return false;
-      if (q && !r.title.toLowerCase().includes(q) && !r.desc.toLowerCase().includes(q) && !r.source.toLowerCase().includes(q)) return false;
+      if (q && !bbFold([r.title, r.desc, r.source].join(' ')).includes(q)) return false;
       return true;
     });
   }
@@ -682,7 +408,6 @@
     video: { icon: '▶️', label: 'Video' },
   };
 
-
   function renderCards() {
     const filtered = getFiltered();
     const grid = document.getElementById('resource-grid');
@@ -692,7 +417,7 @@
     document.getElementById('stat-verified').textContent = resources.filter(r => r.lastVerified).length;
     const dates = resources.map(r => r.lastVerified).filter(Boolean).sort();
     const last = dates[dates.length - 1];
-    document.getElementById('stat-lastcheck').textContent = last ? fmtMonth(last) : '—';
+    document.getElementById('stat-lastcheck').textContent = last ? bbDate(last, { month: 'short', year: 'numeric' }) : '—';
 
     if (filtered.length === 0) {
       grid.innerHTML = `
@@ -705,39 +430,33 @@
     }
 
     grid.innerHTML = filtered.map(r => {
-      const t = typeData[r.type];
+      const t = typeData[r.type] || typeData.link;
       return `
-        <a class="resource-card" href="${r.url}" target="_blank" rel="noopener">
+        <a class="resource-card" href="${escBB(bbLink(r.url))}" target="_blank" rel="noopener">
           <div class="card-top">
-            <div class="card-type-icon ${r.type}">${t.icon}</div>
+            <div class="card-type-icon ${escBB(r.type)}">${t.icon}</div>
             <div class="card-meta">
               <div class="card-title">${escBB(r.title)}</div>
-              <div class="card-source">${r.source}</div>
+              <div class="card-source">${escBB(r.source)}</div>
             </div>
           </div>
           <div class="card-desc">${escBB(r.desc)}</div>
           <div class="card-tags">
-            <span class="card-tag cat">${getCatName(r.cat)}</span>
+            <span class="card-tag cat">${escBB(getCatName(r.cat))}</span>
             ${r.lastVerified
-                ? `<span class="card-tag verified">✓ ${fmtDate(r.lastVerified)} tarihinde kontrol edildi</span>`
+                ? `<span class="card-tag verified">✓ ${escBB(fmtDate(r.lastVerified))} tarihinde kontrol edildi</span>`
                 : '<span class="card-tag" style="background:rgba(201,168,76,.16);color:#7a5c00;">⚠️ Bağlantı doğrulanmadı</span>'}
             ${r.official === false ? '<span class="card-tag" style="background:rgba(107,94,78,.10);">Sivil kuruluş</span>' : ''}
             <span class="card-tag">${t.label}</span>
           </div>
           <div class="card-footer">
-            <span class="card-lang">🌐 ${r.lang.join(' · ')}</span>
+            <span class="card-lang">🌐 ${escBB(r.lang.join(' · '))}</span>
             <span class="card-arrow">→</span>
           </div>
-          ${r.caution ? `<div style="font-size:11px;color:#7a5c00;line-height:1.5;padding-top:8px;margin-top:4px;border-top:1px dashed var(--warm);">ℹ️ ${r.caution}</div>` : ''}
-          <div style="font-size:10px;color:var(--sand);line-height:1.4;padding-top:6px;border-top:1px dashed var(--warm);">⚠️ BizdenBize bu kaynağın içeriğinden hukuki olarak sorumlu değildir.</div>
+          ${r.caution ? `<div style="font-size:11px;color:#7a5c00;line-height:1.5;padding-top:8px;margin-top:4px;border-top:1px dashed var(--warm);">ℹ️ ${escBB(r.caution)}</div>` : ''}
+          <div style="font-size:11px;color:var(--muted);line-height:1.4;padding-top:6px;border-top:1px dashed var(--warm);">⚠️ BizdenBize bu kaynağın içeriğinden hukuki olarak sorumlu değildir.</div>
         </a>`;
     }).join('');
-  }
-
-  const AYLAR = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
-  function fmtMonth(d) {
-    const [y, m] = String(d).split('-');
-    return `${AYLAR[parseInt(m, 10) - 1]} ${y}`;
   }
 
   function fmtDate(d) {
@@ -761,10 +480,10 @@
   // unfiltered "Tümü" view regardless of what it was supposed to show.
   function applyFiltersFromUrl() {
     const params = new URLSearchParams(window.location.search);
-    ['cat', 'country', 'type'].forEach(key => {
+    ['cat', 'type'].forEach(key => {
       const val = params.get(key);
       if (!val) return;
-      const btn = document.querySelector(`[data-filter="${key}"][data-value="${val}"]`);
+      const btn = [...document.querySelectorAll(`[data-filter="${key}"]`)].find(b => b.dataset.value === val);
       if (!btn) return;
       activeFilters[key] = val;
       document.querySelectorAll(`[data-filter="${key}"]`).forEach(b => b.classList.remove('active'));
@@ -773,33 +492,9 @@
   }
   loadResources();
 
-  function toggleMenu() {
-    const hb = document.getElementById('hamburger');
-    const menu = document.getElementById('mobile-menu');
-    hb.classList.toggle('open');
-    menu.classList.toggle('open');
-    document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
-  }
-  // Auto-highlight active link
-  window.addEventListener('DOMContentLoaded', () => {
-    const page = window.location.pathname.split('/').pop() || 'mahallem.html';
-    document.querySelectorAll('.mm-link').forEach(link => {
-      const href = link.getAttribute('href');
-      if (href && (href === page || href.split('#')[0] === page)) {
-        link.classList.add('active');
-      }
-    });
-    // Close on outside click
-    document.getElementById('mobile-menu')?.addEventListener('click', e => {
-      if (e.target === e.currentTarget) toggleMenu();
-    });
-  });
-
-  
-
 </script>
 <!-- SUGGEST MODAL -->
-<div id="suggest-modal" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(26,18,8,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;" onclick="if(event.target===this)closeSuggestModal()">
+<div id="suggest-modal" style="display:none;position:fixed;inset:0;z-index:400;background:rgba(26,18,8,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;" onclick="if(event.target===this)closeSuggestModal()">
   <div style="background:var(--white);border-radius:20px;max-width:480px;width:90%;max-height:90vh;display:flex;flex-direction:column;animation:slideUp .3s ease;box-shadow:0 20px 60px rgba(0,0,0,.2);">
 
     <!-- Header -->
@@ -809,7 +504,7 @@
           <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--ink);">💡 Kaynak Öner</div>
           <div style="font-size:12px;color:var(--muted);margin-top:2px;">Ekip inceleyip onayladıktan sonra kütüphaneye eklenecek.</div>
         </div>
-        <button onclick="closeSuggestModal()" style="background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;">×</button>
+        <button onclick="closeSuggestModal()" aria-label="Kapat" style="background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;">×</button>
       </div>
     </div>
 
@@ -819,49 +514,41 @@
       <div id="suggest-success" style="display:none;text-align:center;padding:32px 16px;">
         <div style="font-size:48px;margin-bottom:12px;">🎉</div>
         <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--ink);margin-bottom:6px;">Teşekkürler!</div>
-        <div style="font-size:13px;color:var(--muted);line-height:1.6;">Öneriniz ekibimize iletildi. İnceledikten sonra kütüphaneye ekleyeceğiz. Topluluğa katkın için teşekkürler! 💙</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.6;">Önerin ekibe iletildi. İnceledikten sonra kütüphaneye ekleyeceğiz. Katkın için teşekkürler! 💙</div>
       </div>
 
       <div id="suggest-form-body">
         <!-- Title -->
         <div>
-          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;">Kaynak Başlığı *</label>
+          <label for="sug-title" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;">Kaynak Başlığı *</label>
           <input id="sug-title" type="text" placeholder="örn: Kindergeld Başvuru Formu" style="width:100%;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .15s;" onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor='var(--sand)'">
         </div>
 
         <!-- URL -->
         <div>
-          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;">Link / URL *</label>
+          <label for="sug-url" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;">Link / URL *</label>
           <input id="sug-url" type="url" placeholder="https://..." style="width:100%;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .15s;" onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor='var(--sand)'">
         </div>
 
-        <!-- Category + Country row -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
           <div>
-            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;">Kategori</label>
+            <label for="sug-cat" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;">Kategori</label>
             <select id="sug-cat" style="width:100%;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--cream);outline:none;cursor:pointer;">
               <option value="">Seç...</option>
-              <option value="legal">⚖️ Hukuki</option>
-              <option value="medical">🏥 Tıbbi</option>
-              <option value="tax">💶 Vergi & Finans</option>
-              <option value="visa">🛂 Vize & Oturma</option>
-              <option value="housing">🏠 Konut & Kira</option>
+              <option value="visa">🛂 Oturum & Göç</option>
+              <option value="citizenship">🇩🇪 Vatandaşlık</option>
               <option value="employment">💼 İş & Çalışma</option>
-              <option value="school">👶 Okul & Yardımlar</option>
-              <option value="insurance">🚗 Sigorta & Araç</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;">Ülke</label>
-            <select id="sug-country" style="width:100%;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--cream);outline:none;cursor:pointer;">
-              <option value="">Seç...</option>
-              <option value="de">🇩🇪 Almanya</option>
-              <option value="nl">🇳🇱 Hollanda</option>
-              <option value="be">🇧🇪 Belçika</option>
-              <option value="at">🇦🇹 Avusturya</option>
-              <option value="fr">🇫🇷 Fransa</option>
-              <option value="gb">🇬🇧 İngiltere</option>
-              <option value="eu">🇪🇺 Tüm AB</option>
+              <option value="recognition">🎓 Diploma Denkliği</option>
+              <option value="family">👶 Aile & Çocuk</option>
+              <option value="medical">🏥 Sağlık & Sigorta</option>
+              <option value="housing">🏠 Konut & Kira</option>
+              <option value="tax">💶 Vergi & Finans</option>
+              <option value="language">🗣️ Dil & Entegrasyon</option>
+              <option value="driving">🚗 Ehliyet</option>
+              <option value="pension">👴 Emeklilik</option>
+              <option value="consulate">🇹🇷 Konsolosluk</option>
+              <option value="rights">⚖️ Haklar & Hukuk</option>
+              <option value="emergency">🚨 Acil Durum</option>
             </select>
           </div>
         </div>
@@ -870,16 +557,16 @@
         <div>
           <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;">Kaynak Türü</label>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="sug-type-btn" data-type="doc" onclick="selectSugType(this)">📄 Form & Belge</button>
-            <button class="sug-type-btn" data-type="guide" onclick="selectSugType(this)">📖 Rehber</button>
-            <button class="sug-type-btn" data-type="link" onclick="selectSugType(this)">🔗 Resmi Link</button>
-            <button class="sug-type-btn" data-type="video" onclick="selectSugType(this)">▶️ Video</button>
+            <button type="button" class="sug-type-btn" data-type="doc" onclick="selectSugType(this)">📄 Form & Belge</button>
+            <button type="button" class="sug-type-btn" data-type="guide" onclick="selectSugType(this)">📖 Rehber</button>
+            <button type="button" class="sug-type-btn" data-type="link" onclick="selectSugType(this)">🔗 Resmi Link</button>
+            <button type="button" class="sug-type-btn" data-type="video" onclick="selectSugType(this)">▶️ Video</button>
           </div>
         </div>
 
         <!-- Description -->
         <div>
-          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;">Bu kaynak neden faydalı? *</label>
+          <label for="sug-desc" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;">Bu kaynak neden faydalı? *</label>
           <textarea id="sug-desc" rows="3" placeholder="Kısaca açıkla — topluluk için neden önemli?" style="width:100%;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--cream);outline:none;resize:none;line-height:1.5;transition:border-color .15s;" onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor='var(--sand)'"></textarea>
         </div>
 
@@ -908,7 +595,8 @@
 <script>
   let selectedSugType = '';
 
-  function openSuggestModal() {
+  async function openSuggestModal() {
+    if (!(await bbToken())) return bbLogin(); // öneriyi yalnız üye gönderebilir
     document.getElementById('suggest-modal').style.display = 'flex';
     document.body.style.overflow = 'hidden';
   }
@@ -919,7 +607,6 @@
     // Reset form
     ['sug-title','sug-url','sug-desc'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('sug-cat').value = '';
-    document.getElementById('sug-country').value = '';
     document.querySelectorAll('.sug-type-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('sug-error').style.display = 'none';
     document.getElementById('suggest-success').style.display = 'none';
@@ -936,68 +623,34 @@
     selectedSugType = btn.dataset.type;
   }
 
-  // ── Supabase Integration ──
-  const _SB_URL = 'https://wxjudojlwksivhzjnmim.supabase.co';
-  const _SB_KEY = 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303';
-  const _SB_H = { 'apikey': _SB_KEY, 'Authorization': 'Bearer ' + _SB_KEY, 'Content-Type': 'application/json' };
-  async function sbPost(table, data) {
-    const r = await fetch(_SB_URL + '/rest/v1/' + table, { method:'POST', headers:{..._SB_H,'Prefer':'return=minimal'}, body:JSON.stringify(data) });
-    if (!r.ok) throw new Error('DB insert error ' + r.status + ': ' + await r.text());
-  }
-
-  // Wer hat den Vorschlag geschickt? Ohne diese Kennung kann niemand
-  // benachrichtigt werden, wenn sein Vorschlag in der Bibliothek landet.
-  //
-  // window._authReady entsteht in einem deferred Modul-Skript. Beim Klick
-  // auf "Ekibe Gönder" ist es laengst da, aber hier wird trotzdem kurz
-  // gewartet statt sich auf die Reihenfolge zu verlassen — genau daran ist
-  // die Nav-Anzeige schon einmal gescheitert.
-  async function aktuelleBenutzerId() {
-    try { if (window._authReady) await window._authReady; } catch (e) {}
-    for (let i = 0; i < 20 && !window._currentSession; i++) {
-      await new Promise(r => setTimeout(r, 100));
-    }
-    return (window._currentSession && window._currentSession.user && window._currentSession.user.id) || null;
-  }
-
+  // Öneri üyenin kendi oturumuyla gider; ekip kaynağı ekleyince ona haber verir.
   async function submitSuggestion() {
-    const title = document.getElementById('sug-title').value.trim();
-    const url   = document.getElementById('sug-url').value.trim();
-    const desc  = document.getElementById('sug-desc').value.trim();
-    const err   = document.getElementById('sug-error');
-
-    if (!title || !url || !desc) {
-      err.textContent = 'Lütfen zorunlu alanları doldurun: Başlık, Link ve Açıklama.';
-      err.style.display = 'block';
-      return;
-    }
+    const field = (id) => document.getElementById(id).value.trim();
+    const err = document.getElementById('sug-error');
+    const fail = (text) => { err.textContent = text; err.style.display = 'block'; };
     err.style.display = 'none';
-
-    // Die Feldnamen MÜSSEN den Spalten in public.suggestions
-    // entsprechen. Vorher hiessen sie hier cat / type / page, in der
-    // Tabelle aber category / resource_type / source_page. PostgREST
-    // lehnte den Datensatz deshalb ab (PGRST204) — kein einziger
-    // Vorschlag ist je angekommen.
-    const suggestion = {
-      title,
-      url,
-      description:   desc,
-      category:      document.getElementById('sug-cat').value || null,
-      country:       document.getElementById('sug-country').value || null,
-      resource_type: selectedSugType || null,
-      source_page:   'library',
-      submitted_by:  await aktuelleBenutzerId(),
-    };
-
+    if (!field('sug-title') || !field('sug-url') || !field('sug-desc')) return fail('Başlık, link ve açıklama gerekli.');
+    const url = bbUrl(field('sug-url'));
+    if (!url) return fail('Link https:// ile başlamalı.');
+    const btn = document.querySelector('[onclick="submitSuggestion()"]');
+    btn.disabled = true;
     try {
-      await sbPost('suggestions', suggestion);
-    } catch(e) {
+      const token = await bbToken();
+      if (!token || !window._currentSession) return bbLogin();
+      const r = await fetch('https://wxjudojlwksivhzjnmim.supabase.co/rest/v1/suggestions', {
+        method: 'POST',
+        headers: { apikey: 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303', Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({
+          title: field('sug-title'), url, description: field('sug-desc'), country: 'de', submitted_by: window._currentSession.user.id,
+          category: field('sug-cat') || null, resource_type: selectedSugType || null, source_page: 'library',
+        }),
+      });
+      if (!r.ok) throw new Error('suggestions ' + r.status);
+      showSuggestSuccess();
+    } catch (e) {
       console.error('Suggestion insert error:', e);
-      err.innerHTML = 'Öneriniz kaydedilemedi, lütfen tekrar deneyin.<br><span style="font-size:11px;opacity:.75;">' + (e.message || '') + '</span>';
-      err.style.display = 'block';
-      return;
-    }
-    showSuggestSuccess();
+      fail('Önerin kaydedilemedi. Bağlantını kontrol edip tekrar dene.');
+    } finally { btn.disabled = false; }
   }
 
   function showSuggestSuccess() {
@@ -1069,11 +722,9 @@
 
     </div>
 
-    
-
     <!-- Bottom bar -->
     <div style="display:flex;align-items:center;justify-content:space-between;padding-top:20px;flex-wrap:wrap;gap:10px;">
-      <div style="font-size:12px;color:rgba(255,255,255,.25);">© 2025 BizdenBize. Tüm hakları saklıdır.</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.25);">© <span data-bb-year>2026</span> BizdenBize. Tüm hakları saklıdır.</div>
       <div style="font-size:11px;color:rgba(255,255,255,.2);">BizdenBize bu platformdaki üçüncü taraf içerik ve ilanlardan sorumlu değildir.</div>
     </div>
 

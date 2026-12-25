@@ -1,17 +1,14 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+  <script src="bb-ortak.js"></script>
   <script>
-    // Smart routing: logged-in users go straight to dashboard
-    (function() {
-      try {
-        const token = localStorage.getItem('bb_auth_token');
-        const user  = localStorage.getItem('bb_user');
-        if (token && user) {
-          window.location.replace('/mahallem.html');
-        }
-      } catch(e) {}
-    })();
+    // A member who is logged in goes on to the feed. Visitors stay here, and so does a member whose login has ended.
+    try {
+      var login = JSON.parse(localStorage.getItem('sb-wxjudojlwksivhzjnmim-auth-token') || 'null');
+      login = login && (login.currentSession || login);
+      if (login && login.access_token && (login.refresh_token || login.expires_at * 1000 > Date.now())) location.replace('/mahallem.html');
+    } catch (e) { /* no login */ }
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -68,12 +65,6 @@
       backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(212,197,169,0.3);
     }
-    .nav-logo {
-      font-family: 'Playfair Display', serif;
-      font-size: 22px; font-weight: 900;
-      color: var(--ink); letter-spacing: -0.5px;
-    }
-    .nav-logo span { color: var(--red); }
     .nav-links { display: flex; gap: 32px; align-items: center; }
     .nav-links a {
       font-size: 14px; color: var(--muted); text-decoration: none;
@@ -100,15 +91,6 @@
     .hero-left {
       display: flex; flex-direction: column; justify-content: center;
       padding: 80px 48px 80px 80px;
-    }
-    .hero-tag {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
-      text-transform: uppercase; color: var(--red);
-      margin-bottom: 28px;
-    }
-    .hero-tag::before {
-      content: ''; width: 24px; height: 2px; background: var(--red);
     }
     h1 {
       font-family: 'Playfair Display', serif;
@@ -154,47 +136,10 @@
        states the principle — the principle means little before the memory.
        The technical proof sits at the END: in the middle it stopped the
        reader dead between two statements. */
-    .manifesto {
-      padding: 96px 80px 72px;
-      background: var(--warm);
-      border-top: 1px solid var(--sand);
-      border-bottom: 1px solid var(--sand);
-    }
     /* Metin solda, vizyon sağda: vizyon bloğu manifestonun altında değil
        yanında dursun ki iki fikir birbirini desteklesin. */
-    .mf-inner {
-      max-width: 1140px; margin: 0 auto;
-      display: grid; grid-template-columns: 1fr 1fr;
-      gap: 56px; align-items: start;
-    }
-    .mf-text { max-width: 520px; }
-    @media (max-width: 900px) {
-      .mf-inner { grid-template-columns: 1fr; gap: 34px; }
-      .mf-text { max-width: none; }
-    }
-    .mf-open {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(28px, 3.4vw, 42px);
-      font-weight: 700; line-height: 1.15; letter-spacing: -0.6px;
-      color: var(--ink); margin: 0 0 34px;
-    }
-    .mf-story {
-      font-size: 18px; line-height: 1.75; color: var(--ink);
-      margin: 0 0 22px;
-    }
-    .mf-story em { font-style: normal; color: var(--red); }
     /* NOT: .trust-ai-section arka planı var(--cream) — açık renk.
        Bu blok önce koyu zemin için yazılmıştı ve beyaz metin görünmüyordu. */
-    .ai-receipt {
-      font-size: 14px; line-height: 1.65; color: var(--muted);
-      max-width: 620px; margin: 0 auto 34px; padding-left: 16px;
-      text-align: left;
-      border-left: 2px solid var(--sand);
-    }
-    .ai-receipt a { color: var(--red); text-decoration: underline; text-underline-offset: 2px; }
-    @media (max-width: 768px) {
-      .manifesto { padding: 60px 24px 44px; }
-    }
 
     /* The three questions a visitor arrives with, answered before the fold.
        A definition list, because that is literally what this is — the
@@ -202,36 +147,6 @@
     /* ── Vizyon ────────────────────────────────────────────────────────
        Eski tavsiye üstü çizili ve soluk, yenisi büyük ve vurgulu:
        cümlenin değişimi görsel olarak da görünsün diye. */
-    .vision {
-      margin: 34px 0 0; padding: 26px 28px;
-      background: #fff; border-radius: 14px;
-      border-left: 3px solid var(--red);
-    }
-    .vi-label {
-      font-size: 11px; font-weight: 700; letter-spacing: .09em;
-      text-transform: uppercase; color: var(--muted); margin: 0 0 16px;
-    }
-    .vi-note {
-      font-size: 15px; line-height: 1.7; color: var(--ink);
-      margin: 18px 0 0; padding-top: 16px;
-      border-top: 1px solid var(--sand);
-    }
-    .vi-old {
-      font-family: 'Playfair Display', serif;
-      font-size: 20px; line-height: 1.35; margin: 0 0 8px;
-      color: var(--muted); opacity: .75;
-    }
-    .vi-old s { text-decoration-thickness: 2px; }
-    .vi-new {
-      font-family: 'Playfair Display', serif;
-      font-size: 28px; font-weight: 700; line-height: 1.3;
-      color: var(--red); margin: 0;
-    }
-    @media (max-width: 768px) {
-      .vision { padding: 22px 20px; }
-      .vi-old { font-size: 17px; }
-      .vi-new { font-size: 24px; }
-    }
     /* İki soru kendi bölümünde ve kart olarak: kayıt bölümünün altında
        kalınca kimse görmüyordu. Açık zemin üzerinde beyaz kart. */
 
@@ -363,7 +278,7 @@
     .section { padding: 72px 80px; }
     .section-tag {
       font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
-      text-transform: uppercase; color: var(--red);
+      text-transform: uppercase; color: #B02020;
       margin-bottom: 16px; display: block;
     }
     h2 {
@@ -379,14 +294,9 @@
 
     /* "Güven ile başlar" bilerek sıkı tutuldu: üç kısa adım, sayfanın en çok
        yer kaplayan bölümü olmamalı. Numara başlıkla aynı satırda. */
-    #nasil-calisir { padding: 54px 80px; }
-    #nasil-calisir h2 { font-size: clamp(26px, 3vw, 34px); }
-    #nasil-calisir .section-sub { margin-bottom: 28px; max-width: 640px; }
-    #nasil-calisir .steps { gap: 18px; }
     .step-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
     .step-head .step-num { margin-bottom: 0; font-size: 16px; }
     .step-head h3 { margin-bottom: 0; font-size: 16px; }
-    @media (max-width: 768px) { #nasil-calisir { padding: 42px 24px; } }
     .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
     .step {
       padding: 0 24px 0 22px;
@@ -405,7 +315,7 @@
     .modules-section { background:var(--deep, #002266); padding: 100px 80px; }
     .modules-section .section-tag { color: var(--gold); }
     .modules-section h2 { color: var(--white); }
-    .modules-section .section-sub { color: rgba(255,255,255,0.5); }
+    .modules-section .section-sub { color: rgba(255,255,255,0.7); }
     .modules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; }
     .module-tile {
       background: rgba(255,255,255,0.04);
@@ -419,14 +329,7 @@
       font-size: 20px; margin-bottom: 20px;
     }
     .module-tile h3 { font-size: 20px; font-weight: 600; color: var(--white); margin-bottom: 8px; }
-    .module-tile p { font-size: 14px; color: rgba(255,255,255,0.45); line-height: 1.6; }
-    .module-tile .coming {
-      display: inline-block; margin-top: 12px;
-      font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 3px 10px; border-radius: 20px;
-      background: rgba(201,168,76,0.15); color: var(--gold);
-    }
+    .module-tile p { font-size: 14px; color: rgba(255,255,255,0.7); line-height: 1.6; }
 
     /* Daha az kutucuk: dört ana özellik büyük, geri kalanı tek satırda. */
     .more-row { margin-top: 28px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.12); }
@@ -445,27 +348,6 @@
     .waitlist-left { padding-top: 8px; }
     .waitlist-left h2 { margin-bottom: 16px; }
     .waitlist-left p { font-size: 16px; color: var(--muted); line-height: 1.65; margin-bottom: 32px; }
-    .trust-items { display: flex; flex-direction: column; gap: 16px; }
-    .trust-item { display: flex; align-items: flex-start; gap: 14px; }
-    .trust-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--red); flex-shrink: 0; margin-top: 6px;
-    }
-    .trust-text { font-size: 14px; color: var(--muted); line-height: 1.5; }
-
-    .waitlist-form {
-      background: var(--white);
-      border-radius: 20px;
-      padding: 40px;
-      border: 1px solid var(--sand);
-    }
-    .form-title {
-      font-family: 'Playfair Display', serif;
-      font-size: 22px; font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .form-sub { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
-    .form-group { margin-bottom: 18px; }
     label {
       display: block; font-size: 12px; font-weight: 600;
       letter-spacing: 0.04em; color: var(--muted);
@@ -487,60 +369,10 @@
     }
     select { cursor: pointer; }
     textarea { resize: vertical; min-height: 90px; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .invite-field {
-      background: rgba(201,168,76,0.08);
-      border-color: rgba(201,168,76,0.4);
-    }
-    .invite-field:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
-    }
-    .invite-hint {
-      font-size: 11px; color: var(--muted); margin-top: 5px;
-      display: flex; align-items: center; gap: 5px;
-    }
-    .submit-btn {
-      width: 100%; padding: 15px;
-      background: var(--red); color: var(--white);
-      border: none; border-radius: 8px;
-      font-family: 'Instrument Sans', sans-serif;
-      font-size: 15px; font-weight: 600;
-      cursor: pointer; transition: background .2s, transform .15s;
-      margin-top: 8px;
-    }
-    .submit-btn:hover { background: var(--red2); transform: translateY(-1px); }
-    .submit-btn:active { transform: scale(0.98); }
-    .form-footer {
-      text-align: center; font-size: 12px; color: var(--muted);
-      margin-top: 16px; line-height: 1.5;
-    }
-
-    /* ── SUCCESS STATE ── */
-    .success-state {
-      display: none; text-align: center; padding: 20px 0;
-    }
-    .success-icon {
-      width: 64px; height: 64px; border-radius: 50%;
-      background: rgba(192,57,43,0.1);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 28px; margin: 0 auto 20px;
-    }
-    .success-title {
-      font-family: 'Playfair Display', serif;
-      font-size: 24px; font-weight: 700; margin-bottom: 10px;
-    }
-    .success-sub { font-size: 14px; color: var(--muted); line-height: 1.6; }
-    .position-badge {
-      display: inline-block; margin-top: 20px;
-      background: var(--red); color: var(--white);
-      font-size: 13px; font-weight: 600;
-      padding: 10px 24px; border-radius: 30px;
-    }
 
     /* ── INVITE MODAL ── */
     .modal-overlay {
-      position: fixed; inset: 0; z-index: 200;
+      position: fixed; inset: 0; z-index: 400;
       background: rgba(26,18,8,0.7);
       display: none; align-items: center; justify-content: center;
       backdrop-filter: blur(4px);
@@ -567,25 +399,6 @@
       font-size: 24px; font-weight: 700; margin-bottom: 8px;
     }
     .modal p { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 24px; }
-    .invite-code-display {
-      background: var(--cream); border: 2px dashed var(--sand);
-      border-radius: 12px; padding: 20px;
-      text-align: center; margin-bottom: 20px;
-    }
-    .invite-code {
-      font-family: 'Playfair Display', serif;
-      font-size: 34px; font-weight: 900;
-      letter-spacing: 6px; color: var(--ink);
-    }
-    .copy-btn {
-      width: 100%; padding: 13px;
-      background:var(--deep, #002266); color: var(--white);
-      border: none; border-radius: 8px;
-      font-family: 'Instrument Sans', sans-serif;
-      font-size: 14px; font-weight: 600;
-      cursor: pointer; transition: background .2s;
-    }
-    .copy-btn:hover { background: #2d2010; }
 
     /* ── FOOTER ── */
     footer {
@@ -599,16 +412,6 @@
     }
     .footer-logo span { color: var(--red); }
     .footer-text { font-size: 13px; color: rgba(255,255,255,0.35); }
-    .lang-switcher { display: flex; gap: 12px; }
-    .lang-btn {
-      background: none; border: 1px solid rgba(255,255,255,0.2);
-      color: rgba(255,255,255,0.5); font-size: 12px; font-weight: 600;
-      padding: 6px 12px; border-radius: 6px; cursor: pointer;
-      transition: all .2s; font-family: 'Instrument Sans', sans-serif;
-    }
-    .lang-btn.active, .lang-btn:hover {
-      border-color: var(--red); color: var(--white); background: var(--red);
-    }
 
     /* ── ANIMATIONS ── */
     .fade-up {
@@ -636,160 +439,6 @@
     .module-tile h3 { margin-bottom: 6px; }
       .waitlist-section { grid-template-columns: 1fr; padding: 44px 24px 64px; gap: 40px; }
       footer { flex-direction: column; gap: 20px; text-align: center; padding: 40px 24px; }
-      .library-section-grid { grid-template-columns: 1fr !important; padding: 60px 24px !important; gap: 40px !important; }
-    }
-  
-    /* ── MOBILE NAV ── */
-    .hamburger {
-      display: none; flex-direction: column; gap: 5px;
-      background: none; border: none; cursor: pointer;
-      padding: 6px; border-radius: 8px; transition: background .15s;
-      flex-shrink: 0;
-    }
-    .hamburger:hover { background: var(--warm, #F0EAE0); }
-    .hamburger span {
-      display: block; width: 22px; height: 2px;
-      background: var(--ink, #1A1208); border-radius: 2px;
-      transition: transform .3s, opacity .3s;
-    }
-    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-    .hamburger.open span:nth-child(2) { opacity: 0; }
-    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-    .mobile-menu {
-      display: none; position: fixed;
-      top: 58px; left: 0; right: 0; bottom: 0;
-      background: var(--white, #fff); z-index: 99;
-      flex-direction: column; overflow-y: auto;
-      border-top: 1px solid rgba(212,197,169,.4);
-      animation: slideDown .2s ease;
-    }
-    .mobile-menu.open { display: flex; }
-    @keyframes slideDown {
-      from { opacity: 0; transform: translateY(-8px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    .mm-user {
-      display: flex; align-items: center; gap: 14px;
-      padding: 20px 24px;
-      background: var(--navy, #003399);
-    }
-    .mm-avatar {
-      width: 46px; height: 46px; border-radius: 50%;
-      background: var(--red, #D42B2B); color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px; font-weight: 700; flex-shrink: 0;
-    }
-    .mm-name { font-size: 15px; font-weight: 600; color: #fff; }
-    .mm-status { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 2px; }
-    .mm-links { display: flex; flex-direction: column; padding: 12px 16px; gap: 2px; flex: 1; }
-    .mm-link {
-      display: flex; align-items: center; gap: 14px;
-      padding: 13px 12px; border-radius: 10px;
-      font-size: 15px; font-weight: 500;
-      color: var(--ink, #1A1208); text-decoration: none;
-      transition: background .15s; cursor: pointer;
-    }
-    .mm-link:hover { background: var(--warm, #F0EAE0); }
-    .mm-link.active { background: rgba(27,58,140,.07); color: var(--navy, #003399); font-weight: 600; }
-    .mm-link-icon { font-size: 20px; width: 28px; text-align: center; flex-shrink: 0; }
-    .mm-badge {
-      margin-left: auto; font-size: 10px; font-weight: 700;
-      padding: 2px 8px; border-radius: 20px;
-      background: var(--red, #D42B2B); color: #fff;
-    }
-    .mm-divider { height: 1px; background: rgba(212,197,169,.35); margin: 8px 16px; }
-    .mm-section-label {
-      font-size: 10px; font-weight: 600; letter-spacing: .09em;
-      text-transform: uppercase; color: var(--muted, #6B5E4E);
-      padding: 8px 24px 4px;
-    }
-    .mm-footer {
-      padding: 16px 24px 32px;
-      border-top: 1px solid rgba(212,197,169,.25);
-    }
-    .mm-logout {
-      display: flex; align-items: center; gap: 10px;
-      font-size: 14px; color: var(--red, #D42B2B);
-      background: none; border: none; cursor: pointer;
-      font-family: inherit; font-weight: 500; padding: 8px 0;
-    }
-
-    @media (max-width: 768px) {
-      .nav-tabs { display: none !important; }
-      .hamburger { display: flex !important; }
-      .nav-search { max-width: 160px !important; }
-    }
-    @media (max-width: 480px) {
-      .nav-search { display: none !important; }
-    }
-
-
-  @keyframes popIn {
-    from { transform: scale(.95); opacity: 0; }
-    to   { transform: scale(1);   opacity: 1; }
-  }
-
-
-  /* Toggle switch */
-
-  .cm-toggle.on { background: #003399; }
-
-
-  .cm-toggle.on::after, .cm-toggle.locked::after { transform: translateX(18px); }
-
-  .cm-cat.open .cm-chevron { transform: rotate(180deg); }
-
-  .cm-cat.open .cm-cat-body { display: block; }
-
-
-    @media (max-width: 900px) { }
-  
-    /* ── TRUST + AI SECTION ── */
-    .trust-ai-section { padding: 100px 80px; background: var(--cream); }
-    .trust-ai-inner { max-width: 900px; margin: 0 auto; }
-    .trust-ai-section h2 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin-bottom: 20px; color: var(--ink); }
-    .trust-ai-section h2 em { color: var(--red); font-style: normal; }
-    .trust-ai-lead { font-size: 17px; line-height: 1.7; color: var(--muted); max-width: 720px; margin-bottom: 48px; }
-    .trust-ai-lead strong { color: var(--ink); font-weight: 600; }
-
-    .ladder { display: flex; flex-direction: column; gap: 0; margin-bottom: 40px; }
-    .rung { display: flex; gap: 22px; padding: 24px 0; position: relative; }
-    .rung + .rung { border-top: 1px solid var(--sand); }
-    .rung-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 52px; }
-    .rung-num { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 20px; }
-    .rung-live   .rung-num { background: rgba(212,43,43,.1);  color: var(--red); }
-    .rung-soon   .rung-num { background: rgba(138,120,105,.14); color: var(--muted); }
-    .rung-expert .rung-num { background: rgba(201,168,76,.18); color: #9A7D2E; }
-    .meter { display: flex; flex-direction: column; gap: 4px; }
-    .meter i { width: 7px; height: 7px; border-radius: 50%; background: var(--sand); }
-    .rung-live   .meter i.on { background: var(--red); }
-    .rung-soon   .meter i.on { background: var(--muted); }
-    .rung-expert .meter i.on { background: var(--gold, #C9A84C); }
-    .rung-body { flex: 1; }
-    .rung-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
-    .rung-icon { font-size: 22px; }
-    .rung-head h3 { font-size: 18px; color: var(--ink); margin: 0; }
-    .rung-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
-    .badge-free { background: rgba(212,43,43,.1); color: var(--red); }
-    .badge-soon { background: rgba(138,120,105,.15); color: var(--muted); }
-    .badge-gold { background: rgba(201,168,76,.18); color: #9A7D2E; }
-    .rung-soon { opacity: .82; }
-    .rung-body p { font-size: 14px; line-height: 1.65; color: var(--muted); margin: 0; }
-
-    .trust-fineprint { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px; background: rgba(255,255,255,.6); border: 1px solid var(--sand); border-radius: 14px; margin-bottom: 32px; }
-    .trust-fineprint span { font-size: 13px; color: var(--muted); line-height: 1.5; }
-
-    .ai-ctas { display: flex; gap: 14px; flex-wrap: wrap; }
-    .ai-cta { display: inline-flex; align-items: center; font-weight: 700; font-size: 15px; text-decoration: none; padding: 12px 22px; border-radius: 12px; transition: transform .12s; }
-    .ai-cta:hover { transform: translateY(-1px); }
-    .ai-cta-red { background: var(--red); color: #fff; }
-    .ai-cta-gold { background: var(--gold, #C9A84C); color: var(--ink); }
-    @media (max-width: 860px) {
-      .trust-ai-section { padding: 64px 24px; }
-      .rung { gap: 16px; }
-      .ai-ctas { flex-direction: column; }
-      .ai-cta { justify-content: center; }
     }
 
     /* Sprachschalter TR | DE (nur Startseite, eigener Speicher bb_home_lang) */
@@ -799,6 +448,11 @@
     .hl-btn:hover { opacity:.85; }
     .hl-btn.on { background:#fff; opacity:1; box-shadow:0 1px 3px rgba(0,0,0,.15); }
     .hl-btn:focus-visible { outline:2px solid var(--red,#D42B2B); outline-offset:1px; }
+    @media (max-width: 480px) { /* no room for "Kaydol" in the bar: the red button right below leads there too */
+      nav { padding: 14px 16px; }
+      .nav-links .nav-cta { display: none; }
+      .hl-btn { padding: 8px 9px; }
+    }
 
     /* ── Spezifikation 30.11.: Hero-Eyebrow, Problem, Grundpfeiler, Trust ── */
     .hero-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); margin-bottom: 14px; display: block; }
@@ -819,7 +473,6 @@
 </style>
 
   <!-- PWA -->
-  <script src="platform-config.js"></script>
   <link rel="manifest" href="manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -840,7 +493,6 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-96.png">
   <link rel="shortcut icon" href="icons/icon-96.png">
-  <script src="i18n.js"></script>
   <link rel="stylesheet" href="brand.css">
 </head>
 <body>
@@ -875,10 +527,9 @@
       </a>
     </div>
     <p class="cta-note">Kredi kartı gerekmez · 1 dakikada ücretsiz kayıt</p>
-    <p class="cta-note" style="margin-top:6px;">Gerçek isimler · Verilerin Frankfurt'ta</p>
-    <p class="cta-note" style="margin-top:10px;color:var(--ink,#1a1208);font-weight:600;">🌐 Her şey Almanca ve diğer dillere yapay zekâ ile çevrilir. Türkçe yaz, herkes kendi dilinde okusun.</p>
+    <p class="cta-note" style="margin-top:6px;">Gerçek isminle katılırsın · Verilerin Almanya'da (Frankfurt)</p>
+    <p class="cta-note" style="margin-top:10px;color:var(--ink,#1a1208);font-weight:600;">🌐 Gönderiler ve mesajlar tek dokunuşla Almancaya ve diğer dillere çevrilir. Türkçe yaz, herkes kendi dilinde okusun.</p>
     <p style="font-size:14px;color:var(--muted);margin-top:14px;">Hesabın var mı? <a href="login.html" style="color:var(--red);font-weight:700;text-decoration:none;">Giriş yap →</a></p>
-
 
     <div class="hero-principle">
       <span class="hp-label">Prensibimiz</span>
@@ -962,7 +613,7 @@
       <div class="sp-card">
         <span class="sp-n">3</span>
         <h3 data-de="Faire Qualität statt Ausnutzung">Suistimal Yerine Adil Kalite</h3>
-        <p data-de="Unternehmen und Fachleute werden bei uns nicht durch Werbung sichtbar, sondern durch geprüfte Qualifikation, Preistransparenz und ehrliche Arbeit.">İşletmeler ve uzmanlar burada reklam bütçesiyle değil; belgelenmiş yetkinlik, fiyat şeffaflığı ve güvenilir iş ahlakıyla yer alır.</p>
+        <p data-de="Unternehmen und Fachleute überzeugen bei uns mit geprüfter Qualifikation, Preistransparenz und ehrlicher Arbeit. Bezahlte Plätze sind immer als „Hervorgehoben“ gekennzeichnet.">İşletmeler ve uzmanlar burada belgelenmiş yetkinlik, fiyat şeffaflığı ve güvenilir iş ahlakıyla yer alır. Ücretli yerler her zaman “Öne çıkan” diye işaretlenir.</p>
       </div>
     </div>
   </div>
@@ -1069,126 +720,16 @@
       <div class="sp-card">
         <span class="sp-n">📄</span>
         <h3 data-de="7-Tage-Nachweispflicht für Anbieter">İşletme ve Uzmanlara 7 Gün Belge Şartı</h3>
-        <p data-de="Unternehmen und Fachleute werden erst nach Prüfung offizieller Dokumente freigeschaltet. Profile ohne Nachweis werden nach 7 Tagen automatisch gelöscht.">Kurumsal profiller ancak resmi belgeleri doğrulandıktan sonra vitrine çıkar. 7 gün içinde belge yüklemeyen başvurular otomatik silinir.</p>
+        <p data-de="Unternehmen und Fachleute werden erst nach Prüfung offizieller Dokumente freigeschaltet. Bewerbungen ohne Nachweis entfernen wir nach 7 Tagen.">Kurumsal profiller ancak resmi belgeleri doğrulandıktan sonra vitrine çıkar. 7 gün içinde belge yüklenmeyen başvuruları kaldırırız.</p>
       </div>
       <div class="sp-card">
         <span class="sp-n">🔒</span>
-        <h3 data-de="DSGVO &amp; Menschliche Kontrolle">GDPR (DSGVO) ve İnsan Denetimi</h3>
-        <p data-de="Deine Daten sind geschützt, und auch unsere KI-Werkzeuge arbeiten stets unter menschlicher Aufsicht.">Kişisel verileriniz güvendedir; yapay zekâ araçlarımız dahi her zaman insan gözetiminde çalışır.</p>
+        <h3 data-de="DSGVO &amp; Hilfe von Menschen">GDPR (DSGVO) ve İnsan Desteği</h3>
+        <p data-de="Deine persönlichen Daten verkaufen wir nicht. AbiBOT ist eine KI und kann sich irren; bei wichtigen Fragen kannst du die Antwort von einer Fachperson prüfen lassen.">Kişisel verilerinizi satmayız. AbiBOT bir yapay zekâdır ve yanılabilir; önemli konularda cevabını bir uzmana kontrol ettirebilirsiniz.</p>
       </div>
     </div>
   </div>
 </section>
-
-
-
-
-
-
-
-
-
-
-
-<script type="module">
-  // Maskiert HTML-Sonderzeichen. Eingefuegt beim Sicherheits-Audit 10.10.2026:
-  // Mitgliedertexte (Namen, Titel, Beschreibungen) gingen vorher unveraendert
-  // in die Seite und konnten dort eigenes HTML/JS mitbringen.
-  function escBB(v) {
-    return String(v ?? '')
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
-  import { createClient } from '/supabase.js';
-  const sb = createClient(
-    'https://wxjudojlwksivhzjnmim.supabase.co',
-    'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303'
-  );
-  // Wrapped in an async IIFE: this block uses `return` for its early
-  // exits, and a top-level `return` inside <script type="module"> is a
-  // SyntaxError — which stopped the whole script from ever running.
-  (async () => {
-    // Icons AND Turkish labels come from platform-config.js — the page
-    // previously printed the raw id ('legal', 'tax') on a Turkish-only site.
-    const CAT_ICONS = (window.BB_CONFIG && window.BB_CONFIG.categoryIcons) || {};
-    const CAT_NAMES = (window.BB_CONFIG && window.BB_CONFIG.categoryLabels) || {};
-    const COLORS = ['#D42B2B','#003399','#1E7B4B','#C9A84C','#185FA5'];
-
-    const grid = document.getElementById('hp-experts-grid');
-    const section = document.getElementById('uzmanlar');
-
-    // Three outcomes, all handled: previously any failure (or a render error)
-    // left the two grey skeleton boxes on the page forever, and an empty
-    // result left the heading advertising an expert team with nothing under it.
-    let data = null, error = null;
-    try {
-      const res = await sb.from('expert_cards_public').select('*').eq('is_active', true).limit(3);
-      data = res.data; error = res.error;
-    } catch (e) { error = e; }
-
-    if (error) {
-      console.error('Landing experts load error:', error);
-      if (grid) grid.innerHTML = '<div style="grid-column:1/-1;padding:24px;text-align:center;font-size:13px;color:rgba(255,255,255,.55);">Uzmanlar şu anda yüklenemedi.</div>';
-      return;
-    }
-  
-    if (!data || !data.length) {
-      // The nav links to #uzmanlar, so this section must always exist —
-      // hiding it left that link pointing at nothing. Honest empty state
-      // instead: say the team is being built and invite experts to apply.
-      if (grid) grid.innerHTML = `
-        <div style="grid-column:1/-1;text-align:center;padding:48px 24px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;">
-          <div style="font-size:34px;margin-bottom:12px;">🎓</div>
-          <div style="font-family:'Playfair Display',serif;font-size:20px;color:#fff;margin-bottom:8px;">Uzman ekibimizi kuruyoruz</div>
-          <p style="font-size: 13px;color:rgba(255,255,255,.6);line-height:1.7;max-width:460px;margin:0 auto 20px;">Hukuk, sağlık, finans ve vize alanlarında Türkçe konuşan uzmanları aramıza katıyoruz. Siz de bu alanlarda çalışıyorsanız başvurabilirsiniz.</p>
-          <a href="uzman-basvuru.html" style="display:inline-flex;align-items:center;gap:8px;padding:12px 26px;background:var(--red,#D42B2B);color:#fff;border-radius:9px;font-size:14px;font-weight:700;text-decoration:none;font-family:'Instrument Sans',sans-serif;">🎓 Uzman Olarak Kayıt Ol →</a>
-        </div>`;
-      return;
-    }
-
-
-    try {
-    grid.innerHTML = data.map(e => {
-      const name = `${escBB(e.first_name||'')} ${escBB(e.last_name||'')}`.trim() || 'Uzman';
-      const initials = ((e.first_name?.[0]||'')+(e.last_name?.[0]||'')).toUpperCase()||'U';
-      const color = COLORS[name.charCodeAt(0) % COLORS.length];
-      const avg = e.avg_rating ? parseFloat(e.avg_rating).toFixed(1) : null;
-      const stars = avg ? '⭐'.repeat(Math.round(parseFloat(avg))) + '☆'.repeat(5 - Math.round(parseFloat(avg))) : '☆☆☆☆☆';
-      const cats = (e.categories||[]).slice(0,3).map(c=>`<span style="font-size:10px;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.6);">${CAT_ICONS[c]||''} ${CAT_NAMES[c]||c}</span>`).join('');
-      return `
-        <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:22px;transition:all .2s;"
-             onmouseover="this.style.background='rgba(255,255,255,.09)';this.style.borderColor='rgba(255,255,255,.2)'"
-             onmouseout="this.style.background='rgba(255,255,255,.05)';this.style.borderColor='rgba(255,255,255,.1)'">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-            <div style="width:46px;height:46px;border-radius:50%;background:${color};display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:#fff;flex-shrink:0;">${initials}</div>
-            <div>
-              <div style="font-size:14px;font-weight:700;color:#fff;">${name}</div>
-              <div style="font-size:11px;color:rgba(255,255,255,.45);margin-top:1px;">${escBB(e.title||'Uzman')}</div>
-            </div>
-            ${e.is_verified ? '<span style="margin-left:auto;font-size:10px;font-weight:600;padding:3px 8px;border-radius:10px;background:rgba(30,123,75,.2);color:#4ADE80;flex-shrink:0;">✓ Doğrulandı</span>' : ''}
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px;">${cats}</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <div>
-              <div style="font-size:14px;line-height:1;">${stars}</div>
-              <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:3px;">${avg ? avg+'/5 · '+e.total_rated+' değerlendirme' : 'Henüz değerlendirilmedi'}</div>
-            </div>
-            <a href="expert-profile.html?id=${e.expert_id}" style="font-size:12px;font-weight:600;color:rgba(255,255,255,.7);text-decoration:none;padding:6px 12px;border:1px solid rgba(255,255,255,.15);border-radius:7px;transition:all .15s;"
-               onmouseover="this.style.background='rgba(255,255,255,.1)';this.style.color='#fff'"
-               onmouseout="this.style.background='';this.style.color='rgba(255,255,255,.7)'">
-              👤 Profil
-            </a>
-          </div>
-        </div>`;
-    }).join('');
-    } catch (e) {
-      // A render failure used to leave the skeletons in place indefinitely.
-      console.error('Landing experts render error:', e);
-      if (grid) grid.innerHTML = '<div style="grid-column:1/-1;padding:24px;text-align:center;font-size:13px;color:rgba(255,255,255,.55);">Uzmanlar şu anda yüklenemedi.</div>';
-    }
-  })();
-</script>
 
 <!-- JOIN CTA -->
 <section class="qa-section">
@@ -1227,7 +768,6 @@
       <a class="faq-cta" href="hakkimizda.html">Ekibi tanı →</a>
     </div>
 
-
     <div class="qa-card qa-wide">
       <h3>İşletmen ya da hizmetin mi var?</h3>
       <p>Güvenilir ve kaliteli hizmet sunan bir işletmen varsa; özel ders
@@ -1265,17 +805,15 @@
     </div>
   </div>
 
-
     <div style="text-align:center;margin-top:22px;">
       <a href="login.html?tab=register" class="btn-primary" style="display:inline-flex;">
         <span data-de="Jetzt Profil erstellen">Ücretsiz Profilini Oluştur</span>
         <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </a>
       <p class="cta-note">Kredi kartı gerekmez · 1 dakikada ücretsiz kayıt</p>
-      <p style="font-size:13px;color:var(--muted);margin-top:10px;">Zaten hesabın var mı? <a href="login.html" style="color:var(--red);font-weight:600;text-decoration:none;">Giriş yap</a></p>
+      <p style="font-size:13px;color:var(--muted);margin-top:10px;">Zaten hesabın var mı? <a href="login.html" style="color:#B02020;font-weight:600;text-decoration:none;">Giriş yap</a></p>
     </div>
 
-    
   </div>
 </section>
 
@@ -1285,13 +823,12 @@
   <p class="footer-text"><a href="legal.html#impressum" style="color:rgba(255,255,255,.35);text-decoration:none;margin-right:14px;font-size:12px;">Impressum</a><a href="legal.html#privacy" style="color:rgba(255,255,255,.35);text-decoration:none;margin-right:14px;font-size:12px;">Gizlilik</a><a href="legal.html#terms" style="color:rgba(255,255,255,.35);text-decoration:none;margin-right:14px;font-size:12px;">Kullanım Şartları</a><a href="legal.html#cookies" style="color:rgba(255,255,255,.35);text-decoration:none;margin-right:14px;font-size:12px;">Çerezler</a>© 2026 BizdenBize · Almanya’daki güvenilir Türklerin dijital mahallesi.</p>
 </footer>
 
-
 <script>
   // Sprachschalter TR | DE fuer die Startseite. Eigenstaendig: beruehrt i18n.js nicht.
   // Tuerkisch bleibt der Standard und steht im HTML; Deutsch wird hier eingesetzt.
   (function () {
     var KEY = 'bb_lang';   // gleicher Schlüssel wie lang.js: Startseite und Plattform teilen EINE Sprachwahl
-    var D = [["nav .nav-links a[href=\"#bekle\"]", 0, "So funktioniert’s", "h"], ["nav .nav-links a[href=\"#ozellikler\"]", 0, "Funktionen", "h"], ["nav .nav-links a[href=\"#guven\"]", 0, "Sicherheit", "h"], ["nav .nav-links .nav-login", 0, "Anmelden", "h"], ["nav .nav-links .nav-cta", 0, "Registrieren →", "h"], [".hero-left .cta-note", 0, "Keine Kreditkarte nötig · Kostenlos registrieren in 1 Minute", "h"], [".hero-left .cta-note", 1, "Echte Namen · Deine Daten in Frankfurt", "h"], [".hero-left .cta-note", 2, "🌐 Alles wird per KI ins Deutsche und in weitere Sprachen übersetzt. Schreib auf Türkisch – jeder liest in seiner Sprache.", "h"], [".hero-left > p[style*=\"margin-top:14px\"]", 0, "Schon ein Konto? <a href=\"login.html\" style=\"color:var(--red);font-weight:700;text-decoration:none;\">Anmelden →</a>", "h"], [".hp-label", 0, "Unser Prinzip", "h"], [".hp-give", 0, "Vernetzen. Teilen.", "h"], [".hp-get", 0, "Erfolgreich sein.", "h"], ["#hero-cards .preview-card .card-name", 0, "Frag nach", "h"], ["#hero-cards .preview-card .card-city", 0, "Aufenthalt, Miete, Gesundheit, Steuern", "h"], ["#hero-cards .preview-card .card-body", 0, "Hängst du in Deutschland an etwas fest? Frag in der Nachbarschaft – Nachbarn und AbiBOT antworten dir auf Türkisch.", "h"], ["#hero-cards .preview-card .card-name", 1, "Finde jemanden, dem du vertrauen kannst", "h"], ["#hero-cards .preview-card .card-city", 1, "Betriebe und Experten in deiner Stadt", "h"], ["#hero-cards .preview-card .card-body", 1, "Handwerker, Restaurant, Anwalt, Steuerberater: such nach den Bewertungen echter Mitglieder aus.", "h"], ["#hero-cards .preview-card .card-tag", 1, "Türkische Betriebe · Experten", "h"], ["#hero-cards .preview-card .card-name", 2, "Echte Menschen", "h"], ["#hero-cards .preview-card .card-city", 2, "Wer steckt hinter der Seite?", "h"], ["#hero-cards .preview-card .card-tag", 2, "Team", "h"], [".modules-section .section-tag", 0, "Was es gibt", "h"], [".modules-section .section-sub", 0, "Die Plattform ist auf Türkisch. Deine Beiträge, Nachrichten und AbiBOT-Antworten werden per KI mit einem Tipp ins Deutsche und in weitere Sprachen übersetzt – und deutsche Texte ins Türkische. So treffen sich Alteingesessene und Neue, mit und ohne Deutschkenntnisse, in derselben Nachbarschaft.", "h"], [".more-label", 0, "…und mehr, alles mit demselben Konto:", "h"], [".more-chip", 0, "📚 Bibliothek", "h"], [".more-chip", 1, "🎉 Veranstaltungen &amp; Webinare", "h"], [".more-chip", 2, "🛍️ Kleinanzeigen &amp; Shopping", "h"], [".more-chip", 3, "💼 Jobs &amp; Arbeit", "h"], [".more-chip", 4, "🏡 Haustausch <small>NEU</small>", "h"], [".more-chip", 5, "🩺 Türkischsprachige Ärzte <small>NEU</small>", "h"], [".more-chip", 6, "✏️ Nachhilfe <small>NEU</small>", "h"], [".more-chip", 7, "✍️ Meinungen", "h"], [".modules-section > div[style*=\"max-width:700px\"] p", 0, "Willst du dir erst ein Bild machen, bevor du dich registrierst? Die Meinungen sind öffentlich – du kannst sie ohne Mitgliedschaft lesen.", "h"], [".modules-section a[href=\"blog.html\"]", 0, "✍️ Meinungen lesen", "t"], [".qa-card h3", 0, "Was kostet es?", "h"], [".qa-card:nth-child(1) > p", 0, "Mitgliedschaft, Mahallem, Bibliothek, die tägliche Fragenzahl bei AbiBOT, Veranstaltungen und private Anzeigen sind für Mitglieder kostenlos. Betriebe, Expertinnen, Experten und Organisationen, die zu gewerblichen Zwecken werben, zahlen ein angemessenes Entgelt. Persönliche Daten werden nicht verkauft.", "h"], [".faq-cta", 0, "Was kostet, was nicht →", "h"], [".qa-card h3", 1, "Wer steckt hinter der Seite?", "h"], [".qa-card:nth-child(2) > p", 0, "An der Spitze des Teams steht eine Frau, die vor 27 Jahren als Ingenieurin nach Deutschland eingewandert ist und die alten wie die neuen Zugewanderten und auch die Deutschen gut kennt. An ihrer Seite zwei Fachleute aus der neuen Generation.", "h"], [".faq-cta", 1, "Das Team kennenlernen →", "h"], [".qa-card h3", 2, "Hast du einen Betrieb oder eine Dienstleistung?", "h"], [".qa-card:nth-child(3) > p:not(.qa-note)", 0, "Wenn du einen vertrauenswürdigen Betrieb mit guter Qualität hast; Nachhilfe gibst; in Recht, Versicherung, Finanzen, Immobilien, Gesundheit oder Einwanderungsbürokratie etabliert bist; Personal oder Arbeit suchst; deine Wohnung vermietest, eine Wohnung suchst oder einen Ferienhaus-Tausch machen möchtest – <strong>schreib uns.</strong>", "h"], [".qa-note", 0, "Wir stellen dich zu Sonderpreisen der Eröffnungskampagne vor.", "h"], [".faq-cta", 2, "Schreib uns →", "h"], [".waitlist-section .section-tag", 0, "Mach mit", "h"], [".step h3", 0, "Mit echtem Namen registrieren", "h"], [".step p", 0, "Dein Name, deine E-Mail und ein Passwort. Wir möchten deinen echten Namen, kein Pseudonym – diese Nachbarschaft ist ein Ort, an dem man sich kennt.", "h"], [".step h3", 1, "E-Mail bestätigen", "h"], [".step p", 1, "Wir schicken einen Link an deine Adresse. Sobald du ihn anklickst, ist dein Konto aktiv – so ist jeder mit einer echten E-Mail-Adresse dabei.", "h"], [".step h3", 2, "Der Nachbarschaft beitreten", "h"], [".step p", 2, "Der Rest liegt bei dir: Fragen stellen, Anzeigen aufgeben, zu Veranstaltungen gehen, Nachbarn kennenlernen.", "h"], [".waitlist-left .cta-note", 0, "Keine Kreditkarte nötig · Kostenlos registrieren in 1 Minute", "h"], [".waitlist-left p[style*=\"font-size:13px\"]", 0, "Schon ein Konto? <a href=\"login.html\" style=\"color:var(--red);font-weight:600;text-decoration:none;\">Anmelden</a>", "h"], [".footer-text a", 1, "Datenschutz", "h"], [".footer-text a", 2, "Nutzungsbedingungen", "h"], [".footer-text a", 3, "Cookies", "h"], [".footer-text", 0, "© 2026 BizdenBize · Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland.", "l"]];
+    var D = [["nav .nav-links a[href=\"#bekle\"]", 0, "So funktioniert’s", "h"], ["nav .nav-links a[href=\"#ozellikler\"]", 0, "Funktionen", "h"], ["nav .nav-links a[href=\"#guven\"]", 0, "Sicherheit", "h"], ["nav .nav-links .nav-login", 0, "Anmelden", "h"], ["nav .nav-links .nav-cta", 0, "Registrieren →", "h"], [".hero-left .cta-note", 0, "Keine Kreditkarte nötig · Kostenlos registrieren in 1 Minute", "h"], [".hero-left .cta-note", 1, "Mit echtem Namen dabei · Deine Daten liegen in Frankfurt", "h"], [".hero-left .cta-note", 2, "🌐 Beiträge und Nachrichten werden mit einem Tipp ins Deutsche und in weitere Sprachen übersetzt. Schreib auf Türkisch – jeder liest in seiner Sprache.", "h"], [".hero-left > p[style*=\"margin-top:14px\"]", 0, "Schon ein Konto? <a href=\"login.html\" style=\"color:var(--red);font-weight:700;text-decoration:none;\">Anmelden →</a>", "h"], [".hp-label", 0, "Unser Prinzip", "h"], [".hp-give", 0, "Vernetzen. Teilen.", "h"], [".hp-get", 0, "Erfolgreich sein.", "h"], ["#hero-cards .preview-card .card-name", 0, "Frag nach", "h"], ["#hero-cards .preview-card .card-city", 0, "Aufenthalt, Miete, Gesundheit, Steuern", "h"], ["#hero-cards .preview-card .card-body", 0, "Hängst du in Deutschland an etwas fest? Frag in der Nachbarschaft – Nachbarn und AbiBOT antworten dir auf Türkisch.", "h"], ["#hero-cards .preview-card .card-name", 1, "Finde jemanden, dem du vertrauen kannst", "h"], ["#hero-cards .preview-card .card-city", 1, "Betriebe und Experten in deiner Stadt", "h"], ["#hero-cards .preview-card .card-body", 1, "Handwerker, Restaurant, Anwalt, Steuerberater: such nach den Bewertungen echter Mitglieder aus.", "h"], ["#hero-cards .preview-card .card-tag", 1, "Türkische Betriebe · Experten", "h"], ["#hero-cards .preview-card .card-name", 2, "Echte Menschen", "h"], ["#hero-cards .preview-card .card-city", 2, "Wer steckt hinter der Seite?", "h"], ["#hero-cards .preview-card .card-tag", 2, "Team", "h"], [".modules-section .section-tag", 0, "Was es gibt", "h"], [".modules-section .section-sub", 0, "Die Plattform ist auf Türkisch. Deine Beiträge, Nachrichten und AbiBOT-Antworten werden per KI mit einem Tipp ins Deutsche und in weitere Sprachen übersetzt – und deutsche Texte ins Türkische. So treffen sich Alteingesessene und Neue, mit und ohne Deutschkenntnisse, in derselben Nachbarschaft.", "h"], [".more-label", 0, "…und mehr, alles mit demselben Konto:", "h"], [".more-chip", 0, "📚 Bibliothek", "h"], [".more-chip", 1, "🎉 Veranstaltungen &amp; Webinare", "h"], [".more-chip", 2, "🛍️ Kleinanzeigen &amp; Shopping", "h"], [".more-chip", 3, "💼 Jobs &amp; Arbeit", "h"], [".more-chip", 4, "🏡 Haustausch <small>NEU</small>", "h"], [".more-chip", 5, "🩺 Türkischsprachige Ärzte <small>NEU</small>", "h"], [".more-chip", 6, "✏️ Nachhilfe <small>NEU</small>", "h"], [".more-chip", 7, "✍️ Meinungen", "h"], [".modules-section > div[style*=\"max-width:700px\"] p", 0, "Willst du dir erst ein Bild machen, bevor du dich registrierst? Die Meinungen sind öffentlich – du kannst sie ohne Mitgliedschaft lesen.", "h"], [".modules-section a[href=\"blog.html\"]", 0, "✍️ Meinungen lesen", "t"], [".qa-card h3", 0, "Was kostet es?", "h"], [".qa-card:nth-child(1) > p", 0, "Mitgliedschaft, Mahallem, Bibliothek, die tägliche Fragenzahl bei AbiBOT, Veranstaltungen und private Anzeigen sind für Mitglieder kostenlos. Betriebe, Expertinnen, Experten und Organisationen, die zu gewerblichen Zwecken werben, zahlen ein angemessenes Entgelt. Persönliche Daten werden nicht verkauft.", "h"], [".faq-cta", 0, "Was kostet, was nicht →", "h"], [".qa-card h3", 1, "Wer steckt hinter der Seite?", "h"], [".qa-card:nth-child(2) > p", 0, "An der Spitze des Teams steht eine Frau, die vor 27 Jahren als Ingenieurin nach Deutschland eingewandert ist und die alten wie die neuen Zugewanderten und auch die Deutschen gut kennt. An ihrer Seite zwei Fachleute aus der neuen Generation.", "h"], [".faq-cta", 1, "Das Team kennenlernen →", "h"], [".qa-card h3", 2, "Hast du einen Betrieb oder eine Dienstleistung?", "h"], [".qa-card:nth-child(3) > p:not(.qa-note)", 0, "Wenn du einen vertrauenswürdigen Betrieb mit guter Qualität hast; Nachhilfe gibst; in Recht, Versicherung, Finanzen, Immobilien, Gesundheit oder Einwanderungsbürokratie etabliert bist; Personal oder Arbeit suchst; deine Wohnung vermietest, eine Wohnung suchst oder einen Ferienhaus-Tausch machen möchtest – <strong>schreib uns.</strong>", "h"], [".qa-note", 0, "Wir stellen dich zu Sonderpreisen der Eröffnungskampagne vor.", "h"], [".faq-cta", 2, "Schreib uns →", "h"], [".waitlist-section .section-tag", 0, "Mach mit", "h"], [".step h3", 0, "Mit echtem Namen registrieren", "h"], [".step p", 0, "Dein Name, deine E-Mail und ein Passwort. Wir möchten deinen echten Namen, kein Pseudonym – diese Nachbarschaft ist ein Ort, an dem man sich kennt.", "h"], [".step h3", 1, "E-Mail bestätigen", "h"], [".step p", 1, "Wir schicken einen Link an deine Adresse. Sobald du ihn anklickst, ist dein Konto aktiv – so ist jeder mit einer echten E-Mail-Adresse dabei.", "h"], [".step h3", 2, "Der Nachbarschaft beitreten", "h"], [".step p", 2, "Der Rest liegt bei dir: Fragen stellen, Anzeigen aufgeben, zu Veranstaltungen gehen, Nachbarn kennenlernen.", "h"], [".waitlist-left .cta-note", 0, "Keine Kreditkarte nötig · Kostenlos registrieren in 1 Minute", "h"], [".waitlist-left p[style*=\"font-size:13px\"]", 0, "Schon ein Konto? <a href=\"login.html\" style=\"color:#B02020;font-weight:600;text-decoration:none;\">Anmelden</a>", "h"], [".footer-text a", 1, "Datenschutz", "h"], [".footer-text a", 2, "Nutzungsbedingungen", "h"], [".footer-text a", 3, "Cookies", "h"], [".footer-text", 0, "© 2026 BizdenBize · Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland.", "l"]];
     var META = {
       title: 'BizdenBize — Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland',
       desc: 'Geprüfte Erfahrung, echte Expertise und gute Nachbarschaft: Das digitale Mahalle der verlässlichen Türkinnen und Türken in Deutschland – Experten- und Betriebsverzeichnis, lokale Nachbarschaft, Deutschland-Guides und AbiBOT.'
@@ -1336,7 +873,12 @@
     if (q) set(cur);
     if (cur === 'de') apply('de'); else apply('tr');
     [].forEach.call(document.querySelectorAll('.hl-btn'), function (b) {
-      b.addEventListener('click', function () { var l = b.getAttribute('data-l'); set(l); apply(l); });
+      b.addEventListener('click', function () {
+        var l = b.getAttribute('data-l'), here = new URL(location.href);
+        if (l === cur) return;
+        set(l); here.searchParams.delete('lang'); // neu laden, damit auch die Fußzeile die Sprache wechselt
+        if (here.href === location.href) location.reload(); else location.replace(here.href);
+      });
     });
   })();
 </script>
@@ -1347,75 +889,8 @@
   }, { threshold: 0.15 });
   document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
 
-  // Language switcher (placeholder)
-  function setLang(lang) {
-    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-    event.target.classList.add('active');
-  }
-
 </script>
 
-<script>
-  // Mobile menu
-  function toggleMenu() {
-    const hb = document.getElementById('hamburger');
-    const menu = document.getElementById('mobile-menu');
-    hb.classList.toggle('open');
-    menu.classList.toggle('open');
-    document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
-  }
-  // Close on outside click
-  document.addEventListener('click', function(e) {
-    const menu = document.getElementById('mobile-menu');
-    const hb = document.getElementById('hamburger');
-    if (menu && menu.classList.contains('open') &&
-        !menu.contains(e.target) && !hb.contains(e.target)) {
-      hb.classList.remove('open');
-      menu.classList.remove('open');
-      document.body.style.overflow = '';
-    }
-  });
-  // Close on nav link click
-  document.querySelectorAll('.mm-link').forEach(link => {
-    link.addEventListener('click', () => {
-      document.getElementById('hamburger').classList.remove('open');
-      document.getElementById('mobile-menu').classList.remove('open');
-      document.body.style.overflow = '';
-    });
-  });
-  // Mark active link
-  (function() {
-    const page = window.location.pathname.split('/').pop() || 'index.html';
-    document.querySelectorAll('.mm-link').forEach(link => {
-      const href = link.getAttribute('href');
-      if (href && (href === page || href.split('#')[0] === page)) {
-        link.classList.add('active');
-      }
-    });
-  })();
-
-</script>
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js', { scope: '/' })
-          .then(reg => console.log('[BizdenBize] SW registered:', reg.scope))
-          .catch(err => console.warn('[BizdenBize] SW failed:', err));
-      });
-    }
-  </script>
-
-
-<script>
-/* Hero kartlari kalici olarak "Örnek" etiketli mockup'tir.
-   Buradaki dinamik yukleyici KALDIRILDI: classified_listings / events /
-   swap_offers tablolarinda anon rolu icin SELECT izni yok, bu yuzden uc
-   istek de her zaman bos donuyordu ve kartlar hicbir zaman degismiyordu.
-   Her sayfa acilisinda bosuna uc HTTP istegi yapiliyordu.
-   Gercek icerik gostermek istenirse: uye adlarini ifsa etmeyen bir
-   public view olusturulmali ve uyelerin riza durumu netlestirilmelidir. */
-</script>
   <script src="site-footer.js" defer></script>
 </body>
 </html>

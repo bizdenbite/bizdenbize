@@ -2,8 +2,11 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
+  <script src="bb-ortak.js"></script>
+  <script src="ilan-ortak.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Yazı Gönder — BizdenBize Görüşler</title>
+  <link rel="canonical" href="https://bizdenbize.com/gorus-gonder.html">
   <meta name="description" content="Almanya'daki hayata dair bir yazın mı var? BizdenBize Görüşler'de yayınlanması için gönder.">
   <meta property="og:site_name" content="BizdenBize">
   <meta property="og:title" content="Görüşler'e yazı gönder — BizdenBize">
@@ -43,7 +46,7 @@
     .hint { font-size: 12.5px; color: var(--muted); margin: -12px 0 16px; line-height: 1.55; }
     .count { font-size: 12px; color: var(--muted); text-align: right; margin: -12px 0 16px; }
 
-    .consent { display: flex; gap: 10px; align-items: flex-start; background: var(--white); border: 1px solid var(--sand); border-radius: 12px; padding: 15px 16px; font-size: 13px; line-height: 1.65; color: var(--muted); margin-bottom: 20px; }
+    .consent { display: flex; gap: 10px; align-items: flex-start; background: var(--white); border: 1px solid var(--sand); border-radius: 12px; padding: 15px 16px; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.65; color: var(--muted); margin-bottom: 20px; }
     .consent input { margin: 2px 0 0; width: 17px; height: 17px; flex-shrink: 0; }
     .consent a { color: var(--red); }
 
@@ -107,7 +110,7 @@
       <label for="f-name">Yazının altında görünecek isim</label>
       <input type="text" id="f-name" maxlength="80" placeholder="Adın" autocomplete="name">
 
-      <label for="f-note">Kendini bir cümlede tanıt (isteğe bağlı)</label>
+      <label for="f-note">Kendini bir cümlede tanıt (isteğe bağlı, adının yanında görünür)</label>
       <input type="text" id="f-note" maxlength="120" placeholder="Berlin'de yaşayan öğretmen">
 
       <label for="f-title">Yazının başlığı</label>
@@ -124,19 +127,19 @@
 
       <label class="consent">
         <input type="checkbox" id="f-ok">
-        <span>Bu yazının bana ait olduğunu, başka bir yerden kopyalanmadığını ve
+        <span><span id="f-consent">Bu yazının bana ait olduğunu, başka bir yerden kopyalanmadığını ve
           BizdenBize'de adımla yayınlanmasına izin verdiğimi onaylıyorum. Yazının
           yayınlanacağının garantisi olmadığını, ekibin küçük düzeltmeler
-          yapabileceğini biliyorum. <a href="legal.html" target="_blank">Gizlilik</a></span>
+          yapabileceğini biliyorum.</span> <a href="legal.html#section-forms" target="_blank">Gizlilik</a></span>
       </label>
 
       <button class="btn" id="f-send" type="button">Yazıyı Gönder</button>
-      <div class="msg" id="f-msg"></div>
+      <div class="msg" id="f-msg" role="alert"></div>
     </div>
   </div>
 
   <footer>
-    © 2026 BizdenBize · <a href="legal.html">Yasal</a> · <a href="iletisim.html">İletişim</a>
+    © <span data-bb-year>2026</span> BizdenBize · <a href="legal.html">Yasal</a> · <a href="iletisim.html">İletişim</a>
   </footer>
 
   <script type="module">
@@ -145,20 +148,18 @@
     const SB_KEY = 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303';
     const sb = createClient(SB_URL, SB_KEY);
 
-    const CONSENT = 'Yazının kendisine ait olduğunu, kopyalanmadığını ve adıyla ' +
-      'yayınlanmasına izin verdiğini onayladı.';
-
     const $ = id => document.getElementById(id);
     const MIN = 200;
-    const esc = t => String(t || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
     let ME = null, MY_EMAIL = '';
+    const draft = bbDraft('bb_draft_gorus_gonder', ['f-name', 'f-note', 'f-title', 'f-body'], () => ME);
 
     // Einsenden nur mit Konto. Die Seite prüft das nur für die
     // Anzeige — verbindlich ist die RLS-Regel in der Datenbank.
     async function gate() {
       const { data: { session } } = await sb.auth.getSession();
       const g = $('gate');
+      g.hidden = true;
 
       if (!session) {
         g.hidden = false;
@@ -168,11 +169,11 @@
             yapabiliyoruz ve yazının kime ait olduğu belli oluyor.</p>
           <p style="margin-top:22px;">
             <a class="btn" style="text-decoration:none;display:inline-block;"
-               href="login.html?next=gorus-gonder.html">Giriş yap / Kayıt ol</a></p>
+               href="login.html?redirect=gorus-gonder.html">Giriş yap ya da kayıt ol</a></p>
           <p class="lead" style="margin-top:18px;font-size:14px;">
             Hesabın yok mu? Kayıt olmak birkaç dakika sürüyor ve ücretsiz.
             Giriş yaptıktan sonra buraya geri getirileceksin.</p>`;
-        return false;
+        return;
       }
 
       ME = session.user.id;
@@ -181,33 +182,40 @@
       const p = await sb.from('profiles')
         .select('first_name,last_name,status').eq('id', ME).maybeSingle();
 
+      if (p.error) {
+        g.hidden = false;
+        bbLoadFailed(g, gate);
+        return;
+      }
       if (p.data?.status !== 'approved') {
         g.hidden = false;
         g.innerHTML = `
-          <h1>Önce e-posta adresini doğrula</h1>
-          <p class="lead">Hesabın henüz etkin değil. Kayıt olurken gönderdiğimiz
-            e-postadaki bağlantıya bastıktan sonra yazı gönderebilirsin —
-            gelmediyse spam klasörüne bakmayı unutma.</p>
+          <h1>Şu an yazı gönderemezsin</h1>
+          <p class="lead">${/^(banned|suspended)$/.test(p.data?.status)
+            ? 'Hesabın kapatılmış. Bu karara itiraz etmek istersen support@bizdenbize.com adresine yaz.'
+            : 'Hesabın şu an aktif değil. Bir yanlışlık varsa iletişim sayfasından bize yaz.'}</p>
           <p style="margin-top:22px;">
             <a class="btn" style="text-decoration:none;display:inline-block;"
-               href="blog.html">Görüşler'e dön</a></p>`;
-        return false;
+               href="iletisim.html">İletişim</a></p>`;
+        return;
       }
 
       const name = [p.data.first_name, p.data.last_name].filter(Boolean).join(' ');
       $('f-name').value = name;
-      $('who').innerHTML = `Gönderen: <strong style="color:var(--ink);">${esc(name || 'Üye')}</strong>
-        · ${esc(MY_EMAIL)}<br>Dönüşü bu adrese yapacağız.`;
+      $('who').innerHTML = `Gönderen: <strong style="color:var(--ink);" data-no-translate>${escBB(name || MY_EMAIL)}</strong>
+        ${name ? `· <span data-no-translate>${escBB(MY_EMAIL)}</span>` : ''}<br>Dönüşü bu adrese yapacağız. Adresin yayınlanmaz.`;
+      draft.restore();
+      count();
       $('form-area').hidden = false;
-      return true;
     }
 
-    $('f-body').addEventListener('input', () => {
+    function count() {
       const n = $('f-body').value.trim().length;
       $('f-count').textContent = n < MIN
         ? `${n} karakter — en az ${MIN} gerekli`
         : `${n} karakter`;
-    });
+    }
+    $('f-body').addEventListener('input', count);
 
     function say(text, kind) {
       const m = $('f-msg');
@@ -228,46 +236,42 @@
       if (body.length < MIN) { say(`Yazı en az ${MIN} karakter olmalı. Şu an ${body.length}.`, 'err'); $('f-body').focus(); return; }
       if (!$('f-ok').checked) { say('Göndermek için onay kutusunu işaretle.', 'err'); return; }
 
-      // Spam-Falle: nur Skripte füllen dieses Feld aus. Nach außen
-      // tun wir so, als wäre alles gut — sonst lernt das Skript dazu.
-      if ($('f-website').value) { showDone(); return; }
+      // People do not see this field, programs that fill in every form do
+      if ($('f-website').value) { say('Yazın kabul edilmedi. Yazını support@bizdenbize.com adresine de gönderebilirsin.', 'err'); return; }
 
       const btn = $('f-send');
       btn.disabled = true; btn.textContent = 'Gönderiliyor…';
 
-      try {
-        const res = await sb.from('blog_submissions').insert({
-          user_id: ME,
-          author_name: name, author_email: email,
-          author_note: note || null,
-          title, body, consent_text: CONSENT
-        }).select('id').single();
+      // Nothing is read back: only the editors may read what was sent
+      const { error } = await sb.from('blog_submissions').insert({
+        user_id: ME,
+        author_name: name, author_email: email,
+        author_note: note || null,
+        title, body,
+        consent_text: $('f-consent').textContent.replace(/\s+/g, ' ').trim() // the words the member has agreed to
+      });
+      if (!error) { draft.clear(); showDone(); return; }
 
-        if (res.error) throw res.error;
-        if (!res.data?.id) throw new Error('kayıt dönmedi');
-        showDone();
-      } catch (e) {
-        console.error('submission failed:', e);
-        const m = String(e?.message || '');
-        say(/rate_limit/.test(m)
-              ? 'Bir saat içinde en fazla 5 yazı gönderebilirsin.'
-              : /row-level security/i.test(m)
-                ? 'Gönderi kabul edilmedi. Alanları bir kontrol eder misin?'
-                : 'Gönderilemedi. Biraz sonra tekrar dener misin?', 'err');
-        btn.disabled = false; btn.textContent = 'Yazıyı Gönder';
-      }
+      console.error('submission failed:', error);
+      say(/rate_limit/.test(error.message) ? 'Bir saat içinde en fazla 5 yazı gönderebilirsin.'
+        : error.code === 'P0001' ? error.message
+        : error.code ? 'Yazın kabul edilmedi, ama burada duruyor. Sayfayı yenileyip tekrar dene; yine olmazsa support@bizdenbize.com adresine yaz.' // no code: no answer
+        : 'Yazın gönderilemedi, ama burada duruyor. İnternetini kontrol edip tekrar dene.', 'err');
+      btn.disabled = false; btn.textContent = 'Yazıyı Gönder';
     }
 
     function showDone() {
       $('form-area').innerHTML = `
         <div class="done">
           <div class="mark">📨</div>
-          <h2>Yazın bize ulaştı</h2>
-          <p>Okuyacağız. Uygun bulursak yazdığın e-posta adresinden sana döneceğiz.<br>
-             Her yazıyı yayınlayamıyoruz — ama hepsini okuyoruz.</p>
+          <h2 tabindex="-1">Yazın bize ulaştı</h2>
+          <p>Okuyacağız. Uygun bulursak hesabındaki e-posta adresine yazacağız.<br>
+             Her yazıyı yayınlayamıyoruz — ama hepsini okuyoruz.<br>
+             Vazgeçersen support@bizdenbize.com adresine yaz, yazını sileriz.</p>
           <a class="btn" href="blog.html">Görüşler'e dön</a>
         </div>`;
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      $('form-area').querySelector('h2').focus({ preventScroll: true });
     }
 
     $('f-send').addEventListener('click', send);

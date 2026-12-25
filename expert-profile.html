@@ -2,8 +2,10 @@
 <html lang="tr">
 <head>
   <script src="auth-gate.js"></script>
+  <script src="bb-ortak.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
   <title>BizdenBize — Uzman Profili</title>
 <script src="platform-config.js"></script>
   <style>
@@ -13,10 +15,6 @@
 
     /* NAV */
     nav{position:fixed;top:0;left:0;right:0;z-index:100;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(250,247,242,.95);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,.4);}
-    .nav-logo{font-family:'Playfair Display',serif;font-size:18px;font-weight:900;color:var(--ink);text-decoration:none;}
-    .nav-logo span{color:var(--red);}
-    .nav-back{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:7px;transition:all .15s;}
-    .nav-back:hover{background:var(--warm);color:var(--ink);}
     .nav-right{display:flex;align-items:center;gap:10px;}
 
     /* LAYOUT */
@@ -26,20 +24,20 @@
     .hero{background:var(--white);border:1px solid var(--sand);border-radius:20px;padding:32px;display:flex;gap:28px;align-items:flex-start;margin-bottom:20px;}
     .hero-avatar{width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--white);flex-shrink:0;font-family:'Playfair Display',serif;}
     .hero-info{flex:1;min-width:0;}
-    .hero-name{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--ink);line-height:1.2;margin-bottom:4px;}
-    .hero-title{font-size:15px;color:var(--muted);margin-bottom:12px;}
+    .hero-name{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--ink);line-height:1.2;margin-bottom:4px;overflow-wrap:anywhere;}
+    .hero-title{font-size:15px;color:var(--muted);margin-bottom:12px;overflow-wrap:anywhere;}
     .hero-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
     .badge{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;}
     .badge-verified{background:rgba(30,123,75,.1);color:var(--green);border:1px solid rgba(30,123,75,.2);}
     .badge-cat{background:rgba(27,58,140,.08);color:var(--navy);border:1px solid rgba(27,58,140,.15);}
     .badge-lang{background:var(--warm);color:var(--muted);border:1px solid var(--sand);}
-    .hero-bio{font-size:14px;color:var(--muted);line-height:1.7;}
+    .hero-bio{font-size:14px;color:var(--muted);line-height:1.7;overflow-wrap:anywhere;}
     .hero-cta{margin-top:18px;}
     .btn-primary{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;background:var(--red);color:var(--white);border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;font-family:'Instrument Sans',sans-serif;transition:background .15s;}
     .btn-primary:hover{background:var(--red2);}
 
     /* STATS ROW */
-    .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+    .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;}
     .stat-card{background:var(--white);border:1px solid var(--sand);border-radius:14px;padding:20px 16px;text-align:center;}
     .stat-val{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;line-height:1;margin-bottom:4px;}
     .stat-label{font-size:12px;color:var(--muted);}
@@ -50,13 +48,12 @@
     .review-list{display:flex;flex-direction:column;gap:10px;}
     .review-item{background:var(--white);border:1px solid var(--sand);border-radius:12px;padding:16px 18px;}
     .review-stars{font-size:16px;margin-bottom:6px;}
-    .review-comment{font-size:13px;color:var(--ink);line-height:1.6;font-style:italic;}
-    .review-meta{font-size:11px;color:var(--sand);margin-top:8px;}
+    .review-comment{font-size:13px;color:var(--ink);line-height:1.6;font-style:italic;overflow-wrap:anywhere;}
+    .review-meta{font-size:11px;color:var(--muted);margin-top:8px;}
     .review-cat{font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--warm);color:var(--muted);display:inline-block;margin-bottom:6px;}
 
-    /* EMPTY / LOADING */
     /* Direct ask modal */
-    .modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(26,18,8,.6);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+    .modal-overlay{position:fixed;inset:0;z-index:400;background:rgba(26,18,8,.6);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
     .modal-overlay.open{display:flex;}
     .modal-box{background:var(--white);border-radius:20px;max-width:500px;width:92%;animation:popIn .3s ease;display:flex;flex-direction:column;max-height:92vh;}
     @keyframes popIn{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
@@ -68,9 +65,7 @@
     .cat-select:focus{border-color:var(--ink);}
     .question-ta{width:100%;padding:12px 14px;border:1.5px solid var(--sand);border-radius:9px;font-family:'Instrument Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--white);outline:none;resize:vertical;min-height:120px;line-height:1.6;transition:border-color .2s;}
     .question-ta:focus{border-color:var(--ink);}
-    .price-pill{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--warm);border:1px solid var(--sand);border-radius:9px;}
-    .price-pill.insufficient{background:rgba(212,43,43,.05);border-color:rgba(212,43,43,.2);}
-    .btn-confirm{width:100%;padding:13px;background:var(--green);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:background .15s;}
+    .btn-confirm{display:block;width:100%;text-align:center;text-decoration:none;padding:13px;background:var(--green);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:background .15s;}
     .btn-confirm:hover{background:#176040;}
     .btn-confirm:disabled{background:var(--sand);cursor:not-allowed;}
     .btn-cancel{width:100%;padding:11px;background:none;color:var(--muted);border:1.5px solid var(--sand);border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;margin-top:8px;transition:all .15s;}
@@ -79,12 +74,6 @@
     /* REPORT */
     .btn-report-expert{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:none;border:1.5px solid rgba(212,43,43,.2);border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .15s;}
     .btn-report-expert:hover{border-color:var(--red);color:var(--red);background:rgba(212,43,43,.04);}
-    .report-modal-overlay{position:fixed;inset:0;z-index:300;background:rgba(26,18,8,.55);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
-    .report-modal-overlay.open{display:flex;}
-    .report-modal-box{background:var(--white);border-radius:18px;max-width:440px;width:92%;padding:28px;animation:popIn .25s ease;}
-    .report-select,.report-textarea{width:100%;padding:10px 14px;border:1.5px solid var(--sand);border-radius:9px;font-family:'Instrument Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .2s;margin-bottom:10px;}
-    .report-select:focus,.report-textarea:focus{border-color:var(--ink);}
-    .report-textarea{resize:vertical;min-height:80px;line-height:1.6;}
     .no-reviews-icon{font-size:32px;margin-bottom:8px;}
     .no-reviews-text{font-size:13px;color:var(--muted);}
 
@@ -95,9 +84,13 @@
     .error-sub{font-size:14px;color:var(--muted);}
 
     @media(max-width:640px){
+      nav{padding:0 12px;}
+      .nav-right{gap:6px;}
+      .nav-right a{padding:8px 10px!important;}
+      .nav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);} /* only the icon; screen readers still read the word */
       .hero{flex-direction:column;gap:20px;padding:20px;}
       .stats-row{grid-template-columns:1fr 1fr;}
-      .stats-row .stat-card:last-child{grid-column:1/-1;}
+      .stats-row .stat-card:nth-child(3){grid-column:1/-1;}
       .hero-name{font-size:22px;}
     }
 
@@ -130,13 +123,10 @@
     .owner-answered-box{padding:12px;background:rgba(30,123,75,.05);border-radius:8px;border-left:3px solid var(--green);font-size:13px;color:var(--ink);line-height:1.6;}
     .owner-unclaimed-note{padding:11px 13px;background:var(--warm);border-radius:8px;border-left:3px solid var(--sand);font-size:12px;color:var(--muted);}
     .owner-empty{text-align:center;padding:24px;font-size:13px;color:var(--muted);}
+    .owner-more{display:block;margin:4px auto 0;padding:9px 18px;background:none;border:1.5px solid var(--sand);border-radius:8px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;font-family:'Instrument Sans',sans-serif;}
+    .owner-error{font-size:12.5px;font-weight:600;color:#B00020;margin-top:8px;}
+    .owner-error:empty{display:none;}
   </style>
-  <script type="module">
-    import { createClient } from '/supabase.js';
-    const _authSb = createClient('https://wxjudojlwksivhzjnmim.supabase.co','sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303');
-    window._authSb=_authSb;
-    window._authReady=_authSb.auth.getSession().then(({data:{session}})=>{window._currentSession=session||null;});
-  </script>
   <!-- Loaded here, not at the end of <body>: this page calls
        mhTranslateMenuHtml() as soon as its fetch resolves, which can
        beat a bottom-of-page script and throw before anything renders. -->
@@ -149,63 +139,18 @@
 <nav>
   <a href="index.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
   <div class="nav-right">
-    <a href="uzmanlar.html" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;background:var(--navy,#003399);border:none;border-radius:9px;padding:9px 16px;font-size:13.5px;font-weight:700;color:#fff;cursor:pointer;font-family:'Instrument Sans',sans-serif;box-shadow:0 2px 8px rgba(27,58,140,.3);">← Tüm Uzmanlar</a>
-    <a href="abibot.html" class="btn-primary" style="font-size:12px;padding:8px 16px;">🤖 AbiBOT</a>
+    <a href="uzmanlar.html" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;background:var(--navy,#003399);border:none;border-radius:9px;padding:9px 16px;font-size:13.5px;font-weight:700;color:#fff;cursor:pointer;font-family:'Instrument Sans',sans-serif;box-shadow:0 2px 8px rgba(27,58,140,.3);">← <span class="nav-word">Tüm Uzmanlar</span></a>
+    <a href="abibot.html" class="btn-primary" style="font-size:12px;padding:8px 16px;">🤖 <span class="nav-word">AbiBOT</span></a>
     <div class="nav-avatar" id="nav-avatar" onclick="toggleAvatarMenu()" title="Profilim" style="position:relative;width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;cursor:pointer;">—</div>
     <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
       <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
       <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
-      <button onclick="doLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+      <button onclick="bbLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
     </div>
   </div>
 </nav>
 <script>
-  function toggleAvatarMenu() { const menu = document.getElementById('avatar-menu'); menu.style.display = menu.style.display === 'none' ? 'block' : 'none'; }
-  document.addEventListener('click', function(e) { if (!e.target.closest('#nav-avatar') && !e.target.closest('#avatar-menu')) { const menu = document.getElementById('avatar-menu'); if (menu) menu.style.display = 'none'; } });
-  async function doLogout() { const { createClient } = await import('/supabase.js'); const sb = createClient('https://wxjudojlwksivhzjnmim.supabase.co', 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303'); await sb.auth.signOut(); Object.keys(localStorage).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); window.location.replace('/login.html'); }
-  // NOTE: window._authReady is created inside a deferred module script, which
-  // browsers DEFER until after all regular scripts run. Checking for it directly
-  // here would always find it undefined and silently skip. Poll for the session
-  // instead, so this doesn't depend on script execution order.
-  (function initNavAvatar() {
-    let waited = 0;
-    const timer = setInterval(async () => {
-      waited += 100;
-      const session = window._currentSession;
-      if (!session) {
-        if (waited >= 5000) clearInterval(timer);
-        return;
-      }
-      clearInterval(timer);
-      const navAvatar = document.getElementById('nav-avatar');
-      if (!navAvatar) return;
-      try {
-        const r = await fetch(`https://wxjudojlwksivhzjnmim.supabase.co/rest/v1/profiles?id=eq.${session.user.id}&select=first_name,last_name,avatar_url`, {
-          headers: { apikey: 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303', Authorization: `Bearer ${session.access_token}` }
-        });
-        const rows = await r.json();
-        const p = rows[0] || {};
-        // Use ONLY the BizdenBize profile record — deliberately NOT the auth
-        // provider's metadata (e.g. a Google account picture/name), which can
-        // differ from the member's actual BizdenBize identity.
-        if (p.avatar_url) {
-          navAvatar.innerHTML = `<img src="${p.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-        } else {
-          const initials = ((p.first_name?.[0]||'') + (p.last_name?.[0]||'')).toUpperCase() || '?';
-          const colors = ['#D42B2B','#185FA5','#1E7B4B','#C9A84C','#534AB7'];
-          navAvatar.textContent = initials;
-          navAvatar.style.background = colors[initials.charCodeAt(0) % colors.length];
-        }
-      } catch(e) { console.error('Nav avatar load error:', e); }
-    }, 100);
-  })();
-  function bbGoBack(fallbackUrl) {
-    if (document.referrer && document.referrer.indexOf(window.location.hostname) !== -1 && history.length > 1) {
-      history.back();
-    } else {
-      window.location.href = fallbackUrl;
-    }
-  }
+    bbMenuPicture();
 </script>
 
 <div class="page" id="page-content">
@@ -275,11 +220,9 @@
 
     </div>
 
-    
-
     <!-- Bottom bar -->
     <div style="display:flex;align-items:center;justify-content:space-between;padding-top:20px;flex-wrap:wrap;gap:10px;">
-      <div style="font-size:12px;color:rgba(255,255,255,.25);">© 2025 BizdenBize. Tüm hakları saklıdır.</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.25);">© <span data-bb-year>2026</span> BizdenBize. Tüm hakları saklıdır.</div>
       <div style="font-size:11px;color:rgba(255,255,255,.2);">BizdenBize bu platformdaki üçüncü taraf içerik ve ilanlardan sorumlu değildir.</div>
     </div>
 
@@ -296,17 +239,7 @@
   </style>
 </footer>
 
-
 <script type="module">
-  // Maskiert HTML-Sonderzeichen. Eingefuegt beim Sicherheits-Audit 10.10.2026:
-  // Mitgliedertexte (Namen, Titel, Beschreibungen) gingen vorher unveraendert
-  // in die Seite und konnten dort eigenes HTML/JS mitbringen.
-  function escBB(v) {
-    return String(v ?? '')
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
   import { createClient } from '/supabase.js';
 
   const SUPABASE_URL  = 'https://wxjudojlwksivhzjnmim.supabase.co';
@@ -316,121 +249,102 @@
   const CAT_ICONS = window.BB_CONFIG.categoryIcons;
   const CAT_NAMES = window.BB_CONFIG.categoryLabels;
   const LANG_FLAGS = { tr:'🇹🇷', de:'🇩🇪', en:'🇬🇧', fr:'🇫🇷', nl:'🇳🇱' };
-  const AVATAR_COLORS = ['#D42B2B','#003399','#1E7B4B','#C9A84C','#185FA5','#7B4B8C'];
+  const AVATAR_COLORS = ['#D42B2B','#003399','#1E7B4B','#897234','#185FA5','#7B4B8C'];
+  const category = (c) => `${CAT_ICONS[c] || ''} ${escBB(CAT_NAMES[c] || c)}`;
+  const TRY_AGAIN = 'Şu an olmadı. İnternetini kontrol edip tekrar dene.';
+  const reason = (error) => (error?.code === 'P0001' ? error.message : TRY_AGAIN); // P0001: the database refuses with a sentence for people
 
   // Get expert_id from URL
   const params = new URLSearchParams(window.location.search);
   const expertId = params.get('id');
 
-  if (!expertId) {
-    showError('Uzman bulunamadı', 'Geçerli bir uzman ID\'si belirtilmedi.');
-  } else {
-    loadProfile(expertId);
-  }
+  let session = null;
+  let expert = null; // what every member sees
+  let own = null;    // the own row with phone and state, only when the visitor is this expert
+  const isLive = () => !!own && own.is_active && (own.status || 'approved') === 'approved';
 
-  async function requireLogin() {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      window.location.replace('login.html?redirect=' + encodeURIComponent(location.pathname + location.search));
-      return false;
+  async function loadProfile() {
+    session = (await supabase.auth.getSession()).data.session;
+    if (!session) { bbLogin(); return; }
+
+    const [profileRes, ratingsRes] = await Promise.all([
+      supabase.from('experts_public')
+        .select('id,profile_id,first_name,last_name,title,bio,categories,languages,is_verified,website,free_consult,free_consult_note,whatsapp_number,rating,review_count,response_count,avg_response_hours')
+        .eq('id', expertId).maybeSingle(),
+      supabase.from('expert_ratings_public')
+        .select('category,rating,rating_comment,rated_at')
+        .eq('expert_id', expertId).order('rated_at', { ascending: false }).limit(10)
+    ]);
+    const badAddress = profileRes.error?.code === '22P02'; // the id in the address is not an id
+    if (profileRes.error && !badAddress) { showLoadError(); return; }
+    expert = profileRes.data;
+
+    // Not in the list: it can be the own profile, which is still waiting for approval.
+    let ownFailed = false;
+    if (!badAddress && (!expert || expert.profile_id === session.user.id)) {
+      const { data, error } = await ownRow(supabase.from('experts'));
+      own = data; ownFailed = !!error;
     }
-    return true;
+    if (!expert && ownFailed) { showLoadError(); return; }
+    if (!expert && !own) {
+      showError('Uzman bulunamadı', 'Bu profile ait bir uzman bulunamadı.');
+      return;
+    }
+    if (!expert) {
+      expert = { ...own, profile_id: session.user.id, whatsapp_number: null,
+                 first_name: own.profiles?.first_name, last_name: own.profiles?.last_name };
+    }
+
+    renderProfile(ratingsRes.error ? null : ratingsRes.data);
+    if (own) injectOwnerPanel();
+    else if (ownFailed) document.getElementById('page-content').insertAdjacentHTML('beforeend', `<div class="owner-panel" id="owner-panel">${LOAD_FAILED}</div>`);
+    else if (params.get('ask') === '1') openAskModal(); // now the categories of the expert are known
   }
 
-  async function loadProfile(id) {
-    if (!(await requireLogin())) return;
+  // Reads or changes the own row and gives it back. Phone and state are only asked for together with the own profile_id: never the row of somebody else.
+  const ownRow = (query) => query
+    .select('id,title,bio,categories,languages,website,free_consult,free_consult_note,status,is_active,is_verified,phone,phone_verified,whatsapp_number,whatsapp_enabled,profiles:profile_id(first_name,last_name)')
+    .eq('id', expertId).eq('profile_id', session.user.id).maybeSingle();
+
+  // The e-mail is an extra: when it fails, the question or the answer is saved all the same.
+  async function sendMail(type, reviewId) {
+    if (!reviewId) return;
     try {
-      // Fetch expert summary from view + recent rated reviews
-      const [summaryRes, reviewsRes] = await Promise.all([
-        supabase.from('expert_rating_summary').select('*').eq('expert_id', id).single(),
-        supabase.from('expert_reviews')
-          .select('category, rating, rating_comment, rated_at')
-          .eq('expert_id', id)
-          .eq('status', 'answered')
-          .not('rating', 'is', null)
-          .order('rated_at', { ascending: false })
-          .limit(10)
-      ]);
-
-      if (summaryRes.error || !summaryRes.data) {
-        showError('Uzman bulunamadı', 'Bu profile ait bir uzman bulunamadı.');
-        return;
-      }
-
-      // Website ist ein eigenes, optionales Feld der Tabelle experts (nicht Teil der Sicht expert_rating_summary)
-      try {
-        const w = await supabase.from('experts').select('website').eq('id', id).maybeSingle();
-        if (w && w.data && typeof w.data.website === 'string') summaryRes.data.website = w.data.website;
-      } catch (e2) { console.error('website load failed:', e2); }
-      try {
-        const fr = await supabase.from('experts').select('free_consult, free_consult_note').eq('id', id).maybeSingle();
-        if (fr && fr.data) {
-          summaryRes.data.free_consult = !!fr.data.free_consult;
-          summaryRes.data.free_consult_note = fr.data.free_consult_note || '';
-        }
-      } catch (e3) { console.error('free flag load failed:', e3); }
-      renderProfile(summaryRes.data, reviewsRes.data || []);
-      renderOwnerPanelIfApplicable(summaryRes.data.expert_id);
-    } catch(e) {
-      console.error(e);
-      showError('Bir hata oluştu', 'Profil yüklenirken sorun oluştu. Lütfen tekrar deneyin.');
-    }
+      const res = await fetch(SUPABASE_URL + '/functions/v1/notify-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON, Authorization: 'Bearer ' + await bbToken() },
+        body: JSON.stringify({ type, review_id: reviewId })
+      });
+      if (!res.ok) console.warn('E-mail not sent:', res.status);
+    } catch (e) { console.warn('E-mail not sent:', e); }
   }
 
   // ===== OWNER PANEL (private — only the logged-in expert viewing their own profile) =====
-  let myExpertId = null;
-  let myExpertName = 'Bir uzman';
-  let myExpertPhone = '';
-  let myPhoneVerified = false;
-  let myWhatsappNumber = '';
-  let myWhatsappEnabled = false;
-  let mySession = null;
-  let myReviews = [];
+  let myQuestions = [];     // assigned to me, and the pool of my categories
+  let myQuestionsFailed = false;
+  let myAnsweredLimit = 30; // of the answered ones only the newest, more on request
+  let myAnsweredMore = false;
   let myFilter = 'all';
+  const myDrafts = new Map(); // answers that are being typed; they stay when the list is drawn again
 
-  const OWNER_CAT_ICONS = CAT_ICONS;
   const OWNER_STATUS_LABELS = { pending:'Bekliyor', assigned:'Atandı', in_review:'İncelemede', answered:'Yanıtlandı', closed:'Kapatıldı' };
+  const LOAD_FAILED = '<div class="owner-empty" role="alert">Yüklenemedi. <button class="owner-more" onclick="location.reload()">Tekrar dene</button></div>';
 
-  async function renderOwnerPanelIfApplicable(expertRowId) {
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return;
-
-      const { data: expertRow } = await supabase.from('experts').select('id, profile_id, phone, phone_verified, whatsapp_number, whatsapp_enabled').eq('id', expertRowId).single();
-      if (!expertRow || expertRow.profile_id !== session.user.id) return; // not the owner — public view stays as-is
-
-      // Viewing your own profile: "Doğrudan Soru Sor" and "Şikayet Et" are
-      // addressed to visitors and make no sense here — offering to let
-      // someone report themselves is worse than useless.
-      const ctaRow = document.getElementById('hero-cta-row');
-      if (ctaRow) {
-        ctaRow.innerHTML = `
-          <span style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:rgba(30,123,75,.1);border:1px solid rgba(30,123,75,.3);color:#1E7B4B;border-radius:9px;font-size:13px;font-weight:700;">✅ Bu sizin uzman profiliniz</span>
-          <button onclick="document.getElementById('owner-panel')?.scrollIntoView({behavior:'smooth'})" style="display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:var(--deep, #002266);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">⚙️ Uzman Panelim</button>
-          <a href="uzmanlar.html" style="display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:none;border:1.5px solid var(--sand);color:var(--muted);border-radius:9px;font-size:14px;font-weight:600;text-decoration:none;font-family:'Instrument Sans',sans-serif;">← Tüm Uzmanlar</a>`;
-      }
-
-      mySession = session;
-      myExpertId = expertRow.id;
-      myExpertPhone = expertRow.phone || '';
-      myPhoneVerified = !!expertRow.phone_verified;
-      myWhatsappNumber = expertRow.whatsapp_number || '';
-      myWhatsappEnabled = !!expertRow.whatsapp_enabled;
-
-      const { data: myProfile } = await supabase.from('profiles').select('first_name, last_name').eq('id', session.user.id).single();
-      myExpertName = myProfile ? `${myProfile.first_name || ''} ${myProfile.last_name || ''}`.trim() : 'Bir uzman';
-
-      const { data: reviews } = await supabase.from('expert_reviews')
-        .select('*, profiles:user_id(first_name, last_name, city)')
-        .or(`expert_id.eq.${expertRow.id},expert_id.is.null`)
-        .order('created_at', { ascending: false });
-
-      myReviews = reviews || [];
-      injectOwnerPanel();
-      window.renderOwnerExpertise();
-    } catch(e) {
-      console.error('Owner panel check failed:', e);
-    }
+  async function loadMyQuestions() {
+    const mine = () => supabase.from('expert_reviews')
+      .select('id,category,question,abibot_answer,expert_response,status,claim_status,created_at,asker:profiles_public!user_id(first_name,last_name)')
+      .eq('expert_id', own.id);
+    const [open, answered, pool] = await Promise.all([
+      mine().in('status', ['pending', 'assigned', 'in_review']).order('created_at', { ascending: false }),
+      mine().in('status', ['answered', 'closed']).order('answered_at', { ascending: false, nullsFirst: false }).limit(myAnsweredLimit + 1),
+      isLive() ? bbRpc('bb_question_pool').catch(() => null) : []
+    ]);
+    myQuestionsFailed = !!(open.error || answered.error || !pool);
+    myAnsweredMore = (answered.data || []).length > myAnsweredLimit;
+    myQuestions = [...(open.data || []), ...(answered.data || []).slice(0, myAnsweredLimit),
+      ...(pool || []).map(q => ({ ...q, status: 'pending', inPool: true }))]
+      .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+    renderMyReviews();
   }
 
   function myTimeAgo(date) {
@@ -442,25 +356,16 @@
     return `${d} gün önce`;
   }
 
-  // Maskiert HTML-Sonderzeichen. Muss VOR jeder Umwandlung in HTML laufen.
-  function escUz(v) {
-    return String(v ?? '')
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
-  // ZUERST maskieren, DANN Zeilenumbrueche. Vorher ging der Fragetext eines
-  // Mitglieds unveraendert als HTML in die Seite des Uzman.
   function myMdToHtml(text) {
-    if (!text) return '';
-    return escUz(text).replace(/\n/g, '<br>');
+    return escBB(text).replace(/\n/g, '<br>');
   }
 
   // AbiBOT's stored answers contain real markdown (headers, bold, bullet lists) —
   // this renders it properly instead of showing raw # / ** / - characters to the expert.
+  // The text is escaped first: only the tags written here are HTML.
   function renderAbibotMarkdown(text) {
     if (!text) return '';
-    const lines = text.split('\n');
+    const lines = escBB(text).split('\n');
     let html = '';
     let inList = false;
     for (let line of lines) {
@@ -490,38 +395,34 @@
     return html;
   }
 
-  window.renderOwnerExpertise = function renderOwnerExpertise() {
+  window.renderOwnerExpertise = function renderOwnerExpertise(message = '') {
     const box = document.getElementById('owner-expertise');
     if (!box) return;
-    const cats  = window._expertCategories || [];
-    const cfg   = window.BB_CONFIG || {};
-    const names = cfg.categoryLabels || {};
-    const icons = cfg.categoryIcons || {};
-    const e     = window._expertRecord || {};
-    const rows = [['Unvan', e.title || e.expert_title || '—'],
-                  ['Tanıtım', e.expert_bio || e.bio || '—']];
+    const cats = own.categories || [];
+    const rows = [['Unvan:', own.title || '—'],
+                  ['Tanıtım:', own.bio || '—']];
     box.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
         ${cats.length
-          ? cats.map(c => `<span style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;background:rgba(27,58,140,.07);border:1px solid rgba(27,58,140,.2);border-radius:20px;font-size:12.5px;font-weight:600;color:var(--navy,#003399);">${icons[c] || '•'} ${names[c] || c}</span>`).join('')
+          ? cats.map(c => `<span style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;background:rgba(27,58,140,.07);border:1px solid rgba(27,58,140,.2);border-radius:20px;font-size:12.5px;font-weight:600;color:var(--navy,#003399);">${category(c)}</span>`).join('')
           : '<span style="font-size:12.5px;color:var(--muted);">Henüz uzmanlık alanı tanımlanmamış.</span>'}
       </div>
-      ${rows.map(([k, v]) => `<div style="font-size:12.5px;color:var(--muted);margin-bottom:4px;"><strong style="color:var(--ink);">${k}:</strong> ${v}</div>`).join('')}
+      ${rows.map(([k, v]) => `<div style="font-size:12.5px;color:var(--muted);margin-bottom:4px;"><strong style="color:var(--ink);">${k}</strong> <span data-no-translate>${escBB(v)}</span></div>`).join('')}
+      <div role="status" style="font-size:12.5px;font-weight:600;color:var(--green);">${message}</div>
       <button onclick="openExpertiseEdit()" style="margin-top:12px;padding:8px 16px;background:var(--navy,#003399);color:#fff;border:none;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;">✏️ Düzenle</button>`;
   };
 
   // ---- editing your own expertise ------------------------------------
-  // Writes to the `experts` table (title / bio / categories / languages).
-  // The public view reads from expert_rating_summary, so the page reloads
-  // afterwards rather than guessing how the view will present the change.
+  // Writes to the own row of `experts`. The database decides whether the profile has to be approved again
+  // and gives back the stored row: that is what the page shows then.
   window.openExpertiseEdit = function openExpertiseEdit() {
     const box = document.getElementById('owner-expertise');
     if (!box) return;
     const cfg   = window.BB_CONFIG || {};
     const cats  = cfg.categories || [];
     const langs = cfg.languages || [];
-    const e     = window._expertRecord || {};
-    const mine     = window._expertCategories || [];
+    const e     = own;
+    const mine     = e.categories || [];
     const myLangs  = e.languages || [];
     const cb = (id, label, checked, group) =>
       `<label style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1.5px solid var(--sand);border-radius:20px;font-size:12.5px;cursor:pointer;background:#fff;">
@@ -541,26 +442,27 @@
         </div>
       </div>
       <div style="margin-bottom:10px;">
-        <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Unvan</div>
-        <input id="exp-title" type="text" value="${escUz(e.title || '')}" maxlength="80" style="width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;">
+        <label for="exp-title" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Unvan</label>
+        <input id="exp-title" type="text" value="${escBB(e.title || '')}" maxlength="80" style="width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;">
       </div>
       <div style="margin-bottom:12px;">
-        <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Tanıtım</div>
-        <textarea id="exp-bio" rows="4" maxlength="600" style="width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;resize:vertical;">${escUz(e.bio || e.expert_bio || '')}</textarea>
+        <label for="exp-bio" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Tanıtım</label>
+        <textarea id="exp-bio" rows="4" maxlength="600" style="width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;resize:vertical;">${escBB(e.bio || '')}</textarea>
       </div>
       <div style="margin-bottom:12px;">
-        <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Web sitesi</div>
-        <input id="exp-website" type="url" value="${escUz(e.website || '')}" maxlength="200" placeholder="https://www.ornek.de" style="width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;">
+        <label for="exp-website" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Web sitesi</label>
+        <input id="exp-website" type="url" value="${escBB(e.website || '')}" maxlength="200" placeholder="https://www.ornek.de" style="width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;">
       </div>
       <div style="margin-bottom:12px;">
         <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Ücretsiz hizmet</div>
         <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer;margin-bottom:8px;">
-          <input type="checkbox" id="exp-free" ${e.free_consult ? 'checked' : ''} style="margin-top:3px;">
+          <input type="checkbox" id="exp-free" ${e.free_consult ? 'checked' : ''} onchange="document.getElementById('exp-free-note').style.display = this.checked ? '' : 'none'" style="margin-top:3px;">
           <span>İlk görüşmem / ön değerlendirmem ücretsiz</span>
         </label>
-        <input id="exp-free-note" type="text" value="${escUz(e.free_consult_note || '')}" maxlength="120" placeholder="Örn: ilk 15 dakika ücretsiz" style="width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;">
+        <input id="exp-free-note" type="text" value="${escBB(e.free_consult_note || '')}" maxlength="120" placeholder="Örn: ilk 15 dakika ücretsiz" aria-label="Ücretsiz hizmetin kısa açıklaması" style="${e.free_consult ? '' : 'display:none;'}width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;">
       </div>
-      <div id="exp-msg" style="display:none;font-size:12px;margin-bottom:8px;"></div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px;">Unvanını veya uzmanlık alanlarını değiştirirsen ekibimiz profilini yeniden onaylar. O zamana kadar listede görünmezsin ve soru cevaplayamazsın.</div>
+      <div id="exp-msg" role="alert" style="display:none;font-size:12px;margin-bottom:8px;"></div>
       <div style="display:flex;gap:8px;">
         <button id="exp-save" onclick="saveExpertise()" style="padding:9px 18px;background:var(--navy,#003399);color:#fff;border:none;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Kaydet</button>
         <button onclick="renderOwnerExpertise()" style="padding:9px 18px;background:none;border:1.5px solid var(--sand);color:var(--muted);border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">İptal</button>
@@ -570,41 +472,45 @@
   window.saveExpertise = async function saveExpertise() {
     const msg = document.getElementById('exp-msg');
     const btn = document.getElementById('exp-save');
-    const show = (text, ok) => {
-      if (!msg) return;
+    const show = (text) => {
       msg.textContent = text;
-      msg.style.color = ok ? 'var(--green, #1E7B4B)' : '#D42B2B';
+      msg.style.color = '#D42B2B';
       msg.style.display = 'block';
     };
     const picked = g => Array.from(document.querySelectorAll('.' + g + ':checked')).map(el => el.value);
-    const categories = picked('exp-cat');
-    const languages  = picked('exp-lang');
-    const title = (document.getElementById('exp-title')?.value || '').trim();
-    const bio   = (document.getElementById('exp-bio')?.value || '').trim();
-    let website = (document.getElementById('exp-website')?.value || '').trim();
-    if (website && !/^https?:\/\//i.test(website)) website = 'https://' + website;
-    if (website && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(website)) { show('Web sitesi adresi geçerli görünmüyor (örn: https://www.ornek.de).', false); return; }
+    const typed = id => document.getElementById(id).value.trim();
+    let website = typed('exp-website').replace(/^http:/i, 'https:');
+    if (website && !/^https:/i.test(website)) website = 'https://' + website; // "www.ornek.de" is enough
+    const free = document.getElementById('exp-free').checked;
+    const next = {
+      categories: picked('exp-cat'), languages: picked('exp-lang'), title: typed('exp-title'), bio: typed('exp-bio'),
+      website: website || null, free_consult: free, free_consult_note: (free && typed('exp-free-note')) || null
+    };
+    if (website && !/\.\w/.test(bbUrl(website))) { show('Web sitesi adresi geçerli görünmüyor (örn: https://www.ornek.de).'); return; }
 
     // Routing depends on categories, so an empty set would quietly remove
     // this expert from every question queue.
-    if (!categories.length) { show('En az bir uzmanlık alanı seçmelisiniz.', false); return; }
-    if (!title) { show('Unvan boş bırakılamaz.', false); return; }
+    if (!next.categories.length) { show('En az bir uzmanlık alanı seçmelisiniz.'); return; }
+    if (!next.title) { show('Unvan boş bırakılamaz.'); return; }
 
-    if (btn) { btn.disabled = true; btn.textContent = 'Kaydediliyor...'; }
-    try {
-      const { error } = await supabase.from('experts')
-        .update({ categories, languages, title, bio, website: website || null,
-                  free_consult: !!document.getElementById('exp-free')?.checked,
-                  free_consult_note: (document.getElementById('exp-free-note')?.value || '').trim() || null })
-        .eq('id', myExpertId);
-      if (error) throw error;
-      show('Kaydedildi. Sayfa yenileniyor...', true);
-      setTimeout(() => window.location.reload(), 900);
-    } catch (err) {
-      console.error('Expertise save error:', err);
-      if (btn) { btn.disabled = false; btn.textContent = 'Kaydet'; }
-      show('Kaydedilemedi: ' + (err.message || 'bilinmeyen hata'), false);
+    // Only what was changed is sent
+    const plain = v => JSON.stringify(Array.isArray(v) ? [...v].sort() : v || null);
+    const changed = Object.fromEntries(Object.entries(next).filter(([k, v]) => plain(v) !== plain(own[k])));
+    if (!Object.keys(changed).length) { renderOwnerExpertise(); return; }
+
+    btn.disabled = true; btn.textContent = 'Kaydediliyor...';
+    const { data, error } = await ownRow(supabase.from('experts').update(changed));
+    if (error || !data) {
+      console.error('Expertise save error:', error);
+      btn.disabled = false; btn.textContent = 'Kaydet';
+      show(reason(error));
+      return;
     }
+    Object.assign(own, data);
+    Object.keys(next).forEach(k => { expert[k] = own[k]; });
+    document.getElementById('expert-hero').outerHTML = heroHtml();
+    renderOwnerExpertise(own.status === 'pending' ? 'Kaydedildi. Değişikliğin onay bekliyor.' : 'Kaydedildi.');
+    renderMyReviews(); // while waiting for approval no question can be answered
   };
 
   function injectOwnerPanel() {
@@ -631,11 +537,19 @@
         <button class="owner-tab" onclick="setMyFilter('pool', this)">Ekip Havuzu</button>
         <button class="owner-tab" onclick="setMyFilter('answered', this)">Yanıtladıklarım</button>
       </div>
-      <div id="owner-reviews-list"></div>
+      <div id="owner-reviews-list"><div class="owner-empty">Yükleniyor...</div></div>
     `;
     document.getElementById('page-content').appendChild(wrap);
-    renderMyReviews();
+    document.getElementById('owner-reviews-list').addEventListener('input', (event) => {
+      const field = event.target.closest('.owner-response-ta');
+      if (field) myDrafts.set(field.dataset.id, field.value);
+    });
+    renderOwnerExpertise();
+    loadMyQuestions();
   }
+
+  let changingPhone = false; // the form for a new number is open
+  let codeAccepted = '';     // number whose code was right, in case only the saving failed
 
   function injectPhonePanel() {
     const wrap = document.createElement('div');
@@ -654,10 +568,10 @@
 
   function renderPhonePanel() {
     const body = document.getElementById('phone-panel-body');
-    if (myPhoneVerified && myExpertPhone) {
+    if (own.phone_verified && own.phone && !changingPhone) {
       body.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;background:rgba(30,123,75,.06);border:1px solid rgba(30,123,75,.2);border-radius:9px;">
-          <div style="font-size:13px;font-weight:600;color:var(--green);">✅ Doğrulandı: ${myExpertPhone}</div>
+          <div style="font-size:13px;font-weight:600;color:var(--green);">✅ Doğrulandı: ${escBB(own.phone)}</div>
           <button onclick="window._startPhoneChange()" style="padding:7px 14px;background:none;border:1.5px solid var(--sand);border-radius:8px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;font-family:'Instrument Sans',sans-serif;">Numarayı Değiştir</button>
         </div>`;
     } else {
@@ -666,17 +580,17 @@
           ⚠️ Telefon numaranız henüz doğrulanmadı. Doğrulama, uzman profilinizin güvenilirliği için gereklidir.
         </div>
         <div style="display:flex;gap:8px;">
-          <input type="tel" class="cat-select" id="phone-panel-input" placeholder="+49 151 234 5678" style="flex:1;" value="${myExpertPhone || ''}">
+          <input type="tel" class="cat-select" id="phone-panel-input" aria-label="Telefon numarası" placeholder="+49 151 234 5678" style="flex:1;min-width:0;" value="${escBB(own.phone || '')}">
           <button onclick="window._sendExpertPhoneOtp()" id="phone-panel-send-btn" style="flex-shrink:0;padding:0 18px;background:var(--navy);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Doğrula</button>
         </div>
         <div id="phone-panel-otp-box" style="display:none;margin-top:10px;padding:14px;background:var(--warm);border:1.5px solid var(--sand);border-radius:9px;">
-          <label class="field-label">Doğrulama Kodu</label>
+          <label class="field-label" for="phone-panel-otp">Doğrulama Kodu</label>
           <div style="display:flex;gap:8px;">
-            <input type="text" class="cat-select" id="phone-panel-otp" placeholder="6 haneli kod" maxlength="6" style="flex:1;">
+            <input type="text" class="cat-select" id="phone-panel-otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 haneli kod" maxlength="6" style="flex:1;min-width:0;">
             <button onclick="window._verifyExpertPhoneOtp()" style="flex-shrink:0;padding:0 18px;background:var(--green);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Onayla</button>
           </div>
-          <div id="phone-panel-otp-msg" style="font-size:12px;margin-top:8px;color:var(--muted);"></div>
-        </div>`;
+        </div>
+        <div id="phone-panel-otp-msg" role="status" style="font-size:12px;margin-top:8px;color:var(--muted);"></div>`;
     }
   }
 
@@ -701,20 +615,20 @@
       <div style="padding:12px 14px;background:rgba(212,43,43,.05);border:1px solid rgba(212,43,43,.15);border-radius:9px;font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5;">
         ⚠️ <strong>Önemli:</strong> WhatsApp görüşmeleri platform dışında gerçekleşir. Bu nedenle şikayet ve engelleme özelliklerimiz WhatsApp üzerinden yapılan görüşmeler için geçerli değildir. Önemli konularda kullanıcılara platform içi mesajlaşmayı önermenizi tavsiye ederiz.
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:${myWhatsappEnabled ? '14px' : '0'};">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:${own.whatsapp_enabled ? '14px' : '0'};">
         <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;">
-          <input type="checkbox" id="whatsapp-panel-toggle" ${myWhatsappEnabled ? 'checked' : ''} onchange="window._toggleWhatsappFields()" style="width:18px;height:18px;cursor:pointer;">
+          <input type="checkbox" id="whatsapp-panel-toggle" ${own.whatsapp_enabled ? 'checked' : ''} onchange="window._toggleWhatsappFields()" style="width:18px;height:18px;cursor:pointer;">
           Profilimde WhatsApp numarası göster
         </label>
       </div>
-      <div id="whatsapp-panel-fields" style="display:${myWhatsappEnabled ? 'block' : 'none'};">
-        <label class="field-label">WhatsApp Numarası</label>
+      <div id="whatsapp-panel-fields" style="display:${own.whatsapp_enabled ? 'block' : 'none'};">
+        <label class="field-label" for="whatsapp-panel-input">WhatsApp Numarası</label>
         <div style="display:flex;gap:8px;">
-          <input type="tel" class="cat-select" id="whatsapp-panel-input" placeholder="+49 151 234 5678" style="flex:1;" value="${myWhatsappNumber || myExpertPhone || ''}">
+          <input type="tel" class="cat-select" id="whatsapp-panel-input" placeholder="+49 151 234 5678" style="flex:1;min-width:0;" value="${escBB(own.whatsapp_number || own.phone || '')}">
           <button onclick="window._saveWhatsappSettings()" id="whatsapp-panel-save-btn" style="flex-shrink:0;padding:0 18px;background:var(--green);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Kaydet</button>
         </div>
-        <div id="whatsapp-panel-msg" style="font-size:12px;margin-top:8px;color:var(--muted);"></div>
       </div>
+      <div id="whatsapp-panel-msg" role="status" style="font-size:12px;margin-top:8px;color:var(--muted);"></div>
     `;
   }
 
@@ -724,49 +638,41 @@
     if (!checked) {
       // Turning the toggle off saves immediately — no reason to make the
       // expert click "Kaydet" separately just to hide their number again.
-      window._saveWhatsappSettings(false);
+      window._saveWhatsappSettings();
     }
   };
 
-  window._saveWhatsappSettings = async function(showFieldMsg = true) {
-    const enabled = document.getElementById('whatsapp-panel-toggle').checked;
-    const numberInput = document.getElementById('whatsapp-panel-input');
-    const number = numberInput ? numberInput.value.trim() : myWhatsappNumber;
-    const msg = document.getElementById('whatsapp-panel-msg');
-
-    if (enabled && (!number || number.length < 8)) {
-      if (msg) { msg.textContent = 'Lütfen geçerli bir numara girin.'; msg.style.color = 'var(--red)'; }
-      return;
-    }
+  // Switched off, the number is deleted: nobody has to wonder who can still see it.
+  window._saveWhatsappSettings = async function() {
+    const toggle = document.getElementById('whatsapp-panel-toggle');
+    const enabled = toggle.checked;
+    const number = document.getElementById('whatsapp-panel-input').value.trim();
+    const say = (text, ok) => {
+      const msg = document.getElementById('whatsapp-panel-msg');
+      msg.textContent = text;
+      msg.style.color = ok ? '#1E7B4B' : '#D42B2B';
+    };
+    if (enabled && !/^(\+|00)[1-9][\d\s()/-]{7,20}$/.test(number)) { say('Numaranı ülke koduyla yaz (örn: +49 151 234 5678).', false); return; }
 
     const btn = document.getElementById('whatsapp-panel-save-btn');
-    if (btn) { btn.disabled = true; btn.textContent = 'Kaydediliyor...'; }
-
-    try {
-      const { error } = await supabase.from('experts')
-        .update({ whatsapp_enabled: enabled, whatsapp_number: enabled ? number : myWhatsappNumber })
-        .eq('id', myExpertId);
-      if (error) throw error;
-
-      myWhatsappEnabled = enabled;
-      if (enabled) myWhatsappNumber = number;
-
-      if (showFieldMsg && msg) { msg.textContent = 'Kaydedildi.'; msg.style.color = 'var(--green)'; }
-      if (btn) { btn.disabled = false; btn.textContent = 'Kaydet'; }
-    } catch(e) {
-      console.error('WhatsApp settings save error:', e);
-      if (msg) { msg.textContent = 'Kaydedilemedi: ' + (e.message || 'Lütfen tekrar deneyin.'); msg.style.color = 'var(--red)'; }
-      if (btn) { btn.disabled = false; btn.textContent = 'Kaydet'; }
+    btn.disabled = toggle.disabled = true; btn.textContent = 'Kaydediliyor...';
+    const { data, error } = await ownRow(supabase.from('experts').update({ whatsapp_enabled: enabled, whatsapp_number: enabled ? number : null }));
+    btn.disabled = toggle.disabled = false; btn.textContent = 'Kaydet';
+    if (error || !data) {
+      console.error('WhatsApp settings save error:', error);
       // Revert the toggle visually if the save failed, so the UI doesn't
       // claim a state the database doesn't actually have.
-      const toggle = document.getElementById('whatsapp-panel-toggle');
-      if (toggle) toggle.checked = myWhatsappEnabled;
-      document.getElementById('whatsapp-panel-fields').style.display = myWhatsappEnabled ? 'block' : 'none';
+      if (!enabled) toggle.checked = own.whatsapp_enabled;
+      document.getElementById('whatsapp-panel-fields').style.display = toggle.checked ? 'block' : 'none';
+      say(reason(error), false);
+      return;
     }
+    Object.assign(own, data);
+    say(enabled ? 'Kaydedildi. Üyeler bu numarayı profilinde görür.' : 'Kaydedildi. Numaran profilinden silindi.', true);
   };
 
   window._startPhoneChange = function() {
-    myPhoneVerified = false;
+    changingPhone = true;
     renderPhonePanel();
   };
 
@@ -776,14 +682,21 @@
     const btn = document.getElementById('phone-panel-send-btn');
     btn.disabled = true; btn.textContent = 'Gönderiliyor...';
     try {
-      const { error } = await supabase.auth.updateUser({ phone });
+      const { data, error } = await supabase.auth.updateUser({ phone });
       if (error) throw error;
-      document.getElementById('phone-panel-otp-box').style.display = 'block';
-      document.getElementById('phone-panel-otp-msg').textContent = 'Kod gönderildi.';
-      btn.textContent = 'Tekrar Gönder';
+      // This login confirmed the number before (for example, only saving it failed): no new code comes then.
+      const digits = (v) => String(v || '').replace(/\D/g, '');
+      if (data.user?.phone_confirmed_at && digits(data.user.phone) === digits(phone)) {
+        await savePhone(phone);
+        btn.textContent = 'Doğrula';
+      } else {
+        document.getElementById('phone-panel-otp-box').style.display = 'block';
+        document.getElementById('phone-panel-otp-msg').textContent = 'Kod gönderildi.';
+        btn.textContent = 'Tekrar Gönder';
+      }
     } catch(e) {
       console.error('Expert phone OTP send error:', e);
-      alert('Kod gönderilemedi: ' + (e.message || 'Lütfen tekrar deneyin.'));
+      alert('Kod gönderilemedi. Numaranı ülke koduyla yazdığından emin ol (örn: +49 151 234 5678) ve birkaç dakika sonra tekrar dene.');
       btn.textContent = 'Doğrula';
     }
     btn.disabled = false;
@@ -793,25 +706,33 @@
     const phone = document.getElementById('phone-panel-input').value.trim();
     const code = document.getElementById('phone-panel-otp').value.trim();
     const msg = document.getElementById('phone-panel-otp-msg');
-    if (!code) { msg.textContent = 'Lütfen kodu girin.'; msg.style.color = 'var(--red)'; return; }
-    try {
-      const { error: otpErr } = await supabase.auth.verifyOtp({ phone, token: code, type: 'phone_change' });
-      if (otpErr) throw otpErr;
-
-      const { error: updateErr } = await supabase.from('experts')
-        .update({ phone, phone_verified: true, phone_verified_at: new Date().toISOString() })
-        .eq('id', myExpertId);
-      if (updateErr) throw updateErr;
-
-      myExpertPhone = phone;
-      myPhoneVerified = true;
-      renderPhonePanel();
-    } catch(e) {
-      console.error('Expert phone OTP verify error:', e);
-      msg.textContent = 'Kod hatalı veya süresi dolmuş. Lütfen tekrar deneyin.';
-      msg.style.color = 'var(--red)';
+    if (!code) { msg.textContent = 'Lütfen kodu girin.'; msg.style.color = '#D42B2B'; return; }
+    if (codeAccepted !== phone) {
+      const { error } = await supabase.auth.verifyOtp({ phone, token: code, type: 'phone_change' });
+      if (error) {
+        console.error('Expert phone OTP verify error:', error);
+        msg.textContent = 'Kod hatalı veya süresi dolmuş. Lütfen tekrar deneyin.';
+        msg.style.color = '#D42B2B';
+        return;
+      }
+      codeAccepted = phone;
     }
+    savePhone(phone);
   };
+
+  // Whether the number counts as verified is decided by the database: it compares it with the login of the member.
+  async function savePhone(phone) {
+    const { data, error } = await ownRow(supabase.from('experts').update({ phone }));
+    if (error || !data) {
+      const msg = document.getElementById('phone-panel-otp-msg');
+      msg.textContent = reason(error);
+      msg.style.color = '#D42B2B';
+      return;
+    }
+    Object.assign(own, data);
+    changingPhone = false;
+    renderPhonePanel();
+  }
 
   window.setMyFilter = function(filter, btn) {
     myFilter = filter;
@@ -821,69 +742,77 @@
   };
 
   function renderMyReviews() {
-    let list = myReviews;
-    if (myFilter === 'assigned') {
-      list = list.filter(r => r.expert_id === myExpertId && r.status !== 'answered' && r.status !== 'closed');
-    } else if (myFilter === 'pool') {
-      list = list.filter(r => r.expert_id === null && r.status !== 'answered' && r.status !== 'closed');
-    } else if (myFilter === 'answered') {
-      list = list.filter(r => r.status === 'answered' || r.status === 'closed');
-    }
+    const isAnswered = r => r.status === 'answered' || r.status === 'closed';
+    const list = myQuestions.filter(r => ({ assigned: !r.inPool && !isAnswered(r), pool: !!r.inPool, answered: isAnswered(r) }[myFilter] ?? true));
 
     const container = document.getElementById('owner-reviews-list');
+    const failed = myQuestionsFailed ? `<div class="owner-empty" role="alert">Soruların hepsi yüklenemedi. İnternetini kontrol edip tekrar dene.
+      <button class="owner-more" style="margin-top:10px;" onclick="reloadMyQuestions(this)">Tekrar dene</button></div>` : '';
+    const more = myAnsweredMore && (myFilter === 'all' || myFilter === 'answered')
+      ? '<button class="owner-more" onclick="moreMyAnswers(this)">Daha eski yanıtları göster</button>' : '';
     if (!list.length) {
-      container.innerHTML = `<div class="owner-empty">Bu filtrede soru yok.</div>`;
+      container.innerHTML = failed || `<div class="owner-empty">Bu filtrede soru yok.</div>`;
       return;
     }
 
-    container.innerHTML = list.map(r => {
-      const user = r.profiles;
-      const userName = user ? `${escBB(user.first_name || '')} ${escBB(user.last_name || '')}`.trim() : 'Kullanıcı';
-      const isMine = r.expert_id === myExpertId;
-      const isAnswered = r.status === 'answered' || r.status === 'closed';
-      const statusClass = `owner-status-${r.status === 'in_review' ? 'assigned' : r.status}`;
+    container.innerHTML = failed + list.map(r => {
+      const id = bbId(r.id);
+      const mine = !r.inPool && (r.claim_status || 'approved') === 'approved';
+      const userName = mine ? `${r.asker?.first_name || ''} ${r.asker?.last_name || ''}`.trim() : '';
+      const statusClass = `owner-status-${r.status === 'in_review' ? 'assigned' : bbId(r.status)}`;
 
       let actionHtml;
-      if (isAnswered) {
-        actionHtml = `<div class="owner-answered-box">${myMdToHtml(r.expert_response || '')}</div>`;
-      } else if (isMine && (r.claim_status === 'approved' || r.claim_status == null)) {
-        // claim_status is null for questions assigned directly (e.g. paid
-        // "Doğrudan Soru Sor" submissions) — these skip the claim/approval
-        // workflow entirely, so they're ready to answer immediately, same
-        // as an approved claim.
-        actionHtml = `
-          <textarea class="owner-response-ta" id="owner-resp-${r.id}" placeholder="Yanıtınızı buraya yazın..."></textarea>
-          <button class="owner-submit-btn" onclick="submitMyResponse('${r.id}')">✓ Yanıtı Gönder</button>
-        `;
-      } else if (isMine && r.claim_status === 'pending') {
-        actionHtml = `<div class="owner-unclaimed-note">⏳ Talebiniz admin onayı bekliyor — onaylandığında burada yanıt yazabileceksiniz.</div>`;
-      } else if (isMine && r.claim_status === 'rejected') {
-        actionHtml = `<div class="owner-unclaimed-note" style="border-left-color:var(--red);">❌ Bu talep reddedildi.</div>`;
-      } else {
+      if (isAnswered(r)) {
+        actionHtml = `<div class="owner-answered-box" data-no-translate>${myMdToHtml(r.expert_response || '')}</div>`;
+      } else if (!isLive()) {
+        actionHtml = `<div class="owner-unclaimed-note">⏳ Profilin onaylanınca burada yanıt yazabilirsin.</div>`;
+      } else if (r.inPool) {
         actionHtml = `
           <div class="owner-unclaimed-note" style="margin-bottom:8px;">🕓 Ekip havuzunda bekliyor — henüz size atanmadı.</div>
-          <button class="owner-submit-btn" style="background:var(--navy);" onclick="claimReview('${r.id}')">🙋 Bu Soruyu Üstlen</button>
+          <button class="owner-submit-btn" style="background:var(--navy);" onclick="claimReview('${id}')">🙋 Bu Soruyu Üstlen</button>
+          <div class="owner-error" role="alert"></div>
         `;
+      } else if (r.claim_status === 'approved' || r.claim_status == null) {
+        // claim_status is null for questions that were asked directly ("Doğrudan Soru Sor"):
+        // they need no approval and can be answered at once.
+        actionHtml = `
+          <textarea class="owner-response-ta" id="owner-resp-${id}" data-id="${id}" maxlength="8000" aria-label="Yanıtınız" placeholder="Yanıtınızı buraya yazın...">${escBB(myDrafts.get(id) || '')}</textarea>
+          <button class="owner-submit-btn" onclick="submitMyResponse('${id}')">✓ Yanıtı Gönder</button>
+          <div class="owner-error" role="alert"></div>
+        `;
+      } else if (r.claim_status === 'pending') {
+        actionHtml = `<div class="owner-unclaimed-note">⏳ Talebiniz admin onayı bekliyor — onaylandığında burada yanıt yazabileceksiniz.</div>`;
+      } else {
+        actionHtml = `<div class="owner-unclaimed-note" style="border-left-color:var(--red);">❌ Bu talep reddedildi.</div>`;
       }
 
       return `
-        <div class="owner-card ${r.status === 'pending' ? 'urgent' : ''}" id="owner-card-${r.id}">
+        <div class="owner-card ${r.status === 'pending' ? 'urgent' : ''}" id="owner-card-${id}">
           <div class="owner-card-top">
-            <div class="owner-card-user">${escBB(userName)} <span style="font-weight:400;color:var(--muted)">· ${OWNER_CAT_ICONS[r.category] || ''} ${r.category}</span></div>
-            <span class="owner-card-status ${statusClass}">${OWNER_STATUS_LABELS[r.status] || r.status}</span>
+            <div class="owner-card-user">${userName ? `<span data-no-translate>${escBB(userName)}</span>` : mine ? 'Eski üye' : 'Bir üye'} <span style="font-weight:400;color:var(--muted)">· <span>${category(r.category)}</span></span></div>
+            <span class="owner-card-status ${statusClass}">${OWNER_STATUS_LABELS[r.status] || escBB(r.status)}</span>
             <span class="owner-card-time">${myTimeAgo(r.created_at)}</span>
           </div>
-          <div class="owner-question">${myMdToHtml(r.question)}</div>
+          <div class="owner-question" data-no-translate>${myMdToHtml(r.question)}</div>
           ${r.abibot_answer ? `
           <div class="owner-abibot-answer">
             <div class="owner-abibot-label">🤖 AbiBOT'un Önceki Yanıtı — Doğrulayın veya Düzeltin</div>
-            <div class="owner-abibot-body collapsed" id="abibot-body-${r.id}">${renderAbibotMarkdown(r.abibot_answer)}</div>
-            <span class="owner-abibot-toggle" onclick="toggleAbibotAnswer('${r.id}', this)">Tümünü Gör ↓</span>
+            <div class="owner-abibot-body collapsed" id="abibot-body-${id}" data-no-translate>${renderAbibotMarkdown(r.abibot_answer)}</div>
+            <span class="owner-abibot-toggle" onclick="toggleAbibotAnswer('${id}', this)">Tümünü Gör ↓</span>
           </div>` : ''}
           ${actionHtml}
         </div>`;
-    }).join('');
+    }).join('') + more;
   }
+
+  window.reloadMyQuestions = function(btn) {
+    btn.disabled = true;
+    loadMyQuestions();
+  };
+  window.moreMyAnswers = function(btn) {
+    myAnsweredLimit += 30;
+    window.reloadMyQuestions(btn);
+  };
 
   window.toggleAbibotAnswer = function(reviewId, toggleEl) {
     const body = document.getElementById(`abibot-body-${reviewId}`);
@@ -891,149 +820,122 @@
     toggleEl.textContent = collapsed ? 'Tümünü Gör ↓' : 'Daralt ↑';
   };
 
-  const ADMIN_PROFILE_ID = '3e96d976-5c3a-4270-af88-6172f1751f9a';
+  // Runs one database function for a question. The button is off meanwhile; a refusal is shown in the card.
+  async function questionAction(id, busyText, name, params) {
+    const card = document.getElementById('owner-card-' + id);
+    const btn = card.querySelector('.owner-submit-btn');
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = busyText;
+    card.querySelector('.owner-error').textContent = '';
+    try {
+      await bbRpc(name, { p_review: id, ...params });
+      return true;
+    } catch (e) {
+      card.querySelector('.owner-error').textContent = e.message;
+      btn.disabled = false; btn.textContent = label;
+      return false;
+    }
+  }
 
   window.claimReview = async function(reviewId) {
-    const btn = document.querySelector(`#owner-card-${reviewId} .owner-submit-btn`);
-    if (btn) { btn.disabled = true; btn.textContent = 'Üstleniliyor...'; }
-
-    const reviewBefore = myReviews.find(r => r.id === reviewId);
-
-    // Guard against a race with another expert claiming the same question:
-    // only succeeds if expert_id is still null at the moment of update.
-    const { data, error } = await supabase.from('expert_reviews')
-      .update({ expert_id: myExpertId, claim_status: 'pending' })
-      .eq('id', reviewId)
-      .is('expert_id', null)
-      .select();
-
-    if (error || !data || !data.length) {
-      alert('Bu soru az önce başka bir uzman tarafından üstlenildi.');
-    } else {
-      await supabase.from('notifications').insert({
-        user_id: ADMIN_PROFILE_ID,
-        type: 'admin_notification',
-        title: '🙋 Onay bekleyen talep',
-        body: `${myExpertName}, "${reviewBefore?.category || ''}" kategorisindeki bir soruyu üstlenmek istiyor. Onayınız bekleniyor.`,
-        link: '/expert-panel.html'
-      });
-    }
-
-    const { data: reviews } = await supabase.from('expert_reviews')
-      .select('*, profiles:user_id(first_name, last_name, city)')
-      .or(`expert_id.eq.${myExpertId},expert_id.is.null`)
-      .order('created_at', { ascending: false });
-    myReviews = reviews || [];
+    if (!await questionAction(reviewId, 'Üstleniliyor...', 'bb_claim_question')) return;
+    // The database shows the question to the expert again after the approval. Until then the page keeps it.
+    Object.assign(myQuestions.find(q => q.id === reviewId), { inPool: false, claim_status: 'pending' });
     renderMyReviews();
   };
 
   window.submitMyResponse = async function(reviewId) {
-    const ta = document.getElementById(`owner-resp-${reviewId}`);
-    const response = ta.value.trim();
-    if (!response) return;
-
-    const btn = document.querySelector(`#owner-card-${reviewId} .owner-submit-btn`);
-    btn.disabled = true; btn.textContent = 'Gönderiliyor...';
-
-    const { error: updateErr } = await supabase.from('expert_reviews').update({
-      expert_response: response,
-      status: 'answered',
-      answered_at: new Date().toISOString()
-    }).eq('id', reviewId);
-
-    if (updateErr) {
-      console.error('Failed to save answer:', updateErr);
-      alert('Yanıt kaydedilemedi: ' + (updateErr.message || 'Bilinmeyen hata') + '\n\nLütfen tekrar deneyin veya destek ile iletişime geçin.');
-      btn.disabled = false; btn.textContent = '✓ Yanıtı Gönder';
-      return;
-    }
-
-    const review = myReviews.find(r => r.id === reviewId);
-    if (review) {
-      await supabase.from('notifications').insert({
-        user_id: review.user_id,
-        type: 'expert_answered',
-        title: 'Uzman yanıtınız hazır! ✅',
-        body: 'AbiBOT sorunuz bir uzman tarafından incelendi ve yanıtlandı.',
-        link: '/abibot.html?review=' + reviewId
-      });
-
-      await supabase.from('notifications').insert({
-        user_id: ADMIN_PROFILE_ID,
-        type: 'admin_notification',
-        title: '✅ Soru yanıtlandı',
-        body: `${myExpertName}, "${review.category || ''}" kategorisindeki soruyu yanıtladı.`,
-        link: '/expert-panel.html'
-      });
-
-      try {
-        await fetch('https://wxjudojlwksivhzjnmim.supabase.co/functions/v1/notify-user', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${SUPABASE_ANON}`,
-          },
-          body: JSON.stringify({
-            review_id: review.id,
-            user_id: review.user_id,
-            category: review.category,
-            question: review.question,
-            expert_response: response,
-          })
-        });
-      } catch(emailErr) {
-        console.warn('Email notification failed (non-critical):', emailErr);
-      }
-    }
-
-    // Refresh just this section rather than the whole page
-    const { data: reviews } = await supabase.from('expert_reviews')
-      .select('*, profiles:user_id(first_name, last_name, city)')
-      .or(`expert_id.eq.${myExpertId},expert_id.is.null`)
-      .order('created_at', { ascending: false });
-    myReviews = reviews || [];
-    renderMyReviews();
+    const p_answer = document.getElementById(`owner-resp-${reviewId}`).value.trim();
+    if (!await questionAction(reviewId, 'Gönderiliyor...', 'bb_answer_question', { p_answer })) return;
+    myDrafts.delete(reviewId);
+    sendMail('expert_answered', reviewId);
+    loadMyQuestions();
   };
 
-  function renderProfile(expert, reviews) {
+  // Card at the top. The own card has other buttons: nobody asks or reports himself.
+  function heroHtml() {
     const name = `${expert.first_name || ''} ${expert.last_name || ''}`.trim() || 'Uzman';
     const initials = ((expert.first_name?.[0] || '') + (expert.last_name?.[0] || '')).toUpperCase() || 'U';
-    const colorIdx = name.charCodeAt(0) % AVATAR_COLORS.length;
-    const avatarColor = AVATAR_COLORS[colorIdx];
+    const avatarColor = AVATAR_COLORS[name.charCodeAt(0) % AVATAR_COLORS.length];
 
-    const avgRating = expert.avg_rating ? parseFloat(expert.avg_rating) : null;
-    const starDisplay = avgRating
-      ? '⭐'.repeat(Math.round(avgRating)) + '☆'.repeat(5 - Math.round(avgRating))
-      : '☆☆☆☆☆';
-
-    const categories = (expert.categories || []).map(c =>
-      `<span class="badge badge-cat">${CAT_ICONS[c] || ''} ${CAT_NAMES[c] || c}</span>`
-    ).join('');
-
+    const categories = (expert.categories || []).map(c => `<span class="badge badge-cat">${category(c)}</span>`).join('');
     const languages = (expert.languages || []).map(l =>
-      `<span class="badge badge-lang">${LANG_FLAGS[l] || ''} ${escUz(String(l).toUpperCase())}</span>`
+      `<span class="badge badge-lang">${LANG_FLAGS[l] || ''} ${escBB(String(l).toUpperCase())}</span>`
     ).join('');
 
     const verifiedBadge = expert.is_verified
       ? `<span class="badge badge-verified">✓ Doğrulandı</span>` : '';
 
-    const avgResponseText = expert.avg_response_hours
-      ? `${expert.avg_response_hours} saat`
-      : '24-48 saat';
+    const website = bbUrl(String(expert.website || '').replace(/^http:/i, 'https:'));
+    const whatsapp = String(expert.whatsapp_number || '').replace(/\(0\)|\D/g, '').replace(/^00/, '');
+    const isOwner = expert.profile_id === session.user.id;
 
-    const reviewsHtml = reviews.length ? reviews.map(r => {
-      const ratedDate = r.rated_at
-        ? new Date(r.rated_at).toLocaleDateString('tr-TR', { day:'2-digit', month:'long', year:'numeric' })
-        : '';
+    let note = '';
+    if (own && own.status === 'pending') note = '⏳ Onay bekliyor. Ekibimiz profilini inceliyor; onaylanınca diğer üyeler görür.';
+    else if (own && own.status === 'rejected') note = 'Profilin onaylanmadı. Nedenini öğrenmek için İletişim sayfasından bize yaz.';
+    else if (own && !isLive()) note = 'Profilin şu an kapalı: diğer üyeler görmüyor. Açılması için İletişim sayfasından bize yaz.';
+
+    return `
+      <div class="hero" id="expert-hero">
+        <div class="hero-avatar" style="background:${avatarColor};">${escBB(initials)}</div>
+        <div class="hero-info">
+          <h1 class="hero-name" data-no-translate>${escBB(name)}</h1>
+          <div class="hero-title"${expert.title ? ' data-no-translate' : ''}>${escBB(expert.title || 'Uzman')}</div>
+          ${note ? `<div class="owner-unclaimed-note" style="margin-bottom:12px;">${note}</div>` : ''}
+          <div class="hero-badges">
+            ${verifiedBadge}
+            ${expert.free_consult ? `<span class="badge" style="background:rgba(30,123,75,.12);color:#19673F;border:1px solid rgba(30,123,75,.25);">💚 Ücretsiz ilk görüşme</span>` : ''}
+            ${categories}
+            ${languages}
+          </div>
+          ${expert.free_consult && expert.free_consult_note ? `<div class="hero-bio" style="margin-top:6px;color:#1E7B4B;font-weight:600;">💚 <span data-no-translate>${escBB(expert.free_consult_note)}</span> <span style="font-weight:500;color:var(--muted);">(Uzmanın beyanı)</span></div>` : ''}
+          ${expert.bio ? `<div class="hero-bio" data-no-translate>${escBB(expert.bio)}</div>` : ''}
+          ${website ? `<div class="hero-bio" style="margin-top:6px;">🌐 <a href="${escBB(website)}" target="_blank" rel="noopener nofollow ugc" data-no-translate style="color:var(--navy,#003399);font-weight:600;overflow-wrap:anywhere;">${escBB(website.replace(/^https:\/\//i, '').replace(/\/$/, ''))}</a></div>` : ''}
+          <div class="hero-cta" id="hero-cta-row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          ${isOwner ? `
+            <span style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:rgba(30,123,75,.1);border:1px solid rgba(30,123,75,.3);color:#1E7B4B;border-radius:9px;font-size:13px;font-weight:700;">✅ Bu sizin uzman profiliniz</span>
+            <button onclick="document.getElementById('owner-panel')?.scrollIntoView({behavior:'smooth'})" style="display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:var(--deep, #002266);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">⚙️ Uzman Panelim</button>
+            <a href="uzmanlar.html" style="display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:none;border:1.5px solid var(--sand);color:var(--muted);border-radius:9px;font-size:14px;font-weight:600;text-decoration:none;font-family:'Instrument Sans',sans-serif;">← Tüm Uzmanlar</a>` : `
+            <a href="abibot.html" class="btn-primary">🤖 AbiBOT'ta Soru Sor →</a>
+            <button onclick="openAskModal()" style="display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:var(--deep, #002266);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:background .15s;" onmouseover="this.style.background='var(--navy)'" onmouseout="this.style.background='var(--deep)'">
+              ✉️ Doğrudan Soru Sor
+            </button>
+            ${whatsapp ? `
+            <a href="https://wa.me/${whatsapp}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:#0F7A3D;color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;text-decoration:none;font-family:'Instrument Sans',sans-serif;">
+              💬 WhatsApp'tan Yaz
+            </a>` : ''}
+            <button class="btn-report-expert" onclick="bbReport('expert', '${bbId(expert.id)}')">🚩 Şikayet Et</button>`}
+          </div>
+          ${whatsapp && !isOwner ? `
+          <div style="font-size:12px;color:var(--muted);margin-top:8px;max-width:480px;line-height:1.4;">
+            ⚠️ WhatsApp görüşmeleri platform dışında gerçekleşir; şikayet ve engelleme özelliklerimiz bu görüşmeler için geçerli değildir. Önemli konularda platform içi mesajlaşmayı tercih etmenizi öneririz.
+          </div>` : ''}
+        </div>
+      </div>`;
+  }
+
+  function renderProfile(reviews) { // null: the ratings could not be loaded
+    const avgRating = expert.rating ? Number(expert.rating) : null;
+    const starDisplay = avgRating
+      ? '⭐'.repeat(Math.round(avgRating)) + '☆'.repeat(5 - Math.round(avgRating))
+      : '☆☆☆☆☆';
+
+    // Measured by the database. Nothing answered yet: nothing is shown.
+    const h = expert.avg_response_hours;
+    const answerTime = h == null ? '' : h < 1 ? '1 saatten az' : h < 48 ? `${Math.round(h)} saat` : `${Math.round(h / 24)} gün`;
+
+    const reviewsHtml = !reviews ? '<div class="no-reviews"><div class="no-reviews-text">Değerlendirmeler yüklenemedi. Sayfayı yenileyip tekrar dene.</div></div>'
+      : reviews.length ? reviews.map(r => {
+      const ratedDate = r.rated_at ? bbDate(r.rated_at, { day:'2-digit', month:'long', year:'numeric' }) : '';
       const filled = '⭐'.repeat(r.rating);
       const empty = '☆'.repeat(5 - r.rating);
       return `
         <div class="review-item">
-          <div class="review-cat">${CAT_ICONS[r.category] || ''} ${CAT_NAMES[r.category] || r.category}</div>
+          <div class="review-cat">${category(r.category)}</div>
           <div class="review-stars">${filled}${empty}</div>
           ${r.rating_comment
-            ? `<div class="review-comment">"${r.rating_comment}"</div><div style="margin-top:4px;">${mhTranslateMenuHtml('.review-comment')}</div>`
-            : `<div class="review-comment" style="color:var(--sand);">Yorum yapılmadı.</div>`}
+            ? `<div class="review-comment" data-no-translate>"${escBB(r.rating_comment)}"</div><div style="margin-top:4px;">${mhTranslateMenuHtml('.review-comment')}</div>`
+            : `<div class="review-comment" style="color:var(--muted);">Yorum yapılmadı.</div>`}
           <div class="review-meta">${ratedDate}</div>
         </div>`;
     }).join('') : `
@@ -1043,81 +945,130 @@
       </div>`;
 
     document.getElementById('page-content').innerHTML = `
-      <!-- HERO -->
-      <div class="hero">
-        <div class="hero-avatar" style="background:${avatarColor};">${initials}</div>
-        <div class="hero-info">
-          <div class="hero-name">${escUz(name)}</div>
-          <div class="hero-title">${escBB(expert.title || 'Uzman')}</div>
-          <div class="hero-badges">
-            ${verifiedBadge}
-            ${expert.free_consult ? `<span class="badge" style="background:rgba(30,123,75,.12);color:#1E7B4B;border:1px solid rgba(30,123,75,.25);">💚 Ücretsiz ilk görüşme</span>` : ''}
-            ${categories}
-            ${languages}
-          </div>
-          ${expert.free_consult && expert.free_consult_note ? `<div class="hero-bio" style="margin-top:6px;color:#1E7B4B;font-weight:600;">💚 ${escUz(expert.free_consult_note)} <span style="font-weight:500;color:var(--muted);">(Uzmanın beyanı)</span></div>` : ''}
-          ${expert.expert_bio ? `<div class="hero-bio">${escBB(expert.expert_bio)}</div>` : ''}
-          ${/^https?:\/\/[^\s]+$/i.test(expert.website || '') ? `<div class="hero-bio" style="margin-top:6px;">🌐 <a href="${escUz(expert.website)}" target="_blank" rel="noopener nofollow ugc" style="color:var(--navy,#003399);font-weight:600;">${escUz(String(expert.website).replace(/^https?:\/\//i, '').replace(/\/$/, ''))}</a></div>` : ''}
-          <div class="hero-cta" id="hero-cta-row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-            <a href="abibot.html" class="btn-primary">🤖 AbiBOT'ta Soru Sor →</a>
-            <button onclick="openAskModal()" style="display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:var(--deep, #002266);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:background .15s;" onmouseover="this.style.background='var(--navy)'" onmouseout="this.style.background='var(--ink)'">
-              ✉️ Doğrudan Soru Sor
-            </button>
-            ${expert.whatsapp_enabled && expert.whatsapp_number ? `
-            <a href="https://wa.me/${expert.whatsapp_number.replace(/[^0-9]/g, '')}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:#25D366;color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;text-decoration:none;font-family:'Instrument Sans',sans-serif;">
-              💬 WhatsApp'tan Yaz
-            </a>` : ''}
-            <button class="btn-report-expert" onclick="openExpertReportModal('${expert.expert_id}')">🚩 Şikayet Et</button>
-          </div>
-          ${expert.whatsapp_enabled && expert.whatsapp_number ? `
-          <div style="font-size:12px;color:var(--muted);margin-top:8px;max-width:480px;line-height:1.4;">
-            ⚠️ WhatsApp görüşmeleri platform dışında gerçekleşir; şikayet ve engelleme özelliklerimiz bu görüşmeler için geçerli değildir. Önemli konularda platform içi mesajlaşmayı tercih etmenizi öneririz.
-          </div>` : ''}
-        </div>
-      </div>
+      ${heroHtml()}
 
       <!-- STATS -->
       <div class="stats-row">
         <div class="stat-card">
           <div class="stat-stars">${starDisplay}</div>
-          <div class="stat-val" style="color:var(--gold);font-size:24px;">${avgRating ? avgRating.toFixed(1) + ' / 5' : '—'}</div>
+          <div class="stat-val" style="color:#80661F;font-size:24px;">${avgRating ? avgRating.toFixed(1) + ' / 5' : '—'}</div>
           <div class="stat-label">Ortalama Puan</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val">${expert.total_responses || 0}</div>
+          <div class="stat-val">${expert.response_count || 0}</div>
           <div class="stat-label">✅ Yanıtlanan Soru</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-val" style="font-size:20px;">${avgResponseText}</div>
+        ${answerTime ? `<div class="stat-card">
+          <div class="stat-val" style="font-size:20px;">${answerTime}</div>
           <div class="stat-label">⚡ Ortalama Yanıt Süresi</div>
-        </div>
+        </div>` : ''}
       </div>
 
       <!-- REVIEWS -->
       <div class="section-title">
         ⭐ Kullanıcı Değerlendirmeleri
-        <span style="font-size:13px;font-weight:400;color:var(--muted);font-family:'Instrument Sans',sans-serif;">${expert.total_rated || 0} değerlendirme</span>
+        <span style="font-size:13px;font-weight:400;color:var(--muted);font-family:'Instrument Sans',sans-serif;">${expert.review_count || 0} değerlendirme</span>
       </div>
       <div class="review-list">${reviewsHtml}</div>
     `;
 
-    // Update page title and modal expert name
-    document.title = `BizdenBize — ${name}`;
-    window._expertName = name;
-    window._expertCategories = expert.categories || [];
-    window._expertRecord = expert;
-    const modalName = document.getElementById('modal-expert-name');
-    if (modalName) modalName.textContent = `${name} · ${expert.title || 'Uzman'}`;
+    document.title = `BizdenBize — ${`${expert.first_name || ''} ${expert.last_name || ''}`.trim() || 'Uzman'}`;
+  }
+
+  function showLoadError() {
+    document.getElementById('page-content').innerHTML = LOAD_FAILED;
   }
 
   function showError(title, sub) {
     document.getElementById('page-content').innerHTML = `
       <div class="error-state">
         <div class="error-icon">🔍</div>
-        <div class="error-title">${escUz(title)}</div>
-        <div class="error-sub">${sub}</div>
+        <div class="error-title">${escBB(title)}</div>
+        <div class="error-sub">${escBB(sub)}</div>
         <a href="uzmanlar.html" class="btn-primary" style="display:inline-flex;margin-top:20px;">← Tüm Uzmanlara Dön</a>
       </div>`;
+  }
+
+  // ===== DIRECT QUESTION =====
+  let asking = false; // a question is on its way
+  let asked = false;  // the window shows "sent": the next time it starts empty
+
+  window.openAskModal = function() {
+    if (asked) {
+      asked = false;
+      document.getElementById('ask-category').value = '';
+      document.getElementById('ask-question').value = '';
+    }
+    // Only the categories of this expert: asking outside of the specialty
+    // defeats the point of picking a specific expert in the first place.
+    const select = document.getElementById('ask-category');
+    const before = select.value;
+    const cats = expert.categories || [];
+    select.innerHTML = '<option value="">Kategori seçin...</option>' + cats.map(c => `<option value="${escBB(c)}">${category(c)}</option>`).join('');
+    select.value = cats.includes(before) ? before : '';
+    select.style.display = cats.length ? '' : 'none';
+    document.getElementById('ask-category-empty').style.display = cats.length ? 'none' : 'block';
+    document.getElementById('modal-expert-name').textContent = [`${expert.first_name || ''} ${expert.last_name || ''}`.trim(), expert.title].filter(Boolean).join(' · ');
+    document.getElementById('ask-error').textContent = '';
+    drawAskModal();
+
+    document.getElementById('ask-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.closeAskModal = function() {
+    document.getElementById('ask-modal').classList.remove('open');
+    document.body.style.overflow = '';
+  };
+
+  // Form or "sent"
+  function drawAskModal() {
+    document.getElementById('ask-form').style.display = asked ? 'none' : '';
+    document.getElementById('ask-done').style.display = asked ? '' : 'none';
+    document.getElementById('ask-confirm-btn').style.display = asked ? 'none' : '';
+    document.getElementById('ask-view-link').style.display = asked ? '' : 'none';
+    document.getElementById('ask-cancel-btn').textContent = asked ? 'Kapat' : 'İptal';
+    updateSubmitBtn();
+  }
+
+  window.updateSubmitBtn = function() {
+    const cat = document.getElementById('ask-category').value;
+    const typed = document.getElementById('ask-question').value;
+    const length = typed.trim().length;
+    const btn = document.getElementById('ask-confirm-btn');
+
+    const counter = document.getElementById('question-char-count');
+    counter.textContent = `${typed.length} / 1000`;
+    counter.style.color = typed.length >= 1000 ? '#D42B2B' : '#6B5E4E';
+
+    btn.disabled = asking || !cat || length < 20;
+    btn.textContent = asking ? 'Gönderiliyor...' : cat && length && length < 20 ? `En az 20 karakter yazın (${length}/20)` : 'Soruyu Gönder →';
+  };
+
+  window.submitDirectQuestion = async function() {
+    const p_category = document.getElementById('ask-category').value;
+    const p_question = document.getElementById('ask-question').value.trim();
+    if (asking || !p_category || p_question.length < 20) return;
+
+    asking = true;
+    document.getElementById('ask-error').textContent = '';
+    updateSubmitBtn();
+    try {
+      const answer = await bbRpc('bb_ask_expert', { p_category, p_question, p_expert: expert.id, p_language: window.BB_LANG === 'de' ? 'de' : 'tr' });
+      sendMail('direct_question', answer?.id);
+      asked = true;
+    } catch (e) {
+      document.getElementById('ask-error').textContent = e.message;
+    }
+    asking = false;
+    drawAskModal();
+    if (asked) document.getElementById('ask-done').focus();
+  };
+
+  if (!expertId) {
+    showError('Uzman bulunamadı', 'Geçerli bir uzman ID\'si belirtilmedi.');
+  } else {
+    loadProfile();
   }
 </script>
 <!-- DIRECT ASK MODAL -->
@@ -1126,17 +1077,17 @@
     <div class="modal-head">
       <div style="display:flex;align-items:center;justify-content:space-between;">
         <div>
-          <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--ink);">Doğrudan Soru Sor</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:2px;" id="modal-expert-name">Uzmana soru gönder</div>
+          <div class="modal-title" style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--ink);">Doğrudan Soru Sor</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;" id="modal-expert-name" data-no-translate></div>
         </div>
         <button onclick="closeAskModal()" style="background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;padding:0;line-height:1;">×</button>
       </div>
     </div>
-    <div class="modal-body">
+    <div class="modal-body" id="ask-form">
       <!-- Category -->
       <div>
-        <label class="field-label">Kategori</label>
-        <select class="cat-select" id="ask-category" onchange="updatePrice()">
+        <label class="field-label" for="ask-category">Kategori</label>
+        <select class="cat-select" id="ask-category" onchange="updateSubmitBtn()">
           <option value="">Kategori seçin...</option>
         </select>
         <div id="ask-category-empty" style="display:none;font-size:12px;color:var(--muted);margin-top:6px;">
@@ -1145,350 +1096,28 @@
       </div>
       <!-- Question -->
       <div>
-        <label class="field-label">Sorunuz</label>
+        <label class="field-label" for="ask-question">Sorunuz</label>
         <textarea class="question-ta" id="ask-question" maxlength="1000" placeholder="Sorunuzu detaylı yazın. Uzman en kısa sürede yanıtlayacak..." oninput="updateSubmitBtn()"></textarea>
         <div style="font-size:11px;color:var(--muted);margin-top:4px;text-align:right;" id="question-char-count">0 / 1000</div>
       </div>
-      <!-- Price display -->
-      <div class="price-pill" id="price-pill">
-        <div>
-          <div style="font-size:13px;font-weight:600;color:var(--ink);" id="price-label">Kategori seçin</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="balance-label">Bakiyeniz yükleniyor...</div>
-        </div>
-        <div style="font-size:20px;font-weight:900;font-family:'Playfair Display',serif;color:var(--ink);" id="price-val">—</div>
+      <div class="owner-error" id="ask-error" role="alert"></div>
+    </div>
+    <div class="modal-body" id="ask-done" tabindex="-1" style="display:none;outline:none;">
+      <div style="text-align:center;padding:20px 0;">
+        <div style="font-size:48px;margin-bottom:16px;">✅</div>
+        <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--ink);margin-bottom:8px;">Sorunuz gönderildi!</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.65;">Yanıt gelince bildirim alırsın. Sorunu ve yanıtı AbiBOT sayfasında bulursun.</div>
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn-confirm" id="ask-confirm-btn" onclick="submitDirectQuestion()" disabled>
         Soruyu Gönder →
       </button>
-      <button class="btn-cancel" onclick="closeAskModal()">İptal</button>
+      <a class="btn-confirm" id="ask-view-link" href="abibot.html" style="display:none;">AbiBOT'ta Görüntüle →</a>
+      <button class="btn-cancel" id="ask-cancel-btn" onclick="closeAskModal()">İptal</button>
     </div>
   </div>
 </div>
-
-<script type="module">
-  import { createClient } from '/supabase.js';
-
-  const SUPABASE_URL  = 'https://wxjudojlwksivhzjnmim.supabase.co';
-  const SUPABASE_ANON = 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303';
-  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON);
-
-  const DIRECT_PRICES = {
-    legal:10, visa:10, medical:10,
-    tax:8, employment:8, migration:8,
-    housing:5, insurance:5, school:5
-  };
-
-  const CAT_NAMES = window.BB_CONFIG.categoryLabels;
-
-  // Read expert_id and ?ask=1 from URL
-  const params = new URLSearchParams(window.location.search);
-  window._expertId = params.get('id');
-  window._expertName = '';
-  window._userCredits = 0;
-  window._session = null;
-
-  // Load session + credits
-  (async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    window._session = session;
-    if (session) {
-      const { data: p } = await supabase.from('profiles')
-        .select('expert_credits, first_name, last_name')
-        .eq('id', session.user.id).single();
-      window._userCredits = p?.expert_credits || 0;
-      window._userName = `${p?.first_name || ''} ${p?.last_name || ''}`.trim();
-    }
-    // Auto-open modal if ?ask=1
-    if (params.get('ask') === '1') {
-      openAskModal();
-    }
-    updateBalanceLabel();
-  })();
-
-  window.openAskModal = async function() {
-    if (!window._session) {
-      const go = confirm('Soru sormak için giriş yapmanız gerekiyor. Giriş sayfasına gitmek ister misiniz?');
-      if (go) window.location.href = 'login.html';
-      return;
-    }
-    // Populate the category dropdown from this expert's own registered
-    // categories only, not the full platform list — asking outside an
-    // expert's specialty defeats the quality-assurance point of picking
-    // a specific expert in the first place.
-    const catSelect = document.getElementById('ask-category');
-    const catEmptyMsg = document.getElementById('ask-category-empty');
-    const expertCats = window._expertCategories || [];
-    const icons = (window.BB_CONFIG && window.BB_CONFIG.categoryIcons) || {};
-    catSelect.innerHTML = '<option value="">Kategori seçin...</option>' +
-      expertCats.map(c => `<option value="${c}">${icons[c] || ''} ${CAT_NAMES[c] || c}</option>`).join('');
-    const hasCats = expertCats.length > 0;
-    catSelect.style.display = hasCats ? '' : 'none';
-    catEmptyMsg.style.display = hasCats ? 'none' : 'block';
-    updatePrice();
-
-    document.getElementById('ask-modal').classList.add('open');
-    document.body.style.overflow = 'hidden';
-
-    // Re-fetch the real balance fresh on every open — the page-load fetch
-    // may not have resolved yet (race condition, was showing 0 or a stale
-    // value), and credits could also have changed since page load (e.g.
-    // another tab/session). Show a neutral state while this resolves.
-    document.getElementById('balance-label').textContent = 'Bakiyeniz kontrol ediliyor...';
-    const { data: p } = await supabase.from('profiles')
-      .select('expert_credits').eq('id', window._session.user.id).single();
-    window._userCredits = p?.expert_credits || 0;
-
-    updateBalanceLabel();
-    updatePrice();
-  };
-
-  window.closeAskModal = function() {
-    document.getElementById('ask-modal').classList.remove('open');
-    document.body.style.overflow = '';
-  };
-
-  window.updatePrice = function() {
-    const cat = document.getElementById('ask-category').value;
-    const price = DIRECT_PRICES[cat] || null;
-    const priceVal = document.getElementById('price-val');
-    const priceLabel = document.getElementById('price-label');
-    const pill = document.getElementById('price-pill');
-
-    if (!price) {
-      priceVal.textContent = '—';
-      priceLabel.textContent = 'Kategori seçin';
-      pill.classList.remove('insufficient');
-    } else {
-      priceVal.textContent = price + ' Kredi';
-      priceLabel.textContent = CAT_NAMES[cat] + ' sorusu';
-      const insufficient = window._userCredits < price;
-      pill.classList.toggle('insufficient', insufficient);
-      priceLabel.style.color = insufficient ? 'var(--red)' : 'var(--ink)';
-    }
-    updateSubmitBtn();
-  };
-
-  function updateBalanceLabel() {
-    document.getElementById('balance-label').textContent =
-      window._session
-        ? `Bakiyeniz: ${window._userCredits} kredi`
-        : 'Giriş yapılmamış';
-  }
-
-  window.updateSubmitBtn = function() {
-    const cat = document.getElementById('ask-category').value;
-    const qRaw = document.getElementById('ask-question').value;
-    const q = qRaw.trim();
-    const price = DIRECT_PRICES[cat] || 0;
-    const btn = document.getElementById('ask-confirm-btn');
-    const canAfford = window._userCredits >= price;
-    const tooShort = q.length > 0 && q.length < 20;
-
-    const counter = document.getElementById('question-char-count');
-    if (counter) {
-      counter.textContent = `${qRaw.length} / 1000`;
-      counter.style.color = qRaw.length >= 1000 ? 'var(--red)' : 'var(--muted)';
-    }
-
-    btn.disabled = !cat || !q || !canAfford || q.length < 20;
-
-    // "Kredi Yükle" CTA kaldirildi: platform su anda tamamen ucretsiz ve
-    // satin alinabilir bir sey yok (Stripe entegre degil).
-
-    if (cat && !canAfford) {
-      btn.textContent = `Yetersiz kredi (${price} gerekli, ${window._userCredits} mevcut)`;
-    } else if (cat && tooShort) {
-      btn.textContent = `En az 20 karakter yazın (${q.length}/20)`;
-    } else {
-      btn.textContent = 'Soruyu Gönder →';
-    }
-  };
-
-  window.submitDirectQuestion = async function() {
-    const cat = document.getElementById('ask-category').value;
-    const question = document.getElementById('ask-question').value.trim();
-    const price = DIRECT_PRICES[cat];
-    if (!cat || !question || !price) return;
-
-    const btn = document.getElementById('ask-confirm-btn');
-    btn.disabled = true;
-    btn.textContent = 'Gönderiliyor...';
-
-    try {
-      // Insert expert_review with source='direct'
-      const { error: insertErr } = await supabase.from('expert_reviews').insert({
-        user_id: window._session.user.id,
-        expert_id: window._expertId,
-        category: cat,
-        language: 'tr',
-        question: question,
-        status: 'pending',
-        source: 'direct',
-        direct_price: price,
-        credits_charged: price
-      });
-      if (insertErr) throw insertErr;
-
-      // Deduct credits
-      const { error: deductErr } = await supabase.from('profiles')
-        .update({ expert_credits: window._userCredits - price })
-        .eq('id', window._session.user.id);
-      if (deductErr) throw deductErr;
-
-      // In-app notification
-      await supabase.from('notifications').insert({
-        user_id: window._session.user.id,
-        type: 'expert_assigned',
-        title: 'Sorunuz uzman ekibimize iletildi ✅',
-        body: '24-48 saat içinde yanıt alacaksınız.',
-        link: '/abibot.html'
-      });
-
-      // Email notification — confirms submission to the ASKER (this
-      // template's subject/body are written to the person who just asked,
-      // e.g. "Sorunuz uzmana iletildi").
-      try {
-        await fetch('https://wxjudojlwksivhzjnmim.supabase.co/functions/v1/notify-user', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${SUPABASE_ANON}` },
-          body: JSON.stringify({
-            type: 'direct_question',
-            user_id: window._session.user.id,
-            data: {
-              expert_name: window._expertName || 'Uzmanımız',
-              category: cat,
-              category_name: CAT_NAMES[cat] || cat
-            }
-          })
-        });
-      } catch(emailErr) { console.warn('Asker email notification failed:', emailErr); }
-
-      // Email notification — separately notifies the EXPERT that a new
-      // direct question is waiting for them. window._expertId is the
-      // experts.id from the URL, not a user id, so we look up profile_id
-      // to know who to actually email. See Backlog #22.
-      try {
-        const { data: expertRow } = await supabase.from('experts')
-          .select('profile_id').eq('id', window._expertId).single();
-
-        if (expertRow?.profile_id) {
-          await fetch('https://wxjudojlwksivhzjnmim.supabase.co/functions/v1/notify-user', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${SUPABASE_ANON}` },
-            body: JSON.stringify({
-              type: 'direct_question_expert',
-              user_id: expertRow.profile_id,
-              data: {
-                asker_name: window._userName || 'Bir üye',
-                category: cat,
-                category_name: CAT_NAMES[cat] || cat,
-                expert_row_id: window._expertId
-              }
-            })
-          });
-        } else {
-          console.warn('Could not resolve expert profile_id — expert email not sent.');
-        }
-      } catch(emailErr) { console.warn('Expert email notification failed:', emailErr); }
-
-      // Success state
-      document.querySelector('.modal-body').innerHTML = `
-        <div style="text-align:center;padding:20px 0;">
-          <div style="font-size:48px;margin-bottom:16px;">✅</div>
-          <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--ink);margin-bottom:8px;">Sorunuz gönderildi!</div>
-          <div style="font-size:13px;color:var(--muted);line-height:1.65;">24-48 saat içinde uzman yanıtınız <strong>abibot.html</strong> sayfasında görünecek.</div>
-          <div style="margin-top:16px;font-size:12px;color:var(--muted);padding:10px 14px;background:var(--warm);border-radius:8px;">
-            ${price} kredi kullanıldı · Kalan: ${window._userCredits - price} kredi
-          </div>
-        </div>`;
-      document.querySelector('.modal-foot').innerHTML = `
-        <button onclick="closeAskModal();window.location.href='abibot.html'" class="btn-confirm">AbiBOT'ta Görüntüle →</button>
-        <button class="btn-cancel" onclick="closeAskModal()">Kapat</button>`;
-
-      window._userCredits -= price;
-
-    } catch(err) {
-      console.error('Direct question error:', err);
-      btn.disabled = false;
-      btn.textContent = 'Tekrar Dene';
-    }
-  };
-</script>
-<!-- EXPERT REPORT MODAL -->
-<div class="report-modal-overlay" id="expert-report-modal" onclick="if(event.target===this)closeExpertReportModal()">
-  <div class="report-modal-box" id="expert-report-box">
-    <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--ink);margin-bottom:4px;">🚩 Uzmanı Şikayet Et</div>
-    <div style="font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.5;">Topluluk kurallarını ihlal eden durumları bildirin. Ekibimiz en kısa sürede inceleyecek.</div>
-    <select class="report-select" id="expert-report-reason">
-      <option value="">Şikayet nedeni seçin...</option>
-      <option value="spam">📢 Spam / Reklam</option>
-      <option value="harassment">😡 Taciz / Uygunsuz Davranış</option>
-      <option value="fake">🎭 Sahte Uzman</option>
-      <option value="inappropriate">🚫 Yanlış / Zararlı Bilgi</option>
-      <option value="scam">💸 Dolandırıcılık</option>
-      <option value="other">📝 Diğer</option>
-    </select>
-    <textarea class="report-textarea" id="expert-report-details" placeholder="Ek açıklama (isteğe bağlı)..."></textarea>
-    <button id="expert-report-submit" onclick="submitExpertReport()" style="width:100%;padding:11px;background:var(--red);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:background .15s;margin-bottom:8px;">Şikayeti Gönder</button>
-    <button onclick="closeExpertReportModal()" style="width:100%;padding:9px;background:none;border:1.5px solid var(--sand);border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;font-family:'Instrument Sans',sans-serif;">İptal</button>
-  </div>
-</div>
-
-<script>
-  const _SB_URL  = 'https://wxjudojlwksivhzjnmim.supabase.co';
-  const _SB_ANON = 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303';
-  let _reportExpertId = null;
-
-  window.openExpertReportModal = function(expertId) {
-    _reportExpertId = expertId;
-    document.getElementById('expert-report-reason').value = '';
-    document.getElementById('expert-report-details').value = '';
-    document.getElementById('expert-report-box').innerHTML = document.getElementById('expert-report-box').innerHTML; // reset
-    document.getElementById('expert-report-modal').classList.add('open');
-    document.body.style.overflow = 'hidden';
-  };
-  window.closeExpertReportModal = function() {
-    document.getElementById('expert-report-modal').classList.remove('open');
-    document.body.style.overflow = '';
-  };
-  window.submitExpertReport = async function() {
-    const reason = document.getElementById('expert-report-reason').value;
-    const details = document.getElementById('expert-report-details').value.trim();
-    if (!reason) { document.getElementById('expert-report-reason').style.borderColor = 'var(--red)'; return; }
-
-    const session = window._session;
-    if (!session) {
-      const go = confirm('Şikayet göndermek için giriş yapmalısınız. Giriş sayfasına gitmek ister misiniz?');
-      if (go) window.location.href = 'login.html';
-      return;
-    }
-
-    const btn = document.getElementById('expert-report-submit');
-    btn.disabled = true; btn.textContent = 'Gönderiliyor...';
-
-    try {
-      const res = await fetch(`${_SB_URL}/rest/v1/reports`, {
-        method: 'POST',
-        headers: { 'apikey': _SB_ANON, 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-        body: JSON.stringify({ reporter_id: session.user.id, reported_expert_id: _reportExpertId, type: 'expert', reason, details: details || null })
-      });
-      if (!res.ok) throw new Error(await res.text());
-
-      document.getElementById('expert-report-box').innerHTML = `
-        <div style="text-align:center;padding:16px 0;">
-          <div style="font-size:40px;margin-bottom:12px;">✅</div>
-          <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--ink);margin-bottom:6px;">Şikayet alındı</div>
-          <div style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px;">Ekibimiz en kısa sürede inceleyecek. Desteğiniz için teşekkürler.</div>
-          <button onclick="closeExpertReportModal()" style="padding:10px 28px;background:var(--deep, #002266);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Kapat</button>
-        </div>`;
-    } catch(e) {
-      btn.disabled = false; btn.textContent = 'Şikayeti Gönder';
-      alert('Hata: ' + e.message);
-    }
-  };
-</script>
   <script src="site-footer.js" defer></script>
 </body>
 </html>

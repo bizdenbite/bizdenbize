@@ -4,7 +4,8 @@
    7-Tage-Hinweis), Volltext-Modals. Zweisprachig (de/tr) nach window.BB_LANG.
    Die Texte stehen NUR hier (nicht im Übersetzungs-Wörterbuch lang-de.js).
    Das Zustimmungs-DATUM setzt der Server (Trigger apply_charta_from_signup);
-   dieses Skript schickt nur die Flags + Version. */
+   dieses Skript schickt nur die Flags + Version.
+   Braucht bb-ortak.js: escBB und alles, was ein Fenster können muss (Escape, Tab, Name). */
 (function () {
   'use strict';
   var VERSION = '2026-11-v1';          // bei jeder Textänderung der Chartas erhöhen!
@@ -12,8 +13,7 @@
   var lang = (window.BB_LANG === 'de') ? 'de' : 'tr';
   var T = TX[lang];
 
-  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function md(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
+  function md(s) { return escBB(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
 
   var CSS =
     '.bbc{margin:6px 0 14px}' +
@@ -49,27 +49,27 @@
 
   function html() {
     return '' +
-      '<div class="bbc-card"><div class="bbc-h">' + esc(T.role_title) + '</div><div class="bbc-roles" role="radiogroup">' +
+      '<div class="bbc-card"><div class="bbc-h" id="bbc-role-title">' + escBB(T.role_title) + '</div><div class="bbc-roles" role="radiogroup" aria-labelledby="bbc-role-title">' +
         ['member', 'business', 'expert'].map(function (r, i) {
-          return '<label class="bbc-role' + (i === 0 ? ' on' : '') + '"><input type="radio" name="bbc-role" value="' + r + '"' + (i === 0 ? ' checked' : '') + '> ' + esc(T['role_' + r]) + '</label>';
+          return '<label class="bbc-role' + (i === 0 ? ' on' : '') + '"><input type="radio" name="bbc-role" value="' + r + '"' + (i === 0 ? ' checked' : '') + '> ' + escBB(T['role_' + r]) + '</label>';
         }).join('') +
       '</div></div>' +
-      '<div class="bbc-card" id="bbc-n"><div class="bbc-h">' + esc(T.n_title) + '</div><p class="bbc-sub">' + esc(T.n_sub) + '</p>' +
+      '<div class="bbc-card" id="bbc-n"><div class="bbc-h">' + escBB(T.n_title) + '</div><p class="bbc-sub">' + escBB(T.n_sub) + '</p>' +
         cbHtml('bbc-n-cb', T.n_cb) +
-        '<button type="button" class="bbc-link" data-open="n">' + esc(T.n_link) + '</button></div>' +
-      '<div class="bbc-card" id="bbc-b" style="display:none"><div class="bbc-h">' + esc(T.b_title) + '</div><p class="bbc-sub">' + esc(T.b_sub) + '</p>' +
+        '<button type="button" class="bbc-link" data-open="n">' + escBB(T.n_link) + '</button></div>' +
+      '<div class="bbc-card" id="bbc-b" style="display:none"><div class="bbc-h">' + escBB(T.b_title) + '</div><p class="bbc-sub">' + escBB(T.b_sub) + '</p>' +
         cbHtml('bbc-b-cb', T.b_cb) +
-        '<button type="button" class="bbc-link" data-open="b">' + esc(T.b_link) + '</button>' +
+        '<button type="button" class="bbc-link" data-open="b">' + escBB(T.b_link) + '</button>' +
         '<div class="bbc-note">' + md(T.b_note) + '</div></div>' +
-      '<div class="bbc-need" id="bbc-need">' + esc(T.need_all) + '</div>';
+      '<div class="bbc-need" id="bbc-need" role="alert">' + escBB(T.need_all) + '</div>';
   }
 
   function modal(id, title, items) {
     var d = document.createElement('div');
-    d.className = 'bbc-ov'; d.id = 'bbc-ov-' + id; d.setAttribute('data-no-translate', '');
-    d.innerHTML = '<div class="bbc-md" role="dialog" aria-modal="true"><h3>' + esc(title) + '</h3><ol>' +
+    d.className = 'bbc-ov'; d.id = 'bbc-ov-' + id; d.setAttribute('data-no-translate', ''); d.setAttribute('data-bb-dialog', '');
+    d.innerHTML = '<div class="bbc-md"><h3>' + escBB(title) + '</h3><ol>' +
       items.map(function (x) { return '<li>' + md(x) + '</li>'; }).join('') +
-      '</ol><button type="button" class="bbc-x">' + esc(T.close) + '</button></div>';
+      '</ol><button type="button" class="bbc-x" data-bb-close>' + escBB(T.close) + '</button></div>';
     d.addEventListener('click', function (e) { if (e.target === d || e.target.className === 'bbc-x') d.classList.remove('open'); });
     document.body.appendChild(d);
     return d;
@@ -107,7 +107,6 @@
         var o = e.target.getAttribute && e.target.getAttribute('data-open');
         if (o === 'n') mN.classList.add('open'); else if (o === 'b') mB.classList.add('open');
       });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { mN.classList.remove('open'); mB.classList.remove('open'); } });
       refresh();
     },
     /* mountBusiness(el, {role:'business'|'expert', button, onChange}) — nur die Geschäftsethik-Charta
@@ -120,21 +119,21 @@
       el.className = (el.className ? el.className + ' ' : '') + 'bbc';
       el.setAttribute('data-no-translate', '');
       el.innerHTML =
-        '<div class="bbc-card" id="bbc-b"><div class="bbc-h">' + esc(T.b_title) + '</div><p class="bbc-sub">' + esc(T.b_sub) + '</p>' +
+        '<div class="bbc-card" id="bbc-b"><div class="bbc-h">' + escBB(T.b_title) + '</div><p class="bbc-sub">' + escBB(T.b_sub) + '</p>' +
         cbHtml('bbc-b-cb', T.b_cb) +
-        '<button type="button" class="bbc-link" data-open="b">' + esc(T.b_link) + '</button>' +
+        '<button type="button" class="bbc-link" data-open="b">' + escBB(T.b_link) + '</button>' +
         '<div class="bbc-note">' + md(T.b_note) + '</div></div>' +
-        '<div class="bbc-need" id="bbc-need">' + esc(T.need_all) + '</div>';
+        '<div class="bbc-need" id="bbc-need" role="alert">' + escBB(T.need_all) + '</div>';
       var mB = modal('b', T.b_full_title, T.b_full);
       el.addEventListener('change', refresh);
       el.addEventListener('click', function (e) { if (e.target.getAttribute && e.target.getAttribute('data-open') === 'b') mB.classList.add('open'); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') mB.classList.remove('open'); });
       refresh();
     },
     /* trägt Zustimmung + 7-Tage-Frist serverseitig ein (RPC). Gibt {error} zurück. */
     start: async function (sb, r) {
       try {
         var res = await sb.rpc('start_business_verification', { p_role: r || role(), p_charta_version: VERSION });
+        if (!res.error) sessionStorage.removeItem('bb_verification'); // from now on verification-banner.js asks again
         return { error: res.error || null };
       } catch (e) { return { error: e }; }
     },

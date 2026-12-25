@@ -9,20 +9,19 @@
 
    Benutzung (mahallem.html):
      var spots = await BBSpotlight.load(restBase, headers, newsRows);
-     -> [{ kind, n, href, img, name, sub }]   (n = Gündem-Zeile)
+     -> [{ kind, n, href, img, name, sub, category, city }]   (n = Gündem-Zeile; Uzman: sub, İşletme: category und city)
    Angezeigt werden sie von popular.js (İşletmeler / Uzmanlar).
-   Fehlt das Skript oder schlägt etwas fehl, bleibt der Bereich leer.
+   Schlägt eine Abfrage fehl, schlägt load() fehl; popular.js zeigt dann nur die neuesten.
    ============================================================ */
 (function () {
   'use strict';
 
   var ID_OK = /^[A-Za-z0-9_-]{1,64}$/;
 
-  function https(u) { return (typeof u === 'string' && u.indexOf('https://') === 0) ? u : ''; }
-
   async function getJson(url, headers) {
-    try { var r = await fetch(url, { headers: headers }); if (!r.ok) return []; var j = await r.json(); return Array.isArray(j) ? j : []; }
-    catch (e) { return []; }
+    var r = await fetch(url, { headers: headers });
+    if (!r.ok) throw new Error(url.split('?')[0] + ': HTTP ' + r.status);
+    return r.json();
   }
 
   function idsOf(rows, kind) {
@@ -39,9 +38,9 @@
     rows.forEach(function (b) {
       map[String(b.id)] = {
         href: 'business-detail.html?id=' + encodeURIComponent(b.id),
-        img: https(b.logo_url) || https(b.image_url),
+        img: bbUrl(b.logo_url) || bbUrl(b.image_url),
         name: b.name || '',
-        sub: [b.category, b.city].filter(Boolean).join(' · ')
+        category: b.category, city: b.city
       };
     });
     return map;
@@ -49,22 +48,13 @@
 
   async function loadExperts(rest, headers, ids) {
     if (!ids.length) return {};
-    var list = ids.join(',');
-    var res = await Promise.all([
-      getJson(rest + 'expert_rating_summary?is_active=eq.true&expert_id=in.(' + list + ')&select=expert_id,first_name,last_name,title', headers),
-      getJson(rest + 'experts?is_active=eq.true&id=in.(' + list + ')&select=id,profiles:profile_id(avatar_url)', headers)
-    ]);
-    var avatars = {};
-    res[1].forEach(function (r) {
-      avatars[String(r.id)] = r.profiles && !Array.isArray(r.profiles) ? https(r.profiles.avatar_url) : '';
-    });
+    var rows = await getJson(rest + 'experts_public?id=in.(' + ids.join(',') + ')&select=id,first_name,last_name,title,avatar_url', headers);
     var map = {};
-    res[0].forEach(function (e) {
-      var id = String(e.expert_id);
-      map[id] = {
-        href: 'expert-profile.html?id=' + encodeURIComponent(id),
-        img: avatars[id] || '',
-        name: ((e.first_name || '') + ' ' + (e.last_name || '')).trim() || 'Uzman',
+    rows.forEach(function (e) {
+      map[String(e.id)] = {
+        href: 'expert-profile.html?id=' + encodeURIComponent(e.id),
+        img: bbUrl(e.avatar_url),
+        name: ((e.first_name || '') + ' ' + (e.last_name || '')).trim() || '—',
         sub: e.title || ''
       };
     });
@@ -86,7 +76,7 @@
       var key = n.kind + ':' + n.ref_id;
       if (!p || seen[key]) return;
       seen[key] = 1;
-      out.push({ kind: n.kind, n: n, href: p.href, img: p.img, name: p.name, sub: p.sub });
+      out.push({ kind: n.kind, n: n, href: p.href, img: p.img, name: p.name, sub: p.sub, category: p.category, city: p.city });
     });
     return out;
   }

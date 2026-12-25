@@ -16,12 +16,12 @@
        <script src="site-kesfet.js" defer></script>
 
    Ne yapıyor:
-   - Sayfadaki eski #kesfet-panel / #kesfet-sheet / overlay
-     düğümlerini KENDİ sürümüyle değiştirir (aynı yerde, aynı
-     id ile), yoksa yenisini kurar.
+   - #kesfet-panel, #kesfet-sheet ve overlay düğümlerini kurar.
+     Sayfada yalnız iki düğme durur (np-kesfet, bt-kesfet);
+     eski bir kopya kaldıysa onun yerine geçer.
    - toggleKesfet / openKesfetSheet / closeKesfetSheet
-     fonksiyonlarını window üstünde yeniden tanımlar; sayfadaki
-     onclick="toggleKesfet(event)" kodları çalışmaya devam eder.
+     fonksiyonlarını tanımlar; düğmelerdeki
+     onclick="toggleKesfet(event)" bunları çağırır.
    - Kendi stilini getirir: sayfa CSS'ine bağlı değildir.
    - #np-kesfet düğmesi yoksa hiçbir şey yapmaz — Keşfet'i
      olmayan sayfalara menü zorlamaz.
@@ -104,9 +104,10 @@
   function buildSheet() {
     var el = document.createElement('div');
     el.id = 'kesfet-sheet';
+    el.setAttribute('data-bb-dialog', '');   // Escape, Tab ve odak: bb-ortak.js
     el.innerHTML =
       '<div class="bbk-head"><div class="bbk-title">Keşfet</div>' +
-      '<button class="bbk-x" type="button" aria-label="Kapat">&times;</button></div>' +
+      '<button class="bbk-x" type="button" aria-label="Kapat" data-bb-close>&times;</button></div>' +
       '<div class="bbk-grid">' + tiles() + '</div>';
     el.querySelector('.bbk-x').addEventListener('click', closeSheet);
     return el;
@@ -129,10 +130,12 @@
   function sheet()   { return document.getElementById('kesfet-sheet'); }
   function overlay() { return document.getElementById('kesfet-sheet-overlay'); }
 
-  function togglePanel(e) {
-    if (e && e.stopPropagation) e.stopPropagation();
-    var p = panel();
-    if (p) p.classList.toggle('open');
+  function togglePanel() {
+    showPanel(!panel().classList.contains('open'));
+  }
+  function showPanel(yes) {
+    panel().classList.toggle('open', yes);
+    document.getElementById('np-kesfet').setAttribute('aria-expanded', yes);
   }
   function openSheet()  {
     var s = sheet(), o = overlay();
@@ -169,20 +172,22 @@
     // inline onclick yoksa menü yine açılsın.
     if (!btn.getAttribute('onclick')) btn.addEventListener('click', togglePanel);
 
+    // Bu dosya yüklenmeden düğmeye basıldıysa menü şimdi açılır (bb-ortak.js).
+    if (window.bbKesfetWanted) { window[window.bbKesfetWanted](); window.bbKesfetWanted = ''; }
+
     // Dışarı tıklayınca kapat.
     document.addEventListener('click', function (e) {
       var p2 = panel();
       if (p2 && p2.classList.contains('open') &&
           !p2.contains(e.target) && e.target !== btn && !btn.contains(e.target)) {
-        p2.classList.remove('open');
+        showPanel(false);
       }
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        if (panel()) panel().classList.remove('open');
-        closeSheet();
-      }
+      if (e.key !== 'Escape' || !panel().classList.contains('open')) return;
+      if (panel().contains(document.activeElement)) btn.focus();
+      showPanel(false);
     });
   }
 

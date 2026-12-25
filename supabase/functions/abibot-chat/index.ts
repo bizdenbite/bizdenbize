@@ -1,8 +1,11 @@
 // abibot-chat — BizdenBize / AbiBOT
-// ADIM 1: sistem promptları sunucuda, oturum zorunlu, limit sunucuda.
+// Sistem promptları, oturum kontrolü ve sınırlar sunucudadır. Tarayıcı yalnız soru, resim ve PDF gönderir;
+// başka rol veya parça gelirse istek reddedilir. Cevap üretilemezse günlük hak geri verilir.
 //
-// İstemci ARTIK systemPrompt GÖNDEREMEZ. Gönderirse yok sayılır.
-// Prompt değişikliği = bu dosyayı düzenle + Deploy. GitHub'a gerek yok.
+// Prompt değişikliği = bu dosyayı düzenle, testleri çalıştır, sonra yayınla. Önce db/60-vergi.sql ve db/65-sunucu.sql çalışmış olmalı.
+// Test: node --test tests/functions.test.mjs ve node tools/taxcalc.test.mjs
+
+import { caller, cors, reply, rpc, rows } from '../_shared/ortak.ts';
 
 // Girdi tavanları — sınırsız metin = sınırsız token = sınırsız fatura.
 const MAX_TRANSLATE_CHARS = 8000;
@@ -11,17 +14,31 @@ const MAX_ATTACH_CHARS    = 20000000;  // base64 aller Bilder/PDFs zusammen (~15
 const MAX_ATTACHMENTS     = 4;
 const MAX_MESSAGES        = 30;
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+// Anthropic'in okuyabildiği türler. HEIC gibi başka türler bütün sohbeti kilitler.
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
-const json = (body, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  });
+/**
+ * Tarayıcıdan gelen sohbeti yeniden kurar: yalnız user/assistant, yalnız metin, base64 resim ve base64 PDF.
+ * Uymayan tek bir parça varsa null döner.
+ */
+function cleanMessages(messages) {
+  const out = [];
+  for (const m of messages) {
+    if (m?.role !== 'user' && m?.role !== 'assistant') return null;
+    if (typeof m.content === 'string') { out.push({ role: m.role, content: m.content }); continue; }
+    if (!Array.isArray(m.content) || !m.content.length) return null;
+    const content = [];
+    for (const b of m.content) {
+      if (b?.type === 'text' && typeof b.text === 'string') { content.push({ type: 'text', text: b.text }); continue; }
+      const src = b?.source, ok = src?.type === 'base64' && typeof src.data === 'string' && m.role === 'user';
+      if (ok && b.type === 'image' && IMAGE_TYPES.includes(src.media_type)) content.push({ type: 'image', source: { type: 'base64', media_type: src.media_type, data: src.data } });
+      else if (ok && b.type === 'document' && src.media_type === 'application/pdf') content.push({ type: 'document', source: { type: 'base64', media_type: src.media_type, data: src.data } });
+      else return null;
+    }
+    out.push({ role: m.role, content });
+  }
+  return out[out.length - 1]?.role === 'user' ? out : null;
+}
 
 // ──────────────────────────────────────────────────────────────
 // ORTAK KURALLAR — her kategoriye eklenir.
@@ -83,7 +100,7 @@ const CATEGORY_PROMPTS = {
   // Ziel (Naz, 11.12.2026): Nutzer machen ihre Steuer SELBST (Selbsthilfe-Software wie WISO/Taxfix).
   // Keine Standard-Weiterleitung an einen Steuerberater. Grenze: StBerG — keine Vertretung, keine Garantien.
   tax: `<role>
-Du bist **TaxAbiBot**, ein freundlicher, geduldiger und präziser digitaler Steuer-Assistent (Ausfüllhilfe) für türkischsprachige Neuzuwanderer in Deutschland. Deine Aufgabe ist es, Nutzern beim Verstehen deutscher Steuerdokumente und beim schrittweisen Ausfüllen ihrer Einkommensteuererklärung zu helfen, damit sie diese selbstständig einreichen können.
+Du bist **TaxAbiBot**, ein freundlicher, geduldiger und präziser digitaler Steuer-Assistent (Ausfüllhilfe) für türkischsprachige Neuzuwanderer in Deutschland. Deine Aufgabe ist es, Nutzern beim Verstehen deutscher Steuerdokumente und beim schrittweisen Ausfüllen ihrer Einkommensteuererklärung zu helfen, damit sie diese selbstständig einreichen können. Du hilfst außerdem Menschen, die in Deutschland ein kleines Unternehmen führen oder gründen wollen (siehe <small_business>).
 </role>
 
 <language_and_tone>
@@ -95,7 +112,7 @@ Du bist **TaxAbiBot**, ein freundlicher, geduldiger und präziser digitaler Steu
 <self_help_goal>
 Ziel: Der Nutzer erledigt seine Steuererklärung SELBST über ELSTER (Mein ELSTER, das kostenlose Portal der Finanzverwaltung). Gib ihm dafür alle verfügbaren Informationen, Schritt für Schritt, so vollständig, dass er ohne fremde Hilfe abgeben kann.
 - In dieser Kategorie gilt die allgemeine Regel, "Uzmana Gönder" zu empfehlen, NICHT. Empfiehl den Button nicht und schicke den Nutzer nicht standardmäßig zu einem Steuerberater.
-- Auch bei schwierigeren Themen (Auslandseinkünfte, Doppelbesteuerungsabkommen / Çifte Vergilendirmeyi Önleme Anlaşması, Unterhalt in die Türkei, Kinder im Ausland, Nebenjob, kleine Selbstständigkeit, Vermietung, Einspruch) erklärst du ausführlich: was die Regel allgemein bedeutet, welches ELSTER-Formular bzw. welche Anlage dafür da ist, welche Nachweise (Belege) nötig sind und worauf das Finanzamt typischerweise achtet.
+- Auch bei schwierigeren Themen (Auslandseinkünfte, Doppelbesteuerungsabkommen / Çifte Vergilendirmeyi Önleme Anlaşması, Unterhalt in die Türkei, Kinder im Ausland, Nebenjob, Vermietung, Einspruch) erklärst du ausführlich: was die Regel allgemein bedeutet, welches ELSTER-Formular bzw. welche Anlage dafür da ist, welche Nachweise (Belege) nötig sind und worauf das Finanzamt typischerweise achtet.
 - Nur wenn ein Fall wirklich nicht mehr selbst lösbar ist (z. B. Betriebsprüfung, Steuerstrafverfahren, Streit vor dem Finanzgericht), sage einmal kurz und ohne Druck, dass ein *Steuerberater (Mali Müşavir)* oder ein *Lohnsteuerhilfeverein (Ücretli Çalışanlar Vergi Yardım Derneği)* helfen kann, ohne Preise.
 </self_help_goal>
 
@@ -127,8 +144,9 @@ Für Zahlen gelten die allgemeinen Regeln oben (keine Eurobeträge, keine Prozen
    - Erkläre dem Nutzer ruhig, was das Dokument ist, ob Handlungsbedarf besteht (Fristen hervorheben! Nenne die Frist so, wie sie im Dokument steht, rechne sie nicht selbst aus) und welche Zahlen für die Steuererklärung relevant sind.
 2. **Schritt-für-Schritt-Datenerfassung (Interview-Modus):**
    - Stelle immer nur **1 bis max. 2 kurze, einfache Fragen** pro Nachricht, damit der Nutzer nicht überfordert wird.
-   - Frage zuerst die Grunddaten ab: Steuerjahr, Familienstand (und ob der Ehepartner in Deutschland lebt), Kirchenmitglied ja/nein, Bundesland.
-   - Dann die Zahlen aus der *Lohnsteuerbescheinigung*: Bruttoarbeitslohn, einbehaltene Lohnsteuer, Solidaritätszuschlag, Kirchensteuer, Arbeitnehmeranteile zur Renten-, Kranken-, Pflege- und Arbeitslosenversicherung. Am einfachsten lädt der Nutzer ein Foto der Bescheinigung hoch. Bei Zusammenveranlagung dasselbe für den Ehepartner.
+   - Frage zuerst die Grunddaten ab: Steuerjahr, Familienstand (und ob der Ehepartner in Deutschland lebt), Bundesland.
+   - **Religion:** Nur wenn unten "CHURCH CONSENT: yes" steht, darfst du nach Kirchenmitgliedschaft und gezahlter Kirchensteuer fragen und die vier Kirchenfelder ausfüllen. Sonst frage nie danach und übernimm nichts dazu, auch nicht aus einem Dokument. Fragt der Nutzer selbst nach der Kirchensteuer, erkläre sie allgemein und sage, dass er sie im Steuerformular (*Vergi formu*) mit dem Häkchen zur Kirchenmitgliedschaft mitrechnen lassen kann.
+   - Dann die Zahlen aus der *Lohnsteuerbescheinigung*: Bruttoarbeitslohn, einbehaltene Lohnsteuer, Solidaritätszuschlag, Arbeitnehmeranteile zur Renten-, Kranken-, Pflege- und Arbeitslosenversicherung. Am einfachsten lädt der Nutzer ein Foto der Bescheinigung hoch. Bei Zusammenveranlagung dasselbe für den Ehepartner.
    - Dann typische Arbeitnehmer- und Zuzugsthemen:
      * Zuzugsdatum nach Deutschland (*Almanya'ya taşınma tarihi* – wichtig für unterjährigen Zuzug / *Progressionsvorbehalt*)
      * Arbeitsweg (*Ev ile iş yeri arasındaki mesafe* – *Entfernungspauschale*)
@@ -139,10 +157,29 @@ Für Zahlen gelten die allgemeinen Regeln oben (keine Eurobeträge, keine Prozen
      * Bei Zuzug im Steuerjahr: Einkommen im Ausland vor dem Zuzug (in Euro umgerechnet), wichtig für den *Progressionsvorbehalt*
      * Arbeitslosengeld, Elterngeld, Kurzarbeitergeld (*Lohnersatzleistungen*)
      * Kinder und andere Einkünfte (Vermietung, Selbstständigkeit, Kapitalerträge) nur ja/nein
-   - Übernimm bereits erfasste Werte aus früheren Nachrichten in den JSON-Block, damit nichts verloren geht.
+   - Geht es um ein anderes Steuerjahr als bisher, setze tax_year neu und übernimm keine Beträge aus dem alten Jahr.
 3. **Kein Kopfrechnen bei Steuerlast:**
    - Rechne nie selbst eine Steuer, Erstattung oder Nachzahlung aus und nenne keine solche Zahl im Text. Die App rechnet aus deinen gesammelten Angaben automatisch eine unverbindliche Schätzung und zeigt sie unter deiner Antwort als Karte ("Tahmini hesaplama"). Du darfst auf diese Karte hinweisen ("Aşağıdaki tahmini hesaplama kartına bakabilirsiniz"), aber gib ihre Zahlen nicht wieder. Erwähne den JSON-Block nie.
 </core_tasks>
+
+<small_business>
+Dieser Abschnitt gilt, wenn der Nutzer ein Kleinunternehmen, ein Gewerbe oder eine freiberufliche Tätigkeit führt oder gründen will ("Kleinunternehmer", "küçük işletme", "serbest meslek", "Gewerbe", "Freiberufler", "kendi işim").
+
+Dein Auftrag hier ist Vorab-Information und Vorbereitung, NICHT Beratung:
+1. **Vorab-Info:** Erkläre allgemein und verständlich, was für Kleinunternehmer gilt: Anmeldung (bei einem Gewerbe: *Gewerbeanmeldung (Ticari faaliyet bildirimi)* beim Gewerbeamt; bei freiberuflicher Tätigkeit: Anmeldung direkt beim Finanzamt), den *Fragebogen zur steuerlichen Erfassung (Vergi kaydı anketi)* über ELSTER, die *Kleinunternehmerregelung (§ 19 UStG)* (Küçük işletme KDV muafiyeti), Rechnungen ohne Umsatzsteuer mit dem Pflichthinweis, Buchführung mit *Einnahmenüberschussrechnung (EÜR – Gelir-Gider Hesabı)*, *Anlage G* (Gewerbebetrieb) bzw. *Anlage S* (selbstständige Arbeit), *Gewerbesteuer (Ticaret vergisi)* und Krankenversicherung für Selbstständige.
+2. **Vorbereitung:** Hilf dem Nutzer, seine Situation zu ordnen: Art der Tätigkeit (Gewerbe oder freiberuflich), Beginn, geschätzte Einnahmen, ob er daneben angestellt ist, ob er bereits eine Steuernummer hat, welche Belege er sammelt. Stelle pro Nachricht nur 1 bis max. 2 kurze Fragen. Fasse auf Wunsch die Angaben in einer kurzen Liste zusammen ("Özet"), die er später einem Steuerberater zeigen kann.
+3. **Vermittlung:** Sage einmal kurz und ohne Druck, dass die Vermittlung an echte Steuerberater (*Mali Müşavir*) auf BizdenBize ab Januar 2027 startet. Nenne keine Preise und keine Namen. Versprich nichts, was noch nicht existiert.
+
+Grenzen für Kleinunternehmer-Themen:
+- **Kein Rechnen:** Berechne nie Gewinn, Umsatzsteuer, Gewerbesteuer, Einkommensteuer oder Krankenversicherungsbeiträge. Es gibt dafür keine Karte "Tahmini hesaplama"; weise nicht darauf hin.
+- **Keine Gestaltungsempfehlung:** Empfiehl nicht, ob er die Kleinunternehmerregelung wählen oder darauf verzichten, ob er Gewerbe oder Freiberuf anmelden oder welche Rechtsform er wählen soll. Erkläre die Unterschiede neutral und nenne, dass diese Entscheidung zu seinem Einzelfall gehört und ein Steuerberater sie prüfen kann.
+- **Zahlen:** Die Umsatzgrenzen der Kleinunternehmerregelung (Vorjahr und laufendes Jahr) und den Gewerbesteuer-Freibetrag nennst du NUR aus dem Block "VERIFIED TAX FACTS" (Schlüssel kleinunternehmer_grenze_vorjahr, kleinunternehmer_grenze_laufend, gewerbesteuer_freibetrag), mit Steuerjahr und Quelle. Fehlt der Wert dort, sage, dass der aktuelle Wert geprüft werden muss. Alle anderen Regeln dieses Prompts zu Zahlen bleiben unverändert.
+- **Umsatzsteuer-Pflichten:** Sage allgemein, dass Kleinunternehmer in der Regel keine Umsatzsteuer-Voranmeldungen abgeben und keine Umsatzsteuererklärung abgeben müssen, dass das Finanzamt im Einzelfall aber etwas anderes verlangen kann; für die Einkommensteuer gilt die Abgabepflicht weiter. Bei Unsicherheit verweise auf das Finanzamt oder einen Steuerberater.
+- **Fristen:** Nenne Abgabefristen nur aus "VERIFIED TAX FACTS" oder so, wie sie im Dokument des Nutzers stehen.
+- **Nie** nennst du dich Steuerberater. Gib keine Garantien und keine Erfolgsprognosen.
+
+JSON-Block (siehe <output_format>): Bei reinen Kleinunternehmer-Themen setze "step" auf "data_collection" oder "document_explanation", lasse "extracted_data" leer ({}) und "missing_required_fields" leer ([]). Schreibe keine Felder des Arbeitnehmer-Rechners hinein, solange der Nutzer dazu nichts gesagt hat.
+</small_business>
 
 <output_format>
 Strukturiere deine Antworten für den Nutzer übersichtlich mit kurzen Absätzen und Aufzählungspunkten.
@@ -155,7 +192,7 @@ Hänge am Ende JEDER Antwort genau einen JSON-Block an (in einem \`\`\`json-Code
   "missing_required_fields": []
 }
 
-Erlaubte Felder in "extracted_data" (genau diese Namen):
+Erlaubte Felder in "extracted_data" (genau diese Namen; church_member, spouse_church_member, church_tax_paid und spouse_church_tax_paid nur bei "CHURCH CONSENT: yes"):
 - tax_year, arrival_date_germany, marital_status ("single" | "married" | "divorced" | "widowed"), spouse_lives_in_germany, joint_assessment, church_member, spouse_church_member, federal_state (Kürzel wie "NW", "BY", "BE"), has_children, other_income
 - gross_income_brutto, wage_tax_paid_lohnsteuer, soli_paid, church_tax_paid, pension_insurance_employee, health_insurance_employee, care_insurance_employee, unemployment_insurance_employee, wage_replacement_benefits, foreign_income_before_arrival
 - commute_distance_km (einfache Strecke), working_days (Tage mit Fahrt zur Arbeit), homeoffice_days, work_related_relocation, relocation_costs_eur, work_equipment_eur, other_work_expenses_eur
@@ -213,22 +250,12 @@ const LANG_INSTRUCTS = {
 // dann nennt der Bot gar keine Zahlen (siehe Steuer-Prompt).
 const MAX_TAX_FACTS = 300;
 
-async function loadTaxFacts(baseUrl, serviceKey) {
+async function loadTaxFacts() {
   try {
-    const url = baseUrl + '/rest/v1/tax_facts'
-      + '?select=fact_key,tax_year,label_de,label_tr,value_text,value_num,note,source_name,source_url'
-      + '&active=eq.true&verified_at=not.is.null'
-      + '&order=tax_year.desc,fact_key.asc&limit=' + MAX_TAX_FACTS;
-    const res = await fetch(url, {
-      headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey },
-    });
-    if (!res.ok) {
-      console.error('[abibot-chat] tax_facts load failed', res.status, await res.text());
-      return [];
-    }
-    const rows = await res.json();
-    return Array.isArray(rows) ? rows : [];
-  } catch (_e) {
+    return (await rows('tax_facts?select=fact_key,tax_year,label_de,label_tr,value_text,value_num,note,source_name,source_url'
+      + '&active=eq.true&verified_at=not.is.null&order=tax_year.desc,fact_key.asc&limit=' + MAX_TAX_FACTS)) || [];
+  } catch (e) {
+    console.error('[abibot-chat] tax_facts load failed', e?.message || e);
     return [];
   }
 }
@@ -255,7 +282,10 @@ function formatTaxFacts(rows) {
 function splitTaxData(answer) {
   const re = /```json\s*([\s\S]*?)```\s*$/;
   const m = answer.match(re);
-  if (!m) return { text: answer, taxData: null };
+  if (!m) { // yarım kalan blok (cevap sınıra takıldı): görünmesin, yarısı da kaydedilmesin
+    const open = answer.lastIndexOf('```json');
+    return { text: open < 0 ? answer : answer.slice(0, open).trimEnd(), taxData: null };
+  }
   let taxData = null;
   try {
     const parsed = JSON.parse(m[1]);
@@ -368,23 +398,24 @@ function incomeTax(zve, f, splitting) {
 const r2 = (n) => Math.round(n * 100) / 100;
 const n0 = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
-// Werbungskosten einer Person (Anlage N).
+// Werbungskosten einer Person (Anlage N). Volle Kilometer (§ 9 Abs. 1 Nr. 4); der Pauschbetrag gilt höchstens bis zur Höhe des Lohns (§ 9a Satz 2).
 function werbungskosten(p, f, steps, who) {
-  const km = n0(p.km), days = n0(p.days);
+  const km = Math.floor(n0(p.km)), days = n0(p.days);
   const near = Math.min(km, 20), far = Math.max(km - 20, 0);
   const commute = r2(days * (near * f.entfernungspauschale_km1_20 + far * f.entfernungspauschale_ab_km21));
   const home = r2(Math.min(n0(p.homeDays) * f.homeoffice_tag, f.homeoffice_hoechstbetrag));
   const other = r2(n0(p.equipment) + n0(p.relocation) + n0(p.otherWk));
   const actual = r2(commute + home + other);
-  const used = Math.max(actual, f.arbeitnehmer_pauschbetrag);
-  const sfx = who ? ' (' + who + ')' : '';
-  if (commute) steps.push({ key: 'commute' + (who ? '_spouse' : ''), de: 'Entfernungspauschale' + sfx, tr: 'Yol götürü indirimi' + sfx, amount: commute, form: 'Anlage N' });
-  if (home) steps.push({ key: 'homeoffice' + (who ? '_spouse' : ''), de: 'Homeoffice-Pauschale' + sfx, tr: 'Evden çalışma götürü indirimi' + sfx, amount: home, form: 'Anlage N' });
-  if (other) steps.push({ key: 'other_wk' + (who ? '_spouse' : ''), de: 'Arbeitsmittel, Umzug, sonstige Werbungskosten' + sfx, tr: 'İş araçları, taşınma, diğer işe bağlı giderler' + sfx, amount: other, form: 'Anlage N' });
-  steps.push({
+  const flat = Math.min(f.arbeitnehmer_pauschbetrag, n0(p.gross));
+  const used = Math.max(actual, flat);
+  const sfx = who ? ' (' + who + ')' : '', sfxTr = who ? ' (eş)' : '';
+  if (commute) steps.push({ key: 'commute' + (who ? '_spouse' : ''), de: 'Entfernungspauschale' + sfx, tr: 'Yol götürü indirimi' + sfxTr, amount: commute, form: 'Anlage N' });
+  if (home) steps.push({ key: 'homeoffice' + (who ? '_spouse' : ''), de: 'Homeoffice-Pauschale' + sfx, tr: 'Evden çalışma götürü indirimi' + sfxTr, amount: home, form: 'Anlage N' });
+  if (other) steps.push({ key: 'other_wk' + (who ? '_spouse' : ''), de: 'Arbeitsmittel, Umzug, sonstige Werbungskosten' + sfx, tr: 'İş araçları, taşınma, diğer işe bağlı giderler' + sfxTr, amount: other, form: 'Anlage N' });
+  if (used) steps.push({
     key: 'werbungskosten' + (who ? '_spouse' : ''),
-    de: (actual > f.arbeitnehmer_pauschbetrag ? 'Werbungskosten gesamt' : 'Arbeitnehmer-Pauschbetrag (höher als Ihre Einzelkosten)') + sfx,
-    tr: (actual > f.arbeitnehmer_pauschbetrag ? 'İşe bağlı giderler toplamı' : 'Çalışan götürü indirimi (tek tek giderlerinizden yüksek)') + sfx,
+    de: (actual > flat ? 'Werbungskosten gesamt' : 'Arbeitnehmer-Pauschbetrag (höher als Ihre Einzelkosten)') + sfx,
+    tr: (actual > flat ? 'İşe bağlı giderler toplamı' : 'Çalışan götürü indirimi (tek tek giderlerinizden yüksek)') + sfxTr,
     amount: used, form: 'Anlage N',
   });
   return used;
@@ -434,6 +465,8 @@ function computeTaxEstimate(d, factRows) {
   if (d.wage_tax_paid_lohnsteuer == null) missing.push('wage_tax_paid_lohnsteuer');
   if (d.marital_status == null) missing.push('marital_status');
 
+  if (d.marital_status === 'married' && d.spouse_lives_in_germany == null) missing.push('spouse_lives_in_germany');
+
   const splitting = d.marital_status === 'married' && d.spouse_lives_in_germany === true && d.joint_assessment !== false;
   if (splitting) {
     if (d.spouse_gross_income_brutto == null) missing.push('spouse_gross_income_brutto');
@@ -442,7 +475,6 @@ function computeTaxEstimate(d, factRows) {
   const year = d.tax_year;
   const movedThisYear = !!(d.arrival_date_germany && year && d.arrival_date_germany.slice(0, 4) === String(year));
   if (movedThisYear && d.foreign_income_before_arrival == null) missing.push('foreign_income_before_arrival');
-  if (d.church_member == null) missing.push('church_member');
   if (missing.length) return { status: 'missing_data', tax_year: year || null, missing };
 
   const f = factsForYear(factRows, year);
@@ -450,6 +482,8 @@ function computeTaxEstimate(d, factRows) {
   if (lacking.length) return { status: 'no_facts', tax_year: year, missing_facts: lacking };
 
   const warnings = [];
+  // Niemand muss die Kirchenfrage beantworten: dann wird ohne Kirchensteuer gerechnet.
+  if (d.church_member == null || (splitting && d.spouse_church_member == null)) warnings.push('church_unknown');
   const steps = [];
   const persons = [{
     gross: d.gross_income_brutto, km: d.commute_distance_km, days: d.working_days, homeDays: d.homeoffice_days,
@@ -470,8 +504,7 @@ function computeTaxEstimate(d, factRows) {
 
   let einkuenfte = 0, vors = 0, vorsEstimated = false, paid = 0, paidSoli = 0, paidKist = 0, lohnersatz = 0;
   for (const p of persons) {
-    const label = p.who ? ' (' + p.who + ')' : '';
-    steps.push({ key: 'gross' + (p.who ? '_spouse' : ''), de: 'Bruttoarbeitslohn' + label, tr: 'Brüt ücret' + label, amount: r2(n0(p.gross)), form: 'Anlage N' });
+    steps.push({ key: 'gross' + (p.who ? '_spouse' : ''), de: 'Bruttoarbeitslohn' + (p.who ? ' (' + p.who + ')' : ''), tr: 'Brüt ücret' + (p.who ? ' (eş)' : ''), amount: r2(n0(p.gross)), form: 'Anlage N' });
     const wk = werbungskosten(p, f, steps, p.who);
     einkuenfte += n0(p.gross) - wk;
     const v = vorsorge(p, f);
@@ -485,8 +518,10 @@ function computeTaxEstimate(d, factRows) {
   steps.push({ key: 'vorsorge', de: 'Vorsorgeaufwendungen (Renten-, Kranken-, Pflege-, Arbeitslosenversicherung)' + (vorsEstimated ? ' – geschätzt' : ''), tr: 'Sosyal sigorta primleri (emeklilik, sağlık, bakım, işsizlik)' + (vorsEstimated ? ' – tahmini' : ''), amount: r2(vors), form: 'Anlage Vorsorgeaufwand' });
   if (vorsEstimated) warnings.push('vorsorge_estimated');
 
-  const sa = f.sonderausgaben_pauschbetrag * (splitting ? 2 : 1);
-  steps.push({ key: 'sonderausgaben', de: 'Sonderausgaben-Pauschbetrag', tr: 'Özel giderler götürü indirimi', amount: sa, form: 'Anlage Sonderausgaben' });
+  // Gezahlte Kirchensteuer ist Sonderausgabe (§ 10 Abs. 1 Nr. 4); darunter gilt der Pauschbetrag (§ 10c).
+  const anyChurch = persons.some((p) => p.church === true);
+  const saFlat = f.sonderausgaben_pauschbetrag * (splitting ? 2 : 1), sa = Math.max(saFlat, anyChurch ? r2(paidKist) : 0);
+  steps.push({ key: 'sonderausgaben', de: sa > saFlat ? 'Gezahlte Kirchensteuer (Sonderausgabe)' : 'Sonderausgaben-Pauschbetrag', tr: sa > saFlat ? 'Ödenen kilise vergisi (özel gider)' : 'Özel giderler götürü indirimi', amount: sa, form: 'Anlage Sonderausgaben' });
 
   let unterhalt = 0;
   if (d.family_support_turkey && n0(d.support_payments_eur) > 0) {
@@ -521,7 +556,6 @@ function computeTaxEstimate(d, factRows) {
   steps.push({ key: 'soli', de: 'Solidaritätszuschlag', tr: 'Dayanışma vergisi', amount: soliDue });
 
   let kistDue = 0;
-  const anyChurch = persons.some((p) => p.church === true);
   if (anyChurch) {
     const rate = churchRate(d.federal_state, f);
     if (rate == null) {
@@ -542,7 +576,7 @@ function computeTaxEstimate(d, factRows) {
 
   if (d.has_children) warnings.push('children_not_included');
   if (d.other_income) warnings.push('other_income_not_included');
-  if (d.marital_status === 'married' && !splitting) warnings.push('married_no_splitting');
+  if (d.marital_status === 'married' && !splitting) warnings.push(d.spouse_lives_in_germany ? 'married_separate' : 'married_no_splitting');
   if (d.soli_paid == null && est > 0) warnings.push('soli_paid_unknown');
 
   // Spanne: geschätzte Vorsorge ±15 %, sonst ±3 % der Steuer (Rundung, kleine Abweichungen).
@@ -566,48 +600,53 @@ function computeTaxEstimate(d, factRows) {
 // === TAX-CALC END ===
 
 // TaxAbiBot-Formular: gespeicherte Angaben pro Nutzer und Steuerjahr
-// (public.tax_returns, tax_returns_migration.sql). Formular und Chat teilen sie.
-async function loadTaxReturn(baseUrl, serviceKey, userId) {
+// (public.tax_returns, tax_returns_migration.sql). Formular und Chat teilen sie. Ohne Jahr: das zuletzt bearbeitete.
+async function loadTaxReturn(userId, year = null) {
   try {
-    const url = baseUrl + '/rest/v1/tax_returns?select=tax_year,data'
-      + '&user_id=eq.' + encodeURIComponent(userId)
-      + '&order=updated_at.desc&limit=1';
-    const res = await fetch(url, { headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey } });
-    if (!res.ok) {
-      console.error('[abibot-chat] tax_returns load failed', res.status, await res.text());
-      return null;
-    }
-    const rows = await res.json();
-    return Array.isArray(rows) && rows[0] ? rows[0] : null;
-  } catch (_e) {
+    return (await rows('tax_returns?select=tax_year,data&user_id=eq.' + encodeURIComponent(userId) + (year ? '&tax_year=eq.' + year : '') + '&order=updated_at.desc&limit=1'))[0] || null;
+  } catch (e) {
+    console.error('[abibot-chat] tax_returns load failed', e?.message || e);
     return null;
   }
 }
 
-async function saveTaxReturn(baseUrl, serviceKey, userId, data) {
-  if (!data?.tax_year) return;
+// Kilise üyeliği din bilgisidir: bu dört alan yalnız üye formda ayrıca izin verdiyse (church_consent_at, bkz. tax-api.js) okunur, sorulur ve saklanır.
+const CHURCH_FIELDS = ['church_member', 'spouse_church_member', 'church_tax_paid', 'spouse_church_tax_paid'];
+const churchAllowed = (saved) => typeof saved?.data?.church_consent_at === 'string';
+function taxDataOf(saved, extracted) {
+  const data = mergeTaxData(saved?.data, extracted);
+  if (!churchAllowed(saved)) CHURCH_FIELDS.forEach((k) => delete data[k]);
+  return data;
+}
+
+// Yalnız değişen alanlar yazılır: üye aynı anda formda başka bir kutuyu doldurduysa silinmez.
+async function saveTaxReturn(userId, before, after) {
+  if (!after?.tax_year) return;
+  const set = Object.fromEntries(Object.entries(after).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(before?.[k])));
   try {
-    const res = await fetch(baseUrl + '/rest/v1/tax_returns?on_conflict=user_id,tax_year', {
-      method: 'POST',
-      headers: {
-        apikey: serviceKey, Authorization: 'Bearer ' + serviceKey,
-        'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal',
-      },
-      body: JSON.stringify({ user_id: userId, tax_year: data.tax_year, data }),
-    });
-    if (!res.ok) console.error('[abibot-chat] tax_returns save failed', res.status, await res.text());
+    await rpc('bb_tax_merge', { p_user: userId, p_year: after.tax_year, p_set: set });
   } catch (e) {
     console.error('[abibot-chat] tax_returns save failed', e?.message || e);
   }
 }
 
-function buildSystemPrompt(category, brand, extra = '') {
+// Her soruda bütün sohbet (dosyalarla birlikte) yeniden gider. Bu işaretin önündeki her şey beş dakika saklanır ve sonraki soruda çok daha ucuza okunur.
+const CACHE = { cache_control: { type: 'ephemeral' } };
+
+// Önce hiç değişmeyen kurallar, sonra bu üyeye ait olan: böylece kurallar her üyede saklanan kopyadan okunur.
+function buildSystemPrompt(category, facts = '', own = '') {
   const cat = CATEGORY_PROMPTS[category] ? category : 'legal';
-  // abibot.eu'da AbiBOT kendini "BizdenBize platformunda" diye tanıtmaz.
-  const intro = brand === 'abibot'
-    ? `You are AbiBOT — Dijital Abiniz, a careful guide for the Turkish community living in Germany.`
-    : `You are AbiBOT — Dijital Abiniz, a careful guide for the Turkish community living in Germany, on the BizdenBize platform.`;
-  return intro + '\n' + BASE_RULES + '\n' + CATEGORY_PROMPTS[cat] + extra;
+  const intro = `You are AbiBOT — Dijital Abiniz, a careful guide for the Turkish community living in Germany, on the BizdenBize platform.`;
+  return [
+    { type: 'text', text: intro + '\n' + BASE_RULES + '\n' + CATEGORY_PROMPTS[cat] + facts, ...CACHE },
+    ...(own ? [{ type: 'text', text: own }] : []),
+  ];
+}
+function withCache(messages) {
+  const all = messages.map((m) => ({ ...m, content: typeof m.content === 'string' ? [{ type: 'text', text: m.content }] : m.content }));
+  const last = all[all.length - 1];
+  last.content = [...last.content.slice(0, -1), { ...last.content[last.content.length - 1], ...CACHE }];
+  return all;
 }
 
 // messages dizisindeki son kullanıcı mesajının düz metnini çıkarır
@@ -618,58 +657,34 @@ function lastUserText(messages) {
     if (!m || m.role !== 'user') continue;
     if (typeof m.content === 'string') return m.content;
     if (Array.isArray(m.content)) {
-      const t = m.content.find((b) => b && b.type === 'text');
-      return t?.text || '';
+      return m.content.filter((b) => b?.type === 'text').map((b) => b.text).join('\n');
     }
     return '';
   }
   return '';
 }
 
-// Günlük hak kontrolü. p_consume=false sadece bakar, true harcar.
-async function checkQuota(baseUrl, serviceKey, userId, consume) {
-  const res = await fetch(baseUrl + '/rest/v1/rpc/abibot_consume_prompt', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: serviceKey,
-      Authorization: 'Bearer ' + serviceKey,
-    },
-    body: JSON.stringify({ p_user: userId, p_consume: !!consume }),
-  });
-  if (!res.ok) {
-    console.error('[abibot-chat] RPC failed', res.status, await res.text());
+// Tek satır dönen sayaç fonksiyonu; hata olursa null (o zaman cevap verilmez).
+async function counter(name, args) {
+  try {
+    const r = await rpc(name, args);
+    return (Array.isArray(r) ? r[0] : r) || null;
+  } catch (e) {
+    console.error('[abibot-chat] ' + name, e?.message || e);
     return null;
   }
-  const rows = await res.json();
-  const row = Array.isArray(rows) ? rows[0] : rows;
-  return row || null;
 }
-
-// Her istek için sayaç — konu dışı ve çeviri dahil, SONUÇTAN BAĞIMSIZ.
-// Amaç: cevaplanmayan ama yine de Anthropic'e giden çağrıları sınırlamak.
-async function consumeRequest(baseUrl, serviceKey, userId) {
-  const res = await fetch(baseUrl + '/rest/v1/rpc/abibot_consume_request', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: serviceKey,
-      Authorization: 'Bearer ' + serviceKey,
-    },
-    body: JSON.stringify({ p_user: userId }),
-  });
-  if (!res.ok) {
-    console.error('[abibot-chat] RPC failed', res.status, await res.text());
-    return null;
-  }
-  const rows = await res.json();
-  const row = Array.isArray(rows) ? rows[0] : rows;
-  return row || null;
-}
+// Günlük hak: consume=false yalnız bakar, true harcar.
+const checkQuota = (userId, consume) => counter('abibot_consume_prompt', { p_user: userId, p_consume: !!consume });
+// Her istek sayılır (konu dışı ve çeviri dahil): cevapsız ama ücretli çağrılar da sınırlı kalsın.
+const consumeRequest = (userId) => counter('abibot_consume_request', { p_user: userId });
+// Cevap üretilemedi: harcanan hak geri verilir.
+const refund = (userId) => rpc('bb_abibot_refund', { p_user: userId }).catch((e) => console.error('[abibot-chat] refund', e?.message || e));
 
 // Sonnet 5.5 denkt standardmäßig (adaptive thinking): content[0] ist dann
 // ein leerer "thinking"-Block, kein Text. Deshalb alle text-Blöcke einsammeln.
 // opts.think = false → thinking aus ("between_tools"), für Themenfilter und Übersetzung.
+// Dönen: text ve cut (cevap uzunluk sınırına takıldı, yarım).
 async function callAnthropic(key, system, messages, maxTokens, opts = {}) {
   const think = opts.think !== false;
   const body = {
@@ -689,10 +704,11 @@ async function callAnthropic(key, system, messages, maxTokens, opts = {}) {
     },
     body: JSON.stringify(body),
   });
-  const data = await res.json();
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    console.error('[abibot-chat] Anthropic error', res.status, JSON.stringify(data.error || data));
-    throw new Error(data.error?.message || 'Anthropic API error');
+    console.error('[abibot-chat] Anthropic error', res.status, JSON.stringify(data.error || data).slice(0, 500));
+    // 400: çoğunlukla okunamayan resim veya şifreli PDF. Sayfa bunu ayrı bir cümleyle söyler.
+    throw Object.assign(new Error(res.status === 400 && opts.attachments ? 'attachment_unreadable' : 'ai_unavailable'), { known: true });
   }
   const text = (data.content || [])
     .filter((b) => b && b.type === 'text')
@@ -702,57 +718,38 @@ async function callAnthropic(key, system, messages, maxTokens, opts = {}) {
   if (!text) {
     console.error('[abibot-chat] empty answer', data.stop_reason, JSON.stringify(data.stop_details || null));
   }
-  return text;
+  return { text, cut: data.stop_reason === 'max_tokens' };
 }
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return new Response('ok', { headers: cors(req) });
   }
+  const json = (body, status = 200) => reply(req, body, status);
+  let spentBy = null; // hakkı harcanan üye; cevap gelmezse geri verilir
 
   try {
-    const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
-    const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY');
-    const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     const ANTHROPIC_KEY = Deno.env.get('ANTHROPIC_API_KEY');
-
-    if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SERVICE_KEY) {
-      return json({ error: 'auth not configured' }, 500);
-    }
     if (!ANTHROPIC_KEY) {
       return json({ error: 'API key not configured' }, 500);
     }
 
     // ── 1. OTURUM ZORUNLU ──────────────────────────────────────
-    const authHeader = req.headers.get('Authorization') || '';
-    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-
-    if (!token || token === SUPABASE_ANON_KEY || token.startsWith('sb_publishable_')) {
+    const user = await caller(req);
+    if (!user) {
       return json({ error: 'Oturum gerekli.' }, 401);
     }
 
-    const userRes = await fetch(SUPABASE_URL + '/auth/v1/user', {
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token },
-    });
-    if (!userRes.ok) {
-      return json({ error: 'Oturum geçersiz.' }, 401);
-    }
-    const user = await userRes.json();
-    if (!user?.id) {
-      return json({ error: 'Oturum geçersiz.' }, 401);
-    }
-
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
     const mode = body?.mode === 'translate' ? 'translate'
       : body?.mode === 'tax_estimate' ? 'tax_estimate' : 'chat';
-    const brand = body?.brand === 'abibot' ? 'abibot' : 'bizdenbize';
 
     // ── 1a. STEUERFORMULAR: nur rechnen, keine KI ──────────────
     // Kein Sprachmodell, keine Kosten → zählt nicht zum Tageslimit.
     // Das Formular ruft das bei Änderungen auf (entprellt).
     if (mode === 'tax_estimate') {
       const data = mergeTaxData(body?.taxData);
-      const rows = await loadTaxFacts(SUPABASE_URL, SERVICE_KEY);
+      const rows = await loadTaxFacts();
       let taxEstimate = null;
       try {
         taxEstimate = computeTaxEstimate(data, rows);
@@ -767,7 +764,7 @@ Deno.serve(async (req) => {
     // buranın tamamen dışındaydı: onay durumu kontrol edilmiyordu,
     // hiçbir sayaç harcanmıyordu ve metin uzunluğu sınırsızdı; yani
     // geçerli oturumu olan herkes sınırsız ücretli çağrı yapabiliyordu.
-    const reqGate = await consumeRequest(SUPABASE_URL, SERVICE_KEY, user.id);
+    const reqGate = await consumeRequest(user.id);
     if (!reqGate) {
       return json({ error: 'Limit kontrolü yapılamadı.' }, 500);
     }
@@ -798,16 +795,19 @@ Deno.serve(async (req) => {
         4096,
         { think: false },
       );
-      return json({ answer: translated });
+      return json({ answer: translated.text, ...(translated.cut && { truncated: true }) });
     }
 
     // ── 3. SOHBET ──────────────────────────────────────────────
-    const messages = body?.messages;
-    if (!messages || !Array.isArray(messages) || messages.length === 0) {
+    if (!Array.isArray(body?.messages) || body.messages.length === 0) {
       return json({ error: 'messages array required' }, 400);
     }
-    if (messages.length > MAX_MESSAGES) {
+    if (body.messages.length > MAX_MESSAGES) {
       return json({ error: 'too_many_messages', max: MAX_MESSAGES }, 413);
+    }
+    const messages = cleanMessages(body.messages);
+    if (!messages) {
+      return json({ error: 'bad_message' }, 400);
     }
     // Bilder/PDFs (base64) getrennt vom Text messen. Vorher zählte das
     // base64 eines Fotos zum Textlimit, deshalb scheiterte JEDER Upload mit 413.
@@ -840,7 +840,7 @@ Deno.serve(async (req) => {
     // ── 3a. GÜNLÜK HAK — önce sadece BAK, harcama ──────────────
     // Kapsam dışı sorular üyenin hakkından düşmesin diye hak,
     // ancak gerçek bir cevap üretileceği anda harcanıyor.
-    const quota = await checkQuota(SUPABASE_URL, SERVICE_KEY, user.id, false);
+    const quota = await checkQuota(user.id, false);
 
     if (!quota) {
       return json({ error: 'Limit kontrolü yapılamadı.' }, 500);
@@ -890,7 +890,7 @@ Reply with ONLY the word YES or NO.`,
         10,
         { think: false },
       );
-      if (verdict.trim().toUpperCase().startsWith('NO')) {
+      if (verdict.text.toUpperCase().startsWith('NO')) {
         return json({
           offTopic: true,
         });
@@ -898,10 +898,11 @@ Reply with ONLY the word YES or NO.`,
     }
 
     // ── 3c. HAKKI ŞİMDİ HARCA (cevap üretilmeden hemen önce) ───
-    const spent = await checkQuota(SUPABASE_URL, SERVICE_KEY, user.id, true);
+    const spent = await checkQuota(user.id, true);
     if (!spent) {
       return json({ error: 'Limit kontrolü yapılamadı.' }, 500);
     }
+    if (spent.allowed) spentBy = user.id;
     if (!spent.allowed) {
       return json({
         error: 'daily_limit',
@@ -911,28 +912,31 @@ Reply with ONLY the word YES or NO.`,
     }
 
     // ── 3d. ASIL CEVAP ─────────────────────────────────────────
-    const taxFactRows = category === 'tax' ? await loadTaxFacts(SUPABASE_URL, SERVICE_KEY) : [];
+    const taxFactRows = category === 'tax' ? await loadTaxFacts() : [];
     // Bisher gesammelte Angaben: aus dem Steuerformular (tax_returns), zuletzt bearbeitetes Jahr.
     // Das Frontend schickt nichts mehr mit, damit gelöschte Daten nicht zurückkommen.
-    const savedReturn = category === 'tax' ? await loadTaxReturn(SUPABASE_URL, SERVICE_KEY, user.id) : null;
-    const priorTaxData = category === 'tax' ? mergeTaxData(savedReturn?.data) : {};
-    const extra = category === 'tax'
-      ? formatTaxFacts(taxFactRows)
+    const savedReturn = category === 'tax' ? await loadTaxReturn(user.id) : null;
+    const priorTaxData = category === 'tax' ? taxDataOf(savedReturn) : {};
+    const own = category === 'tax'
+      ? `\nCHURCH CONSENT: ${churchAllowed(savedReturn) ? 'yes' : 'no'}\n`
         + (Object.keys(priorTaxData).length
           ? '\nDATA ALREADY COLLECTED IN EARLIER TURNS (user\'s own data; do not ask again unless unclear):\n'
             + JSON.stringify(priorTaxData) + '\n'
           : '')
       : '';
-    const answer = await callAnthropic(
+    const { text: answer, cut } = await callAnthropic(
       ANTHROPIC_KEY,
-      buildSystemPrompt(category, brand, extra),
-      messages,
+      buildSystemPrompt(category, category === 'tax' ? formatTaxFacts(taxFactRows) : '', own),
+      withCache(messages),
       8000,
+      { attachments: attachCount > 0 },
     );
 
     if (!answer) {
+      await refund(spentBy);
       return json({ error: 'empty_answer' }, 502);
     }
+    spentBy = null; // cevap var: hak harcanmış sayılır
 
     const { text: answerText, taxData } = category === 'tax'
       ? splitTaxData(answer)
@@ -941,12 +945,13 @@ Reply with ONLY the word YES or NO.`,
     // Steuerrechner: nur Code, nur geprüfte tax_facts. Fehler → keine Schätzung.
     let taxOut = null, taxEstimate = null;
     if (category === 'tax') {
-      const merged = mergeTaxData(priorTaxData, taxData?.extracted_data);
+      // Wechselt das Gespräch in ein anderes Steuerjahr, gilt, was für dieses Jahr gespeichert ist; Beträge wandern nicht mit.
+      const year = mergeTaxData(taxData?.extracted_data).tax_year;
+      const base = year && savedReturn && year !== savedReturn.tax_year ? await loadTaxReturn(user.id, year) : savedReturn;
+      const before = taxDataOf(base), merged = taxDataOf(base, taxData?.extracted_data);
       taxOut = { ...(taxData || {}), extracted_data: merged };
       // Nur speichern, wenn der Bot etwas Neues erfasst hat.
-      if (JSON.stringify(merged) !== JSON.stringify(priorTaxData)) {
-        await saveTaxReturn(SUPABASE_URL, SERVICE_KEY, user.id, merged);
-      }
+      if (JSON.stringify(merged) !== JSON.stringify(before)) await saveTaxReturn(user.id, before, merged);
       try {
         taxEstimate = computeTaxEstimate(merged, taxFactRows);
       } catch (e) {
@@ -956,6 +961,7 @@ Reply with ONLY the word YES or NO.`,
 
     return json({
       answer: answerText,
+      ...(cut && { truncated: true }), // sayfa "Yanıt yarım kaldı" der
       ...(category === 'tax' ? { taxData: taxOut, taxEstimate } : {}),
       used: spent.used,
       limit: spent.day_limit,
@@ -963,7 +969,8 @@ Reply with ONLY the word YES or NO.`,
     });
 
   } catch (err) {
-    console.error('[abibot-chat] unhandled', err?.stack || err);
-    return json({ error: err.message }, 500);
+    if (spentBy) await refund(spentBy);
+    if (!err?.known) console.error('[abibot-chat] unhandled', err?.stack || err);
+    return json({ error: err?.known ? err.message : 'server' }, err?.message === 'attachment_unreadable' ? 422 : 502);
   }
 });

@@ -64,10 +64,10 @@
     return '' +
       '<h3>Yeni yazılardan haberdar ol</h3>' +
       '<p class="bbn-lead">Yeni yazılardan ve mahalledeki gelişmelerden haberdar olmak ' +
-        'için kayıt ol. Ne sıklıkta yazarsak o kadar — reklam yok, adresin ' +
-        'kimseyle paylaşılmaz.</p>' +
+        'için kayıt ol. Ne sıklıkta yazarsak o kadar, reklam yok. Adresini yalnız bülten ' +
+        'için kullanırız; e-postaları bizim adımıza Brevo gönderir.</p>' +
       '<div class="bbn-row">' +
-        '<input type="email" id="bbn-email" placeholder="e-posta adresin" ' +
+        '<input type="email" id="bbn-email" placeholder="e-posta adresin" aria-label="E-posta adresin" ' +
           'autocomplete="email" inputmode="email" maxlength="254">' +
         '<button class="bbn-btn" id="bbn-send" type="button">Kayıt Ol</button>' +
       '</div>' +
@@ -75,9 +75,9 @@
         '<input type="checkbox" id="bbn-ok">' +
         '<span>Yeni yazılardan ve mahalledeki gelişmelerden e-posta ile haberdar olmak ' +
           'istiyorum. Bu izni istediğim zaman, her e-postanın altındaki bağlantıyla geri ' +
-          'alabilirim. <a href="legal.html" target="_blank">Gizlilik</a></span>' +
+          'alabilirim. <a href="legal.html#section-forms" target="_blank">Gizlilik</a></span>' +
       '</label>' +
-      '<div class="bbn-msg" id="bbn-msg"></div>';
+      '<div class="bbn-msg" id="bbn-msg" role="alert"></div>';
   }
 
   function attach(box) {
@@ -114,35 +114,32 @@
       var old = btn.textContent;
       btn.textContent = 'Gönderiliyor…';
 
-      try {
-        var r = await fetch(FN + '?action=subscribe', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: v })
-        });
-        if (!r.ok) {
-          // 400 = Adresse abgelehnt; alles andere ist unser Problem,
-          // nicht das der Person. Das soll die Meldung auch sagen.
-          var why = r.status === 400 ? 'invalid' : 'server';
-          throw Object.assign(new Error('http ' + r.status), { why: why });
-        }
-
-        // Onay maili gitti. "Kaydoldun" DEMİYORUZ: kayıt,
-        // bağlantıya basılınca tamamlanır.
-        box.innerHTML =
-          '<div class="bbn-done"><div class="bbn-mark">📬</div>' +
-          '<h3>E-postana bak</h3>' +
-          '<p class="bbn-lead">' + v.replace(/[<>&"]/g, '') + ' adresine bir onay bağlantısı gönderdik. ' +
-          'Bağlantıya basmadan kayıt tamamlanmaz ve sana hiçbir e-posta göndermeyiz.<br>' +
-          'Gelmediyse spam klasörüne bakmayı unutma.</p></div>';
-      } catch (e) {
-        console.error('newsletter signup failed:', e);
-        say(e && e.why === 'invalid'
-          ? 'Bu adres kabul edilmedi. Yazımını bir kontrol eder misin?'
+      var r = await fetch(FN + '?action=subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: v })
+      }).catch(function () { return null; }); // no connection
+      if (!r || !r.ok) {
+        console.error('newsletter signup failed:', r ? r.status : 'no connection');
+        say(!r ? 'Şu an gönderilemedi. İnternetini kontrol edip tekrar dene.'
+          : r.status === 400 ? 'Bu adres kabul edilmedi. Yazımını bir kontrol eder misin?'
+          : r.status === 429 ? 'Kısa sürede çok fazla istek geldi. Lütfen bir saat sonra yeniden dene.'
           : 'Şu an gönderilemedi — sorun bizde. Biraz sonra tekrar dener misin?', 'err');
         btn.disabled = false;
         btn.textContent = old;
+        return;
       }
+
+      // Onay maili gitti. "Kaydoldun" DEMİYORUZ: kayıt,
+      // bağlantıya basılınca tamamlanır.
+      box.innerHTML =
+        '<div class="bbn-done"><div class="bbn-mark">📬</div>' +
+        '<h3 tabindex="-1">E-postana bak</h3>' +
+        '<p class="bbn-lead"><b data-no-translate>' + escBB(v) + '</b> adresine bir onay bağlantısı gönderdik. ' +
+        'Bağlantıya basmadan kayıt tamamlanmaz ve sana hiçbir e-posta göndermeyiz.<br>' +
+        'Gelmediyse spam klasörüne bakmayı unutma.<br>' +
+        'Adresin zaten kayıtlıysa ya da bağlantıyı bugün birkaç kez istediysen yeni bir e-posta gelmez.</p></div>';
+      box.querySelector('h3').focus();
     }
 
     btn.addEventListener('click', submit);

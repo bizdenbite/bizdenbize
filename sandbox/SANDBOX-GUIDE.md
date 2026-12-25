@@ -72,7 +72,7 @@ Vercel → the project → Settings → Git → **Ignored Build Step** → Custo
 [ "$VERCEL_GIT_COMMIT_REF" = "sandbox" ] && exit 0 || exit 1
 ```
 Save. (Exit 0 means "skip this build".)
-Also: do not create other branches. Every extra branch gets a Vercel preview that talks to **live**.
+Other branches are safe: `vercel.json` (`git.deploymentEnabled`) lets Vercel build only `main` and `sandbox-deploy`. Keep these lines. Without them every extra branch gets a preview that talks to **live**.
 
 ### 9. First run
 1. Switch to branch `sandbox`, change one harmless character in a text, commit directly to `sandbox`.
@@ -91,7 +91,17 @@ If step 5 shows the post in live, stop and tell me. Do not use the sandbox until
 
 ## Part 2: Every change
 
-See `RELEASE-CHECKLIST.md`. Short version:
+**The short way: one branch per change**
+1. Start from the newest file: open it on GitHub in `main` → **Download raw file**. Do not continue with a copy from last week: it would throw away what others have added since.
+2. Branch `main` → Add file → Upload files → drop the file → choose **Create a new branch for this commit and start a pull request** → Propose changes → Create pull request.
+3. Wait for the green check `kontrol`. After it the sandbox preview shows this pull request (red SANDBOX bar).
+4. Database change? Run the SQL in the **sandbox** first, test, then run the same file in live.
+5. Test the preview on a phone. Good: **Merge pull request**. It is live about a minute later.
+6. Smoke test on the live site.
+
+Working with claude.ai/code? Claude does steps 1 and 2 by itself.
+
+**The way over the branch `sandbox`** still works. See `RELEASE-CHECKLIST.md`. Short version:
 1. Upload the change to the `sandbox` branch (switch the branch dropdown to `sandbox` before "Upload files").
 2. Wait for the green Action, open the sandbox preview, test on a phone.
 3. Database change? Run the SQL in the **sandbox** first, test, then run the same file in live.

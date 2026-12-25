@@ -43,10 +43,11 @@ function buildMeta(post, url) {
   const title = clip(post.title, 90);
   const desc  = clip(post.excerpt || post.body || '', 200)
              || 'BizdenBize — Gurbetteki İyilerin Dijital Mahallesi.';
-  const img = post.cover_url
-    || (post.media_type === 'video' && post.youtube_id
-          ? 'https://i.ytimg.com/vi/' + encodeURIComponent(post.youtube_id) + '/maxresdefault.jpg'
-          : FALLBACK_IMG);
+  // hqdefault.jpg: every video has this size, not every one has the largest
+  const img = /^https:\/\//.test(post.cover_url || '') ? post.cover_url
+    : post.media_type === 'video' && post.youtube_id
+      ? 'https://i.ytimg.com/vi/' + encodeURIComponent(post.youtube_id) + '/hqdefault.jpg'
+      : FALLBACK_IMG;
   const type = post.media_type === 'audio' ? 'music.song'
              : post.media_type === 'video' ? 'video.other'
              : 'article';
@@ -107,6 +108,7 @@ function injectMeta(html, metaBlock) {
   return out.slice(0, head) + '  ' + metaBlock + '\n' + out.slice(head);
 }
 
+// Only what is published: a draft is "not found" here
 async function getPost(slug) {
   const q = new URL(SB_URL + '/rest/v1/blog_posts');
   q.searchParams.set('slug', 'eq.' + slug);
@@ -124,36 +126,14 @@ async function getPost(slug) {
   return rows && rows[0] ? rows[0] : null;
 }
 
-// Welche Adresse das Geruest liefern darf. Feste Liste, kein
-// Vertrauen in den Aufrufer.
-// abibot.eu am 31.10.2026 ENTFERNT: die Domain wird nicht verlaengert.
-// Sie hier stehen zu lassen waere genau die Luecke, die diese Liste
-// schliessen soll — laeuft sie aus und jemand anders registriert sie,
-// holt diese Funktion das Seitengeruest von einem fremden Server und
-// liefert es unter bizdenbize.com aus.
-const SHELL_HOSTS = [
-  'bizdenbize.com', 'www.bizdenbize.com'
-];
+// The page around the article comes from one of these addresses. A preview (*.vercel.app) and every other
+// host name get it from the live site.
+const SHELL_HOSTS = ['bizdenbize.com', 'www.bizdenbize.com'];
 
-// WARUM DIESE FUNKTION EXISTIERT
-// Der Host-Kopf einer Anfrage kommt vom Aufrufer, nicht von Vercel.
-// Vorher stand er direkt in der fetch-Adresse. Wer ihn auf einen
-// eigenen Server setzt, bringt diese Funktion dazu, FREMDES HTML zu
-// holen — und die Antwort wird unter bizdenbize.com ausgeliefert.
-// Damit laeuft fremder Code auf unserer Adresse und kann die
-// Anmeldedaten aus dem Browserspeicher lesen.
-// Ob Vercel einen gefaelschten Host durchlaesst, wurde nicht
-// geprueft. Die Zeile haelt so oder so nicht, und eine feste Liste
-// kostet nichts.
 function shellOrigin(hostRaw) {
   const host = String(hostRaw || '').trim().toLowerCase();
   if (/^(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(host)) return 'http://' + host;
-  if (SHELL_HOSTS.includes(host)) return 'https://' + host;
-  // Vorschauadressen (*.vercel.app) und alles Unbekannte holen das
-  // Geruest von der eigenen Domain. Absichtlich: eine Vorschau mit
-  // dem Live-Geruest ist richtig, eine Vorschau mit fremdem Geruest
-  // waere die Luecke.
-  return SITE;
+  return SHELL_HOSTS.includes(host) ? 'https://' + host : SITE;
 }
 
 async function getShell(host) {
@@ -175,6 +155,15 @@ function minimalPage(metaBlock, target) {
     '</head><body><p>Yazıya gidiliyor… <a href="' + esc(target) + '">devam et</a></p></body></html>';
 }
 
+// Nothing to show: a short page in both languages, because the function does not know which one the reader has chosen
+function shortPage(tr, de, link, label) {
+  return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<meta name="robots" content="noindex"><title>Görüşler — BizdenBize</title></head>' +
+    '<body style="margin:18vh auto 0;max-width:560px;padding:0 20px;background:#FAF7F2;color:#1A1208;font:17px/1.6 sans-serif;text-align:center">' +
+    '<h1 style="font-size:20px">' + tr + '</h1><p lang="de" style="color:#6B5E4E">' + de + '</p>' +
+    '<p><a href="' + esc(link) + '" style="color:#C32828;font-weight:600">' + label + '</a></p></body></html>';
+}
+
 module.exports = async (req, res) => {
   const slugRaw = (req.query && req.query.slug) || '';
   const slug = String(slugRaw).trim().slice(0, 100);
@@ -188,28 +177,38 @@ module.exports = async (req, res) => {
   const url = SITE + '/gorus/' + slug;
   const host = (req.headers && req.headers.host) || 'bizdenbize.com';
 
-  let post = null;
+  // Both at the same time: a robot does not wait long for its preview
+  const shellComing = getShell(host);
+  shellComing.catch(() => {}); // looked at below, when there is an article
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  let post;
   try {
     post = await getPost(slug);
   } catch (e) {
     console.error('post lookup failed:', e && e.message);
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Retry-After', '60');
+    res.status(503).send(shortPage('Bu yazı şu an açılamıyor. Biraz sonra tekrar dene.', 'Der Beitrag lässt sich gerade nicht öffnen. Versuch es gleich noch einmal.',
+      '/blog-post.html?slug=' + encodeURIComponent(slug), 'Tekrar dene · Noch einmal versuchen'));
+    return;
   }
 
-  // Yayında olmayan ya da bulunmayan yazı: listeye gönder.
   if (!post) {
-    res.setHeader('Location', '/blog.html');
-    res.status(302).end();
+    res.setHeader('Cache-Control', 'public, s-maxage=30'); // it may be published in a minute
+    res.status(404).send(shortPage('Bu yazı bulunamadı ya da yayından kaldırıldı.', 'Dieser Beitrag wurde nicht gefunden oder ist nicht mehr online.',
+      '/blog.html', 'Tüm görüşler · Alle Beiträge'));
     return;
   }
 
   const metaBlock = buildMeta(post, url);
   // Kabuk statik; yazı değişebilir. Kısa CDN önbelleği +
   // arkada tazeleme: paylaşım anında yavaşlık olmasın.
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+  // An article that was taken offline is gone from here after 15 minutes at the latest.
+  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
 
   try {
-    const shell = await getShell(host);
+    const shell = await shellComing;
     // Kabuk slug'ı adres çubuğundan okuyor; /gorus/<slug>
     // biçiminden de okuyabilsin diye bir ipucu bırakıyoruz.
     // Die Seite wird unter /gorus/<slug> ausgeliefert, verweist aber

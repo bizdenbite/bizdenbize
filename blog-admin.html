@@ -6,6 +6,9 @@
   <title>Görüşler Yönetimi — BizdenBize</title>
   <meta name="robots" content="noindex, nofollow">
 <script src="auth-gate.js"></script>
+  <script src="bb-ortak.js"></script>
+  <script src="ilan-ortak.js"></script>
+  <script src="blog-ortak.js"></script>
   <style>
     :root {
       --red:#D42B2B; --red2:#E8393A; --cream:#FAF7F2; --warm:#F0EAE0;
@@ -30,6 +33,9 @@
 
     .card { background: var(--white); border: 1px solid rgba(212,197,169,.6); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
     label { display: block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    label.check { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+    label.check input { margin: 0; }
+    input[type=file] { width: 100%; margin-bottom: 10px; font-family: inherit; font-size: 13.5px; }
     input[type=text], textarea, select {
       width: 100%; padding: 11px 13px; border: 1px solid var(--sand); border-radius: 10px;
       font-family: inherit; font-size: 15px; background: var(--cream); color: var(--ink); margin-bottom: 16px;
@@ -38,6 +44,9 @@
     textarea { line-height: 1.65; resize: vertical; }
     #f-body { min-height: 320px; font-size: 15.5px; }
     .hint { font-size: 12px; color: var(--muted); margin: -12px 0 16px; line-height: 1.5; }
+    .state { font-size: 12.5px; color: var(--muted); }
+    .cover-preview { display: block; max-width: 100%; max-height: 170px; border-radius: 9px; margin-top: 12px; }
+    [hidden] { display: none !important; }
 
     .btn { border: none; border-radius: 9px; padding: 11px 20px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; background: var(--red); color: var(--white); }
     .btn:hover { background: var(--red2); }
@@ -48,12 +57,12 @@
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
     .msg { font-size: 13.5px; margin-top: 12px; line-height: 1.5; }
-    .msg.err { color: var(--red); }
-    .msg.ok { color: #1E7B4B; }
+    .msg.err, .hint.err { color: var(--red); }
+    .msg.ok, .hint.ok { color: #1E7B4B; }
 
-    .p-row { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid rgba(212,197,169,.5); }
+    .p-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid rgba(212,197,169,.5); }
     .p-row:last-child { border-bottom: none; }
-    .p-info { flex: 1; min-width: 0; }
+    .p-info { flex: 1 1 240px; min-width: 0; }
     .p-info h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
     .p-info .meta { font-size: 12.5px; color: var(--muted); }
     .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
@@ -66,12 +75,16 @@
     .c-top b { color: var(--ink); }
     .c-body { font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word; margin-bottom: 11px; }
 
+    .offer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 13px 16px; margin-bottom: 12px; background: #FFF4D6; border: 1px solid #E5CF8B; border-radius: 11px; font-size: 13.5px; line-height: 1.5; }
+    .offer p { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+
     .empty { text-align: center; color: var(--muted); font-size: 14px; padding: 40px 20px; }
     .denied { max-width: 460px; margin: 80px auto; text-align: center; color: var(--muted); font-size: 15px; line-height: 1.7; }
 
     @media (max-width: 600px) { .wrap { padding: 20px 14px 60px; } .card { padding: 16px; } }
   </style>
   <link rel="stylesheet" href="brand.css">
+  <script src="lang.js"></script>
 </head>
 <body>
 
@@ -88,18 +101,19 @@
     <div class="sub">Yazı, video ve ses kayıtlarını buradan yayınlarsın; yorumları buradan denetlersin.</div>
 
     <div class="tabs">
-      <button class="tab on" data-tab="write">✍️ İçerik Ekle</button>
-      <button class="tab" data-tab="posts">📄 İçerikler</button>
-      <button class="tab" data-tab="mod">💬 Yorumlar</button>
-      <button class="tab" data-tab="subs">📨 Gönderilenler <span id="subs-badge" style="background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px;display:none;"></span></button>
+      <button type="button" class="tab" data-tab="write">✍️ İçerik Ekle</button>
+      <button type="button" class="tab" data-tab="posts">📄 İçerikler</button>
+      <button type="button" class="tab" data-tab="mod">💬 Yorumlar</button>
+      <button type="button" class="tab" data-tab="subs">📨 Gönderilenler <span id="subs-badge" style="background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px;" hidden></span></button>
     </div>
 
     <!-- ── YAZI YAZ ─────────────────────────────────────────── -->
     <div id="tab-write">
+      <div id="drafts"></div>
       <div class="card">
         <div class="row" style="justify-content:space-between;margin-bottom:16px;">
-          <strong id="edit-label" style="font-size:15px;">Yeni içerik</strong>
-          <button class="btn btn-ghost btn-sm" id="btn-new" hidden>+ Yeni yazıya geç</button>
+          <span><strong id="edit-label" style="font-size:15px;">Yeni içerik</strong> <span class="pill" id="edit-state" hidden></span></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-new" hidden>+ Yeni yazıya geç</button>
         </div>
 
         <label for="f-type">İçerik türü</label>
@@ -121,28 +135,23 @@
 
         <div id="grp-video" hidden>
           <label for="f-video">YouTube bağlantısı</label>
-          <input type="text" id="f-video" placeholder="https://youtube.com/watch?v=… veya /shorts/…">
+          <input type="text" id="f-video" placeholder="Videonun ya da Shorts'un bağlantısı">
           <div class="hint">Bağlantıyı yapıştır — video kimliği kendiliğinden çıkarılır.</div>
-          <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;margin-bottom:12px;">
-            <input type="checkbox" id="f-vertical" style="width:auto;margin:0;"> Dikey video (Shorts)
-          </label>
-          <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;margin-bottom:16px;">
-            <input type="checkbox" id="f-welcome" style="width:auto;margin:0;"> Bu, "Hoş geldin" videosu olsun
-          </label>
+          <label class="check"><input type="checkbox" id="f-vertical"> Dikey video (Shorts)</label>
+          <label class="check"><input type="checkbox" id="f-welcome"> Bu, "Hoş geldin" videosu olsun</label>
         </div>
 
         <div id="grp-audio" hidden>
           <label for="f-embed">Podcast platformu bağlantısı</label>
-          <input type="text" id="f-embed" placeholder="https://open.spotify.com/episode/… veya Apple Podcasts bağlantısı">
-          <div class="hint" id="embed-state">Spotify, Apple Podcasts, Buzzsprout, Transistor, Captivate, Podbean, RedCircle, SoundCloud.
-            Paylaş bağlantısını yapıştırman yeter — gömme adresine kendiliğinden çevrilir.</div>
+          <input type="text" id="f-embed" placeholder="Spotify ya da Apple Podcasts bağlantısı">
+          <div class="hint" id="embed-state"></div>
 
-          <label style="margin-top:6px;">…ya da kendi dosyanı yükle</label>
+          <label for="f-audiofile" style="margin-top:6px;">…ya da kendi dosyanı yükle</label>
           <div style="border:1px dashed var(--sand);border-radius:11px;padding:16px;margin-bottom:12px;background:var(--cream);">
-            <input type="file" id="f-audiofile" accept="audio/*" style="font-family:inherit;font-size:13.5px;width:100%;margin-bottom:10px;">
+            <input type="file" id="f-audiofile" accept="audio/*">
             <div class="row">
               <button class="btn btn-ghost btn-sm" id="btn-upload" type="button">⬆ Yükle</button>
-              <span id="up-state" style="font-size:12.5px;color:var(--muted);"></span>
+              <span class="state" id="up-state" role="status"></span>
             </div>
           </div>
           <label for="f-audio">Ses dosyası bağlantısı</label>
@@ -157,27 +166,24 @@
         <label for="f-authornote">Yazar hakkında (tek satır, isteğe bağlı)</label>
         <input type="text" id="f-authornote" placeholder="Berlin'de yaşayan öğretmen">
 
-        <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;margin-bottom:6px;">
-          <input type="checkbox" id="f-guest" style="width:auto;margin:0;"> Bu bir konuk yazısı (yazar ben değilim)
-        </label>
+        <label class="check"><input type="checkbox" id="f-guest"> Bu bir konuk yazısı (yazar ben değilim)</label>
         <div class="hint">Sadece işaretliyken yazının altına "Bu bir konuk yazısıdır. Görüşler yazara aittir." notu eklenir. Kendi yazılarında işaretleme.</div>
 
         <label for="f-tags">Etiketler</label>
         <input type="text" id="f-tags" placeholder="gurbet, okul, çalışma izni">
         <div class="hint">Virgülle ayır. Küçük harfe çevrilir, tekrarlar atılır — "Gurbet" ile "gurbet" aynı etiket olur.</div>
 
-        <label>Kapak görseli (isteğe bağlı)</label>
+        <label for="f-coverfile">Kapak görseli (isteğe bağlı)</label>
         <div style="border:1px dashed var(--sand);border-radius:11px;padding:14px;margin-bottom:12px;background:var(--cream);">
-          <input type="file" id="f-coverfile" accept="image/*" style="font-family:inherit;font-size:13.5px;width:100%;margin-bottom:10px;">
+          <input type="file" id="f-coverfile" accept="image/*">
           <div class="row">
             <button class="btn btn-ghost btn-sm" id="btn-cover-upload" type="button">⬆ Görseli Yükle</button>
-            <span id="cover-state" style="font-size:12.5px;color:var(--muted);"></span>
+            <span class="state" id="cover-state" role="status"></span>
           </div>
-          <img id="cover-preview" alt="" hidden
-               style="display:block;max-width:100%;max-height:170px;border-radius:9px;margin-top:12px;">
+          <img class="cover-preview" id="cover-preview" alt="" hidden>
         </div>
-        <input type="text" id="f-cover" placeholder="Yükleyince kendiliğinden dolar — ya da bir adres yapıştır">
-        <div class="hint" id="cover-hint" hidden>Boş bırakırsan YouTube'un kendi küçük resmi kullanılır.</div>
+        <input type="text" id="f-cover" aria-label="Kapak görselinin adresi" placeholder="Yükleyince kendiliğinden dolar">
+        <div class="hint" id="cover-hint" hidden>Boş bırakırsan listede bir 🎬 işareti görünür. YouTube'un küçük resmi sayfada gösterilmez.</div>
 
         <label for="f-excerpt">Özet / açıklama (liste sayfasında görünür)</label>
         <textarea id="f-excerpt" rows="2" placeholder="Bir iki cümle."></textarea>
@@ -186,15 +192,15 @@
         <textarea id="f-body" placeholder="Yazını buraya yaz…"></textarea>
         <div class="hint">
           Paragraf için bir boş satır bırak. <b>## Başlık</b> ve <b>### Alt başlık</b>, madde için satır başına <b>- </b>,
-          alıntı için <b>&gt; </b>, kalın için <b>**kelime**</b>. Link yazarsan kendiliğinden tıklanır.
+          alıntı için <b>&gt; </b>, kalın için <b>**kelime**</b>. https:// ile başlayan linkler kendiliğinden tıklanır.
         </div>
 
         <div class="row">
-          <button class="btn" id="btn-save-draft">Taslak Olarak Kaydet</button>
-          <button class="btn" id="btn-publish">Yayınla</button>
-          <button class="btn btn-ghost" id="btn-preview" hidden>Önizle</button>
+          <button type="button" class="btn" id="btn-save-draft">Taslak Olarak Kaydet</button>
+          <button type="button" class="btn" id="btn-publish">Yayınla</button>
+          <button type="button" class="btn btn-ghost" id="btn-preview" hidden>Önizle</button>
         </div>
-        <div class="msg" id="write-msg"></div>
+        <div class="msg" id="write-msg" role="status"></div>
       </div>
     </div>
 
@@ -207,9 +213,9 @@
     <div id="tab-subs" hidden>
       <div class="card">
         <div class="row" style="margin-bottom:14px;">
-          <button class="tab on btn-sm" data-s="new">Yeni</button>
-          <button class="tab btn-sm" data-s="accepted">Kabul edilen</button>
-          <button class="tab btn-sm" data-s="rejected">Reddedilen</button>
+          <button type="button" class="tab btn-sm" data-s="new">Yeni</button>
+          <button type="button" class="tab btn-sm" data-s="accepted">Kabul edilen</button>
+          <button type="button" class="tab btn-sm" data-s="rejected">Reddedilen</button>
         </div>
         <div id="subs-list"><div class="empty">Yükleniyor…</div></div>
       </div>
@@ -219,8 +225,8 @@
     <div id="tab-mod" hidden>
       <div class="card">
         <div class="row" style="margin-bottom:14px;">
-          <button class="tab on btn-sm" id="mf-visible" data-f="visible">Görünür</button>
-          <button class="tab btn-sm" id="mf-hidden" data-f="hidden">Gizlenmiş</button>
+          <button type="button" class="tab btn-sm" data-f="visible">Görünür</button>
+          <button type="button" class="tab btn-sm" data-f="hidden">Gizlenmiş</button>
         </div>
         <div id="mod-list"><div class="empty">Yükleniyor…</div></div>
       </div>
@@ -238,120 +244,15 @@
     const SB_KEY = 'sb_publishable_52tr_hEnnQ3kllZexTue0Q_ByF71303';
     const sb = createClient(SB_URL, SB_KEY);
 
-    let ME = null, EDIT_ID = null, MOD_FILTER = 'visible';
+    const $ = id => document.getElementById(id);
+    const LOADING = '<div class="empty">Yükleniyor…</div>';
+    let ME = null, MOD_FILTER = 'visible', SUB_FILTER = 'new';
 
-    // YouTube bağlantısının her biçiminden 11 haneli kimliği çıkarır.
-    // admin.html'deki Videothek formuyla aynı kural.
-    function ytId(url) {
-      const m = String(url || '').match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/);
-      if (m) return m[1];
-      return /^[A-Za-z0-9_-]{11}$/.test(String(url || '').trim()) ? String(url).trim() : '';
-    }
+    const when = (iso) => iso ? bbDate(iso, { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '—';
 
-    // Tanınan podcast platformları. Buraya olmayan bir adres
-    // gömülmez — rastgele bir siteyi iframe'e almak, sayfayı
-    // o sitenin insafına bırakmak demektir.
-    const EMBED_HOSTS = [
-      { host: /^open\.spotify\.com$/,        height: 232, name: 'Spotify' },
-      { host: /^embed\.podcasts\.apple\.com$/, height: 175, name: 'Apple Podcasts' },
-      { host: /^(www\.)?buzzsprout\.com$/,   height: 200, name: 'Buzzsprout' },
-      { host: /^share\.transistor\.fm$/,     height: 180, name: 'Transistor' },
-      { host: /^player\.captivate\.fm$/,     height: 170, name: 'Captivate' },
-      { host: /^(www\.)?podbean\.com$/,      height: 150, name: 'Podbean' },
-      { host: /^player\.redcircle\.com$/,    height: 180, name: 'RedCircle' },
-      { host: /^w\.soundcloud\.com$/,        height: 166, name: 'SoundCloud' },
-      { host: /^(www\.)?youtube-nocookie\.com$/, height: 200, name: 'YouTube' }
-    ];
-
-    // Paylaş bağlantısı ile gömme bağlantısı aynı şey değil.
-    // Kullanıcı hangisini yapıştırırsa yapıştırsın çalışsın diye
-    // yaygın olanları burada çeviriyoruz.
-    function toEmbed(raw) {
-      const s = String(raw || '').trim();
-      if (!s) return null;
-      let u;
-      try { u = new URL(s); } catch (e) { return null; }
-      if (u.protocol !== 'https:') return null;
-
-      // open.spotify.com/episode/ID → /embed/episode/ID
-      if (/^open\.spotify\.com$/.test(u.hostname) && !u.pathname.startsWith('/embed/')) {
-        u.pathname = '/embed' + u.pathname;
-      }
-      // podcasts.apple.com/... → embed.podcasts.apple.com/...
-      if (/^(www\.)?podcasts\.apple\.com$/.test(u.hostname)) {
-        u.hostname = 'embed.podcasts.apple.com';
-      }
-      const match = EMBED_HOSTS.find(h => h.host.test(u.hostname));
-      if (!match) return null;
-      return { url: u.toString(), height: match.height, name: match.name };
-    }
-
-    // Dosya adı: Türkçe karakter ve boşluk Storage yolunda sorun
-    // çıkarır; başlıktan sadeleştirip zaman damgası ekliyoruz.
-    function audioPath(file, title) {
-      const ext = (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '');
-      const base = slugify(title) || 'kayit';
-      return `${base}-${Date.now()}.${ext}`;
-    }
-
-    // Süreyi tarayıcı okur — elle girilen süre er geç yanlış olur.
-    function readDuration(file) {
-      return new Promise(resolve => {
-        try {
-          const el = document.createElement('audio');
-          const url = URL.createObjectURL(file);
-          const done = v => { URL.revokeObjectURL(url); resolve(v); };
-          el.preload = 'metadata';
-          el.onloadedmetadata = () => done(isFinite(el.duration) ? Math.round(el.duration) : null);
-          el.onerror = () => done(null);
-          el.src = url;
-          setTimeout(() => done(null), 8000);
-        } catch (e) { resolve(null); }
-      });
-    }
-
-    let UP_DURATION = null;
-
-    async function uploadAudio() {
-      const input = $('f-audiofile');
-      const state = $('up-state');
-      const btn = $('btn-upload');
-      const file = input.files && input.files[0];
-
-      if (!file) { state.textContent = 'Önce bir dosya seç.'; return; }
-      if (!/^audio\//.test(file.type)) { state.textContent = 'Bu bir ses dosyası değil.'; return; }
-      if (file.size > 100 * 1024 * 1024) {
-        state.textContent = `Dosya çok büyük (${(file.size / 1048576).toFixed(0)} MB). Sınır 100 MB.`;
-        return;
-      }
-
-      btn.disabled = true;
-      state.textContent = `Yükleniyor… (${(file.size / 1048576).toFixed(1)} MB) — sekmeyi kapatma.`;
-      try {
-        const path = audioPath(file, $('f-title').value);
-        const up = await sb.storage.from('podcasts')
-          .upload(path, file, { upsert: false, contentType: file.type, cacheControl: '3600' });
-        if (up.error) throw up.error;
-
-        const { data } = sb.storage.from('podcasts').getPublicUrl(path);
-        if (!data?.publicUrl) throw new Error('public URL alınamadı');
-
-        $('f-audio').value = data.publicUrl;
-        UP_DURATION = await readDuration(file);
-        state.textContent = UP_DURATION
-          ? `Yüklendi ✓ — ${Math.round(UP_DURATION / 60)} dk`
-          : 'Yüklendi ✓';
-      } catch (e) {
-        console.error('audio upload failed:', e);
-        const m = String(e?.message || '');
-        state.textContent = /row-level security|Unauthorized|403/i.test(m)
-          ? 'Yükleme reddedildi — podcasts bucket kurulmuş ve yönetici olarak giriş yapmış olmalısın.'
-          : /Payload too large|413/i.test(m)
-            ? 'Dosya, projenin yükleme sınırını aşıyor (Storage → Settings).'
-            : 'Yüklenemedi: ' + m;
-      } finally {
-        btn.disabled = false;
-      }
+    // The address of an article: small letters, digits and single hyphens. "Almanya'da iş & göç" → almanyada-is-goc
+    function slugify(t) {
+      return bbFold(t).replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 80).replace(/^-+|-+$/g, '');
     }
 
     // Etiketler: küçük harf, kırpılmış, tekrarsız. Aynı etiketin
@@ -359,67 +260,137 @@
     function parseTags(raw) {
       const seen = new Set();
       return String(raw || '').split(',')
-        .map(t => t.trim().toLowerCase().replace(/\s+/g, ' '))
+        .map(t => t.trim().toLowerCase().replace(/\u0307/g, '').replace(/\s+/g, ' ')) // "İzin" leaves a dot behind
         .filter(t => t && t.length <= 40 && !seen.has(t) && seen.add(t))
         .slice(0, 12);
     }
 
-    // Dateiname: Türkische Zeichen und Leerzeichen machen in
-    // Storage-Pfaden Ärger — aus dem Titel ableiten und
-    // Zeitstempel anhängen, damit nichts überschrieben wird.
-    function coverPath(file, title) {
-      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-      const base = slugify(title) || 'gorsel';
-      return `${base}-${Date.now()}.${ext}`;
+    // What the administrator can do now. P0001: the database refused with a sentence of its own. Without a code there was no answer.
+    function friendlyError(e) {
+      if (e?.code === 'P0001') return e.message;
+      if (e?.code === '42501' || e?.code === 'PGRST116') return 'Yetki reddedildi. Yönetici hesabıyla giriş yaptığından emin ol.';
+      if (e?.code === '23505') return 'Bu adres (slug) zaten kullanılıyor. Başka bir tane seç.';
+      if (e?.code === '23514') return 'Seçilen tür için zorunlu alan eksik: yazıda gövde, videoda YouTube bağlantısı, seste podcast bağlantısı ya da yüklenmiş dosya gerekir.';
+      return e?.code ? 'Kaydedilemedi. Yazdığını kopyala, sayfayı yenile ve tekrar dene. Sorun sürerse support@bizdenbize.com adresine yaz.' : 'Kaydedilemedi. İnternetini kontrol edip tekrar dene.';
     }
 
-    function showCoverPreview(url) {
-      const img = $('cover-preview');
-      if (!url) { img.hidden = true; img.removeAttribute('src'); return; }
-      img.src = url;
-      img.hidden = false;
+    function setMsg(text, kind) {
+      $('write-msg').className = 'msg' + (kind ? ' ' + kind : '');
+      $('write-msg').textContent = text;
     }
 
-    async function uploadCover() {
-      const input = $('f-coverfile');
-      const state = $('cover-state');
-      const btn = $('btn-cover-upload');
-      const file = input.files && input.files[0];
+    // A row of buttons of which one is chosen (data-tab, data-f, data-s)
+    function choice(name, run) {
+      const buttons = [...document.querySelectorAll(`[data-${name}]`)];
+      const press = (b) => buttons.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+      press(buttons[0]);
+      buttons.forEach(b => b.addEventListener('click', () => { press(b); run(b.dataset[name]); }));
+    }
+    choice('tab', (tab) => {
+      ['write','posts','mod','subs'].forEach(t => { $('tab-' + t).hidden = t !== tab; });
+      if (tab === 'posts') loadPosts();
+      if (tab === 'mod') loadMod();
+      if (tab === 'subs') loadSubs();
+    });
+    choice('f', (f) => { MOD_FILTER = f; loadMod(); });
+    choice('s', (s) => { SUB_FILTER = s; loadSubs(); });
 
-      if (!file) { state.textContent = 'Önce bir görsel seç.'; return; }
-      if (!/^image\//.test(file.type)) { state.textContent = 'Bu bir görsel dosyası değil.'; return; }
-      if (file.size > 5 * 1024 * 1024) {
-        state.textContent = `Görsel çok büyük (${(file.size / 1048576).toFixed(1)} MB). Sınır 5 MB.`;
-        return;
-      }
+    // ── The form ──
+    // ROW: the article as it is stored (null: a new one). DURATION: length of the recording in seconds.
+    const TEXTS = { 'f-type':'media_type', 'f-title':'title', 'f-slug':'slug', 'f-cat':'category', 'f-video':'youtube_id', 'f-audio':'audio_url', 'f-embed':'embed_url',
+      'f-author':'author_name', 'f-authornote':'author_note', 'f-cover':'cover_url', 'f-excerpt':'excerpt', 'f-body':'body' };
+    const CHECKS = { 'f-vertical':'is_vertical', 'f-welcome':'is_welcome', 'f-guest':'is_guest' };
+    const COLUMNS = ['id', ...Object.values(TEXTS), ...Object.values(CHECKS), 'tags', 'duration_seconds', 'is_published', 'published_at'].join(',');
+    let ROW = null, DURATION = null, FORM = 0, SAVED = null, SLUG_TOUCHED = false;
 
-      btn.disabled = true;
-      state.textContent = 'Yükleniyor…';
+    // What stands in the form, with the names of the columns
+    function read() {
+      const v = { tags: $('f-tags').value, duration_seconds: DURATION };
+      Object.entries(TEXTS).forEach(([id, column]) => { v[column] = $(id).value; });
+      Object.entries(CHECKS).forEach(([id, column]) => { v[column] = $(id).checked; });
+      return v;
+    }
+    function write(v) {
+      Object.entries(TEXTS).forEach(([id, column]) => { $(id).value = v[column] ?? ''; });
+      Object.entries(CHECKS).forEach(([id, column]) => { $(id).checked = !!v[column]; });
+      $('f-tags').value = Array.isArray(v.tags) ? v.tags.join(', ') : v.tags || '';
+      DURATION = v.duration_seconds ?? null;
+      SLUG_TOUCHED = !!ROW || $('f-slug').value !== slugify($('f-title').value); // else it follows the title
+      applyType(); showCover(); showEmbed();
+    }
+    const unsaved = () => SAVED !== null && JSON.stringify(read()) !== SAVED; // null: the form is not open yet
+
+    // Shows a stored article in the form, or an empty form for a new one
+    function open(row) {
+      ROW = row || null; FORM++;
+      write(row || { media_type: 'text', category: 'Genel' });
+      SAVED = JSON.stringify(read());
+      $('f-coverfile').value = $('f-audiofile').value = $('up-state').textContent = '';
+      const live = !!ROW?.is_published;
+      $('edit-label').textContent = ROW ? 'Düzenleniyor: ' + ROW.title : 'Yeni içerik';
+      $('edit-state').hidden = !ROW;
+      $('edit-state').className = 'pill ' + (live ? 'pub' : 'draft');
+      $('edit-state').textContent = live ? 'Yayında' : 'Taslak';
+      $('btn-publish').textContent = live ? 'Değişiklikleri yayınla' : 'Yayınla';
+      $('btn-save-draft').textContent = live ? 'Yayından kaldır, taslak yap' : 'Taslak Olarak Kaydet';
+      $('btn-save-draft').classList.toggle('btn-ghost', live); // the red button is the one that keeps the article online
+      $('btn-new').hidden = $('btn-preview').hidden = !ROW;
+      keep();
+    }
+    // The article is stored like this now. What was typed since then stays in the form.
+    function stored(row, sent) {
+      const typed = read(), more = JSON.stringify(typed) !== sent, form = FORM;
+      open(row);
+      FORM = form; // the same article: a file that is just being uploaded still belongs to it
+      if (more) { write(typed); keep(); }
+    }
+    // Before another article comes into the form
+    function mayReplace() {
+      if ($('btn-publish').disabled) { alert('Yazı şu an kaydediliyor. Bitince tekrar dene.'); return false; }
+      return !unsaved() || confirm('Formda kaydetmediğin değişiklikler var. Devam edersen silinir.');
+    }
+
+    // ── Not saved yet ──
+    // A long text must not get lost when the page is closed or the login ends. It stays in this browser for three days,
+    // under one name for every open tab, and the page offers it the next time.
+    const DRAFTS = 'bb_draft_blog:', MINE = DRAFTS + crypto.randomUUID();
+    let timer = 0;
+    function keep() {
+      clearTimeout(timer); timer = 0;
       try {
-        const path = coverPath(file, $('f-title').value);
-        const up = await sb.storage.from('blog-images')
-          .upload(path, file, { upsert: false, contentType: file.type, cacheControl: '3600' });
-        if (up.error) throw up.error;
-
-        const { data } = sb.storage.from('blog-images').getPublicUrl(path);
-        if (!data?.publicUrl) throw new Error('public URL alınamadı');
-
-        $('f-cover').value = data.publicUrl;
-        showCoverPreview(data.publicUrl);
-        state.textContent = 'Yüklendi ✓';
-      } catch (e) {
-        console.error('cover upload failed:', e);
-        const m = String(e?.message || '');
-        state.textContent = /row-level security|Unauthorized|403/i.test(m)
-          ? 'Yükleme reddedildi — blog-images kovası kurulmuş olmalı ve yönetici olarak giriş yapmalısın.'
-          : /Payload too large|413/i.test(m)
-            ? 'Görsel, projenin yükleme sınırını aşıyor (Storage → Settings).'
-            : 'Yüklenemedi: ' + m;
-      } finally {
-        btn.disabled = false;
-      }
+        if (unsaved()) localStorage.setItem(MINE, JSON.stringify({ t: Date.now(), row: ROW, form: read() }));
+        else localStorage.removeItem(MINE);
+      } catch (e) { console.warn('Draft not kept:', e.name); } // storage is full or switched off
     }
+    ['input', 'change'].forEach(type => $('tab-write').addEventListener(type, () => { clearTimeout(timer); timer = setTimeout(keep, 500); }));
+    addEventListener('pagehide', () => { if (timer) keep(); }); // the last words
+    addEventListener('beforeunload', (e) => { if (unsaved()) e.preventDefault(); });
 
+    function offerDrafts() {
+      const list = Object.keys(localStorage).filter(k => k.startsWith(DRAFTS) && k !== MINE).map((key) => {
+        let d = null;
+        try { d = JSON.parse(localStorage.getItem(key)); } catch (e) { /* cannot be read */ }
+        if (d?.form && Date.now() - d.t < 3 * 864e5) return { key, ...d };
+        localStorage.removeItem(key);
+      }).filter(Boolean).sort((a, b) => b.t - a.t);
+      $('drafts').innerHTML = list.map(d => `
+        <div class="offer"><p><b>Kaydedilmemiş yazı:</b> <span data-no-translate>${escBB(d.form.title || d.form.body?.slice(0, 60) || '—')} · ${when(d.t)}</span><br>
+          <small>Başka bir sekmede açıksa orada devam et.</small></p>
+          <button type="button" class="btn btn-sm" data-draft="go" data-key="${escBB(d.key)}">Devam et</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-draft="drop" data-key="${escBB(d.key)}">Sil</button></div>`).join('');
+    }
+    $('drafts').addEventListener('click', (e) => {
+      const { draft, key } = e.target.dataset;
+      if (draft === 'go') {
+        const d = JSON.parse(localStorage.getItem(key));
+        if (!mayReplace()) return;
+        if (d) { open(d.row); write(d.form); keep(); }
+      } else if (draft !== 'drop' || !confirm('Kaydedilmemiş yazı silinsin mi? Geri alınamaz.')) return;
+      localStorage.removeItem(key);
+      offerDrafts();
+    });
+
+    // ── Fields that depend on each other ──
     function applyType() {
       const t = $('f-type').value;
       $('grp-video').hidden = t !== 'video';
@@ -430,179 +401,171 @@
         ? 'Yazını buraya yaz…'
         : 'İstersen video/ses altına metin ekle. Boş kalabilir.';
     }
-
-    const $ = id => document.getElementById(id);
-    const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-
-    function trDate(iso) {
-      if (!iso) return '—';
-      try { return new Date(iso).toLocaleDateString('tr-TR', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }); }
-      catch (e) { return '—'; }
+    function showCover() {
+      const typed = $('f-cover').value.trim(), url = bbOwnPicture(typed), img = $('cover-preview');
+      img.hidden = !url;
+      if (url) img.src = url; else img.removeAttribute('src');
+      $('cover-state').textContent = typed && !url ? 'Bu resim başka bir sitede duruyor, sayfada gösterilmez. Resmi buraya yükle.' : '';
     }
-
-    // Türkçe karakterler URL'de bozulur; slug'da elle karşılıyoruz.
-    function slugify(t) {
-      const map = { 'ç':'c','ğ':'g','ı':'i','İ':'i','ö':'o','ş':'s','ü':'u','Ç':'c','Ğ':'g','Ö':'o','Ş':'s','Ü':'u' };
-      return String(t || '').replace(/[çğıİöşüÇĞÖŞÜ]/g, c => map[c] || c)
-        .toLowerCase().trim()
-        .replace(/[^a-z0-9\s-]/g, '')
-        .replace(/\s+/g, '-')
-        .replace(/-+/g, '-')
-        .replace(/^-|-$/g, '')
-        .slice(0, 80);
+    function showEmbed() {
+      const st = $('embed-state'), v = $('f-embed').value.trim(), service = bbPodcast(v);
+      st.textContent = !v ? 'Spotify, Apple Podcasts, Buzzsprout, Transistor, Captivate, Podbean, RedCircle, SoundCloud. Paylaş bağlantısını yapıştırman yeter — gömme adresine kendiliğinden çevrilir.'
+        : service ? `${service.name} tanındı ✓` : 'Bu adres tanınmadı — platformun paylaş bağlantısını yapıştır (https ile).';
+      st.className = 'hint' + (!v ? '' : service ? ' ok' : ' err');
     }
-
-    function friendlyError(e) {
-      const code = e?.code || '';
-      if (code === '42501' || /row-level security/i.test(e?.message || '')) {
-        return 'Yetki reddedildi. Yönetici hesabıyla giriş yaptığından emin ol.';
-      }
-      if (code === '23505') return 'Bu adres (slug) zaten kullanılıyor. Başka bir tane seç.';
-      if (code === '23514') return 'Seçilen tür için zorunlu alan eksik: yazıda gövde, videoda YouTube bağlantısı, seste podcast bağlantısı ya da yüklenmiş dosya gerekir.';
-      return 'Kaydedilemedi: ' + (e?.message || 'bilinmeyen hata');
-    }
-
-    function setMsg(el, text, kind) {
-      el.className = 'msg' + (kind ? ' ' + kind : '');
-      el.textContent = text;
-    }
-
-    // ── sekmeler ──
-    document.querySelectorAll('.tab[data-tab]').forEach(b => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('.tab[data-tab]').forEach(x => x.classList.toggle('on', x === b));
-        ['write','posts','mod','subs'].forEach(t => { $('tab-' + t).hidden = (t !== b.dataset.tab); });
-        if (b.dataset.tab === 'posts') loadPosts();
-        if (b.dataset.tab === 'mod') loadMod();
-        if (b.dataset.tab === 'subs') loadSubs();
-      });
-    });
-
     $('f-type').addEventListener('change', applyType);
+    $('f-cover').addEventListener('input', showCover);
+    $('f-embed').addEventListener('input', showEmbed);
+    $('f-audio').addEventListener('input', () => { DURATION = null; }); // another recording
+    $('f-coverfile').addEventListener('change', () => { $('cover-state').textContent = ''; });
+    $('f-audiofile').addEventListener('change', () => { $('up-state').textContent = ''; });
+    $('f-title').addEventListener('input', () => { if (!SLUG_TOUCHED) $('f-slug').value = slugify($('f-title').value); });
+    $('f-slug').addEventListener('input', () => { SLUG_TOUCHED = !!$('f-slug').value; });
+    $('f-slug').addEventListener('change', () => { $('f-slug').value = slugify($('f-slug').value); }); // shows what is going to be saved
+
+    // ── Files ──
+    // Süreyi tarayıcı okur — elle girilen süre er geç yanlış olur.
+    function readDuration(file) {
+      return new Promise(resolve => {
+        const el = document.createElement('audio');
+        const url = URL.createObjectURL(file);
+        const done = v => { URL.revokeObjectURL(url); resolve(v); };
+        el.preload = 'metadata';
+        el.onloadedmetadata = () => done(isFinite(el.duration) ? Math.round(el.duration) : null);
+        el.onerror = () => done(null);
+        el.src = url;
+        setTimeout(() => done(null), 8000);
+      });
+    }
+    async function uploadAudio() {
+      const file = $('f-audiofile').files[0], state = $('up-state'), btn = $('btn-upload'), form = FORM;
+      if (!file) { state.textContent = 'Önce bir dosya seç.'; return; }
+      if (!/^audio\//.test(file.type)) { state.textContent = 'Bu bir ses dosyası değil.'; return; }
+      const mb = file.size / 1048576;
+      if (mb > 100) { state.textContent = `Dosya çok büyük (${mb.toFixed(0)} MB). Sınır 100 MB.`; return; }
+
+      btn.disabled = true;
+      state.textContent = `Yükleniyor… (${mb.toFixed(1)} MB) — sekmeyi kapatma.`;
+      const ending = (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const path = `${slugify($('f-title').value) || 'kayit'}-${Date.now()}.${ending}`;
+      const [up, seconds] = await Promise.all([
+        sb.storage.from('podcasts').upload(path, file, { upsert: false, contentType: file.type, cacheControl: '3600' }).catch(error => ({ error })),
+        readDuration(file),
+      ]);
+      btn.disabled = false;
+      if (form !== FORM) return; // another article is open by now
+      if (up.error) {
+        console.error('audio upload failed:', up.error);
+        state.textContent = up.error.status >= 400 && up.error.status < 500 ? 'Dosya kabul edilmedi. MP3, M4A, WAV ya da OGG dosyası seç.' : 'Yüklenemedi. İnternetini kontrol edip tekrar dene.';
+        return;
+      }
+      $('f-audio').value = sb.storage.from('podcasts').getPublicUrl(path).data.publicUrl;
+      $('f-audiofile').value = '';
+      DURATION = seconds;
+      state.textContent = seconds ? `Yüklendi ✓ — ${Math.round(seconds / 60)} dk` : 'Yüklendi ✓';
+      keep();
+    }
+    async function uploadCover() {
+      const file = $('f-coverfile').files[0], state = $('cover-state'), btn = $('btn-cover-upload'), form = FORM;
+      if (!file) { state.textContent = 'Önce bir görsel seç.'; return; }
+      btn.disabled = true;
+      state.textContent = 'Yükleniyor…';
+      try {
+        const { url } = await bbUpload('blog-images', file);
+        if (form !== FORM) return; // another article is open by now
+        $('f-cover').value = url;
+        $('f-coverfile').value = '';
+        showCover();
+        state.textContent = 'Yüklendi ✓';
+        keep();
+      } catch (e) {
+        if (form === FORM) state.textContent = e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
     $('btn-upload').addEventListener('click', uploadAudio);
     $('btn-cover-upload').addEventListener('click', uploadCover);
-    $('f-coverfile').addEventListener('change', () => { $('cover-state').textContent = ''; });
-    // Auch eine von Hand eingefügte Adresse soll die Vorschau zeigen.
-    $('f-cover').addEventListener('input', () => showCoverPreview($('f-cover').value.trim()));
-    $('f-embed').addEventListener('input', () => {
-      const st = $('embed-state');
-      const v = $('f-embed').value.trim();
-      if (!v) { st.textContent = 'Spotify, Apple Podcasts, Buzzsprout, Transistor, Captivate, Podbean, RedCircle, SoundCloud.'; st.style.color = ''; return; }
-      const em = toEmbed(v);
-      st.textContent = em ? `${em.name} tanındı ✓` : 'Bu adres tanınmadı — platformun paylaş bağlantısını yapıştır (https ile).';
-      st.style.color = em ? '#1E7B4B' : 'var(--red)';
-    });
-    $('f-audiofile').addEventListener('change', () => { $('up-state').textContent = ''; });
 
-    // ── başlıktan slug ──
-    let slugTouched = false;
-    $('f-slug').addEventListener('input', () => { slugTouched = true; });
-    $('f-title').addEventListener('input', () => {
-      if (!slugTouched && !EDIT_ID) $('f-slug').value = slugify($('f-title').value);
-    });
-
-    function clearForm() {
-      EDIT_ID = null; slugTouched = false;
-      ['f-title','f-slug','f-cover','f-excerpt','f-body','f-video','f-audio','f-embed','f-tags','f-author','f-authornote'].forEach(i => { $(i).value = ''; });
-      $('f-coverfile').value = '';
-      $('cover-state').textContent = '';
-      showCoverPreview('');
-      $('f-vertical').checked = false;
-      $('f-welcome').checked = false;
-      $('f-guest').checked = false;
-      $('f-audiofile').value = '';
-      $('up-state').textContent = '';
-      UP_DURATION = null;
-      $('f-type').value = 'text';
-      applyType();
-      $('f-cat').value = 'Genel';
-      $('edit-label').textContent = 'Yeni içerik';
-      $('btn-new').hidden = true;
-      $('btn-preview').hidden = true;
-      setMsg($('write-msg'), '');
-    }
-    $('btn-new').addEventListener('click', clearForm);
-
+    // ── Saving ──
     async function save(publish) {
-      const msg = $('write-msg');
-      const type  = $('f-type').value;
-      // Düzenlemede dosyaya dokunulmadıysa kayıtlı süreyi koru.
-      if (type === 'audio' && UP_DURATION == null && EDIT_ID) {
-        const cur = await sb.from('blog_posts').select('duration_seconds').eq('id', EDIT_ID).maybeSingle();
-        UP_DURATION = cur.data?.duration_seconds ?? null;
-      }
-      const title = $('f-title').value.trim();
-      const body  = $('f-body').value.trim();
-      const yt    = ytId($('f-video').value);
-      const audio = $('f-audio').value.trim();
-      const embed = $('f-embed').value.trim();
-      let slug    = $('f-slug').value.trim() || slugify(title);
-
-      if (!title) { setMsg(msg, 'Başlık gerekli.', 'err'); return; }
-      if (!slug)  { setMsg(msg, 'Adres (slug) üretilemedi — elle yaz.', 'err'); return; }
-      if (type === 'text'  && !body)  { setMsg(msg, 'Yazı boş olamaz.', 'err'); return; }
-      if (type === 'video' && !yt)    { setMsg(msg, 'Geçerli bir YouTube bağlantısı gerekli.', 'err'); return; }
-      if (type === 'audio' && !audio && !embed) {
-        setMsg(msg, 'Podcast bağlantısı yapıştır ya da bir ses dosyası yükle.', 'err'); return;
-      }
-      if (type === 'audio' && embed && !toEmbed(embed)) {
-        setMsg(msg, 'Bu podcast adresi tanınmadı. Platformun paylaş bağlantısını (https) kullan.', 'err'); return;
-      }
-
-      const payload = {
-        title, slug,
+      const v = read(), sent = JSON.stringify(v), type = v.media_type;
+      const text = (column) => v[column].trim() || null;
+      const row = {
+        title: text('title'), slug: slugify(v.slug || v.title),
         media_type: type,
-        body: body || null,
-        youtube_id: type === 'video' ? yt : null,
-        audio_url:  type === 'audio' ? (audio || null) : null,
-        embed_url:  type === 'audio' ? (embed || null) : null,
-        duration_seconds: type === 'audio' ? UP_DURATION : null,
-        is_vertical: type === 'video' ? $('f-vertical').checked : false,
-        is_welcome:  type === 'video' ? $('f-welcome').checked : false,
-        excerpt: $('f-excerpt').value.trim() || null,
-        cover_url: $('f-cover').value.trim() || null,
-        category: $('f-cat').value.trim() || 'Genel',
-        tags: parseTags($('f-tags').value),
-        author_name: $('f-author').value.trim() || null,
-        author_note: $('f-authornote').value.trim() || null,
-        is_guest: $('f-guest').checked,
+        body: text('body'),
+        youtube_id: type === 'video' ? bbYoutube(v.youtube_id) : null,
+        audio_url:  type === 'audio' ? text('audio_url') : null,
+        embed_url:  type === 'audio' ? text('embed_url') : null,
+        duration_seconds: type === 'audio' ? DURATION : null,
+        is_vertical: type === 'video' && v.is_vertical,
+        is_welcome:  type === 'video' && v.is_welcome,
+        excerpt: text('excerpt'),
+        cover_url: text('cover_url'),
+        category: text('category') || 'Genel',
+        tags: parseTags(v.tags),
+        author_name: text('author_name'),
+        author_note: text('author_note'),
+        is_guest: v.is_guest,
         is_published: publish
       };
 
-      const btns = [$('btn-save-draft'), $('btn-publish')];
+      const wrong = !row.title ? 'Başlık gerekli.'
+        : !row.slug ? 'Adres (slug) üretilemedi — elle yaz.'
+        : type === 'text' && !row.body ? 'Yazı boş olamaz.'
+        : type === 'video' && !row.youtube_id ? 'Geçerli bir YouTube bağlantısı gerekli.'
+        : type === 'audio' && !row.audio_url && !row.embed_url ? 'Podcast bağlantısı yapıştır ya da bir ses dosyası yükle.'
+        : row.embed_url && !bbPodcast(row.embed_url) ? 'Bu podcast adresi tanınmadı. Platformun paylaş bağlantısını (https) kullan.'
+        : row.audio_url && !bbUrl(row.audio_url) ? 'Ses dosyasının adresi https:// ile başlamalı.'
+        : $('btn-upload').disabled || $('btn-cover-upload').disabled ? 'Dosya hâlâ yükleniyor. Bitince kaydet.' : '';
+      if (wrong) { setMsg(wrong, 'err'); return; }
+
+      const live = !!ROW?.is_published;
+      if (live && !publish && !confirm('Bu yazı şu an yayında. Taslak yaparsan ziyaretçiler onu artık göremez. Devam edilsin mi?')) return;
+      if (live && publish && row.slug !== ROW.slug && !confirm('Yazının adresi değişiyor. Paylaşılmış eski linkler artık açılmaz. Devam edilsin mi?')) return;
+      const waiting = $('f-coverfile').files.length || (type === 'audio' && $('f-audiofile').files.length);
+      if (waiting && !confirm('Seçtiğin dosya henüz yüklenmedi. Onsuz kaydedilsin mi?')) return;
+
+      const btns = [$('btn-save-draft'), $('btn-publish'), $('btn-new')];
       btns.forEach(b => { b.disabled = true; });
-      setMsg(msg, 'Kaydediliyor…');
-
+      setMsg('Kaydediliyor…');
       try {
-        let res;
-        if (EDIT_ID) {
-          // published_at bir kere yazılır: yeniden yayınlamak tarihi kaydırmasın.
-          const cur = await sb.from('blog_posts').select('published_at').eq('id', EDIT_ID).single();
-          if (publish && !cur.data?.published_at) payload.published_at = new Date().toISOString();
-          res = await sb.from('blog_posts').update(payload).eq('id', EDIT_ID).select('id,slug').single();
-        } else {
-          payload.author_id = ME;
-          if (publish) payload.published_at = new Date().toISOString();
-          res = await sb.from('blog_posts').insert(payload).select('id,slug').single();
+        if (ROW) { // was it changed in another tab or by somebody else since it was opened here?
+          const now = await sb.from('blog_posts').select(COLUMNS).eq('id', ROW.id).maybeSingle();
+          if (now.error) throw now.error;
+          if (!now.data) {
+            ROW = null;
+            setMsg('Bu yazı bu arada silinmiş. Yeniden kaydedersen yeni bir yazı olarak kaydedilir.', 'err');
+            return;
+          }
+          if (JSON.stringify(now.data) !== JSON.stringify(ROW)
+            && !confirm('Bu yazı, sen açtıktan sonra başka bir yerde değiştirildi. Kaydedersen oradaki değişiklikler silinir. Yine de kaydedilsin mi?')) { setMsg(''); return; }
+          ROW = now.data;
         }
+        // published_at bir kere yazılır: yeniden yayınlamak tarihi kaydırmasın.
+        if (publish && !ROW?.published_at) row.published_at = new Date().toISOString();
+        const table = sb.from('blog_posts');
+        const res = await (ROW ? table.update(row).eq('id', ROW.id) : table.insert({ ...row, author_id: ME })).select(COLUMNS).single();
         if (res.error) throw res.error;
-        if (!res.data?.id) throw new Error('no row returned');
-
-        EDIT_ID = res.data.id;
-        $('edit-label').textContent = 'Düzenleniyor: ' + title;
-        $('btn-new').hidden = false;
-        $('btn-preview').hidden = false;
-        $('btn-preview').onclick = () => window.open('/gorus/' + encodeURIComponent(res.data.slug), '_blank');
-        setMsg(msg, publish ? 'Yayınlandı. ✓' : 'Taslak kaydedildi. ✓', 'ok');
+        stored(res.data, sent);
+        setMsg(publish ? (live ? 'Değişiklikler yayında. ✓' : 'Yayınlandı. ✓') : live ? 'Yayından kaldırıldı ve taslak olarak kaydedildi. ✓' : 'Taslak kaydedildi. ✓', 'ok');
       } catch (e) {
         console.error('save failed:', e);
-        setMsg(msg, friendlyError(e), 'err');
+        setMsg(friendlyError(e), 'err');
       } finally {
         btns.forEach(b => { b.disabled = false; });
       }
     }
     $('btn-save-draft').addEventListener('click', () => save(false));
     $('btn-publish').addEventListener('click', () => save(true));
+    $('btn-new').addEventListener('click', () => { if (mayReplace()) { open(); setMsg(''); } });
+    // The address /gorus/… knows only published articles. A draft opens on the page itself, for administrators
+    $('btn-preview').addEventListener('click', () => {
+      if (unsaved()) setMsg('Önizleme, son kaydettiğin hali gösterir.');
+      window.open(link(ROW), '_blank');
+    });
+    const link = (p) => (p.is_published ? '/gorus/' : '/blog-post.html?slug=') + encodeURIComponent(p.slug);
 
     // ── yazı listesi ──
     async function loadPosts() {
@@ -610,274 +573,214 @@
       const res = await sb.from('blog_posts')
         .select('id,slug,title,category,is_published,published_at,created_at,comment_count,media_type,author_name')
         .order('created_at', { ascending: false });
-      if (res.error) { box.innerHTML = '<div class="empty">Yazılar yüklenemedi.</div>'; return; }
-      const rows = res.data || [];
-      if (!rows.length) { box.innerHTML = '<div class="empty">Henüz yazı yok.</div>'; return; }
+      if (res.error) { bbLoadFailed(box, loadPosts); return; }
+      if (!res.data.length) { box.innerHTML = '<div class="empty">Henüz yazı yok.</div>'; return; }
 
-      box.innerHTML = rows.map(p => `
+      box.innerHTML = res.data.map(p => `
         <div class="p-row">
           <div class="p-info">
-            <h3>${esc(p.title)}</h3>
+            <h3 data-no-translate>${escBB(p.title)}</h3>
             <div class="meta">
               <span class="pill ${p.is_published ? 'pub' : 'draft'}">${p.is_published ? 'Yayında' : 'Taslak'}</span>
-              &nbsp;${({ video: '🎬', audio: '🎧' })[p.media_type] || '📄'} ${esc(p.category || 'Genel')}${p.author_name ? ' · 👤 ' + esc(p.author_name) : ''} · ${esc(trDate(p.published_at || p.created_at))} · 💬 ${Number(p.comment_count) || 0}
+              <span data-no-translate>&nbsp;${({ video: '🎬', audio: '🎧' })[p.media_type] || '📄'} ${escBB(p.category || 'Genel')}${p.author_name ? ' · 👤 ' + escBB(p.author_name) : ''} · ${when(p.published_at || p.created_at)} · 💬 ${Number(p.comment_count) || 0}</span>
             </div>
           </div>
           <div class="row">
-            <button class="btn btn-ghost btn-sm" data-act="edit" data-id="${p.id}">Düzenle</button>
-            <button class="btn btn-ghost btn-sm" data-act="toggle" data-id="${p.id}" data-pub="${p.is_published}">
+            <button type="button" class="btn btn-ghost btn-sm" data-act="edit" data-id="${bbId(p.id)}">Düzenle</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-act="${p.is_published ? 'hide' : 'publish'}" data-id="${bbId(p.id)}" data-dated="${p.published_at ? 1 : ''}">
               ${p.is_published ? 'Yayından kaldır' : 'Yayınla'}</button>
           </div>
         </div>`).join('');
-
-      box.querySelectorAll('[data-act]').forEach(b => {
-        b.addEventListener('click', () => postAction(b.dataset.act, b.dataset.id, b.dataset.pub === 'true', b));
-      });
     }
-
-    async function postAction(act, id, isPub, btn) {
+    $('posts-list').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const { act, id, dated } = btn.dataset;
       if (act === 'edit') {
-        const res = await sb.from('blog_posts').select('*').eq('id', id).single();
-        if (res.error) { alert('Yazı açılamadı.'); return; }
-        const p = res.data;
-        EDIT_ID = p.id; slugTouched = true;
-        $('f-type').value = p.media_type || 'text';
-        applyType();
-        $('f-title').value = p.title || '';
-        $('f-slug').value = p.slug || '';
-        $('f-cat').value = p.category || 'Genel';
-        $('f-tags').value = (p.tags || []).join(', ');
-        $('f-author').value = p.author_name || '';
-        $('f-authornote').value = p.author_note || '';
-        $('f-cover').value = p.cover_url || '';
-        showCoverPreview(p.cover_url || '');
-        $('cover-state').textContent = '';
-        $('f-excerpt').value = p.excerpt || '';
-        $('f-body').value = p.body || '';
-        $('f-video').value = p.youtube_id || '';
-        $('f-audio').value = p.audio_url || '';
-        $('f-embed').value = p.embed_url || '';
-        $('f-vertical').checked = !!p.is_vertical;
-        $('f-welcome').checked = !!p.is_welcome;
-        $('f-guest').checked = !!p.is_guest;
-        UP_DURATION = p.duration_seconds ?? null;
-        $('up-state').textContent = '';
-        $('edit-label').textContent = 'Düzenleniyor: ' + p.title;
-        $('btn-new').hidden = false;
-        $('btn-preview').hidden = false;
-        $('btn-preview').onclick = () => window.open('/gorus/' + encodeURIComponent(p.slug), '_blank');
-        setMsg($('write-msg'), '');
+        const { data, error } = await sb.from('blog_posts').select(COLUMNS).eq('id', id).maybeSingle();
+        if (error || !data) { alert('Yazı açılamadı. Sayfayı yenileyip tekrar dene.'); return; }
+        if (!mayReplace()) return;
+        open(data);
+        setMsg('');
         document.querySelector('.tab[data-tab="write"]').click();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
 
       btn.disabled = true;
-      try {
-        const patch = { is_published: !isPub };
-        if (!isPub) {
-          const cur = await sb.from('blog_posts').select('published_at').eq('id', id).single();
-          if (!cur.data?.published_at) patch.published_at = new Date().toISOString();
-        }
-        const res = await sb.from('blog_posts').update(patch).eq('id', id).select('id');
-        if (res.error) throw res.error;
-        if (!res.data?.length) throw Object.assign(new Error('no rows affected'), { code: '42501' });
-        loadPosts();
-      } catch (e) {
-        console.error(e); alert(friendlyError(e)); btn.disabled = false;
-      }
-    }
-
-    // ── yorum denetimi ──
-    document.querySelectorAll('[data-f]').forEach(b => {
-      b.addEventListener('click', () => {
-        MOD_FILTER = b.dataset.f;
-        document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b));
-        loadMod();
-      });
+      const publish = act === 'publish';
+      const { data, error } = await sb.from('blog_posts')
+        .update({ is_published: publish, ...(publish && !dated && { published_at: new Date().toISOString() }) })
+        .eq('id', id).eq('is_published', !publish).select(COLUMNS);
+      if (error) { console.error(error); alert(friendlyError(error)); btn.disabled = false; return; }
+      if (!data.length) alert('Değişmedi: yazının durumu bu arada başka bir yerde değişmiş. Liste yenilendi.');
+      else if (ROW?.id === data[0].id) stored(data[0], SAVED); // it is open in the form
+      loadPosts();
     });
 
+    // ── yorum denetimi ──
     async function loadMod() {
-      const box = $('mod-list');
-      box.innerHTML = '<div class="empty">Yükleniyor…</div>';
-
+      const box = $('mod-list'), filter = MOD_FILTER;
+      box.innerHTML = LOADING;
       const res = await sb.from('blog_comments')
         .select('id,post_id,user_id,body,status,created_at,hidden_at')
-        .eq('status', MOD_FILTER)
+        .eq('status', filter)
         .order('created_at', { ascending: false })
-        .limit(100);
-      if (res.error) { box.innerHTML = '<div class="empty">Yorumlar yüklenemedi.</div>'; return; }
+        .limit(300);
+      if (filter !== MOD_FILTER) return; // the other list was chosen in the meantime
+      if (res.error) { bbLoadFailed(box, loadMod); return; }
 
-      const rows = res.data || [];
+      const rows = res.data;
       if (!rows.length) {
-        box.innerHTML = `<div class="empty">${MOD_FILTER === 'hidden' ? 'Gizlenmiş yorum yok.' : 'Henüz yorum yok.'}</div>`;
+        box.innerHTML = `<div class="empty">${filter === 'hidden' ? 'Gizlenmiş yorum yok.' : 'Henüz yorum yok.'}</div>`;
         return;
       }
 
-      const uids = Array.from(new Set(rows.map(r => r.user_id)));
-      const pids = Array.from(new Set(rows.map(r => r.post_id)));
       const [pr, po] = await Promise.all([
-        sb.from('profiles').select('id,first_name,last_name').in('id', uids),
-        sb.from('blog_posts').select('id,title,slug').in('id', pids)
+        sb.from('profiles').select('id,first_name,last_name').in('id', [...new Set(rows.map(r => r.user_id))]),
+        sb.from('blog_posts').select('id,title,slug,is_published').in('id', [...new Set(rows.map(r => r.post_id))])
       ]);
-      const people = {}; (pr.data || []).forEach(p => { people[p.id] = p; });
-      const posts  = {}; (po.data || []).forEach(p => { posts[p.id]  = p; });
+      if (filter !== MOD_FILTER) return;
+      const people = new Map((pr.data || []).map(p => [p.id, [p.first_name, p.last_name].filter(Boolean).join(' ')]));
+      const posts  = new Map((po.data || []).map(p => [p.id, p]));
 
       box.innerHTML = rows.map(r => {
-        const p = people[r.user_id] || {};
-        const name = [p.first_name, p.last_name].filter(Boolean).join(' ') || 'Üye';
-        const post = posts[r.post_id] || {};
+        const name = people.get(r.user_id), post = posts.get(r.post_id);
         const hid = r.status === 'hidden';
         return `
           <div class="c-item${hid ? ' hid' : ''}">
-            <div class="c-top"><b>${esc(name)}</b> · ${esc(trDate(r.created_at))} ·
-              <a href="/gorus/${encodeURIComponent(post.slug || '')}" target="_blank">${esc(post.title || 'yazı')}</a>
-              ${hid ? ` · gizlendi ${esc(trDate(r.hidden_at))}` : ''}</div>
-            <div class="c-body">${esc(r.body)}</div>
+            <div class="c-top">${name ? `<b data-no-translate>${escBB(name)}</b>` : `<b>${people.has(r.user_id) || pr.error ? 'Üye' : 'Eski üye'}</b>`} · ${when(r.created_at)}
+              ${post ? ` · <a href="${escBB(link(post))}" target="_blank" data-no-translate>${escBB(post.title)}</a>` : ''}
+              ${hid ? ` · <span>gizlendi</span> ${when(r.hidden_at)}` : ''}</div>
+            <div class="c-body" data-no-translate>${escBB(r.body)}</div>
             <div class="row">
               ${hid
-                ? `<button class="btn btn-ghost btn-sm" data-m="show" data-id="${r.id}">↩︎ Geri getir</button>`
-                : `<button class="btn btn-ghost btn-sm" data-m="hide" data-id="${r.id}">🚫 Gizle</button>`}
-              <button class="btn btn-ghost btn-sm" data-m="del" data-id="${r.id}">🗑 Kalıcı sil</button>
+                ? `<button type="button" class="btn btn-ghost btn-sm" data-m="visible" data-id="${bbId(r.id)}">↩︎ Geri getir</button>`
+                : `<button type="button" class="btn btn-ghost btn-sm" data-m="hidden" data-id="${bbId(r.id)}">🚫 Gizle</button>`}
+              <button type="button" class="btn btn-ghost btn-sm" data-m="remove" data-id="${bbId(r.id)}">🗑 Kaldır</button>
             </div>
           </div>`;
       }).join('');
-
-      box.querySelectorAll('[data-m]').forEach(b => {
-        b.addEventListener('click', () => modAction(b.dataset.m, b.dataset.id, b));
-      });
+      bbPaged(box);
     }
-
-    async function modAction(act, id, btn) {
-      if (act === 'del' && !confirm('Kalıcı silinsin mi? Geri getirilemez.\n\nGizlemek genelde daha iyidir: gizlenen yorum kayıtta kalır, gerekirse sonra bakabilirsin.')) return;
+    $('mod-list').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-m]');
+      if (!btn) return;
+      const { m, id } = btn.dataset;
+      // Hiding can be undone. Removing cannot: the database deletes the comment and tells the author why.
+      const reason = m === 'remove' && (prompt('Neden kaldırılıyor? Yazan kişi bu açıklamayı görür.') || '').trim();
+      if (m === 'remove' && !reason) return;
       btn.disabled = true;
       try {
-        const res = act === 'del'
-          ? await sb.from('blog_comments').delete().eq('id', id).select('id')
-          : await sb.from('blog_comments').update({ status: act === 'hide' ? 'hidden' : 'visible' }).eq('id', id).select('id');
-        if (res.error) throw res.error;
-        if (!res.data?.length) throw Object.assign(new Error('no rows affected'), { code: '42501' });
+        if (m === 'remove') await bbRpc('bb_admin_remove_content', { p_type: 'blog_comment', p_id: id, p_reason: reason });
+        else await bbSave('blog_comments', { status: m }, id);
         loadMod();
-      } catch (e) {
-        console.error(e); alert(friendlyError(e)); btn.disabled = false;
+      } catch (err) {
+        alert(err.message);
+        btn.disabled = false;
       }
-    }
-
-    // ── okur gönderileri ──
-    let SUB_FILTER = 'new';
-
-    document.querySelectorAll('[data-s]').forEach(b => {
-      b.addEventListener('click', () => {
-        SUB_FILTER = b.dataset.s;
-        document.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === b));
-        loadSubs();
-      });
     });
 
+    // ── okur gönderileri ──
+    let SUBS = [];
     async function subsBadge() {
-      const r = await sb.from('blog_submissions')
-        .select('id', { count: 'exact', head: true }).eq('status', 'new');
-      const el = $('subs-badge');
-      if (r.count) { el.textContent = r.count; el.style.display = 'inline-block'; }
-      else { el.style.display = 'none'; }
+      const { count } = await sb.from('blog_submissions').select('id', { count: 'exact', head: true }).eq('status', 'new');
+      $('subs-badge').textContent = count || '';
+      $('subs-badge').hidden = !count;
     }
 
     async function loadSubs() {
-      const box = $('subs-list');
-      box.innerHTML = '<div class="empty">Yükleniyor…</div>';
+      const box = $('subs-list'), filter = SUB_FILTER;
+      box.innerHTML = LOADING;
+      subsBadge();
       const res = await sb.from('blog_submissions')
-        .select('*').eq('status', SUB_FILTER)
-        .order('created_at', { ascending: false }).limit(50);
-      if (res.error) { box.innerHTML = '<div class="empty">Gönderiler yüklenemedi.</div>'; return; }
+        .select('id,status,title,body,author_name,author_note,author_email,post_id,created_at').eq('status', filter)
+        .order('created_at', { ascending: false }).limit(300);
+      if (filter !== SUB_FILTER) return; // the other list was chosen in the meantime
+      if (res.error) { bbLoadFailed(box, loadSubs); return; }
+      SUBS = res.data;
+      if (!SUBS.length) { box.innerHTML = '<div class="empty">Burada gönderi yok.</div>'; return; }
 
-      const rows = res.data || [];
-      if (!rows.length) { box.innerHTML = '<div class="empty">Burada gönderi yok.</div>'; return; }
-
-      box.innerHTML = rows.map(r => `
+      box.innerHTML = SUBS.map(r => `
         <div class="c-item">
-          <div class="c-top"><b>${esc(r.author_name)}</b>
-            ${r.author_note ? ' · ' + esc(r.author_note) : ''} ·
-            <a href="mailto:${esc(r.author_email)}">${esc(r.author_email)}</a> ·
-            ${esc(trDate(r.created_at))} · ${Number(r.body?.length) || 0} karakter</div>
-          <h3 style="font-family:'Playfair Display',serif;font-size:17px;margin:6px 0 8px;">${esc(r.title)}</h3>
-          <div class="c-body" style="max-height:170px;overflow:auto;">${esc(r.body)}</div>
+          <div class="c-top"><span data-no-translate><b>${escBB(r.author_name)}</b>${r.author_note ? ' · ' + escBB(r.author_note) : ''} ·
+            <a href="mailto:${escBB(bbMail(r.author_email))}">${escBB(r.author_email)}</a> · ${when(r.created_at)}</span> · <span>${Number(r.body?.length) || 0} karakter</span></div>
+          <h3 data-no-translate style="font-family:'Playfair Display',serif;font-size:17px;margin:6px 0 8px;">${escBB(r.title)}</h3>
+          <div class="c-body" data-no-translate style="max-height:170px;overflow:auto;" tabindex="0">${escBB(r.body)}</div>
           <div class="row">
             ${r.status === 'new' ? `
-              <button class="btn btn-sm" data-sub="accept" data-id="${r.id}">✓ Yazıya dönüştür</button>
-              <button class="btn btn-ghost btn-sm" data-sub="reject" data-id="${r.id}">Reddet</button>` : ''}
+              <button type="button" class="btn btn-sm" data-sub="accept" data-id="${bbId(r.id)}">✓ Yazıya dönüştür</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-sub="reject" data-id="${bbId(r.id)}">Reddet</button>` : ''}
             ${r.post_id ? `<span style="font-size:12.5px;color:var(--muted);align-self:center;">
-              Taslak oluşturuldu — "Yazılar" sekmesinde düzenle</span>` : ''}
-            <button class="btn btn-ghost btn-sm" data-sub="del" data-id="${r.id}">🗑 Sil</button>
+              Taslak oluşturuldu — "İçerikler" sekmesinde düzenle</span>` : ''}
+            <button type="button" class="btn btn-ghost btn-sm" data-sub="del" data-id="${bbId(r.id)}">🗑 Sil</button>
           </div>
         </div>`).join('');
-
-      box.querySelectorAll('[data-sub]').forEach(b => {
-        b.addEventListener('click', () => subAction(b.dataset.sub, b.dataset.id, b));
-      });
-      subsBadge();
+      bbPaged(box);
     }
 
-    async function subAction(act, id, btn) {
+    // The draft of a submission. Its address contains the number of the submission: an attempt that broke off half way
+    // finds the draft it has already made, so there is never a second one.
+    async function draftFrom(sub) {
+      const slug = slugify([slugify(sub.title).slice(0, 60), 'okur', bbId(sub.id)].join('-'));
+      const made = await sb.from('blog_posts').insert({
+        title: sub.title, slug,
+        body: sub.body,
+        media_type: 'text',
+        excerpt: sub.body.replace(/\s+/g, ' ').trim().slice(0, 180),
+        author_name: sub.author_name,
+        author_note: sub.author_note,
+        is_guest: true,
+        category: 'Okurdan',
+        is_published: false,
+        author_id: ME
+      }).select('id').single();
+      const res = made.error?.code === '23505' ? await sb.from('blog_posts').select('id').eq('slug', slug).single() : made;
+      if (res.error) throw res.error;
+      return res.data.id;
+    }
+
+    // Gönderi TASLAK olarak aktarılır. Yayına almak ayrı bir karar — burada hiçbir şey yayınlanmaz.
+    $('subs-list').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-sub]');
+      if (!btn) return;
+      const { sub: act, id } = btn.dataset;
       if (act === 'del' && !confirm('Bu gönderi kalıcı olarak silinsin mi?')) return;
-      btn.disabled = true;
+      const row = btn.closest('.row').querySelectorAll('button');
+      row.forEach(b => { b.disabled = true; });
       try {
+        const table = sb.from('blog_submissions');
+        let res;
         if (act === 'del') {
-          const r = await sb.from('blog_submissions').delete().eq('id', id).select('id');
-          if (r.error) throw r.error;
-          if (!r.data?.length) throw Object.assign(new Error('no rows'), { code: '42501' });
-        } else if (act === 'reject') {
-          const r = await sb.from('blog_submissions')
-            .update({ status: 'rejected', reviewed_at: new Date().toISOString(), reviewed_by: ME })
-            .eq('id', id).select('id');
-          if (r.error) throw r.error;
-          if (!r.data?.length) throw Object.assign(new Error('no rows'), { code: '42501' });
-        } else if (act === 'accept') {
-          // Gönderi ENTWURF olarak aktarılır. Yayına almak ayrı
-          // bir karar — burada hiçbir şey yayınlanmaz.
-          const g = await sb.from('blog_submissions').select('*').eq('id', id).single();
-          if (g.error) throw g.error;
-          const sub = g.data;
-
-          const base = slugify(sub.title) || 'yazi';
-          const p = await sb.from('blog_posts').insert({
-            title: sub.title,
-            slug: base + '-' + Date.now().toString().slice(-6),
-            body: sub.body,
-            media_type: 'text',
-            excerpt: sub.body.replace(/\s+/g, ' ').trim().slice(0, 180),
-            author_name: sub.author_name,
-            author_note: sub.author_note,
-            category: 'Okurdan',
-            is_published: false,
-            author_id: ME
-          }).select('id, slug').single();
-          if (p.error) throw p.error;
-
-          await sb.from('blog_submissions').update({
-            status: 'accepted', reviewed_at: new Date().toISOString(),
-            reviewed_by: ME, post_id: p.data.id
-          }).eq('id', id);
-
-          alert('Taslak oluşturuldu. Yazılar sekmesinde düzenleyip yayınlayabilirsin.');
+          res = await table.delete().eq('id', id).select('id');
+        } else {
+          const review = { status: act === 'accept' ? 'accepted' : 'rejected', reviewed_at: new Date().toISOString(), reviewed_by: ME };
+          if (act === 'accept') review.post_id = await draftFrom(SUBS.find(s => String(s.id) === id));
+          res = await table.update(review).eq('id', id).eq('status', 'new').select('id');
         }
+        if (res.error) throw res.error;
+        alert(!res.data.length ? 'Değişmedi: bu gönderi bu arada başka bir yerde işlenmiş. Liste yenilendi.'
+          : act === 'accept' ? 'Taslak oluşturuldu. "İçerikler" sekmesinde düzenleyip yayınlayabilirsin.'
+          : act === 'reject' ? 'Gönderi reddedildi. "Reddedilen" listesinde duruyor.' : 'Gönderi silindi.');
         loadSubs();
-      } catch (e) {
-        console.error('submission action failed:', e);
-        alert(friendlyError(e));
-        btn.disabled = false;
+      } catch (err) {
+        console.error('submission action failed:', err);
+        alert(friendlyError(err));
+        row.forEach(b => { b.disabled = false; });
       }
-    }
+    });
 
     // ── giriş kapısı (yalnızca arayüz; asıl koruma RLS'te) ──
     (async function init() {
       const { data: { session } } = await sb.auth.getSession();
-      if (!session) { location.replace('login.html'); return; }
+      if (!session) { bbLogin(); return; }
       ME = session.user.id;
       const p = await sb.from('profiles').select('is_admin').eq('id', ME).maybeSingle();
-      const ADMIN_ID = '3e96d976-5c3a-4270-af88-6172f1751f9a';
-      if (!(p.data?.is_admin || ME === ADMIN_ID)) { $('denied').hidden = false; return; }
+      if (p.error) bbLoadFailed($('denied'), () => location.reload());
+      if (!p.data?.is_admin) { $('denied').hidden = false; return; }
       $('app').hidden = false;
-      applyType();
+      open();
+      offerDrafts();
       subsBadge();
     })();
   </script>

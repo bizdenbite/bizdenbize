@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+  <base href="/">
   <meta charset="UTF-8">
+  <script src="bb-ortak.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
   <title>BizdenBize — Sayfa Bulunamadı</title>
   <meta name="description" content="Almanya’daki güvenilir Türklerin Dijital Mahallesi — bizdenbize.com">
 <style>
@@ -121,28 +124,6 @@
       margin: 0 auto 36px;
     }
 
-    /* Search bar */
-    .search-wrap {
-      display: flex; gap: 8px; max-width: 400px;
-      margin: 0 auto 32px;
-    }
-    .search-input {
-      flex: 1; padding: 12px 16px;
-      border: 1.5px solid var(--sand); border-radius: 9px;
-      font-family: 'Instrument Sans', sans-serif;
-      font-size: 14px; color: var(--ink);
-      background: var(--white); outline: none;
-      transition: border-color .2s;
-    }
-    .search-input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(27,58,140,.08); }
-    .search-btn {
-      padding: 12px 20px; background: var(--navy); color: var(--white);
-      border: none; border-radius: 9px; font-size: 14px; font-weight: 600;
-      cursor: pointer; font-family: 'Instrument Sans', sans-serif;
-      transition: background .2s; white-space: nowrap;
-    }
-    .search-btn:hover { background: var(--navy2); }
-
     /* Quick links */
     .quick-links {
       display: grid; grid-template-columns: repeat(3, 1fr);
@@ -171,7 +152,7 @@
     .back-btn:hover { background: var(--navy2); transform: translateY(-1px); }
 
     .secondary-link {
-      display: block; font-size: 13px; color: var(--muted);
+      display: block; margin: 0 auto; padding: 8px 12px; font-size: 13px; color: var(--muted);
       cursor: pointer; background: none; border: none;
       font-family: 'Instrument Sans', sans-serif;
       transition: color .15s; text-decoration: none;
@@ -206,17 +187,6 @@
       .quick-links { grid-template-columns: repeat(2, 1fr); }
     }
 
-
-  @keyframes popIn {
-    from { transform: scale(.95); opacity: 0; }
-    to   { transform: scale(1);   opacity: 1; }
-  }
-
-
-  /* Toggle switch */
-
-
-    @media (max-width: 900px) { }
   </style>
 
   <!-- PWA -->
@@ -240,7 +210,6 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-96.png">
   <link rel="shortcut icon" href="icons/icon-96.png">
-  <script src="i18n.js"></script>
   <link rel="stylesheet" href="brand.css">
 <script src="lang.js"></script>
 </head>
@@ -248,9 +217,7 @@
 
 <nav>
   <a href="index.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
-  <div class="nav-right">
-    <div class="nav-avatar" onclick="window.location='profile.html'">AY</div>
-  </div>
+  <div class="nav-right"></div>
 </nav>
 
 <div class="main">
@@ -266,16 +233,10 @@
     </div>
 
     <div class="error-num">404</div>
-    <h1 class="error-title">Kaybolmuşsun, <em>Almanya'da</em> ilk günler gibi.</h1>
+    <h1 class="error-title">Kaybolmuşsun, <em>Almanya'da ilk günler gibi.</em></h1>
     <p class="error-sub">
       Aradığın sayfa bulunamadı — belki taşındı, silindi ya da hiç var olmadı. Ama merak etme, seni doğru yola götürelim.
     </p>
-
-    <!-- Search -->
-    <div class="search-wrap">
-      <input class="search-input" id="search-inp" placeholder="İlan, etkinlik veya işletme ara..." onkeydown="if(event.key==='Enter')doSearch()">
-      <button class="search-btn" onclick="doSearch()">Ara</button>
-    </div>
 
     <!-- Quick links -->
     <div class="quick-links">
@@ -312,7 +273,7 @@
     </div>
 
     <div style="margin-bottom: 20px;">
-      <a class="back-btn" href="mahallem.html">
+      <a class="back-btn" href="/">
         ← Ana sayfaya dön
       </a>
       <br>
@@ -324,32 +285,12 @@
       <div class="at-icon">🤖</div>
       <div class="at-text">
         <div class="at-title">AbiBOT sana yardımcı olabilir</div>
-        <div class="at-sub">Hukuki, tıbbi veya vize soruların mı var? AbiBOT Türkçe, Almanca ve İngilizce yanıtlıyor.</div>
+        <div class="at-sub">Hukuk, sağlık veya vize sorun mu var? AbiBOT Türkçe yanıt verir.</div>
       </div>
     </a>
 
   </div>
 </div>
-
-<script>
-  function doSearch() {
-    const q = document.getElementById('search-inp').value.trim();
-    if (!q) return;
-    // In production this would search — for now redirect to classifieds
-    window.location.href = 'classifieds.html';
-  }
-</script>
-
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js', { scope: '/' })
-          .then(reg => console.log('[BizdenBize] SW registered:', reg.scope))
-          .catch(err => console.warn('[BizdenBize] SW failed:', err));
-      });
-    }
-  </script>
   <script src="legal-footer.js" defer></script>
   <script src="site-footer.js" defer></script>
 </body>

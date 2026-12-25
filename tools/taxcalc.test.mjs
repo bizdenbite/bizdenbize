@@ -1,4 +1,4 @@
-// Test für den TaxAbiBot-Steuerrechner in abibot-chat.new.ts.
+// Test für den TaxAbiBot-Steuerrechner in supabase/functions/abibot-chat/index.ts.
 // Aufruf: node tools/taxcalc.test.mjs
 // Zieht den Block zwischen "TAX-CALC START" und "TAX-CALC END" heraus und prüft ihn
 // mit den Werten aus tax_facts_rechner_werte.sql (2025, 2026).
@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const root = new URL('..', import.meta.url);
-const src = readFileSync(new URL('abibot-chat.new.ts', root), 'utf8');
+const src = readFileSync(new URL('supabase/functions/abibot-chat/index.ts', root), 'utf8');
 const block = src.slice(src.indexOf('// === TAX-CALC START ==='), src.indexOf('// === TAX-CALC END ==='));
 const calc = new Function(block + '\nreturn { computeTaxEstimate, tarif32a, incomeTax, mergeTaxData, factsForYear, soli };')();
 
@@ -93,18 +93,63 @@ assert.equal(r.status, 'ok');
 assert.ok(r.splitting);
 assert.ok(r.refund > calc.computeTaxEstimate(single, rows).refund);
 
+// Ehepartner ohne Lohn: kein Arbeitnehmer-Pauschbetrag für ihn (§ 9a Satz 2 EStG). Von Hand:
+// 50000 − 1230 = 48770; Vorsorge 4650 + 4275·0,96 + 1200 = 9954; zvE 48770 − 9954 − 72 = 38744; Steuer 2 · tarif(19372) = 2 · 1484 = 2968
+const oneWage = {
+  tax_year: 2025, marital_status: 'married', spouse_lives_in_germany: true, joint_assessment: true, church_member: false, spouse_church_member: false,
+  gross_income_brutto: 50000, wage_tax_paid_lohnsteuer: 3300, soli_paid: 0, spouse_gross_income_brutto: 0, spouse_wage_tax_paid: 0,
+  pension_insurance_employee: 4650, health_insurance_employee: 4275, care_insurance_employee: 1200, unemployment_insurance_employee: 650,
+};
+r = calc.computeTaxEstimate(oneWage, rows);
+assert.equal(r.steps.find((s) => s.key === 'zve').amount, 38744);
+assert.equal(r.refund, 332);
+assert.ok(!r.steps.some((s) => s.key === 'werbungskosten_spouse'));
+// kleiner Lohn: der Pauschbetrag geht nur bis zur Höhe des Lohns; eigene höhere Kosten zählen ganz
+const small = (more) => calc.computeTaxEstimate({ ...oneWage, spouse_gross_income_brutto: 800, ...more }, rows).steps.find((s) => s.key === 'werbungskosten_spouse').amount;
+assert.equal(small({}), 800);
+assert.equal(small({ spouse_other_work_expenses_eur: 1000 }), 1000);
+assert.ok(calc.computeTaxEstimate({ ...oneWage, spouse_gross_income_brutto: 12000 }, rows).steps.every((s) => !/Ehepartner/.test(s.tr))); // die türkischen Zeilen ohne deutsches Wort
+
+// Nur volle Kilometer (§ 9 Abs. 1 Satz 3 Nr. 4 EStG): 25,9 km zählen wie 25 km
+const way = (km) => calc.computeTaxEstimate({ ...single, commute_distance_km: km }, rows).steps.find((s) => s.key === 'commute').amount;
+assert.equal(way(25.9), way(25));
+assert.equal(way(25), Math.round(25 * 200 * 38) / 100);
+
 // Ehepartner in der Türkei → kein Splitting, Hinweis
 r = calc.computeTaxEstimate({ ...single, marital_status: 'married', spouse_lives_in_germany: false }, rows);
 assert.ok(!r.splitting);
 assert.ok(r.warnings.includes('married_no_splitting'));
 
+// Verheiratet, Frage zum Ehepartner offen → nachfragen statt eine falsche Begründung nennen
+r = calc.computeTaxEstimate({ ...single, marital_status: 'married' }, rows);
+assert.equal(r.status, 'missing_data');
+assert.deepEqual(r.missing, ['spouse_lives_in_germany']);
+
+// Beide in Deutschland, aber Einzelveranlagung → eigener Hinweis
+r = calc.computeTaxEstimate({ ...single, marital_status: 'married', spouse_lives_in_germany: true, joint_assessment: false }, rows);
+assert.equal(r.status, 'ok');
+assert.ok(r.warnings.includes('married_separate') && !r.warnings.includes('married_no_splitting'));
+
 // Unterhalt ohne Ländergruppen-Faktor → nicht eingerechnet, Hinweis
 r = calc.computeTaxEstimate({ ...single, family_support_turkey: true, support_payments_eur: 3000 }, rows);
 assert.ok(r.warnings.includes('unterhalt_not_included') || r.warnings.includes('unterhalt_simplified'));
 
-// Kirchensteuer NRW 9 %
+// Kirchensteuer NRW 9 %. Die gezahlte Kirchensteuer ist Sonderausgabe: 45300 − 9648 − 500 = 35152
 r = calc.computeTaxEstimate({ ...single, church_member: true, federal_state: 'NW', church_tax_paid: 500 }, rows);
-assert.equal(r.steps.find((s) => s.key === 'kist').amount, Math.round(est * 9) / 100);
+const estChurch = calc.tarif32a(35152, f26), kist = Math.round(estChurch * 9) / 100;
+assert.equal(r.steps.find((s) => s.key === 'zve').amount, 35152);
+assert.equal(r.steps.find((s) => s.key === 'kist').amount, kist);
+assert.equal(r.refund, Math.round((6900 + 500 - estChurch - kist) * 100) / 100);
+// weniger als der Pauschbetrag gezahlt, oder nicht in der Kirche: es bleibt beim Pauschbetrag
+for (const more of [{ church_member: true, federal_state: 'NW', church_tax_paid: 20 }, { church_member: false, church_tax_paid: 500 }]) {
+  assert.equal(calc.computeTaxEstimate({ ...single, ...more }, rows).steps.find((s) => s.key === 'sonderausgaben').amount, 36);
+}
+
+// Die Kirchenfrage ist freiwillig: ohne Antwort wird ohne Kirchensteuer gerechnet, mit Hinweis
+const { church_member, ...unanswered } = single;
+const without = calc.computeTaxEstimate(unanswered, rows), answered = calc.computeTaxEstimate(single, rows);
+assert.deepEqual([without.status, without.refund], ['ok', answered.refund]);
+assert.ok(without.warnings.includes('church_unknown') && !answered.warnings.includes('church_unknown'));
 
 // Merge: nur bekannte Felder, neuere Werte gewinnen, Müll fliegt raus
 const m = calc.mergeTaxData({ tax_year: 2025, gross_income_brutto: 1000, evil: 'x' }, { gross_income_brutto: '2.500,50', tax_year: null });

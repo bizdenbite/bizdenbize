@@ -1,19 +1,8 @@
-/* ============================================================
-   BizdenBize — erişim kapısı.  (v2)
-
-   <head> içinde, diğer script'lerden ÖNCE:
-     <script src="auth-gate.js"></script>
-
-   v2 DÜZELTMESİ — ÖNEMLİ:
-   Google ile giriş, oturumu URL'de geri gönderir:
-     ?code=...            (PKCE akışı)
-     #access_token=...    (implicit akış)
-   Supabase istemcisi bunu OKUYUP localStorage'a yazar. Bu dosya
-   daha önce çalıştığı için localStorage'ı boş görüp kullanıcıyı
-   login'e atıyordu — ve Google'ın az önce verdiği oturum çöpe
-   gidiyordu. Sonsuz giriş döngüsü.
-   Artık URL'de böyle bir dönüş varsa kapı HİÇ çalışmaz.
-   ============================================================ */
+/* BizdenBize — erişim kapısı: giriş yapmamış kişiyi, sayfa görünmeden giriş sayfasına yollar.
+   <head> içinde, diğer script'lerden ÖNCE:  <script src="auth-gate.js"></script>
+   Sunucuya hiç sormaz, yalnız bu tarayıcıdaki oturuma bakar. Asıl koruma veritabanındaki kurallardır.
+   E-postadaki bir bağlantı oturumu adresin içinde getirir (#access_token=…, ?code=…); Supabase onu
+   okuyana kadar kapı karışmaz, yoksa o oturum kaybolurdu. */
 (function () {
   'use strict';
 

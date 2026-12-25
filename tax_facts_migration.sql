@@ -6,7 +6,7 @@
 --               nennen DARF (Grundfreibetrag, Pauschbeträge, Fristen …).
 --               Jeder Wert gehört zu einem Steuerjahr und hat eine Quelle.
 --               Nur Werte mit verified_by + verified_at UND active = true
---               werden an den Bot gegeben (siehe abibot-chat.new.ts).
+--               werden an den Bot gegeben (siehe supabase/functions/abibot-chat).
 --
 -- Wer pflegt:   der Steuerberater / Admin (public.bb_is_admin()).
 -- Wer liest:    die Edge Function abibot-chat mit dem Service-Key.

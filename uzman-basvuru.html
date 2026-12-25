@@ -2,8 +2,10 @@
 <html lang="tr">
 <head>
   <script src="auth-gate.js"></script>
+  <script src="bb-ortak.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
   <title>BizdenBize — Uzman Olarak Başvur</title>
 <style>
     :root{--red:#D42B2B;--red2:#E8393A;--cream:#FAF7F2;--warm:#F0EAE0;--sand:#D4C5A9;--ink:#1A1208;--deep:#002266; --deep:#002266;--muted:#6B5E4E;--gold:#C9A84C;--green:#1E7B4B;--navy:#003399;--white:#FFFFFF;}
@@ -11,8 +13,7 @@
     body{font-family:'Instrument Sans',sans-serif;background:var(--cream);color:var(--ink);}
 
     nav{position:fixed;top:0;left:0;right:0;z-index:100;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(250,247,242,.95);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,.4);}
-    .nav-logo{font-family:'Playfair Display',serif;font-size:18px;font-weight:900;color:var(--ink);text-decoration:none;}
-    .nav-logo span{color:var(--red);}
+    .nav-right{display:flex;align-items:center;gap:8px;} /* lang.js puts the language switch here */
     .nav-back{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:7px;transition:all .15s;}
     .nav-back:hover{background:var(--warm);color:var(--ink);}
 
@@ -32,7 +33,7 @@
     .textarea-input{resize:vertical;min-height:110px;line-height:1.6;}
 
     .chip-grid{display:flex;flex-wrap:wrap;gap:8px;}
-    .chip{padding:8px 14px;border:1.5px solid var(--sand);border-radius:20px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s;user-select:none;background:var(--cream);}
+    .chip{padding:8px 14px;border:1.5px solid var(--sand);border-radius:20px;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s;user-select:none;background:var(--cream);}
     .chip:hover{border-color:var(--ink);}
     .chip.selected{background:var(--deep, #002266);border-color:var(--ink);color:#fff;}
 
@@ -48,7 +49,7 @@
 
     .loading{text-align:center;padding:80px 20px;color:var(--muted);}
 
-    @media(max-width:640px){.card{padding:20px;}}
+    @media(max-width:640px){.card{padding:20px;}nav{padding:0 12px;}.nav-right{gap:0;}.nav-back{padding:6px 0 6px 6px;}}
   </style>
   <link rel="stylesheet" href="brand.css">
 <script src="lang.js"></script>
@@ -58,7 +59,7 @@
 
 <nav>
   <a href="index.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
-  <a href="profile.html" class="nav-back">← Profilime Dön</a>
+  <div class="nav-right"><a href="profile.html" class="nav-back">← Profilime Dön</a></div>
 </nav>
 
 <div class="page" id="page-content">
@@ -105,64 +106,64 @@
       </div>
       <div class="card">
         <div class="field">
-          <label class="field-label">Unvan</label>
+          <label class="field-label" for="app-title">Unvan</label>
           <input type="text" class="text-input" id="app-title" placeholder="Örn: Rechtsanwalt, Steuerberater, Doktor">
         </div>
         <div class="field">
-          <label class="field-label">Hakkınızda</label>
+          <label class="field-label" for="app-bio">Hakkınızda</label>
           <textarea class="textarea-input" id="app-bio" placeholder="Deneyiminizi, uzmanlık alanlarınızı ve topluluğa nasıl destek olabileceğinizi kısaca anlatın."></textarea>
           <div class="field-hint">Bu bilgi, başvurunuz onaylandığında herkese açık uzman profilinizde görünecektir.</div>
         </div>
         <div class="field">
-          <label class="field-label">Telefon</label>
+          <label class="field-label" for="app-phone">Telefon</label>
           <div style="display:flex;gap:8px;">
-            <input type="tel" class="text-input" id="app-phone" placeholder="+49 151 234 5678" style="flex:1;" oninput="window._onPhoneEdited()">
+            <input type="tel" class="text-input" id="app-phone" placeholder="+49 151 234 5678" style="flex:1;min-width:0;" oninput="window._onPhoneEdited()">
             <button type="button" id="app-phone-verify-btn" onclick="window._sendPhoneOtp()" style="flex-shrink:0;padding:0 18px;background:var(--navy);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;white-space:nowrap;">Doğrula</button>
           </div>
-          <div class="field-hint">Ekibimiz sizinle iletişim kurabilmek için bu bilgiyi kullanır. Herkese açık profilinizde gösterilmez. Uzman başvuruları için telefon doğrulaması zorunludur.</div>
+          <div class="field-hint">Numaranı ekibimiz görür ve sana ulaşmak için kullanır. Herkese açık profilinde gösterilmez. Başvuru için numaranı SMS koduyla doğrulaman gerekir.</div>
           <div id="app-phone-otp-box" style="display:none;margin-top:10px;padding:14px;background:var(--warm);border:1.5px solid var(--sand);border-radius:9px;">
-            <label class="field-label">Doğrulama Kodu</label>
+            <label class="field-label" for="app-phone-otp">Doğrulama Kodu</label>
             <div style="display:flex;gap:8px;">
-              <input type="text" class="text-input" id="app-phone-otp" placeholder="6 haneli kod" maxlength="6" style="flex:1;">
+              <input type="text" class="text-input" id="app-phone-otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 haneli kod" maxlength="6" style="flex:1;min-width:0;">
               <button type="button" onclick="window._verifyPhoneOtp()" style="flex-shrink:0;padding:0 18px;background:var(--green);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Onayla</button>
             </div>
-            <div id="app-phone-otp-msg" style="font-size:12px;margin-top:8px;"></div>
+            <div id="app-phone-otp-msg" role="status" style="font-size:12px;margin-top:8px;"></div>
           </div>
           <div id="app-phone-verified-badge" style="display:none;margin-top:8px;font-size:12px;font-weight:600;color:var(--green);">✅ Telefon doğrulandı</div>
         </div>
         <div class="field">
-          <label class="field-label">Web sitesi <span style="font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;">(isteğe bağlı)</span></label>
+          <label class="field-label" for="app-website">Web sitesi <span style="font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;">(isteğe bağlı)</span></label>
           <input type="url" class="text-input" id="app-website" placeholder="https://www.ornek.de" maxlength="200">
           <div class="field-hint">Onaylandığında herkese açık uzman profilinizde gösterilir.</div>
         </div>
         <div class="field">
-          <label class="field-label">Ücretsiz hizmet <span style="font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;">(isteğe bağlı)</span></label>
+          <div class="field-label">Ücretsiz hizmet <span style="font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;">(isteğe bağlı)</span></div>
           <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer;">
-            <input type="checkbox" id="app-free" style="margin-top:3px;">
+            <input type="checkbox" id="app-free" onchange="document.getElementById('app-free-note').style.display = this.checked ? '' : 'none'" style="margin-top:3px;">
             <span>İlk görüşmem / ön değerlendirmem ücretsiz</span>
           </label>
-          <input type="text" class="text-input" id="app-free-note" maxlength="120" placeholder="Örn: ilk 15 dakika ücretsiz" style="margin-top:8px;">
+          <input type="text" class="text-input" id="app-free-note" maxlength="120" placeholder="Örn: ilk 15 dakika ücretsiz" aria-label="Ücretsiz hizmetin kısa açıklaması" style="margin-top:8px;display:none;">
           <div class="field-hint">Profilinizde “Ücretsiz” rozeti olarak gösterilir. Yalnızca gerçekten ücretsiz sunduğunuz hizmeti işaretleyin.</div>
         </div>
         <div class="field">
-          <label class="field-label">Adres</label>
+          <label class="field-label" for="app-address">Adres</label>
           <input type="text" class="text-input" id="app-address" placeholder="Sokak, Posta Kodu, Şehir">
-          <div class="field-hint">Herkese açık profilinizde gösterilmez.</div>
+          <div class="field-hint">Adresini ekibimiz görür. Herkese açık profilinde gösterilmez.</div>
         </div>
         <div class="field" style="display:flex;align-items:flex-start;gap:10px;background:var(--cream);border:1.5px solid var(--sand);border-radius:9px;padding:14px;margin-bottom:20px;">
           <input type="checkbox" id="app-whatsapp-consent" style="margin-top:2px;width:16px;height:16px;flex-shrink:0;cursor:pointer;">
           <label for="app-whatsapp-consent" style="font-size:13px;color:var(--ink);line-height:1.5;cursor:pointer;">WhatsApp üzerinden iletişime geçilmesine izin veriyorum. <span style="color:var(--muted);">(İsteğe bağlı — yalnızca ekibimiz ve onayladığınız kullanıcı iletişimleri için kullanılır.)</span></label>
         </div>
         <div class="field">
-          <label class="field-label">Uzmanlık Alanları</label>
-          <div class="chip-grid" id="app-cats">
-            ${CATEGORIES.map(c => `<div class="chip" data-id="${c.id}" onclick="window._toggleCat('${c.id}')">${c.label}</div>`).join('')}
+          <div class="field-label" id="app-cats-label">Uzmanlık Alanları</div>
+          <div class="chip-grid" id="app-cats" role="group" aria-labelledby="app-cats-label">
+            ${CATEGORIES.map(c => `<button type="button" class="chip" aria-pressed="false" onclick="window._toggleCat('${c.id}', this)">${c.label}</button>`).join('')}
           </div>
         </div>
         <div class="field">
-          <label class="field-label">Konuştuğunuz Diller</label>
-          <div class="chip-grid" id="app-langs">
-            ${LANGUAGES.map(l => `<div class="chip" data-id="${l.id}" onclick="window._toggleLang('${l.id}')">${l.label}</div>`).join('')}
+          <div class="field-label" id="app-langs-label">Konuştuğunuz Diller</div>
+          <div class="chip-grid" id="app-langs" role="group" aria-labelledby="app-langs-label">
+            ${LANGUAGES.map(l => `<button type="button" class="chip" aria-pressed="false" onclick="window._toggleLang('${l.id}', this)">${l.label}</button>`).join('')}
           </div>
         </div>
         <div id="charta-mount-biz"></div>
@@ -244,51 +245,58 @@
     btn.disabled = true; btn.textContent = 'Gönderiliyor...';
 
     try {
-      const { error } = await supabase.auth.updateUser({ phone });
+      const { data, error } = await supabase.auth.updateUser({ phone });
       if (error) throw error;
+      // This login confirmed the number before (for example, sending the form failed): no new code comes then.
+      const digits = (v) => String(v || '').replace(/\D/g, '');
+      if (data.user?.phone_confirmed_at && digits(data.user.phone) === digits(phone)) { showPhoneVerified(phone); return; }
       document.getElementById('app-phone-otp-box').style.display = 'block';
       document.getElementById('app-phone-otp-msg').textContent = 'Kod gönderildi. Gelmediyse birkaç dakika bekleyip tekrar deneyin.';
-      document.getElementById('app-phone-otp-msg').style.color = 'var(--muted)';
+      document.getElementById('app-phone-otp-msg').style.color = '#6B5E4E';
       btn.textContent = 'Tekrar Gönder';
     } catch(e) {
       console.error('Phone OTP send error:', e);
-      alert('Kod gönderilemedi: ' + (e.message || 'Lütfen tekrar deneyin.'));
+      alert('Kod gönderilemedi. Numaranı ülke koduyla yazdığından emin ol (örn: +49 151 234 5678) ve birkaç dakika sonra tekrar dene.');
       btn.textContent = 'Doğrula';
     }
     btn.disabled = false;
   };
 
+  // Only for the form: what is stored about it, the database takes from the login.
+  function showPhoneVerified(phone) {
+    phoneVerified = true;
+    verifiedPhoneValue = phone;
+    document.getElementById('app-phone-otp-box').style.display = 'none';
+    document.getElementById('app-phone-verified-badge').style.display = 'block';
+    document.getElementById('app-phone').disabled = true;
+    document.getElementById('app-phone-verify-btn').style.display = 'none';
+  }
+
   window._verifyPhoneOtp = async function() {
     const phone = document.getElementById('app-phone').value.trim();
     const code = document.getElementById('app-phone-otp').value.trim();
     const msg = document.getElementById('app-phone-otp-msg');
-    if (!code) { msg.textContent = 'Lütfen kodu girin.'; msg.style.color = 'var(--red)'; return; }
+    if (!code) { msg.textContent = 'Lütfen kodu girin.'; msg.style.color = '#D42B2B'; return; }
 
     try {
       const { error } = await supabase.auth.verifyOtp({ phone, token: code, type: 'phone_change' });
       if (error) throw error;
 
-      phoneVerified = true;
-      verifiedPhoneValue = phone;
-      document.getElementById('app-phone-otp-box').style.display = 'none';
-      document.getElementById('app-phone-verified-badge').style.display = 'block';
-      document.getElementById('app-phone').disabled = true;
-      document.getElementById('app-phone-verify-btn').style.display = 'none';
+      showPhoneVerified(phone);
     } catch(e) {
       console.error('Phone OTP verify error:', e);
       msg.textContent = 'Kod hatalı veya süresi dolmuş. Lütfen tekrar deneyin.';
-      msg.style.color = 'var(--red)';
+      msg.style.color = '#D42B2B';
     }
   };
 
-  window._toggleCat = function(id) {
-    selectedCats = selectedCats.includes(id) ? selectedCats.filter(c => c !== id) : [...selectedCats, id];
-    document.querySelector(`#app-cats .chip[data-id="${id}"]`).classList.toggle('selected');
-  };
-  window._toggleLang = function(id) {
-    selectedLangs = selectedLangs.includes(id) ? selectedLangs.filter(l => l !== id) : [...selectedLangs, id];
-    document.querySelector(`#app-langs .chip[data-id="${id}"]`).classList.toggle('selected');
-  };
+  function toggleChip(list, id, chip) {
+    const on = chip.classList.toggle('selected');
+    chip.setAttribute('aria-pressed', on);
+    return on ? [...list, id] : list.filter(x => x !== id);
+  }
+  window._toggleCat = function(id, chip) { selectedCats = toggleChip(selectedCats, id, chip); };
+  window._toggleLang = function(id, chip) { selectedLangs = toggleChip(selectedLangs, id, chip); };
 
   window._submitApplication = async function() {
     const btn = document.getElementById('app-submit');
@@ -299,9 +307,9 @@
     const whatsappConsent = document.getElementById('app-whatsapp-consent').checked;
     const freeConsult = !!document.getElementById('app-free')?.checked;
     const freeNote = (document.getElementById('app-free-note')?.value || '').trim();
-    let website = document.getElementById('app-website').value.trim();
-    if (website && !/^https?:\/\//i.test(website)) website = 'https://' + website;
-    if (website && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(website)) { alert('Web sitesi adresi geçerli görünmüyor (örn: https://www.ornek.de).'); return; }
+    let website = document.getElementById('app-website').value.trim().replace(/^http:/i, 'https:');
+    if (website && !/^https:/i.test(website)) website = 'https://' + website; // "www.ornek.de" is enough
+    if (website && !/\.\w/.test(bbUrl(website))) { alert('Web sitesi adresi geçerli görünmüyor (örn: https://www.ornek.de).'); return; }
 
     if (!title || !bio) { alert('Lütfen unvan ve hakkınızda alanlarını doldurun.'); return; }
     if (!phone) { alert('Lütfen telefon numaranızı girin.'); return; }
@@ -312,84 +320,73 @@
     if (window.BBCharta && !BBCharta.isComplete()) { BBCharta.showNeed(); return; }
 
     btn.disabled = true; btn.textContent = 'Gönderiliyor...';
+    const fail = (text) => { btn.disabled = false; btn.textContent = 'Başvuruyu Gönder →'; alert(text); };
 
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { window.location.href = 'login.html'; return; }
+      if (!session) { bbLogin(); return; }
 
-      // Geschäftsethik-Charta + 7-Tage-Frist serverseitig eintragen (vor dem Einreichen)
+      // Business ethics charter and the 7 days for the documents: stored before the application
       if (window.BBCharta) {
         const c = await BBCharta.start(supabase, 'expert');
-        if (c.error) { console.error(c.error); throw new Error(BBCharta.errorText()); }
+        if (c.error) { console.error(c.error); fail(BBCharta.errorText()); return; }
       }
 
+      // Approval, badge and "phone verified" are set by the database, not by this form.
       const { error } = await supabase.from('experts').insert({
         profile_id: session.user.id,
         title, bio,
         phone, address,
         website: website || null,
-        // Nur mitsenden, wenn angehakt: so bleibt das Formular auch vor der Migration nutzbar
-        ...(freeConsult ? { free_consult: true, free_consult_note: freeNote || null } : {}),
-        phone_verified: true,
-        phone_verified_at: new Date().toISOString(),
+        free_consult: freeConsult,
+        free_consult_note: (freeConsult && freeNote) || null,
         whatsapp_consent: whatsappConsent,
         categories: selectedCats,
-        languages: selectedLangs,
-        is_active: false,
-        is_verified: false,
-        status: 'pending'
+        languages: selectedLangs
       });
+      if (error?.code === '23505') { init(); return; } // applied already, for example in another tab
       if (error) throw error;
 
-      // Notify admin (non-blocking)
-      // Hier stand type: 'admin_notification'. Dieser Typ liegt in der Edge
-      // Function hinter einem Geheimnis (x-notify-secret), das diese Seite
-      // nicht mitschicken kann — es stuende im Quelltext und waere damit
-      // keins mehr. Der Aufruf bekam also 403 und es ging keine Mail hinaus.
-      // Gemerkt hat das niemand, weil die Antwort nicht geprueft wurde.
-      // Jetzt: eigener Typ 'expert_application' mit fest eingebautem
-      // Empfaenger, und die Antwort wird wenigstens in der Konsole vermerkt.
+      // The e-mail to the team is an extra: when it fails, the application is saved all the same.
       try {
-        const r = await fetch(SUPABASE_URL + '/functions/v1/notify-user', {
+        const res = await fetch(SUPABASE_URL + '/functions/v1/notify-user', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON },
-          body: JSON.stringify({
-            type: 'expert_application',
-            data: {
-              applicant_email: session.user.email,
-              expert_title: title
-            }
-          })
+          headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON, Authorization: 'Bearer ' + await bbToken() },
+          body: JSON.stringify({ type: 'expert_application' })
         });
-        if (!r.ok) console.warn('Admin notification not sent:', r.status, await r.text());
-      } catch(e) { console.warn('Admin notification failed:', e); }
+        if (!res.ok) console.warn('E-mail not sent:', res.status);
+      } catch(e) { console.warn('E-mail not sent:', e); }
 
       if(__ubDraft) __ubDraft.clear();
       document.getElementById('page-content').innerHTML = statusBox('📨', 'Başvurunuz alındı!',
         'Ekibimiz başvurunuzu inceleyip en kısa sürede size dönüş yapacak. Onaylandığında profiliniz yayına alınacak. Belgelerinizi 7 gün içinde “Belge Yükle” sayfasından yüklemeniz gerekir.');
     } catch(err) {
       console.error(err);
-      btn.disabled = false; btn.textContent = 'Başvuruyu Gönder →';
-      alert('Bir hata oluştu: ' + (err.message || 'Lütfen tekrar deneyin.'));
+      fail(err.code === 'P0001' ? err.message : 'Başvurun gönderilemedi. İnternetini kontrol edip tekrar dene. Yazdıkların duruyor.');
     }
   };
 
   async function init() {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { window.location.href = 'login.html'; return; }
+    if (!session) { bbLogin(); return; }
 
-    const { data: existing } = await supabase.from('experts')
-      .select('status').eq('profile_id', session.user.id).maybeSingle();
+    const { data, error } = await supabase.from('experts').select('id,status').eq('profile_id', session.user.id).limit(1);
+    const page = document.getElementById('page-content');
+    if (error) {
+      page.innerHTML = statusBox('⚠️', 'Yüklenemedi', 'İnternetini kontrol edip tekrar dene.<br><button class="btn-submit" style="width:auto;padding:10px 24px;margin-top:16px;" onclick="location.reload()">Tekrar dene</button>');
+      return;
+    }
 
-    if (existing?.status === 'pending') {
-      document.getElementById('page-content').innerHTML = statusBox('⏳', 'Başvurunuz inceleniyor',
-        'Uzman başvurunuz ekibimiz tarafından değerlendiriliyor. Onaylandığında size bildirim göndereceğiz.');
-    } else if (existing?.status === 'approved') {
-      document.getElementById('page-content').innerHTML = statusBox('✅', 'Zaten onaylı bir uzmansınız',
-        'Uzman profilinizi <a href="expert-panel.html">Uzman Paneli</a> üzerinden düzenleyebilirsiniz.');
+    const existing = data[0];
+    if (existing?.status === 'pending') { // a new application, or an expert who changed the title or the categories
+      page.innerHTML = statusBox('⏳', 'Onay bekliyor',
+        `Ekibimiz bilgilerini inceliyor. Onaylandığında sana bildirim göndereceğiz. <a href="expert-profile.html?id=${bbId(existing.id)}">Profilime bak</a>`);
     } else if (existing?.status === 'rejected') {
-      document.getElementById('page-content').innerHTML = statusBox('✗', 'Başvurunuz onaylanmadı',
+      page.innerHTML = statusBox('✗', 'Başvurunuz onaylanmadı',
         'Sorularınız için <a href="iletisim.html">bizimle iletişime geçebilirsiniz</a>.');
+    } else if (existing) {
+      page.innerHTML = statusBox('✅', 'Zaten onaylı bir uzmansınız',
+        `Bilgilerini kendi profilinde düzenleyebilirsin. <a href="expert-profile.html?id=${bbId(existing.id)}">Profilime git</a>`);
     } else {
       renderForm();
     }

@@ -1,6 +1,13 @@
 {
   "version": 2,
   "name": "bizdenbize",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true,
+      "sandbox-deploy": true
+    }
+  },
   "builds": [
     {
       "src": "*.html",
@@ -35,11 +42,53 @@
       "use": "@vercel/static"
     },
     {
+      "src": "robots.txt",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "sitemap.xml",
+      "use": "@vercel/static"
+    },
+    {
       "src": "api/*.js",
       "use": "@vercel/node"
     }
   ],
   "routes": [
+    {
+      "src": "/(.*)",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(self)",
+        "Content-Security-Policy-Report-Only": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://maps.googleapis.com https://maps.gstatic.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://wxjudojlwksivhzjnmim.supabase.co https://maps.gstatic.com https://maps.googleapis.com https://*.googleusercontent.com https://*.ggpht.com; connect-src 'self' https://wxjudojlwksivhzjnmim.supabase.co wss://wxjudojlwksivhzjnmim.supabase.co https://maps.googleapis.com; media-src 'self' blob: data: https://wxjudojlwksivhzjnmim.supabase.co; frame-src https://challenges.cloudflare.com https://open.spotify.com https://embed.podcasts.apple.com https://www.buzzsprout.com https://buzzsprout.com https://share.transistor.fm https://player.captivate.fm https://www.podbean.com https://podbean.com https://player.redcircle.com https://w.soundcloud.com https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self'",
+        "Cross-Origin-Opener-Policy": "same-origin"
+      },
+      "continue": true
+    },
+    {
+      "src": "/sw\\.js",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        "Service-Worker-Allowed": "/"
+      },
+      "continue": true
+    },
+    {
+      "src": "/icons/(.*)",
+      "headers": {
+        "Cache-Control": "public, max-age=86400"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(.*)\\.woff2",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "continue": true
+    },
     {
       "src": "/dashboard",
       "dest": "/mahallem.html"
@@ -65,6 +114,10 @@
       "dest": "/legal.html"
     },
     {
+      "src": "/(hakkimizda|iletisim|sss|blog|akademi|ucretlendirme|classifieds|events|business|uzmanlar|is-guc|emlak|messages|gruppen|gundem|form-rehberi)",
+      "dest": "/$1.html"
+    },
+    {
       "src": "/premium",
       "dest": "/premium.html"
     },
@@ -83,76 +136,6 @@
       "src": "/(.*)",
       "dest": "/404.html",
       "status": 404
-    }
-  ],
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "DENY"
-        },
-        {
-          "key": "X-XSS-Protection",
-          "value": "1; mode=block"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        },
-        {
-          "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(), geolocation=(self)"
-        },
-        {
-          "key": "Strict-Transport-Security",
-          "value": "max-age=31536000; includeSubDomains"
-        },
-        {
-          "key": "Content-Security-Policy-Report-Only",
-          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://wxjudojlwksivhzjnmim.supabase.co https://flagcdn.com https://i.ytimg.com https://maps.gstatic.com https://maps.googleapis.com https://*.googleusercontent.com https://*.ggpht.com; connect-src 'self' https://wxjudojlwksivhzjnmim.supabase.co https://maps.googleapis.com; media-src 'self' blob: data: https://wxjudojlwksivhzjnmim.supabase.co; frame-src https://open.spotify.com https://embed.podcasts.apple.com https://www.buzzsprout.com https://buzzsprout.com https://share.transistor.fm https://player.captivate.fm https://www.podbean.com https://podbean.com https://player.redcircle.com https://w.soundcloud.com https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; manifest-src 'self'"
-        },
-        {
-          "key": "Cross-Origin-Opener-Policy",
-          "value": "same-origin"
-        }
-      ]
-    },
-    {
-      "source": "/sw.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        },
-        {
-          "key": "Service-Worker-Allowed",
-          "value": "/"
-        }
-      ]
-    },
-    {
-      "source": "/icons/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
-      "source": "/(.*).woff2",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
     }
   ]
 }

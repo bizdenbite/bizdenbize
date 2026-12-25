@@ -2,6 +2,8 @@
 <html lang="tr">
 <head>
   <script src="auth-gate.js"></script>
+  <script src="bb-ortak.js"></script>
+  <script src="tax-api.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vergi Formu — TaxAbiBot · BizdenBize</title>
@@ -50,7 +52,14 @@
     .field input, .field select { width: 100%; padding: 9px 11px; border: 1px solid var(--sand); border-radius: 8px; font: inherit; font-size: 14px; background: var(--cream); color: var(--ink); }
     .field input:focus, .field select:focus { outline: 2px solid rgba(24,95,165,.35); background: var(--white); }
     .field .hint { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+    .field .err { font-size: 12px; color: var(--red); margin-top: 3px; line-height: 1.45; }
+    .field [aria-invalid] { border-color: var(--red); }
     .field.hidden { display: none; }
+    .church { grid-column: 1 / -1; border: 1px solid var(--sand); border-radius: 10px; padding: 11px 13px; }
+    .church label { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; font-weight: 600; line-height: 1.45; cursor: pointer; }
+    .church input { width: 18px; height: 18px; flex: none; }
+    .church p { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+    .church a { color: var(--blue); }
     .field .unit { position: relative; }
     .field .unit input { padding-right: 34px; }
     .field .unit span { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--muted); }
@@ -133,12 +142,12 @@
 
     #gate { background: var(--white); border: 1px solid var(--sand); border-radius: 13px; padding: 22px; font-size: 14px; line-height: 1.6; }
 
-    footer { background: var(--deep); color: rgba(255,255,255,.55); padding: 30px 24px 22px; margin-top: auto; text-align: center; font-size: 12px; }
-    footer a { color: rgba(255,255,255,.6); text-decoration: none; }
+    footer { background: var(--deep); color: rgba(255,255,255,.75); padding: 30px 24px 22px; margin-top: auto; text-align: center; font-size: 12px; }
+    footer a { color: rgba(255,255,255,.85); text-decoration: none; }
   </style>
   <link rel="stylesheet" href="brand.css">
 </head>
-<body>
+<body data-yalniz-turkce>
 
   <nav>
     <a href="abibot.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
@@ -168,7 +177,8 @@
       <div class="yearbar">
         <label for="year-select">Vergi yılı (Steuerjahr)</label>
         <select id="year-select"></select>
-        <span class="save-state" id="save-state"></span>
+        <span class="save-state" id="save-state" role="status"></span>
+        <button type="button" class="mode-toggle" id="save-again" hidden>Tekrar dene</button>
         <span class="nav-spacer" style="flex:1"></span>
         <button type="button" class="mode-toggle" id="mode-toggle">Tüm bölümleri tek sayfada göster</button>
       </div>
@@ -194,8 +204,9 @@
             <a class="btn" href="elster-oturumu.html">🗓️ Online ELSTER oturumu</a>
             <button type="button" class="btn danger" id="delete-year">Bu yılın verilerini sil</button>
             <button type="button" class="btn danger" id="delete-all">Tüm vergi verilerimi sil</button>
+            <p class="privacy" id="delete-note" role="status" style="margin:0"></p>
           </div>
-          <p class="privacy">🔒 Bilgilerinizi yalnızca siz görürsünüz. Kayıtlı veriler, hesabınıza bağlı olarak saklanır ve buradan her an silinebilir. Bu form ELSTER'in yerine geçmez: beyannamenizi ELSTER üzerinden kendiniz verirsiniz.</p>
+          <p class="privacy">🔒 Bilgilerinizi yalnızca siz görürsünüz. Tek istisna: AbiBOT'a vergi sorusu sorduğunuzda buraya kaydettiğiniz bilgiler de yanıt için yapay zekâ sağlayıcımıza (Anthropic) iletilir (<a href="legal.html#section-abibot" style="color:var(--blue)">gizlilik metni</a>). Kayıtlı veriler, hesabınıza bağlı olarak saklanır ve buradan her an silinebilir. Bu form ELSTER'in yerine geçmez: beyannamenizi ELSTER üzerinden kendiniz verirsiniz.</p>
         </aside>
       </div>
     </div>
@@ -218,6 +229,9 @@
     const STATES = [['', '—'], ['BW', 'Baden-Württemberg'], ['BY', 'Bayern'], ['BE', 'Berlin'], ['BB', 'Brandenburg'], ['HB', 'Bremen'], ['HH', 'Hamburg'], ['HE', 'Hessen'], ['MV', 'Mecklenburg-Vorpommern'], ['NI', 'Niedersachsen'], ['NW', 'Nordrhein-Westfalen'], ['RP', 'Rheinland-Pfalz'], ['SL', 'Saarland'], ['SN', 'Sachsen'], ['ST', 'Sachsen-Anhalt'], ['SH', 'Schleswig-Holstein'], ['TH', 'Thüringen']];
     const married = (d) => d.marital_status === 'married';
     const joint = (d) => married(d) && d.spouse_lives_in_germany === true && d.joint_assessment !== false;
+    const CHURCH = window.BBTax.church;     // the consent for the questions about the church, the same as in the chat
+    const churchOk = (d) => !!d[CHURCH.consent];
+    const MOST = { '€': 10000000, km: 1000, 'gün': 366, 'kişi': 50 };   // more than this is a typing mistake
 
     const SECTIONS = [
       { title: 'Kişisel bilgiler', form: 'ESt 1 A (Hauptvordruck)', open: true, fields: [
@@ -225,8 +239,9 @@
         { k: 'spouse_lives_in_germany', tr: "Eşiniz Almanya'da mı yaşıyor?", de: 'Ehegatte im Inland', type: 'bool', show: married },
         { k: 'joint_assessment', tr: 'Ortak beyan', de: 'Zusammenveranlagung', type: 'bool', show: (d) => married(d) && d.spouse_lives_in_germany === true, hint: 'Eşler genellikle ortak beyanda bulunur (Splittingtarif).' },
         { k: 'federal_state', tr: 'Eyalet', de: 'Bundesland', type: 'select', opts: STATES },
-        { k: 'church_member', tr: 'Kilise üyesi misiniz?', de: 'Kirchensteuerpflicht', type: 'bool', hint: 'Lohnsteuerbescheinigung, satır 6’da kilise vergisi varsa: Evet.' },
-        { k: 'spouse_church_member', tr: 'Eşiniz kilise üyesi mi?', de: 'Ehegatte kirchensteuerpflichtig', type: 'bool', show: joint },
+        { consent: true },
+        { k: 'church_member', tr: 'Kilise üyesi misiniz?', de: 'Kirchensteuerpflicht', type: 'bool', show: churchOk, hint: 'Lohnsteuerbescheinigung, satır 6’da kilise vergisi varsa: Evet.' },
+        { k: 'spouse_church_member', tr: 'Eşiniz kilise üyesi mi?', de: 'Ehegatte kirchensteuerpflichtig', type: 'bool', show: (d) => churchOk(d) && joint(d) },
         { k: 'has_children', tr: 'Çocuğunuz var mı?', de: 'Kinder', type: 'bool', hint: 'Çocuklar için Anlage Kind doldurulur; tahmine henüz dahil değil.' },
         { k: 'other_income', tr: 'Ücret dışında geliriniz var mı?', de: 'andere Einkünfte', type: 'bool', hint: 'Kira, serbest meslek, faiz gibi. Tahmine dahil değil.' },
       ] },
@@ -276,12 +291,14 @@
       { title: "Türkiye'deki yakınlara destek", form: 'Anlage Unterhalt', open: false, fields: [
         { k: 'family_support_turkey', tr: "Türkiye'deki yakınlarınıza düzenli para gönderiyor musunuz?", de: 'Unterhaltsleistungen', type: 'bool' },
         { k: 'support_payments_eur', tr: 'Yıl içinde gönderilen toplam', de: 'Summe der Zahlungen', type: 'num', show: (d) => d.family_support_turkey === true, hint: 'Banka dekontlarını saklayın; Finanzamt ihtiyaç belgesi (Unterhaltserklärung) ister.' },
-        { k: 'supported_persons_count', tr: 'Desteklenen kişi sayısı', de: 'Anzahl unterstützter Personen', type: 'int', show: (d) => d.family_support_turkey === true },
+        { k: 'supported_persons_count', tr: 'Desteklenen kişi sayısı', de: 'Anzahl unterstützter Personen', type: 'int', unit: 'kişi', show: (d) => d.family_support_turkey === true },
       ] },
     ];
     const FIELD_BY_KEY = {};
     SECTIONS.forEach((s) => s.fields.forEach((f) => { if (f.k) FIELD_BY_KEY[f.k] = f; }));
     FIELD_BY_KEY.tax_year = { tr: 'Vergi yılı' };
+    // "Brüt ücret" stands twice in the form
+    const label = (k) => { const t = FIELD_BY_KEY[k] ? FIELD_BY_KEY[k].tr : k; return k.startsWith('spouse_') && !/^Eş/.test(t) ? 'Eşiniz: ' + t : t; };
 
     const WARN_TR = {
       vorsorge_estimated: 'Sigorta primleri girilmediği için kabaca tahmin edildi.',
@@ -290,18 +307,22 @@
       children_not_included: 'Çocuklar için Kinderfreibetrag dahil değil.',
       other_income_not_included: 'Ücret dışındaki gelirler dahil değil.',
       married_no_splitting: "Eşiniz Almanya'da yaşamadığı için tek kişilik tarife ile hesaplandı.",
+      married_separate: 'Ayrı beyan seçildiği için tek kişilik tarife ile hesaplandı.',
+      church_unknown: 'Kilise üyeliği sorusu yanıtlanmadı; tahminde kilise vergisi yok.',
+      church_one_unknown: 'Eşlerden birinin kilise üyeliği sorusu yanıtlanmadı; tahminde onun kilise vergisi yok.',
       church_tax_not_included: 'Kilise vergisi hesaplanamadı (eyalet eksik).',
       church_tax_mixed_simplified: 'Eşlerden yalnızca biri kilise üyesi; kilise vergisi basitleştirildi.',
       soli_paid_unknown: 'Ödenen dayanışma vergisi girilmedi; 0 kabul edildi.',
     };
 
-    const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const esc = window.escBB;
+    const today = () => new Date().toLocaleDateString('sv'); // 2026-12-24
     const eur = (n) => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' €';
 
-    let userId = null;
-    let data = {};          // Angaben des gewählten Jahres
+    let userId = null, jwt = '';
+    let data = {};          // Angaben des gewählten Jahres: gespeichert + gerade eingetippt
     let year = null;
-    const rowsByYear = {};  // alle gespeicherten Jahre
+    let rowsByYear = {};    // alle gespeicherten Jahre
 
     // ── Formular aufbauen ──
     function renderForm() {
@@ -316,6 +337,7 @@
         const body = det.querySelector('.sec-body');
         s.fields.forEach((f) => {
           if (f.note) { const p = document.createElement('p'); p.className = 'sec-note'; p.textContent = f.note; body.appendChild(p); return; }
+          if (f.consent) { body.appendChild(churchBox()); return; }
           const id = 'f_' + f.k;
           const wrap = document.createElement('div');
           wrap.className = 'field';
@@ -335,6 +357,7 @@
           const el = wrap.querySelector('#' + id);
           el.addEventListener('input', () => onFieldChange(f, el));
           el.addEventListener('change', () => onFieldChange(f, el));
+          el.addEventListener('blur', () => leaveField(f, el));
         });
         host.appendChild(det);
       });
@@ -358,88 +381,266 @@
         const el = document.getElementById('f_' + k);
         if (!el) return;
         const v = data[k];
-        if (v == null) el.value = '';
-        else if (f.type === 'bool') el.value = v ? 'true' : 'false';
-        else if (f.type === 'num' || f.type === 'int') el.value = String(v).replace('.', ',');
-        else el.value = v;
+        if (el === document.activeElement || refused[k]) return; // what somebody is typing stays as it is
+        el.value = shown(f, v);
       });
       updateVisibility();
+    }
+    // 45000 → "45.000", 12.5 → "12,50"; true → "true", the value of the option
+    function shown(f, v) {
+      if (v == null) return '';
+      if (f.type !== 'num' && f.type !== 'int') return String(v);
+      return Number.isFinite(+v) ? (+v).toLocaleString('tr-TR', { minimumFractionDigits: f.unit || v % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 }) : '';
+    }
+
+    // ── What was typed and what is saved ──
+    // rowsByYear: the rows as the database has them. unsaved: typed since then (field → value, null = emptied);
+    // sending: on its way. Only these fields are written, so two windows, or the form and the chat, do not overwrite
+    // each other. refused (field → sentence): stands in the field but cannot be saved like this.
+    let unsaved = {}, sending = {}, refused = {};
+    let saving = null, saveError = '', timer = null, writes = 0;
+    const isOpen = () => Object.keys(unsaved).length > 0;
+    const stored = () => ({ ...rowsByYear[year], ...sending, ...unsaved });
+
+    function current() {
+      const d = stored();
+      if (!churchOk(d)) CHURCH.fields.forEach((k) => delete d[k]);
+      Object.keys(d).forEach((k) => { if (d[k] == null) delete d[k]; });
+      return { ...d, tax_year: year };
+    }
+
+    function update() {
+      data = current();
+      fillForm();
+      if (document.body.classList.contains('guide-mode')) renderGuide();
+      renderState();
     }
 
     function updateVisibility() {
       setTimeout(renderSteps, 0);
       SECTIONS.forEach((s, si) => {
         const det = document.querySelector(`.section[data-si="${si}"]`);
-        if (det) det.hidden = s.show ? !s.show(data) : false;
+        const away = s.show ? !s.show(data) : false;
+        if (det) det.hidden = away;
         s.fields.forEach((f) => {
           if (!f.k) return;
           const w = document.querySelector(`.field[data-k="${f.k}"]`);
-          if (w) w.classList.toggle('hidden', f.show ? !f.show(data) : false);
+          const hidden = away || (f.show ? !f.show(data) : false);
+          if (w) w.classList.toggle('hidden', hidden);
+          if (hidden && refused[f.k]) { mark(f.k, ''); document.getElementById('f_' + f.k).value = shown(f, data[f.k]); }
         });
       });
+      const answers = CHURCH.fields.some((k) => stored()[k] != null);
+      document.getElementById('church-ok').checked = churchOk(data);
+      document.getElementById('church-old').hidden = churchOk(data) || !answers;
+    }
+
+    // The sentence stands under the field; without one the field is in order again
+    function mark(k, sentence) {
+      const el = document.getElementById('f_' + k), id = 'f_' + k + '_err';
+      document.getElementById(id)?.remove();
+      el.removeAttribute('aria-invalid');
+      el.removeAttribute('aria-describedby');
+      if (!sentence) { delete refused[k]; return; }
+      el.closest('.field').insertAdjacentHTML('beforeend', `<div class="err" id="${id}">${esc(sentence)}</div>`);
+      el.setAttribute('aria-invalid', 'true');
+      el.setAttribute('aria-describedby', id);
+    }
+    function showRefused() {
+      Object.keys(refused).forEach((k) => mark(k, refused[k]));
+      renderState();
+    }
+
+    // What stands in the field: { value } (null = empty) or { error }
+    function readValue(f, el) {
+      if (f.type === 'date') {
+        if (el.validity.badInput) return { error: 'Tarih eksik: gün, ay ve yıl yaz.' };
+        if (el.value && (el.value < '1950-01-01' || el.value > today())) return { error: '1950 ile bugün arasında bir tarih yaz.' };
+      }
+      if (f.type !== 'num' && f.type !== 'int') return { value: parseValue(f, el.value) };
+      const n = bbNum(el.value), unit = f.unit || '€';
+      if (n === null) return { value: null };
+      if (Number.isNaN(n)) return { error: 'Bu bir sayı değil. Örnek: 45.000 veya 1.234,50' };
+      if (n < 0) return { error: 'Eksi işareti olmadan yaz.' };
+      if (n > MOST[unit]) return { error: `En fazla ${shown(f, MOST[unit])} ${unit} yazılabilir.` };
+      if (f.type === 'int' && n % 1) return { error: 'Tam sayı yaz.' };
+      return { value: Math.round(n * 100) / 100 };
     }
 
     function onFieldChange(f, el) {
-      const v = parseValue(f, el.value);
-      if (v === undefined) { el.setCustomValidity('Lütfen geçerli bir sayı girin'); el.reportValidity(); return; }
-      el.setCustomValidity('');
-      if (v === null) delete data[f.k]; else data[f.k] = v;
-      updateVisibility();
-      scheduleSave();
+      const { value, error } = readValue(f, el);
+      if (error) { refused[f.k] = error; delete unsaved[f.k]; }
+      else {
+        if (refused[f.k]) mark(f.k, '');
+        if ((stored()[f.k] ?? null) !== value) unsaved[f.k] = value;
+      }
+      changed();
+    }
+    // While somebody is typing nothing is marked yet: "1.2" is on its way to "1.234"
+    function leaveField(f, el) {
+      const { error } = readValue(f, el);
+      if (error) { refused[f.k] = error; showRefused(); } else el.value = shown(f, data[f.k]);
+    }
+    function changed() {
+      update();
+      clearTimeout(timer);
+      timer = setTimeout(() => { showRefused(); save(); }, 800);
     }
 
-    // ── Speichern + Schätzung (entprellt) ──
-    let timer = null;
-    function scheduleSave() {
-      setState('Kaydediliyor…');
-      clearTimeout(timer);
-      timer = setTimeout(() => { timer = null; saveAndEstimate(); }, 800);
+    // The tick before the two questions about the church. Without it the answers are deleted.
+    function setChurch(ok) {
+      if (ok) unsaved[CHURCH.consent] = new Date().toISOString();
+      else if (CHURCH.fields.some((k) => stored()[k] != null)
+        && !confirm('İznini geri alırsan kilise üyeliği ve kilise vergisiyle ilgili yanıtların silinir. Devam edilsin mi?')) { update(); return; }
+      else [CHURCH.consent, ...CHURCH.fields].forEach((k) => { unsaved[k] = null; });
+      changed();
+    }
+    function churchBox() {
+      const box = document.createElement('div'), text = CHURCH.text.tr;
+      box.className = 'church';
+      box.innerHTML = `<label><input type="checkbox" id="church-ok" aria-describedby="church-why"><span>${esc(text.label)}</span></label>
+        <p id="church-why">${esc(text.why)} <a href="legal.html#section-abibot" target="_blank">Gizlilik metni</a></p>
+        <p id="church-old" hidden>Daha önce verdiğin kilise yanıtları izin olmadığı için gösterilmiyor ve hesaba katılmıyor. İzin verirsen yeniden kullanılır. <button type="button" class="mode-toggle">Bu yanıtları sil</button></p>`;
+      box.querySelector('input').addEventListener('change', (e) => setChurch(e.target.checked));
+      box.querySelector('button').addEventListener('click', () => { CHURCH.fields.forEach((k) => { unsaved[k] = null; }); changed(); });
+      return box;
     }
 
     function setState(t, err) {
       const s = document.getElementById('save-state');
-      s.textContent = t;
+      if (s.textContent !== t) s.textContent = t;
       s.classList.toggle('err', !!err);
     }
-
-    async function saveAndEstimate() {
-      data.tax_year = year;
-      const { error } = await sb.from('tax_returns').upsert(
-        { user_id: userId, tax_year: year, data },
-        { onConflict: 'user_id,tax_year' },
-      );
-      if (error) { setState('Kaydedilemedi. Lütfen tekrar deneyin.', true); console.error(error); }
-      else { rowsByYear[year] = { ...data }; setState('✓ Kaydedildi'); }
-      await estimate();
+    function renderState() {
+      const wrong = Object.keys(refused)[0], failed = isOpen() && saveError && !saving;
+      document.getElementById('save-again').hidden = !failed;
+      if (failed) setState('Kaydedilemedi. ' + saveError, true);
+      else if (wrong && document.getElementById('f_' + wrong).hasAttribute('aria-invalid')) setState('Kaydedilmedi: ' + label(wrong), true);
+      else if (wrong || isOpen() || saving) setState('Kaydediliyor…');
+      else setState(rowsByYear[year] ? '✓ Kaydedildi' : 'Henüz kayıt yok');
     }
 
-    async function estimate() {
-      const box = document.getElementById('estimate');
+    // ── Save ──
+    const headers = () => ({ 'Content-Type': 'application/json', apikey: SUPABASE_ANON, Authorization: 'Bearer ' + jwt });
+
+    // keepalive: the request arrives even when the page is closed right after typing. → the whole row
+    async function store(y, values) {
+      const set = {}, remove = [];
+      Object.entries(values).forEach(([k, v]) => { if (v === null) remove.push(k); else set[k] = v; });
+      writes += 1;
+      let res, out = null;
       try {
-        const { data: { session } } = await sb.auth.getSession();
-        if (!session) return;
-        const res = await fetch(SUPABASE_URL + '/functions/v1/abibot-chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON, Authorization: 'Bearer ' + session.access_token },
-          body: JSON.stringify({ mode: 'tax_estimate', taxData: { ...data, tax_year: year } }),
+        res = await fetch(SUPABASE_URL + '/rest/v1/rpc/bb_tax_save', {
+          method: 'POST', keepalive: true, headers: headers(), body: JSON.stringify({ p_year: y, p_set: set, p_remove: remove }),
         });
-        const out = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(out.error || res.status);
-        renderEstimate(out.taxEstimate);
+        out = await res.json().catch(() => null);
+      } catch (e) { /* no connection: `res` stays empty */ }
+      if (res && res.ok && out) return out;
+      throw new Error(out && out.code === 'P0001' ? out.message : help(res ? null : { code: 'offline' }));
+    }
+
+    // One request after the other. What could not be saved stays open and goes out with the next one. → everything saved?
+    async function save() {
+      clearTimeout(timer); timer = null;
+      while (saving) await saving;
+      if (!isOpen() || !userId) return true;
+      const y = year, isNew = !rowsByYear[y];
+      sending = unsaved; unsaved = {};
+      saving = (async () => {
+        let row = null;
+        try { row = await store(y, sending); saveError = ''; } catch (e) { saveError = e.message; }
+        saving = null;
+        if (!userId) return false; // logged out in the meantime
+        if (row) rowsByYear[y] = row; else unsaved = { ...sending, ...unsaved };
+        sending = {};
+        if (row && isNew) fillYearSelect(year);
+        update();
+        estimate();
+        return !!row;
+      })();
+      renderState();
+      return saving;
+    }
+
+    // The page is closed or goes into the background: what is open goes out now
+    function leave() {
+      if (!isOpen()) return;
+      if (saving) store(year, unsaved).catch(() => {}); // it stays open too: save() sends it again when the page lives on
+      else save();
+    }
+
+    // Everything that was typed is in the database → true. Otherwise the line beside the year says what is missing.
+    async function settle() {
+      while (saving || isOpen()) { if (!(await save())) return false; }
+      showRefused();
+      const wrong = Object.keys(refused)[0];
+      if (!wrong) return true;
+      document.body.classList.remove('guide-mode');
+      step = SECTIONS.findIndex((s) => s.fields.some((f) => f.k === wrong));
+      renderSteps();
+      const el = document.getElementById('f_' + wrong);
+      el.closest('details').open = true;
+      el.focus();
+      return false;
+    }
+
+    // ── Read ──
+    async function readRows() {
+      const { data: rows, error, status } = await sb.from('tax_returns').select('tax_year,data,updated_at').eq('user_id', userId).order('updated_at', { ascending: false });
+      if (error) throw failure(error, status);
+      return rows || [];
+    }
+    const failure = (error, status) => Object.assign(new Error(error.message), { code: status ? error.code : 'offline' }); // 0: no answer at all
+    const help = (error) => window.BBTax.help(error, 'tr');
+    const byYear = (rows) => Object.fromEntries(rows.map((r) => [r.tax_year, r.data || {}]));
+
+    // Back in this window: another window or the chat may have saved something in the meantime
+    let lastRead = 0;
+    async function refresh() {
+      if (!userId || year === null || document.hidden || saving || Date.now() - lastRead < 2000) return;
+      if (isOpen()) { save(); return; }
+      lastRead = Date.now();
+      const before = writes;
+      const rows = await readRows().catch(() => null); // without an answer the screen stays as it is
+      if (!rows || !userId || before !== writes) return;
+      const old = JSON.stringify([data, Object.keys(rowsByYear)]);
+      rowsByYear = byYear(rows);
+      if (JSON.stringify([current(), Object.keys(rowsByYear)]) === old) return;
+      fillYearSelect(year);
+      update();
+      estimate();
+    }
+
+    // ── Estimate ──
+    let asked = 0; // only the answer to the last question counts
+    async function estimate() {
+      const turn = ++asked, d = data;
+      try {
+        const res = await fetch(SUPABASE_URL + '/functions/v1/abibot-chat', {
+          method: 'POST', headers: headers(),
+          // An open church question does not stop the calculation; the card then says that this tax is not included
+          body: JSON.stringify({ mode: 'tax_estimate', taxData: { church_member: false, ...d } }),
+        });
+        const out = await res.json();
+        if (!res.ok || !out.taxEstimate) throw new Error('estimate_' + res.status);
+        if (turn === asked) renderEstimate(out.taxEstimate, d);
       } catch (e) {
-        console.error(e);
-        box.innerHTML = '<div class="tax-card info"><div class="tax-card-title">Tahmini hesaplama</div><div>Hesaplama şu anda yapılamadı. Bilgileriniz kaydedildi.</div></div>';
+        if (turn === asked) renderEstimate(null);
       }
     }
 
-    function renderEstimate(est) {
+    function renderEstimate(est, d) { // d: what was calculated
       const box = document.getElementById('estimate');
-      if (!est) { box.innerHTML = ''; return; }
-      if (est.status === 'ok') {
+      if (est && est.status === 'ok') {
         const isRefund = est.refund >= 0;
         const lo = Math.round(Math.min(est.low, est.high)), hi = Math.round(Math.max(est.low, est.high));
         const steps = (est.steps || []).map((st) => `<tr><td>${esc(st.tr)}${st.form ? `<span class="form">ELSTER: ${esc(st.form)}</span>` : ''}</td><td class="amt">${eur(st.amount)}</td></tr>`).join('');
-        const warns = (est.warnings || []).map((w) => WARN_TR[w]).filter(Boolean);
+        const keys = new Set(est.warnings), church = joint(d) ? [d.church_member, d.spouse_church_member] : [d.church_member];
+        if (church.some((answer) => answer == null)) { // whose answer is missing, the form knows better than the server
+          ['church_unknown', 'church_tax_mixed_simplified'].forEach((k) => keys.delete(k));
+          keys.add(church.includes(true) ? 'church_one_unknown' : 'church_unknown');
+        }
+        const warns = [...keys].map((w) => WARN_TR[w]).filter(Boolean);
         box.innerHTML = `<div class="tax-card">
           <div class="tax-card-title">Tahmini hesaplama · ${esc(est.tax_year)}</div>
           <div class="tax-card-main ${isRefund ? 'refund' : 'due'}">${isRefund ? 'Tahmini iade' : 'Tahmini ek ödeme'}: ≈ ${eur(Math.round(Math.abs(est.refund)))}</div>
@@ -450,15 +651,16 @@
           ${warns.length ? `<ul>${warns.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
           <div class="tax-card-foot">Bağlayıcı olmayan bir tahmindir. Resmî kaynaklardan alınmış, kontrol edilmiş değerlerle hesaplanır; kesin tutarı Finanzamt'ın Steuerbescheid'i belirler.</div>
         </div>`;
-      } else if (est.status === 'missing_data') {
-        const labels = (est.missing || []).map((k) => (FIELD_BY_KEY[k] && FIELD_BY_KEY[k].tr) || k);
+      } else if (est && est.status === 'missing_data') {
+        const labels = (est.missing || []).map(label);
         box.innerHTML = `<div class="tax-card info"><div class="tax-card-title">Tahmini hesaplama</div>
           <div>Hesaplama için şu bilgiler eksik:</div><ul>${labels.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div>`;
-      } else if (est.status === 'no_facts') {
+      } else if (est && est.status === 'no_facts') {
         box.innerHTML = `<div class="tax-card info"><div class="tax-card-title">Tahmini hesaplama</div>
           <div>${esc(est.tax_year)} vergi yılı için kontrol edilmiş hesaplama değerleri henüz hazır değil. Bilgileriniz yine de kaydedilir.</div></div>`;
       } else {
-        box.innerHTML = '';
+        box.innerHTML = `<div class="tax-card info"><div class="tax-card-title">Tahmini hesaplama</div>
+          <div>Hesaplama şu anda yapılamadı.</div><button type="button" class="mode-toggle" id="estimate-again">Tekrar dene</button></div>`;
       }
     }
 
@@ -618,98 +820,159 @@
 
     async function copyValue(btn) {
       const v = btn.dataset.copy || '';
+      let ok = true;
       try { await navigator.clipboard.writeText(v); }
       catch (e) {
         const t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select();
-        try { document.execCommand('copy'); } catch (_) { /* ignore */ }
+        try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
         t.remove();
       }
-      btn.textContent = '✓ Kopyalandı';
-      btn.classList.add('ok');
+      btn.textContent = ok ? '✓ Kopyalandı' : 'Kopyalanamadı';
+      btn.classList.toggle('ok', ok);
       setTimeout(() => { btn.textContent = 'Kopyala'; btn.classList.remove('ok'); }, 1500);
     }
 
     // ── Jahr wechseln ──
     function selectYear(y) {
       year = y;
-      data = rowsByYear[y] ? { ...rowsByYear[y] } : {};
-      data.tax_year = y;
-      fillForm();
-      setState(rowsByYear[y] ? '✓ Kayıtlı' : 'Henüz kayıt yok');
-      if (document.body.classList.contains('guide-mode')) renderGuide();
+      unsaved = {}; saveError = '';
+      Object.keys(refused).forEach((k) => mark(k, ''));
+      document.getElementById('estimate').innerHTML = '';
+      update();
       const u = new URL(location.href);
       u.searchParams.set('yil', y);
       history.replaceState(null, '', u);
       estimate();
     }
 
+    let factYears = null; // years the calculation has checked values for; null = not known
     function fillYearSelect(selected) {
       const now = new Date().getFullYear();
-      const years = new Set([now, now - 1, now - 2, now - 3, now - 4, ...Object.keys(rowsByYear).map(Number)]);
+      const years = new Set([selected, now, now - 1, now - 2, now - 3, now - 4, ...Object.keys(rowsByYear).map(Number)]);
       const sel = document.getElementById('year-select');
       sel.innerHTML = [...years].sort((a, b) => b - a)
-        .map((y) => `<option value="${y}">${y}${rowsByYear[y] ? ' ✓' : ''}</option>`).join('');
+        .map((y) => `<option value="${y}">${y}${rowsByYear[y] ? ' ✓' : ''}${factYears && !factYears.has(y) ? ' (tahmin yok)' : ''}</option>`).join('');
       sel.value = String(selected);
     }
 
     // ── Löschen ──
-    async function deleteYear() {
-      if (!confirm(`${year} yılına ait tüm vergi bilgileriniz silinsin mi? Bu işlem geri alınamaz.`)) return;
-      const { error } = await sb.from('tax_returns').delete().eq('user_id', userId).eq('tax_year', year);
-      if (error) { setState('Silinemedi. Lütfen tekrar deneyin.', true); return; }
-      delete rowsByYear[year];
+    // First nothing may be on its way any more. "Silindi" only when a look into the database finds no row.
+    async function erase(y) {
+      const app = document.getElementById('app'), note = document.getElementById('delete-note'), button = document.activeElement;
+      note.textContent = '';
+      if (!confirm(y ? `${y} yılına ait tüm vergi bilgileriniz silinsin mi? Bu işlem geri alınamaz.`
+        : 'Bütün yıllara ait tüm vergi bilgileriniz silinsin mi? Bu işlem geri alınamaz.')) return;
+      app.inert = true;
+      note.textContent = 'Siliniyor…';
+      clearTimeout(timer); timer = null;
+      while (saving) await saving;
+      writes += 1;
+      const open = unsaved;
+      unsaved = {};
+      let rows = null, problem = 'Silinemedi. ';
+      try {
+        const all = sb.from('tax_returns').delete().eq('user_id', userId);
+        const { error, status } = await (y ? all.eq('tax_year', y) : all);
+        if (error) throw failure(error, status);
+        problem = 'Silindi mi, kontrol edilemedi. ';
+        rows = await readRows();
+        if (rows.some((r) => !y || r.tax_year === y)) { problem = 'Silinemedi. Tekrar dene.'; rows = null; }
+      } catch (e) { problem += help(e); }
+      writes += 1;
+      app.inert = false;
+      button.focus();
+      if (!userId) return;
+      if (!rows) {
+        unsaved = open;
+        note.textContent = problem;
+        renderState();
+        return;
+      }
+      rowsByYear = byYear(rows);
       fillYearSelect(year);
       selectYear(year);
-      setState('Silindi');
+      note.textContent = y ? `${y} yılının bilgileri silindi.` : 'Tüm vergi bilgilerin silindi.';
+      if (!y && await hasSummary()) {
+        note.insertAdjacentHTML('beforeend', ' Danışman siparişine yazdığın özet ayrı duruyor; silinmesini istersen <a href="iletisim.html?konu=kvkk">bize yaz</a>.');
+      }
     }
-
-    async function deleteAll() {
-      if (!confirm('Bütün yıllara ait tüm vergi bilgileriniz silinsin mi? Bu işlem geri alınamaz.')) return;
-      const { error } = await sb.from('tax_returns').delete().eq('user_id', userId);
-      if (error) { setState('Silinemedi. Lütfen tekrar deneyin.', true); return; }
-      Object.keys(rowsByYear).forEach((k) => delete rowsByYear[k]);
-      fillYearSelect(year);
-      selectYear(year);
-      setState('Tüm veriler silindi');
+    // The summary for a tax adviser belongs to the order and is not deleted here. Not known → rather say it.
+    async function hasSummary() {
+      const { data: rows, error } = await sb.from('tax_orders').select('id').eq('user_id', userId).not('summary_text', 'is', null).limit(1);
+      return !!error || rows.length > 0;
     }
 
     // ── Start ──
-    async function init() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) {
-        const g = document.getElementById('gate');
-        g.innerHTML = 'Vergi formunu kullanmak için <a href="login.html">giriş yapın</a>.';
+    // Without a login nothing of the form stays on the screen
+    function showGate() {
+      userId = null; jwt = ''; data = {}; rowsByYear = {}; unsaved = {}; refused = {}; asked += 1;
+      clearTimeout(timer); timer = null;
+      document.getElementById('app').hidden = true;
+      ['sections', 'elster-guide', 'estimate'].forEach((id) => { document.getElementById(id).innerHTML = ''; });
+      const g = document.getElementById('gate');
+      g.innerHTML = `Vergi formunu kullanmak için <a href="login.html?redirect=${encodeURIComponent('vergi-formu.html' + location.search)}">giriş yap</a>.`;
+      g.hidden = false;
+    }
+
+    // An empty form instead of the saved one would look as if everything were gone, so nothing opens until the rows are here
+    async function load() {
+      const g = document.getElementById('gate');
+      let rows;
+      g.hidden = true;
+      try { rows = await readRows(); }
+      catch (e) {
+        g.innerHTML = '<p role="alert">Vergi bilgilerin yüklenemedi. Kayıtlı bilgilerin duruyor. ' + help(e) + '</p><button type="button" class="btn" id="load-again" style="margin-top:12px">Tekrar dene</button>';
         g.hidden = false;
+        document.getElementById('load-again').addEventListener('click', load, { once: true });
         return;
       }
-      userId = session.user.id;
-      const { data: rows, error } = await sb.from('tax_returns').select('tax_year,data,updated_at').order('updated_at', { ascending: false });
-      if (error) console.error(error);
-      (rows || []).forEach((r) => { rowsByYear[r.tax_year] = r.data || {}; });
-
+      if (!userId) return;
+      lastRead = Date.now();
+      rowsByYear = byYear(rows);
       const qs = Number(new URLSearchParams(location.search).get('yil'));
-      const latest = rows && rows[0] ? rows[0].tax_year : new Date().getFullYear() - 1;
+      const latest = rows[0] ? rows[0].tax_year : new Date().getFullYear() - 1;
       const start = qs >= 2000 && qs <= 2100 ? qs : latest;
+      fillYearSelect(start);
+      document.getElementById('app').hidden = false;
+      selectYear(start);
+      const { data: facts } = await sb.from('tax_facts').select('tax_year').eq('active', true).not('verified_at', 'is', null);
+      if (facts && facts.length && userId) { factYears = new Set(facts.map((r) => r.tax_year)); fillYearSelect(year); }
+    }
+
+    async function init() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) { showGate(); return; }
+      userId = session.user.id;
+      jwt = session.access_token;
+      sb.auth.onAuthStateChange((event, now) => {
+        if (!userId) return;
+        if (event === 'SIGNED_OUT' || (now && now.user.id !== userId)) showGate();
+        else if (now) jwt = now.access_token;
+      });
 
       renderForm();
-      fillYearSelect(start);
       document.getElementById('year-select').addEventListener('change', async (e) => {
         // Offene Änderungen erst für das alte Jahr speichern.
-        if (timer) { clearTimeout(timer); timer = null; await saveAndEstimate(); }
-        selectYear(Number(e.target.value));
+        const sections = document.getElementById('sections');
+        sections.inert = true;
+        const done = await settle();
+        sections.inert = false;
+        if (done) selectYear(Number(e.target.value)); else e.target.value = String(year);
       });
-      document.getElementById('delete-year').addEventListener('click', deleteYear);
+      document.getElementById('save-again').addEventListener('click', save);
+      document.getElementById('estimate').addEventListener('click', (e) => { if (e.target.closest('#estimate-again')) estimate(); });
+      document.getElementById('delete-year').addEventListener('click', () => erase(year));
+      document.getElementById('delete-all').addEventListener('click', () => erase(null));
       document.getElementById('step-prev').addEventListener('click', () => goStep(-1));
       document.getElementById('step-next').addEventListener('click', () => goStep(1));
       document.getElementById('steps').addEventListener('click', (e) => {
         const b = e.target.closest('[data-step]');
-        if (b) { step = Number(b.dataset.step); renderSteps(); }
+        if (b) { step = Number(b.dataset.step); renderSteps(); document.querySelector('.step-pill.active').focus(); }
       });
       document.getElementById('mode-toggle').addEventListener('click', (e) => {
         const all = document.body.classList.toggle('all-mode');
         e.target.textContent = all ? 'Adım adım göster' : 'Tüm bölümleri tek sayfada göster';
       });
-      document.getElementById('delete-all').addEventListener('click', deleteAll);
       document.getElementById('open-guide').addEventListener('click', openGuide);
       document.getElementById('elster-guide').addEventListener('click', (e) => {
         const c = e.target.closest('.eg-copy');
@@ -717,8 +980,15 @@
         if (e.target.closest('#guide-back')) closeGuide();
         else if (e.target.closest('#guide-print')) window.print();
       });
-      document.getElementById('app').hidden = false;
-      selectYear(start);
+
+      document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); else refresh(); });
+      window.addEventListener('focus', refresh);
+      window.addEventListener('pagehide', leave);
+      window.addEventListener('online', save);
+      window.addEventListener('beforeunload', (e) => { // only when leaving would lose something
+        if ((isOpen() && saveError) || Object.keys(refused).length) { e.preventDefault(); e.returnValue = true; }
+      });
+      load();
     }
 
     init();
