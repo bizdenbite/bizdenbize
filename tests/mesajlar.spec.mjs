@@ -68,6 +68,14 @@ const comeBack = (page, seconds) => page.evaluate((s) => {
   window.dispatchEvent(new PageTransitionEvent('pageshow'));
 }, seconds);
 
+// Another tab comes to the front (true), or this one comes back (false)
+const tab = (page, hidden) => page.evaluate((h) => {
+  const now = Date.now;
+  Date.now = () => now() - 6e4; // the menu asked a moment ago and does not ask again; the minute is for slow computers
+  Object.defineProperties(document, { hidden: { configurable: true, get: () => h }, visibilityState: { configurable: true, get: () => (h ? 'hidden' : 'visible') } });
+  document.dispatchEvent(new Event('visibilitychange'));
+}, hidden);
+
 const PEOPLE = [[1, 'Ayşe', 'Yılmaz'], [2, 'Mehmet', 'Öztürk'], [5, 'Zeynep', 'Demir']].map(([n, first_name, last_name]) => ({ id: uid(n), first_name, last_name, city: 'Köln' }));
 const people = (query) => PEOPLE.filter((p) => query.get('id').includes(p.id)); // everybody else has left
 const talk = (n, more) => ({ id: uid(n + 5), participant_1: n % 2 ? ME : uid(n), participant_2: n % 2 ? uid(n) : ME, listing_id: null, last_message: `Son mesaj ${n}`, last_message_at: ago(n), created_at: ago(n), ...more });
@@ -388,12 +396,6 @@ test('açık sohbete gelen mesaj, sekme arkadayken okunmuş sayılmıyor; sekmey
     'POST rpc/unread_message_count': () => all.filter((m) => !m.is_read).length,
     'POST rpc/mark_conversation_read': () => { all.forEach((m) => { m.is_read = true; }); return []; },
   }, { live });
-  const tab = (hidden) => page.evaluate((h) => { // the browser says so when another tab comes to the front, and when this one comes back
-    const now = Date.now;
-    Date.now = () => now() - 6e4; // the menu asked a moment ago and does not ask again; the minute is for slow computers
-    Object.defineProperties(document, { hidden: { configurable: true, get: () => h }, visibilityState: { configurable: true, get: () => (h ? 'hidden' : 'visible') } });
-    document.dispatchEvent(new Event('visibilitychange'));
-  }, hidden);
   const read = () => asked.filter((q) => q.name === 'POST rpc/mark_conversation_read').map((q) => q.body.p_conversation_id);
   const loaded = () => asked.filter((q) => q.name === 'GET messages' && q.query.get('limit')).length;
   const arrives = (n) => { all.push(message(n, { is_read: false })); live.tell('messages', message(n, { conversation_id: talk(1).id, is_read: false })); };
@@ -402,7 +404,7 @@ test('açık sohbete gelen mesaj, sekme arkadayken okunmuş sayılmıyor; sekmey
   await expect(page.locator('.bubble')).toHaveCount(1);
   await expect.poll(live.tables).toEqual(['messages', 'messages', 'notifications']);
 
-  await tab(true);
+  await tab(page, true);
   arrives(2);
   arrives(3);
   await expect(page.locator('.bubble')).toHaveText(['Mesaj 1', 'Mesaj 2', 'Mesaj 3']);
@@ -412,14 +414,99 @@ test('açık sohbete gelen mesaj, sekme arkadayken okunmuş sayılmıyor; sekmey
   await page.waitForTimeout(300);
   expect(read()).toEqual([]);
 
-  await tab(false);
+  await tab(page, false);
   await expect(badge).toBeHidden();
   await expect(first).not.toHaveClass(/unread/);
   expect(read()).toEqual([talk(1).id]);
-  await tab(true);
-  await tab(false); // nothing new: nothing to mark
+  await tab(page, true);
+  await tab(page, false); // nothing new: nothing to mark
   arrives(4); // this one is seen at once
   await expect.poll(read).toEqual([talk(1).id, talk(1).id]);
+  await close();
+});
+
+test('"okundu" gidemezse kaybolmuyor: bağlantı gelince ya da sekmeye dönünce yeniden gidiyor, aynı anda iki kez gitmiyor', async ({ browser }) => {
+  const all = [message(1)], live = liveRows(), here = (query) => query.get('conversation_id') === `eq.${talk(1).id}`;
+  const done = () => { all.forEach((m) => { m.is_read = true; }); return []; };
+  let mark = () => FAIL, release;
+  const slow = (answer) => () => new Promise((r) => { release = () => r(answer()); });
+  const { page, asked, close } = await open(browser, 'messages.html', {
+    ...TALKS,
+    'GET messages': (query) => (query.get('select') === 'conversation_id' ? all.filter((m) => !m.is_read).map(() => ({ conversation_id: talk(1).id })) : here(query) ? [...all].reverse() : [message(50)]),
+    'POST rpc/unread_message_count': () => all.filter((m) => !m.is_read).length,
+    'POST rpc/mark_conversation_read': () => mark(),
+  }, { live });
+  const online = () => page.evaluate(() => window.dispatchEvent(new Event('online')));
+  const read = () => asked.filter((q) => q.name === 'POST rpc/mark_conversation_read').map((q) => q.body.p_conversation_id);
+  const marks = async (n) => { // so many requests until now, and no further one
+    await expect.poll(() => read().length).toBe(n);
+    await page.waitForTimeout(300);
+    expect(read()).toEqual(Array(n).fill(talk(1).id));
+  };
+  const arrives = async (n) => {
+    all.push(message(n, { is_read: false }));
+    live.tell('messages', message(n, { conversation_id: talk(1).id, is_read: false }));
+    await expect(page.locator('.bubble').last()).toHaveText(`Mesaj ${n}`);
+  };
+  const loaded = () => asked.filter((q) => q.name === 'GET messages' && q.query.get('limit')).length;
+  const conv = page.locator('.conv-item'), badge = page.locator('.nav-msg-badge');
+  await conv.first().click();
+  await expect(page.locator('.bubble')).toHaveCount(1);
+  await expect.poll(live.tables).toEqual(['messages', 'messages', 'notifications']);
+
+  await tab(page, true);
+  await arrives(2);
+  await expect(conv.first()).toHaveClass(/unread/);
+  await expect.poll(loaded).toBe(2);
+  await marks(0);
+  await page.evaluate(() => { delete window.loadConversations; }); // the menu loads everything again a second after a message, which would also mark it
+  await tab(page, false); // no connection yet
+  await marks(1);
+  await expect(conv.first()).toHaveClass(/unread/);
+  await tab(page, true);
+  await online(); // the connection is back, but nobody looks
+  await marks(1);
+  await tab(page, false);
+  await marks(2);
+
+  mark = slow(done);
+  await online();
+  await tab(page, false); // both at once
+  await marks(3);
+  release();
+  await expect(conv.first()).not.toHaveClass(/unread/);
+  await expect(badge).toBeHidden();
+  await online();
+  await tab(page, false); // it is there: nothing to make up for
+  await marks(3);
+
+  await arrives(3);
+  await marks(4);
+  await arrives(4); // while the request for the one before is on its way
+  await marks(4);
+  release();
+  await marks(5);
+  mark = () => FAIL;
+  await online();
+  release(); // the second one is through as well
+  await marks(5);
+
+  mark = slow(() => FAIL);
+  await arrives(5);
+  await marks(6);
+  mark = () => FAIL;
+  await online(); // the connection changes while the request is on its way, which breaks it off
+  release();
+  await marks(7);
+
+  await conv.nth(1).click(); // another conversation is open now: the first one is not marked behind its back
+  await expect(page.locator('.bubble')).toHaveText(['Mesaj 50']);
+  await online();
+  await tab(page, false);
+  await marks(7);
+  mark = done;
+  await conv.first().click();
+  await marks(8);
   await close();
 });
 

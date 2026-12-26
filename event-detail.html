@@ -275,6 +275,7 @@
           ${e.capacity&&!past?`<div class="rc-spots"><span>Kontenjan: ${Number(e.capacity)}</span>${hosted&&e.capacity>taken?` · <span>${e.capacity-taken} yer kaldı</span>`:''}</div>`:''}
           ${past?'<p class="ed-note">Bu etkinlik geçti.</p>':edAction(e, !!joined, taken)}
           <div class="rsvp-share"><button type="button" class="share-btn" data-act="share">💬 WhatsApp</button></div>
+          ${e.created_by===edMe?'':'<button type="button" data-act="report" style="background:none;border:none;padding:4px 0;margin-top:6px;font-size:12px;font-weight:600;color:var(--muted);text-decoration:underline;cursor:pointer;font-family:inherit;">🚩 Bu etkinliği bildir</button>'}
         </div>
         ${mine&&hosted?`<details class="rsvp-card ed-people"><summary>👥 Katılımcılar (${taken})</summary><div></div></details>`:''}
       </div>`;
@@ -340,6 +341,7 @@
     if(!button) return;
     if(button.dataset.act==='register') edAsk('bb_register_event', button);
     else if(button.dataset.act==='cancel'){ if(confirm('Kaydın iptal edilsin mi? Yerin başkasına açılır.')) edAsk('bb_cancel_event', button); }
+    else if(button.dataset.act==='report') bbReport('event', edEvent.id);
     else window.open('https://wa.me/?text='+encodeURIComponent(edEvent.title+' — BizdenBize\n'+location.href), '_blank', 'noopener');
   });
 

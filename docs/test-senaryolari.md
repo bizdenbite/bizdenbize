@@ -79,6 +79,8 @@ Bu liste "site doğru çalışıyor" ne demek, onu yazar. Yeni özellik gelince 
 | M8 | B, A'yı engellesin; A yazsın | Mesaj gitmiyor, A bunu öğreniyor | E |
 | M9 | Mesajı Almancaya çevir | Çeviri geliyor | E |
 | M10 | Gruba katıl, yaz, ayrıl | Hepsi çalışıyor, üye sayısı doğru | E |
+| M11 | B ile sohbeti aç, başka sekmeye geç; B yazsın, sonra sohbete dön | Sen dönmeden mesaj okunmamış sayılıyor; dönünce sayı düşüyor, B'de ✓✓ görünüyor | O+E |
+| M12 | M11'i telefonda dene: uçak modunda sohbete dön, sonra uçak modunu kapat | Bağlantı gelince mesaj okunmuş sayılıyor | O+E |
 
 ## 5. İlanlar
 
@@ -121,6 +123,9 @@ Bu liste "site doğru çalışıyor" ne demek, onu yazar. Yeni özellik gelince 
 | E6 | Blog yazısına yorum | Onay kuralına göre görünüyor | E |
 | E7 | Bülten ve PDF formu | Onay e-postası, sonra dosya geliyor | O+E |
 | E8 | Bülten e-postasındaki "abonelikten çık" bağlantısı | Çalışıyor, bir daha e-posta gelmiyor | E |
+| E9 | Başkasının etkinliğini (listeden ve kendi sayfasından) ve webinarını bildir, "Tamam"a bas | Pencere kapanıyor, yöneticiye her bildirim bir kez düşüyor; kendi kaydında düğme yok | O+E |
+| E10 | Üye olarak geçmiş bir güne etkinlik ve webinar öner | "Geçmiş bir tarih seçemezsin" yazıyor, kayıt gitmiyor | O+E |
+| E11 | Webinar formunu yarım bırak, sayfayı yenile, formu yeniden aç | Yazdıkların duruyor; gönderdikten sonra form boş açılıyor | O+E |
 
 ## 8. AbiBOT ve vergi
 
@@ -146,6 +151,10 @@ Bu liste "site doğru çalışıyor" ne demek, onu yazar. Yeni özellik gelince 
 | N3 | Bildirim listesi | Bildirilen içerik okunuyor, kaldırılabiliyor | E |
 | N4 | Üye sil (**yalnız sandbox**) | Verileri siliniyor, site hata vermiyor | E |
 | N5 | Etkinlik, webinar, işletme onayla | Sitede görünüyor | E |
+| N6 | Yönetici olarak geçmiş bir güne webinar öner | Bir kez soruyor; "hayır" deyince form duruyor, "evet" deyince o günle kaydediliyor | O+E |
+| N7 | Bildirilen bir webinarda "Aç ↗" düğmesine bas | O webinarın düzenleme formu açılıyor | O+E |
+| N8 | Görüşler yönetiminde bir taslağı sil | Adıyla soruyor, siliniyor; yayındaki yazıda "Sil" düğmesi yok | O+E |
+| N9 | Kabul edilmiş bir okur gönderisinin taslağını sil, sonra "Kabul edilen" listesine bak | "Bu gönderinin yazısı silinmiş." yazıyor; "✓ Yeniden yazıya dönüştür" yeni bir taslak açıyor | O+E |
 
 ## 10. Telefon, dil, uygulama
 

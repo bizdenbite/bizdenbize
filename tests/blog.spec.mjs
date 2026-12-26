@@ -742,6 +742,37 @@ test('yönetim, okur yazısı: konuk yazısı olarak taslak açılıyor; yarıda
   await close();
 });
 
+test('yönetim, okur yazısı: yazısı silinmiş gönderi bunu söylüyor ve yeniden taslak olabiliyor; yazısı duran eskisi gibi', async ({ browser }) => {
+  const taken = (n, more) => submission(n, { status: 'accepted', ...more });
+  const { page, sent, log, tables, close } = await admin(browser, { tables: { blog_posts: [post(7)], blog_submissions: [taken(4), taken(5, { post_id: 7 }), taken(6)] } });
+  const item = (n) => page.locator('#subs-list .c-item').filter({ hasText: `Gönderi ${n}` }), again = (n) => button(item(n), '✓ Yeniden yazıya dönüştür');
+  const GONE = 'Bu gönderinin yazısı silinmiş.', MADE = 'Taslak oluşturuldu — "İçerikler" sekmesinde düzenle';
+  await tab(page, 'subs');
+  await button(page, 'Kabul edilen').click();
+  await expect(item(4)).toContainText(GONE);
+  await expect(item(4)).not.toContainText(MADE);
+  await expect(item(5)).toContainText(MADE);
+  await expect(item(5)).not.toContainText(GONE);
+  await expect(item(5).getByRole('button')).toHaveText(['🗑 Sil']);
+
+  await twice(again(4));
+  await expect.poll(() => log.dialogs.pop()).toBe('Taslak oluşturuldu. "İçerikler" sekmesinde düzenleyip yayınlayabilirsin.');
+  await expect(item(4)).toContainText(MADE);
+  await expect(again(4)).toHaveCount(0);
+  expect(tables.blog_posts).toHaveLength(2);
+  expect(tables.blog_posts[1]).toMatchObject({ id: 8, slug: 'gonderi-4-okur-4', title: 'Gönderi 4', is_guest: true, is_published: false });
+  expect(tables.blog_submissions[0]).toMatchObject({ status: 'accepted', post_id: 8 });
+
+  tables.blog_submissions[2].post_id = 7; // somebody else was faster
+  await again(6).click();
+  await expect.poll(() => log.dialogs.pop()).toBe('Değişmedi: bu gönderi bu arada başka bir yerde işlenmiş. Liste yenilendi.');
+  await expect(item(6)).toContainText(MADE);
+  expect(tables.blog_submissions[2].post_id).toBe(7);
+  expect(to(sent, 'PATCH blog_submissions').map((s) => ['id', 'status', 'post_id'].map((c) => s.query.get(c)))).toEqual([['eq.4', 'eq.accepted', 'is.null'], ['eq.6', 'eq.accepted', 'is.null']]);
+  expect(log.dialogs).toEqual([]);
+  await close();
+});
+
 test('yönetim, okur yazısı: reddetme ve silme gerçekten olduysa söyleniyor; başka yerde işlenmiş gönderi değişmiyor', async ({ browser }) => {
   const { page, sent, log, tables, close } = await admin(browser, { tables: { blog_submissions: [submission(4), submission(5), submission(6)] } });
   await tab(page, 'subs');

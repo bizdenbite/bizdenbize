@@ -235,6 +235,23 @@ test('bildirme penceresi gönderiyor, hatada yazılanı saklıyor', async ({ bro
   }
 });
 
+test('bildirme penceresi: "Tamam" ve Esc yalnız kapatıyor, bildirim bir kez gidiyor', async ({ browser }) => {
+  const { page, log, close } = await visit(browser, { path: 'profil.html?id=33333331-3333-4333-8333-333333333331' });
+  const box = page.getByRole('dialog', { name: 'Bildir' });
+  for (const [i, shut] of [() => box.getByRole('button', { name: 'Tamam' }).click(), () => page.keyboard.press('Escape')].entries()) {
+    await page.evaluate((id) => { window.bbReport('user', id); }, `u-${i}`);
+    await box.getByLabel('Sebep').selectOption('spam');
+    await box.getByRole('button', { name: 'Gönder' }).click();
+    await expect(box.getByRole('status')).toContainText('Teşekkürler');
+    await shut();
+    await expect(page.locator('dialog')).toHaveCount(0);
+  }
+  await page.waitForTimeout(300);
+  expect(log.writes.filter((w) => /bb_report|bb_log_error/.test(w)).map((w) => /"p_id":"([^"]*)"/.exec(w)?.[1])).toEqual(['u-0', 'u-1']);
+  expect(log.problems).toEqual([]);
+  await close();
+});
+
 test('fotoğraf küçülüp kendi klasörüne gidiyor, silme sonucu kontrol ediliyor', async ({ browser }) => {
   const { page, log, close } = await visit(browser, { path: 'sss.html' });
   const got = await page.evaluate(async () => {

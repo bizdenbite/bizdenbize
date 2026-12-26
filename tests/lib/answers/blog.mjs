@@ -17,7 +17,7 @@ export const refuse = (message, code = 'P0001', status = 400) => ({ status, json
 
 // tables: { blog_posts: [row, …], … }  → (method, table, query, body) => { status, json, count }
 export function database(tables) {
-  const fits = (value, rule) => (rule.startsWith('in.(') ? rule.slice(4, -1).split(',').includes(String(value)) : !rule.startsWith('eq.') || String(value) === rule.slice(3));
+  const fits = (value, rule) => (rule === 'is.null' ? value == null : rule.startsWith('in.(') ? rule.slice(4, -1).split(',').includes(String(value)) : !rule.startsWith('eq.') || String(value) === rule.slice(3));
   return (method, name, query, body) => {
     const chosen = tables[name].filter((row) => [...query].every(([column, rule]) => !(column in row) || fits(row[column], rule)));
     const taken = name === 'blog_posts' && body && body.slug && tables[name].some((row) => row.slug === body.slug && !(method === 'PATCH' && chosen.includes(row)));

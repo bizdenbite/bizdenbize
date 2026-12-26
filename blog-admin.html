@@ -725,7 +725,9 @@
               <button type="button" class="btn btn-sm" data-sub="accept" data-id="${bbId(r.id)}">✓ Yazıya dönüştür</button>
               <button type="button" class="btn btn-ghost btn-sm" data-sub="reject" data-id="${bbId(r.id)}">Reddet</button>` : ''}
             ${r.post_id ? `<span style="font-size:12.5px;color:var(--muted);align-self:center;">
-              Taslak oluşturuldu — "İçerikler" sekmesinde düzenle</span>` : ''}
+              Taslak oluşturuldu — "İçerikler" sekmesinde düzenle</span>` : r.status === 'accepted' ? `
+              <span style="font-size:12.5px;color:var(--muted);align-self:center;">Bu gönderinin yazısı silinmiş.</span>
+              <button type="button" class="btn btn-sm" data-sub="again" data-id="${bbId(r.id)}">✓ Yeniden yazıya dönüştür</button>` : ''}
             <button type="button" class="btn btn-ghost btn-sm" data-sub="del" data-id="${bbId(r.id)}">🗑 Sil</button>
           </div>
         </div>`).join('');
@@ -757,7 +759,7 @@
     $('subs-list').addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-sub]');
       if (!btn) return;
-      const { sub: act, id } = btn.dataset;
+      const { sub: act, id } = btn.dataset, again = act === 'again', accept = again || act === 'accept'; // again: the article was deleted
       if (act === 'del' && !confirm('Bu gönderi kalıcı olarak silinsin mi?')) return;
       const row = btn.closest('.row').querySelectorAll('button');
       row.forEach(b => { b.disabled = true; });
@@ -767,13 +769,14 @@
         if (act === 'del') {
           res = await table.delete().eq('id', id).select('id');
         } else {
-          const review = { status: act === 'accept' ? 'accepted' : 'rejected', reviewed_at: new Date().toISOString(), reviewed_by: ME };
-          if (act === 'accept') review.post_id = await draftFrom(SUBS.find(s => String(s.id) === id));
-          res = await table.update(review).eq('id', id).eq('status', 'new').select('id');
+          const review = { status: accept ? 'accepted' : 'rejected', reviewed_at: new Date().toISOString(), reviewed_by: ME };
+          if (accept) review.post_id = await draftFrom(SUBS.find(s => String(s.id) === id));
+          const change = table.update(review).eq('id', id).eq('status', again ? 'accepted' : 'new');
+          res = await (again ? change.is('post_id', null) : change).select('id');
         }
         if (res.error) throw res.error;
         alert(!res.data.length ? 'Değişmedi: bu gönderi bu arada başka bir yerde işlenmiş. Liste yenilendi.'
-          : act === 'accept' ? 'Taslak oluşturuldu. "İçerikler" sekmesinde düzenleyip yayınlayabilirsin.'
+          : accept ? 'Taslak oluşturuldu. "İçerikler" sekmesinde düzenleyip yayınlayabilirsin.'
           : act === 'reject' ? 'Gönderi reddedildi. "Reddedilen" listesinde duruyor.' : 'Gönderi silindi.');
         loadSubs();
       } catch (err) {
