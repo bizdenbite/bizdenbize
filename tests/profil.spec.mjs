@@ -1,7 +1,7 @@
 // Tests for profile.html (the own page), profil.html (the page of another member) and the city field of bb-places.js.
 import { test, expect } from '@playwright/test';
 import { visit } from './lib/visit.mjs';
-import { ME } from './lib/fake-supabase.mjs';
+import { ME, session } from './lib/fake-supabase.mjs';
 import { STORAGE } from './lib/answers/mahallem.mjs';
 
 const id = (n) => `55555555-5555-4555-8555-${String(n).padStart(12, '0')}`;
@@ -302,8 +302,9 @@ test('şifre: önce şimdiki şifre denenir, sonra öteki cihazlardan çıkılı
   await expect(toast(page)).toHaveText('Şimdiki şifren doğru değil.');
   expect(to('PUT auth/user')).toEqual([]);
 
-  login = undefined; // the fake backend accepts it
-  await change('eski-sifre', 'yeni-sifre-1');
+  // An older password may be shorter than today's minimum: the server accepts it and only adds a note
+  login = { json: { ...session, weak_password: { reasons: ['length'], message: 'Password should be at least 8 characters.' } } };
+  await change('kisa1', 'yeni-sifre-1');
   await expect(toast(page)).toContainText('Şifren değişti');
   expect(to('PUT auth/user').map((s) => s.body.password)).toEqual(['yeni-sifre-1']);
   expect(to('POST auth/logout').map((s) => s.query.get('scope'))).toEqual(['others']);

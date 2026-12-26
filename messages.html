@@ -396,6 +396,7 @@
   let filter = 'all', search = '';
   let blocked = new Set();    // members I blocked
   let channel = null;
+  let unseen = null;          // the conversation that got something new while another tab was in front
   const people = new Map();   // id → { first_name, last_name, city }, null for a former member
   const listings = new Map(); // id → { title, photos, page }, null when it is gone
 
@@ -681,12 +682,18 @@
   }
 
   async function markRead(conv) {
+    if (document.hidden) { unseen = conv; return; } // nobody has seen it yet
     const { error } = await supabase.rpc('mark_conversation_read', { p_conversation_id: conv.id });
     if (error) { console.warn('mark_conversation_read:', error.message); return; }
     conv.unread = 0;
     drawList();
     window.__refreshMsgBadge?.(); // the number in the menu bar
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !unseen) return;
+    if (unseen === current) markRead(current);
+    unseen = null;
+  });
 
   // New messages of the open conversation arrive by themselves
   function listen(conv) {

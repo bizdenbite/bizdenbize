@@ -589,6 +589,7 @@
             <button type="button" class="btn btn-ghost btn-sm" data-act="edit" data-id="${bbId(p.id)}">Düzenle</button>
             <button type="button" class="btn btn-ghost btn-sm" data-act="${p.is_published ? 'hide' : 'publish'}" data-id="${bbId(p.id)}" data-dated="${p.published_at ? 1 : ''}">
               ${p.is_published ? 'Yayından kaldır' : 'Yayınla'}</button>
+            ${p.is_published ? '' : `<button type="button" class="btn btn-ghost btn-sm" data-act="delete" data-id="${bbId(p.id)}">🗑 Sil</button>`}
           </div>
         </div>`).join('');
     }
@@ -604,6 +605,18 @@
         setMsg('');
         document.querySelector('.tab[data-tab="write"]').click();
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (act === 'delete') {
+        const title = btn.closest('.p-row').querySelector('h3').textContent, inForm = () => String(ROW?.id) === id;
+        if (!confirm(`"${title}" silinsin mi? Varsa yorumları da silinir. Geri alınamaz.`) || (inForm() && !mayReplace())) return;
+        btn.disabled = true;
+        const { data, error } = await sb.from('blog_posts').delete().eq('id', id).eq('is_published', false).select('id');
+        if (error) { console.error(error); alert('Silinemedi. Lütfen tekrar dene.'); btn.disabled = false; return; }
+        if (data.length && inForm()) { open(); setMsg(''); } // what stays in the form could be saved as a new article
+        alert(data.length ? 'Taslak silindi.' : 'Değişmedi: yazının durumu bu arada başka bir yerde değişmiş. Liste yenilendi.');
+        loadPosts();
         return;
       }
 

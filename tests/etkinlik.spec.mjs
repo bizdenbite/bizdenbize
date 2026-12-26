@@ -340,6 +340,113 @@ test('telefonda açılan form alt menünün ve "Geri bildirim" düğmesinin üst
   }
 });
 
+// "Bildir": everybody else's entries have the button, the own ones do not
+const REPORTS = {
+  'GET events': table([event(1), event(2, { created_by: ME }), event(6, { created_by: ME, event_date: day(-3) })]),
+  'GET webinars': table([webinar(3), webinar(4, { created_by: ME }), webinar(5, { kind: 'recorded', event_date: day(-9) })]),
+};
+const reported = (sent) => sent.filter((s) => s.name === 'POST rpc/bb_report').map((s) => [s.body.p_type, s.body.p_id]);
+async function report(page, button) { // presses the button and sends the window that opens
+  await button.click();
+  const box = page.getByRole('dialog', { name: 'Bildir', exact: true });
+  await box.getByLabel('Sebep').selectOption('scam');
+  await box.getByRole('button', { name: 'Gönder' }).click();
+  await box.getByRole('button', { name: 'Tamam' }).click();
+}
+
+for (const is_admin of [false, true]) {
+  test(`etkinlik listesinden bildirme: kendi kaydında düğme yok; girişi biten kişi girişe gidiyor (${is_admin ? 'yönetici' : 'üye'})`, async ({ browser }) => {
+    const { page, log, sent, close } = await open(browser, 'events.html', { ...REPORTS, 'GET profiles': person({ is_admin }) });
+    const button = (title) => items(page).filter({ hasText: title }).getByRole('button', { name: '🚩 Bildir' });
+    await expect(items(page)).toHaveCount(5);
+    await page.getByText('Geçmiş etkinliklerin (1)').click();
+    for (const [title, n] of [['Etkinlik 1', 1], ['Etkinlik 2', 0], ['Webinar 3', 1], ['Webinar 4', 0], ['Etkinlik 6', 0]]) await expect(button(title), title).toHaveCount(n);
+    await report(page, button('Etkinlik 1'));
+    await report(page, button('Webinar 3'));
+    expect(reported(sent)).toEqual([['event', uid(1)], ['webinar', uid(3)]]);
+    await page.evaluate(() => localStorage.clear());
+    await button('Etkinlik 1').click();
+    await expect.poll(() => log.left).toEqual(['/login.html?redirect=events.html']);
+    await close();
+  });
+}
+
+test('webinar bildirme: penceresinde düğme var, kendi webinarında yok; girişi biten kişi girişe gidiyor', async ({ browser }) => {
+  const { page, log, sent, close } = await open(browser, 'webinar.html', REPORTS);
+  const box = page.locator('#register-modal'), button = box.getByRole('button', { name: '🚩 Bu webinarı bildir' });
+  for (const [title, visible] of [['Webinar 3', true], ['Webinar 4', false], ['Webinar 5', true]]) {
+    await card(page, title).getByRole('button').click();
+    await expect(box.getByRole('heading', { name: title })).toBeVisible();
+    await expect(button, title).toBeVisible({ visible });
+    if (title !== 'Webinar 5') await box.getByRole('button', { name: 'Kapat' }).click();
+  }
+  await report(page, button);
+  expect(reported(sent)).toEqual([['webinar', uid(5)]]);
+  await page.evaluate(() => localStorage.clear());
+  await button.click();
+  await expect.poll(() => log.left).toEqual(['/login.html?redirect=webinar.html']);
+  await close();
+});
+
+// The two forms: how to open one (for a new entry or for the one with this id), its fields, its button and what it sends
+const FORMS = [
+  { path: 'events.html', kind: 'events', row: event, create: 'openModal()', edit: 'evEdit', date: '#ev-date', submit: '#ev-submit-btn', error: '#ev-form-err', window: '#event-modal',
+    fill: async (page) => { await page.fill('#ev-title', 'Çay'); await page.fill('#ev-city', 'Köln'); } },
+  { path: 'webinar.html', kind: 'webinars', row: webinar, create: 'openHostModal()', edit: 'openEditWebinar', date: '#h-date', submit: '#h-submit', error: '#h-error', window: '#host-body',
+    fill: async (page) => { await page.fill('#h-title', 'Vergi'); await page.fill('#h-desc', 'Yıllık beyanname'); } },
+];
+const PAST = 'Geçmiş bir tarih seçemezsin. Bugünü ya da daha sonraki bir günü seç.';
+
+test('yeni etkinlik ve webinar geçmiş bir güne konamıyor, bugüne konabiliyor', async ({ browser }) => {
+  for (const f of FORMS) {
+    const { page, sent, close } = await open(browser, f.path, { [`POST ${f.kind}`]: () => ({ status: 201, json: [{ id: uid(9), status: 'pending' }] }) });
+    const [today, yesterday] = await page.evaluate(() => [bbToday(), new Date(Date.now() - 864e5).toLocaleDateString('sv')]); // the browser stands in Berlin
+    await page.evaluate(f.create);
+    await f.fill(page);
+    await expect(page.locator(f.date), f.path).toHaveAttribute('min', today);
+    await page.fill(f.date, yesterday);
+    await page.click(f.submit);
+    await expect(page.locator(f.error), f.path).toHaveText(PAST);
+    expect(sent).toEqual([]);
+    await page.fill(f.date, today);
+    await page.click(f.submit);
+    await expect(page.locator(f.window), f.path).toBeHidden();
+    expect(sent.map((s) => [s.name, s.body.event_date])).toEqual([[`POST ${f.kind}`, today]]);
+    await close();
+  }
+});
+
+test('günü geçmiş etkinlik ve webinar düzeltilebiliyor, başka bir geçmiş güne alınamıyor; video kaydının günü serbest', async ({ browser }) => {
+  for (const f of FORMS) {
+    const rows = [f.row(1, { created_by: ME, event_date: day(-5) }), f.row(2, { created_by: ME, event_date: day(-30), kind: 'recorded' })];
+    const { page, sent, close } = await open(browser, f.path, { [`GET ${f.kind}`]: table(rows), [`PATCH ${f.kind}`]: (q) => [{ id: q.get('id').slice(3), status: 'pending' }] });
+    const days = () => sent.map((s) => s.body.event_date);
+    const save = async (id, value) => { // the form of this entry, with another day or as it is
+      await page.evaluate(([edit, x]) => window[edit](x), [f.edit, id]);
+      await expect(page.locator(f.window)).toBeVisible();
+      if (value) await page.fill(f.date, value);
+      await page.click(f.submit);
+    };
+    await save(uid(1));
+    await expect(page.locator(f.window), f.path).toBeHidden();
+    expect(days()).toEqual([day(-5)]);
+    for (const other of [day(-2), day(-8)]) {
+      await save(uid(1), other);
+      await expect(page.locator(f.error), f.path).toHaveText(PAST);
+    }
+    expect(days()).toEqual([day(-5)]);
+    await save(uid(1), day(3));
+    await expect(page.locator(f.window), f.path).toBeHidden();
+    expect(days()).toEqual([day(-5), day(3)]);
+    if (f.kind === 'webinars') {
+      await save(uid(2), day(-20));
+      await expect(page.locator(f.window)).toBeHidden();
+      expect(days().at(-1)).toBe(day(-20));
+    }
+    await close();
+  }
+});
+
 // ── event-detail.html ──
 test('etkinlik detayı: organizatör ve iletişim görünüyor, bağlantı kutusu yalnız bağlantı varsa, "bulunamadı" ile "yüklenemedi" ayrı', async ({ browser }) => {
   const rows = [event(1, { created_by: ME, status: 'pending', organizer_info: 'Dernek', contact_info: 'dernek@example.com' })];

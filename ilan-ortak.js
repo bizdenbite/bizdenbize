@@ -51,6 +51,8 @@
 
    Events and webinars
    bbToday()                       '2026-12-24': today on the clock of the member, for comparing with event_date
+   bbFromToday(field, any)         call it when the form is filled: the date field takes today, later days and the day that stands in it now, so an
+                                   entry that is over can still be corrected; any: every day → function () → the sentence for a refused day, else ''
    bbWeb('www.ornek.de')           'https://www.ornek.de/' for an address somebody typed; '' when it is none
    bbMeeting('event', id)          → address of the online meeting ('event' or 'webinar'), '' without one. The database gives it only to people who take part
    bbSaveMeeting('event', id, url, before)   stores it ('' deletes it); before: the address that is stored now
@@ -349,6 +351,12 @@
 
   // ── Events and webinars ──
   window.bbToday = () => new Date().toLocaleDateString('sv'); // Swedish dates look like 2026-12-24
+
+  window.bbFromToday = function (field, any) {
+    const stored = field.value, today = bbToday();
+    field.min = any ? '' : stored && stored < today ? stored : today;
+    return () => (any || field.value === stored || field.value >= bbToday() ? '' : 'Geçmiş bir tarih seçemezsin. Bugünü ya da daha sonraki bir günü seç.');
+  };
 
   window.bbWeb = function (v) {
     const address = String(v == null ? '' : v).trim().replace(/^https?:\/\//i, '');
