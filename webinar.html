@@ -339,7 +339,7 @@
       <div id="h-error" role="alert" style="display:none;font-size:12px;color:var(--red);padding:8px 12px;background:rgba(212,43,43,.06);border-radius:8px;border-left:2px solid var(--red);"></div>
     </div>
     <div class="modal-footer" id="host-footer">
-      <button class="btn-purple" id="h-submit" onclick="submitHost()">Webinarı Yayınla →</button>
+      <button class="btn-purple" id="h-submit" onclick="submitHost()">Öneriyi Gönder →</button>
     </div>
     <div class="success-screen" id="host-success" role="status">
       <div style="font-size:48px;">🎥</div>
@@ -592,6 +592,7 @@ async function cancelWebinar(id){
 // ── Form ──
 let editingId=null, meetingLink='', dayGone, closing=0; // the webinar in the form (null: a new one), its stored link, the check of its day, the clock that closes the window
 const field=id=>el('h-'+id);
+const draft=bbDraft('bb_draft_webinar', ['title','topic','duration','date','time','capacity','link','desc','host'].map(id=>'h-'+id), ()=>editingId===null);
 
 // An entry saved in German mode holds the German word. The sign or number in front of it is the same.
 function choose(id, value){
@@ -602,6 +603,12 @@ function choose(id, value){
   select.value=option.value;
 }
 
+// Today, later days and the day that stands in the form now; any: every day. An administrator may choose every day and is asked about a past one.
+function checkDay(any){
+  dayGone=bbFromToday(field('date'), any);
+  if(isAdmin) field('date').min='';
+}
+
 // with a webinar: change it; without: a new one
 function openForm(w, link){
   const v=w||{}, set=(id,value)=>{ field(id).value=value==null?'':value; };
@@ -609,11 +616,11 @@ function openForm(w, link){
   meetingLink=link||'';
   set('title',v.title); set('desc',v.description); set('date',v.event_date); set('time',String(v.event_time||'19:00').slice(0,5));
   set('capacity',v.capacity); set('host',v.host_name); set('link',meetingLink);
-  dayGone=bbFromToday(field('date'), isRecorded(v)); // the day of a video may be long ago
+  checkDay(isRecorded(v)); // the day of a video may be long ago
   choose('topic', v.topic||(w?'📦 Diğer':'⚖️ Hukuk'));
   choose('duration', v.duration||'60 dakika');
   el('host-modal-title').textContent=w ? '✏️ Webinar Düzenle' : '🎥 Webinar Öner';
-  field('submit').textContent=w ? 'Değişiklikleri Kaydet →' : 'Webinarı Yayınla →';
+  field('submit').textContent=w ? 'Değişiklikleri Kaydet →' : 'Öneriyi Gönder →';
   field('error').style.display='none';
   showForm(true);
   clearTimeout(closing);
@@ -625,7 +632,10 @@ function showForm(on){
   el('host-footer').style.display=on?'':'none';
   el('host-success').style.display=on?'none':'block';
 }
-const openHostModal=()=>openForm(null);
+function openHostModal(){
+  openForm(null);
+  draft.restore();
+}
 function closeHostModal(){
   if(field('submit').disabled) return; // it is being sent
   el('host-modal').classList.remove('open');
@@ -648,9 +658,13 @@ async function submitHost(){
 
   const link=bbWeb(val('link'));
   if(!val('title')||!val('desc')||!val('date')||!val('time')) return show('Lütfen zorunlu alanları doldur.');
-  if(dayGone()) return show(dayGone());
+  if(dayGone() && !isAdmin) return show(dayGone());
   if(!field('capacity').checkValidity()) return show('Kontenjan için 1 ile 100000 arasında bir sayı yaz ya da boş bırak.');
   if(val('link') && !link) return show('Bu bağlantı geçerli değil. Örnek: https://www.ornek.de');
+  if(dayGone()){
+    if(!confirm('Bu gün geçmişte. Webinar listede görünmez; yönetim panelinde “Kayıtlı” yaparsan videosuyla görünür. Yine de kaydedilsin mi?')) return;
+    checkDay(); // this day is settled: a second attempt does not ask again
+  }
 
   const isNew=editingId===null;
   const fields={
@@ -668,6 +682,7 @@ async function submitHost(){
     const saved=await bbSave('webinars', fields, editingId, 'id,status');
     if(isNew){
       editingId=saved.id; // from now on the button changes this webinar
+      draft.clear();
       await bbSaveMeeting('webinar', saved.id, link, '');
     }
     el('host-success').querySelector('h3').textContent=isNew ? 'Webinarın gönderildi!' : 'Webinarın güncellendi!';
@@ -683,7 +698,7 @@ async function submitHost(){
     show(isNew && editingId!==null ? 'Webinarın bize ulaştı, ama katılım bağlantısı kaydedilemedi. Tekrar dene.'
       : e.code==='42501' ? 'Kaydedilemedi. Üyeliğin henüz onaylanmamış olabilir. Sorun sürerse bize yaz: bizdenbize.com/iletisim.html' : e.message);
   }finally{
-    button.disabled=false; button.textContent=editingId===null ? 'Webinarı Yayınla →' : 'Değişiklikleri Kaydet →';
+    button.disabled=false; button.textContent=editingId===null ? 'Öneriyi Gönder →' : 'Değişiklikleri Kaydet →';
   }
 }
 

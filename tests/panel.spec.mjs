@@ -764,6 +764,14 @@ test('şikayetler: kim, kimi, neyi; içerik açılıyor, kaldırılıyor, üye e
   await close();
 });
 
+test('şikayet edilen webinar kendi numarasıyla açılıyor', async ({ browser }) => {
+  const tables = rows();
+  tables.reports.push({ ...tables.reports[0], id: id(188), target_type: 'webinar', target_id: id(51), target_text: 'Vergi beyannamesi' });
+  const { page, close } = await open(browser, '#reports', { tables });
+  await expect(row(page, 'reports', 'Vergi beyannamesi').getByRole('link', { name: 'Aç ↗' })).toHaveAttribute('href', `webinar.html?edit=${id(51)}`);
+  await close();
+});
+
 // ── Deleting an account ──
 const DELETE_STEPS = ['POST functions/newsletter', 'DELETE storage/object/avatars', 'DELETE storage/object/listing-photos', 'POST rpc/bb_admin_forget_user', 'POST rpc/record_user_deletion', 'POST rpc/admin_delete_user'];
 async function startDeletion(page) {

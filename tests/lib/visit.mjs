@@ -24,7 +24,7 @@ const QUERY = {
 };
 export const address = (file) => file + (QUERY[file] || '');
 
-// known-failures.private.json holds open security problems. The repo is public, so that file is never committed.
+// known-failures.private.json: an optional list that stays on this computer
 const load = (name) => { const file = new URL(`../${name}`, import.meta.url); return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}; };
 const known = { ...load('known-failures.json'), ...load('known-failures.private.json') };
 

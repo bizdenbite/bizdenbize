@@ -453,7 +453,7 @@
         event.preventDefault();
         submit.disabled = true; note.textContent = '';
         window.bbRpc('bb_report', { p_type: type, p_id: String(id), p_reason: d.querySelector('select').value, p_details: d.querySelector('textarea').value.trim() || null }).then(function () {
-          form.innerHTML = title + '<p role="status" style="margin:0 0 16px">' + say('Teşekkürler, bildirimin ulaştı.', 'Danke, deine Meldung ist angekommen.') + '</p><button style="' + button + 'background:#1A1208;color:#fff">' + say('Tamam', 'OK') + '</button>';
+          form.innerHTML = title + '<p role="status" style="margin:0 0 16px">' + say('Teşekkürler, bildirimin ulaştı.', 'Danke, deine Meldung ist angekommen.') + '</p><button type="button" style="' + button + 'background:#1A1208;color:#fff">' + say('Tamam', 'OK') + '</button>';
           form.querySelector('button').addEventListener('click', function () { d.close(); });
         }).catch(function (e) { note.textContent = e.message; submit.disabled = false; });
       });

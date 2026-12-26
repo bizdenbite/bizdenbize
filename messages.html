@@ -396,7 +396,8 @@
   let filter = 'all', search = '';
   let blocked = new Set();    // members I blocked
   let channel = null;
-  let unseen = null;          // the conversation that got something new while another tab was in front
+  let unseen = null;          // the conversation whose new messages the database does not know as read yet
+  let marking = false, again = false; // the request for that is on its way; it was asked for once more in the meantime
   const people = new Map();   // id → { first_name, last_name, city }, null for a former member
   const listings = new Map(); // id → { title, photos, page }, null when it is gone
 
@@ -681,19 +682,34 @@
     box.scrollTop = box.scrollHeight;
   }
 
+  const newest = () => messages.findLast((m) => m.sender_id !== me)?.id;
   async function markRead(conv) {
-    if (document.hidden) { unseen = conv; return; } // nobody has seen it yet
-    const { error } = await supabase.rpc('mark_conversation_read', { p_conversation_id: conv.id });
-    if (error) { console.warn('mark_conversation_read:', error.message); return; }
-    conv.unread = 0;
-    drawList();
-    window.__refreshMsgBadge?.(); // the number in the menu bar
+    unseen = conv;
+    again = marking;
+    if (marking || document.hidden) return; // hidden: nobody has seen it yet
+    marking = true;
+    const seen = newest(), { error } = await supabase.rpc('mark_conversation_read', { p_conversation_id: conv.id });
+    marking = false;
+    if (error) console.warn('mark_conversation_read:', error.message);
+    else {
+      if (unseen === conv && newest() === seen) unseen = null; // else one more arrived in the meantime
+      conv.unread = 0;
+      drawList();
+      window.__refreshMsgBadge?.(); // the number in the menu bar
+    }
+    if (!error || again) markMissed();
   }
-  document.addEventListener('visibilitychange', () => {
+  // What could not be marked: nobody was looking, or the phone had no connection
+  function markMissed() {
+    if (unseen && unseen === current) markRead(current); else unseen = null;
+  }
+  // Back in front of the page, or online again: loaded first, because more may have arrived that nobody has seen yet
+  function catchUp() {
     if (document.hidden || !unseen) return;
-    if (unseen === current) markRead(current);
-    unseen = null;
-  });
+    if (unseen === current) loadMessages(current); else unseen = null;
+  }
+  document.addEventListener('visibilitychange', catchUp);
+  window.addEventListener('online', catchUp);
 
   // New messages of the open conversation arrive by themselves
   function listen(conv) {

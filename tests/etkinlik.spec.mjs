@@ -1,7 +1,7 @@
 // Tests for events.html, event-detail.html and webinar.html, with the part of ilan-ortak.js they share.
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { visit, root } from './lib/visit.mjs';
+import { visit, root, BASE } from './lib/visit.mjs';
 import { ME, OTHER, session } from './lib/fake-supabase.mjs';
 
 const uid = (n) => `88888888-8888-4888-8888-${String(n).padStart(12, '0')}`;
@@ -388,6 +388,28 @@ test('webinar bildirme: penceresinde düğme var, kendi webinarında yok; giriş
   await close();
 });
 
+for (const is_admin of [false, true]) {
+  test(`etkinliğin kendi sayfasından bildirme: başkasının etkinliğinde var, geçmişte de; kendi etkinliğinde yok; girişi biten kişi girişe gidiyor (${is_admin ? 'yönetici' : 'üye'})`, async ({ browser }) => {
+    const rows = [event(1), event(2, { created_by: ME }), event(3, { event_date: day(-3) })];
+    for (const [n, there] of [[2, false], [3, true], [1, true]]) {
+      const path = `event-detail.html?id=${uid(n)}`;
+      const { page, log, sent, close } = await open(browser, path, { 'GET events': table(rows), 'GET profiles': person({ is_admin }) });
+      const button = page.getByRole('button', { name: '🚩 Bu etkinliği bildir' });
+      await expect(page.getByRole('heading', { name: `Etkinlik ${n}` })).toBeVisible();
+      await expect(button, path).toHaveCount(there ? 1 : 0);
+      if (there) {
+        await report(page, button);
+        expect(reported(sent)).toEqual([['event', uid(n)]]);
+        await page.evaluate(() => localStorage.clear());
+        await button.click();
+        await expect.poll(() => log.left).toEqual([`/login.html?redirect=${encodeURIComponent(path)}`]);
+      }
+      expect(log.problems).toEqual([]);
+      await close();
+    }
+  });
+}
+
 // The two forms: how to open one (for a new entry or for the one with this id), its fields, its button and what it sends
 const FORMS = [
   { path: 'events.html', kind: 'events', row: event, create: 'openModal()', edit: 'evEdit', date: '#ev-date', submit: '#ev-submit-btn', error: '#ev-form-err', window: '#event-modal',
@@ -445,6 +467,58 @@ test('günü geçmiş etkinlik ve webinar düzeltilebiliyor, başka bir geçmiş
     }
     await close();
   }
+});
+
+test('yönetici geçmiş bir güne webinar girebiliyor: bir kez soruluyor, "hayır" hiçbir şey göndermiyor; günü değişmeyen eski webinarda soru yok', async ({ browser }) => {
+  const rows = [webinar(1, { created_by: ME, event_date: day(-5) }), webinar(2, { kind: 'recorded', event_date: day(-30) })];
+  let link = FAIL;
+  const { page, sent, close } = await open(browser, 'webinar.html', {
+    'GET profiles': person({ is_admin: true }), 'GET webinars': table(rows), 'POST webinars': () => ({ status: 201, json: [{ id: uid(9), status: 'pending' }] }),
+    'PATCH webinars': (q) => [{ id: q.get('id').slice(3), status: 'approved' }], 'PATCH webinar_links': () => [], 'POST webinar_links': () => link,
+  });
+  const says = (yes) => page.evaluate((v) => { window.__asked = []; window.confirm = (text) => { window.__asked.push(text); return v; }; }, yes);
+  const said = () => page.evaluate(() => window.__asked);
+  const PAST_DAY = 'Bu gün geçmişte. Webinar listede görünmez; yönetim panelinde “Kayıtlı” yaparsan videosuyla görünür. Yine de kaydedilsin mi?';
+  const days = () => sent.filter((s) => / webinars$/.test(s.name)).map((s) => [s.name, s.body.event_date]);
+  const box = page.locator('#host-body'), save = page.locator('#h-submit');
+
+  await page.evaluate(() => openHostModal());
+  await page.fill('#h-title', 'Vergi');
+  await page.fill('#h-date', day(-7));
+  await page.fill('#h-link', 'https://zoom.us/j/1');
+  expect(await page.locator('#h-date').evaluate((e) => e.checkValidity())).toBe(true); // the calendar offers the day
+  await says(false);
+  await save.click(); // the description is missing: that comes first
+  await expect(page.locator('#h-error')).toHaveText('Lütfen zorunlu alanları doldur.');
+  expect(await said()).toEqual([]);
+  await page.fill('#h-desc', 'Yıllık beyanname');
+  await save.click();
+  expect(await said()).toEqual([PAST_DAY]);
+  expect(sent).toEqual([]);
+  await expect(page.locator('#h-title')).toHaveValue('Vergi');
+  await expect(page.locator('#h-date')).toHaveValue(day(-7));
+  await expect(save).toBeEnabled();
+
+  await says(true);
+  await save.click(); // the webinar is stored, its link is not
+  await expect(page.locator('#h-error')).toContainText('katılım bağlantısı kaydedilemedi');
+  link = { status: 201, json: [{ webinar_id: uid(9) }] };
+  await save.click();
+  await expect(box).toBeHidden();
+  expect(await said()).toEqual([PAST_DAY]); // the same day is not asked about again
+  expect(days()).toEqual([['POST webinars', day(-7)], ['PATCH webinars', day(-7)]]);
+
+  await says(true);
+  for (const [n, date, questions] of [[1, null, 0], [2, day(-20), 0], [1, day(-6), 1], [1, day(2), 1]]) {
+    await page.evaluate((id) => openEditWebinar(id), uid(n));
+    await expect(box).toBeVisible();
+    if (date) await page.fill('#h-date', date);
+    await save.click();
+    await expect(box).toBeHidden();
+    expect(await said()).toHaveLength(questions);
+    expect(days().at(-1)).toEqual(['PATCH webinars', date || day(-5)]);
+  }
+  await close();
 });
 
 // ── event-detail.html ──
@@ -633,6 +707,47 @@ test('yeni webinar: ücretsiz ve durumsuz gidiyor, Almanca modda da Türkçe de�
   await expect(page.locator('#host-success')).toBeVisible();
   expect(sent[0]).toMatchObject({ name: 'POST webinars', body: { topic: '💶 Finans & Vergi', duration: '2 saat', price: 'free', host_name: 'Test Uye', created_by: ME, event_time: '19:00' } });
   expect(sent[0].body).not.toHaveProperty('status');
+  await close();
+});
+
+test('webinar önerisi: yazılanlar sayfa yenilenince geri geliyor, gönderilince siliniyor; düzenleme taslağa dokunmuyor', async ({ browser }) => {
+  const { page, sent, close } = await open(browser, 'webinar.html', {
+    'GET webinars': table([webinar(1, { created_by: ME })]), 'POST webinars': () => ({ status: 201, json: [{ id: uid(6), status: 'pending' }] }), 'PATCH webinars': () => [{ id: uid(1), status: 'pending' }],
+  });
+  const typed = { '#h-title': 'Vergi', '#h-desc': 'Yıllık beyanname', '#h-date': day(6), '#h-time': '20:30', '#h-capacity': '40', '#h-link': 'https://zoom.us/j/1', '#h-host': 'Ayşe' }, chosen = { '#h-topic': '💼 Kariyer', '#h-duration': '2 saat' };
+  const stored = (p) => p.evaluate(() => localStorage.getItem('bb_draft_webinar'));
+  const shows = async (p) => { for (const [field, value] of Object.entries({ ...typed, ...chosen })) await expect(p.locator(field), field).toHaveValue(value); };
+  await page.evaluate(() => openHostModal());
+  for (const [field, value] of Object.entries(typed)) await page.fill(field, value);
+  for (const [field, value] of Object.entries(chosen)) await page.selectOption(field, value);
+  await expect.poll(() => stored(page)).toContain('2 saat');
+  const before = await stored(page);
+
+  const again = await page.context().newPage(); // the page is loaded anew, with what this browser remembers
+  await page.close();
+  await again.goto(`${BASE}/webinar.html`);
+  await expect(again.getByRole('button', { name: '📚 Webinarlarım' })).toBeVisible();
+  await again.evaluate((id) => openEditWebinar(id), uid(1));
+  await expect(again.locator('#h-title')).toHaveValue('Webinar 1');
+  await expect(again.locator('#h-topic')).toHaveValue('💼 Kariyer');
+  await expect(again.locator('#h-duration')).toHaveValue('60 dakika');
+  await again.fill('#h-title', 'Başka bir ad');
+  await again.waitForTimeout(700); // longer than the draft waits
+  await again.locator('#h-submit').click();
+  await expect(again.locator('#host-success')).toBeVisible();
+  expect(await stored(again)).toBe(before);
+  await again.evaluate(() => closeHostModal());
+
+  await again.evaluate(() => openHostModal());
+  await shows(again);
+  await again.getByRole('button', { name: 'Öneriyi Gönder →' }).click();
+  await expect(again.locator('#host-success')).toBeVisible();
+  expect(sent.find((s) => s.name === 'POST webinars').body).toMatchObject({ title: 'Vergi', topic: '💼 Kariyer', duration: '2 saat', event_date: day(6), capacity: 40 });
+  await again.waitForTimeout(700);
+  expect(await stored(again)).toBe(null);
+  await again.evaluate(() => { closeHostModal(); openHostModal(); });
+  await expect(again.locator('#h-title')).toHaveValue('');
+  await expect(again.locator('#h-time')).toHaveValue('19:00');
   await close();
 });
 
