@@ -703,8 +703,13 @@
   function markMissed() {
     if (unseen && unseen === current) markRead(current); else unseen = null;
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) markMissed(); });
-  window.addEventListener('online', markMissed);
+  // Back in front of the page, or online again: loaded first, because more may have arrived that nobody has seen yet
+  function catchUp() {
+    if (document.hidden || !unseen) return;
+    if (unseen === current) loadMessages(current); else unseen = null;
+  }
+  document.addEventListener('visibilitychange', catchUp);
+  window.addEventListener('online', catchUp);
 
   // New messages of the open conversation arrive by themselves
   function listen(conv) {

@@ -510,6 +510,38 @@ test('"okundu" gidemezse kaybolmuyor: bağlantı gelince ya da sekmeye dönünce
   await close();
 });
 
+test('bağlantı yokken gelen mesajlar ekrana gelmeden okunmuş sayılmıyor', async ({ browser }) => {
+  const all = [message(1)], live = liveRows(), marked = []; // marked: what stood on the screen when the request for "read" came
+  let off = false;
+  const net = (answer) => (query) => (off ? FAIL : answer(query));
+  const { page, close } = await open(browser, 'messages.html', {
+    'GET conversations': net(TALKS['GET conversations']), 'GET profiles_public': net(people),
+    'GET messages': net((query) => (query.get('select') === 'conversation_id' ? all.filter((m) => !m.is_read).map(() => ({ conversation_id: talk(1).id })) : [...all].reverse())),
+    'POST rpc/unread_message_count': net(() => all.filter((m) => !m.is_read).length),
+    'POST rpc/mark_conversation_read': net(async () => { marked.push(await page.locator('.bubble').allTextContents()); all.forEach((m) => { m.is_read = true; }); return []; }),
+  }, { live });
+  const conv = page.locator('.conv-item').first();
+  await conv.click();
+  await expect(page.locator('.bubble')).toHaveCount(1);
+  await expect.poll(live.tables).toEqual(['messages', 'messages', 'notifications']);
+
+  await tab(page, true);
+  all.push(message(2, { is_read: false }));
+  live.tell('messages', message(2, { conversation_id: talk(1).id, is_read: false }));
+  await expect(page.locator('.bubble')).toHaveCount(2);
+  await expect(conv).toHaveClass(/unread/);
+  off = true;
+  all.push(message(3, { is_read: false }), message(4, { is_read: false })); // nobody tells the page
+  await tab(page, false);
+  await page.waitForTimeout(500);
+  off = false;
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(page.locator('.bubble')).toHaveText(['Mesaj 1', 'Mesaj 2', 'Mesaj 3', 'Mesaj 4']);
+  await expect(conv).not.toHaveClass(/unread/);
+  expect(marked).toEqual([['Mesaj 1', 'Mesaj 2', 'Mesaj 3', 'Mesaj 4']]);
+  await close();
+});
+
 test('"İlanlar" ilana göre topluyor, resim sitenin kendi deposundan geliyor', async ({ browser }) => {
   const { page, close } = await open(browser, 'messages.html', {
     ...TALKS,
