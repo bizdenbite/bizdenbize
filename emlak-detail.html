@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script src="auth-gate.js"></script>
+  <script src="bb-ortak.js"></script>
+  <script src="ilan-ortak.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>BizdenBize — İlan</title>
+  <meta name="description" content="BizdenBize'de ilanlar, ikinci el eşya ve daha fazlası. Almanya’daki güvenilir Türklerin Dijital Mahallesi.">
+  <meta property="og:site_name" content="BizdenBize">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BizdenBize — İlan">
+  <meta property="og:description" content="BizdenBize'de ilanlar, ikinci el eşya ve daha fazlası. Almanya’daki güvenilir Türklerin Dijital Mahallesi.">
+  <meta property="og:image" content="https://bizdenbize.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BizdenBize — İlan">
+  <meta name="twitter:description" content="BizdenBize'de ilanlar, ikinci el eşya ve daha fazlası. Almanya’daki güvenilir Türklerin Dijital Mahallesi.">
+  <meta name="twitter:image" content="https://bizdenbize.com/og-image.png">
+<style>
+    :root {
+      --red:#D42B2B;--red2:#E8393A;--navy:#003399;--navy2:#2348A8;
+      --cream:#FAF7F2;--warm:#F0EAE0;--sand:#D4C5A9;
+      --ink:#1A1208;--deep:#002266; --deep:#002266;--muted:#6B5E4E;--white:#FFFFFF;--gold:#C9A84C;--green:#1E7B4B;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Instrument Sans',sans-serif;background:var(--cream);color:var(--ink);}
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(250,247,242,.95);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,.4);}
+    .nav-logo-link{display:flex;align-items:center;text-decoration:none;}
+    .nav-logo-link img{height:44px;width:auto;}
+    .nav-right{display:flex;align-items:center;gap:10px;}
+    .nav-avatar{width:34px;height:34px;border-radius:50%;background:var(--red);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer;}
+
+    .breadcrumb{padding:72px 40px 0;max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+    .breadcrumb a{color:var(--muted);text-decoration:none;transition:color .15s;}
+    .breadcrumb a:hover{color:var(--navy);}
+    .breadcrumb span{color:var(--sand);}
+
+    .page{padding:16px 40px 60px;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start;}
+
+    .gallery{margin-bottom:20px;}
+    .li-price{font-family:'Playfair Display',serif;font-size:38px;font-weight:900;color:var(--ink);line-height:1;margin-bottom:6px;}
+    .li-title{font-size:20px;font-weight:600;color:var(--ink);margin-bottom:10px;}
+
+    .right-col{display:flex;flex-direction:column;gap:16px;position:sticky;top:76px;}
+    .seller-card{background:var(--white);border:1px solid var(--sand);border-radius:16px;padding:20px;}
+
+    /* Modal */
+    .modal-overlay{position:fixed;inset:0;z-index:400;background:rgba(26,18,8,.6);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+    .modal-overlay.open{display:flex;}
+    .modal{background:var(--white);border-radius:20px;padding:28px;max-width:420px;width:90%;position:relative;animation:slideUp .3s ease;text-align:center;}
+    @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+    @media(max-width:900px){
+      .page{grid-template-columns:1fr;padding:16px 20px 60px;}
+      .right-col{position:static;}
+      .breadcrumb{padding:72px 20px 0;}
+    }
+
+    .nav-logo-link{display:flex;align-items:center;flex-shrink:0;margin-right:12px;}
+    .nav-primary{display:flex;align-items:center;gap:2px;margin-left:10px;}
+    .nav-primary a,.nav-kesfet-btn{display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;}
+    .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
+    .nav-primary a.active{background:var(--warm);color:#C32828;}
+
+    .nav-msg{position:relative;background:none;border:none;font-size:19px;cursor:pointer;padding:8px;border-radius:8px;text-decoration:none;display:inline-flex;color:var(--ink);}
+    .nav-msg:hover{background:var(--warm);}
+
+    @media (max-width:900px) { .nav-primary { display:none!important; } }
+  </style>
+
+  <script type="module">
+    import { createClient } from '/supabase.js';
+    const _authSb = createClient('https://nsizpnhffjmockgeyqto.supabase.co','sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft');
+    window._authSb=_authSb;
+    window._authReady=_authSb.auth.getSession().then(({data:{session}})=>{window._currentSession=session||null;});
+  </script>
+  <link rel="stylesheet" href="brand.css">
+<script src="lang.js"></script>
+</head>
+<body>
+
+<nav style="position:sticky;top:0;z-index:200;background:rgba(250,247,242,0.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,0.4);height:58px;display:flex;align-items:center;padding:0 16px 0 12px;gap:4px;">
+  <a href="mahallem.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
+  <div class="nav-primary">
+    <a href="mahallem.html" id="np-mahallem">🏘️ Mahallem</a>
+    <a href="abibot.html" id="np-abibot">🤖 AbiBOT</a>
+    <a href="classifieds.html" id="np-ilanlar">🛍️ İlanlar</a>
+    <button class="nav-kesfet-btn" onclick="toggleKesfet(event)" id="np-kesfet">🔍 Keşfet</button>
+  </div>
+  <div style="flex:1;"></div>
+  <div class="nav-right">
+    <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
+    <div class="nav-avatar" id="nav-avatar" onclick="toggleAvatarMenu()" title="Profilim" style="position:relative;">—</div>
+    <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
+      <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
+      <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
+      <button onclick="bbLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+    </div>
+  </div>
+</nav>
+
+<div class="breadcrumb" style="flex-direction:column;align-items:flex-start;gap:10px;">
+  <button onclick="bbGoBack('emlak.html')" style="display:inline-flex;align-items:center;gap:6px;background:var(--navy,#003399);border:none;border-radius:9px;padding:9px 16px;font-size:13.5px;font-weight:700;color:#fff;cursor:pointer;font-family:'Instrument Sans',sans-serif;">← Geri</button>
+  <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);">
+    <a href="mahallem.html">Ana Sayfa</a><span>/</span>
+    <a href="emlak.html">Emlak</a><span>/</span>
+    <span id="bc-title" style="color:var(--ink)">İlan</span>
+  </div>
+</div>
+<script>
+  function bbGoBack(fallbackUrl) {
+    if (document.referrer && document.referrer.indexOf(window.location.hostname) !== -1 && history.length > 1) {
+      history.back();
+    } else {
+      window.location.href = fallbackUrl;
+    }
+  }
+</script>
+
+<div class="page" id="listing-root">
+  <div style="text-align:center;padding:60px;color:var(--muted);">İlan yükleniyor…</div>
+</div>
+
+<!-- SHARE EMAIL CHOICE MODAL -->
+<div class="modal-overlay" id="share-email-modal" onclick="if(event.target===this)closeShareModal()">
+  <div class="modal">
+    <div style="font-size:36px;margin-bottom:8px;">✉️</div>
+    <h3 style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--ink);margin-bottom:4px;">İlanı Paylaş</h3>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:20px;">Bu ilanı e-posta ile arkadaşlarınıza gönderin</div>
+
+    <button onclick="copyShareText()" style="width:100%;padding:12px;background:var(--navy);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:6px;font-family:inherit;">
+      📋 İlan Metnini & Bağlantısını Kopyala
+    </button>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:16px;">(Gmail, WhatsApp, Messenger vb. yapıştırmak için)</div>
+
+    <button onclick="openShareMailApp()" style="width:100%;padding:11px;background:var(--warm);color:var(--ink);border:1.5px solid var(--sand);border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:14px;font-family:inherit;">
+      ✉️ E-posta Uygulamasında Aç
+    </button>
+
+    <button onclick="closeShareModal()" style="background:none;border:none;font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline;">Kapat</button>
+  </div>
+</div>
+
+<script>
+  // Shared links must always carry the canonical domain — Vercel's preview
+  // domain stays live alongside it and would otherwise leak into WhatsApp.
+  const BB_SITE = 'https://bizdenbize.com';
+  const LD_CATS={kiralik:{l:'Kiralık',e:'🔑'},satilik:{l:'Satılık',e:'🏡'},sublet:{l:'Sublet',e:'🤝'},paylasimli:{l:'Paylaşımlı Ev',e:'👥'}};
+  let ldMe=null;    // own id
+  let ldItem=null;  // the listing
+
+  async function loadListing(){
+    const root=document.getElementById('listing-root');
+    const missing='<div style="text-align:center;padding:60px;color:var(--red);">İlan bulunamadı ya da kaldırılmış. <a href="emlak.html">← Emlak ilanlarına dön</a></div>';
+    const id=new URLSearchParams(location.search).get('id')||'';
+    if(!/^[0-9a-f-]{36}$/i.test(id)){ root.innerHTML=missing; return; }
+    try{
+      [ldItem]=await bbGet('emlak_listings', 'select=id,created_by,title,tip,price,nebenkosten,kaution,rooms,size_sqm,floor,furnished,available_from,description,city,location,photos,status&id=eq.'+id+'&'+bbOnline());
+    }catch(e){
+      console.error('Listing:', e);
+      bbLoadFailed(root, loadListing);
+      return;
+    }
+    if(!ldItem){ root.innerHTML=missing; return; }
+
+    const l=ldItem;
+    const cat=LD_CATS[l.tip]||{l:'Emlak',e:'🏠'};
+    const isSold=l.status==='dolu';
+    const crumb=document.getElementById('bc-title');
+    crumb.setAttribute('data-no-translate','');
+    crumb.textContent=l.title;
+    document.title='BizdenBize — '+l.title;
+
+    const row=(name,value,member)=>value ? `<tr><td style="padding:4px 24px 4px 0;color:var(--muted);white-space:nowrap;">${name}</td><td ${member?'data-no-translate':''} style="padding:4px 0;font-weight:600;">${escBB(value)}</td></tr>` : '';
+    const facts=row('İlan tipi', cat.l)
+      + row('Oda', l.rooms, true)
+      + row('Büyüklük', l.size_sqm!=null && Number(l.size_sqm).toLocaleString('de-DE')+' m²')
+      + row('Kat', l.floor, true)
+      + row('Eşyalı', l.furnished===true ? 'Evet' : l.furnished===false && 'Hayır')
+      + row('Yan giderler', bbEuro(l.nebenkosten))
+      + row('Depozito', bbEuro(l.kaution))
+      + row('Müsait tarih', l.available_from && bbDate(l.available_from));
+    const loc=[l.location,l.city].filter(Boolean).join(', ');
+    const own=ldMe && l.created_by===ldMe;
+    const contact=isSold ? '<div style="color:var(--muted);font-size:14px;">Bu ilan artık aktif değil.</div>'
+      : own ? '<div style="color:var(--muted);font-size:14px;">Bu senin kendi ilanın.</div>'
+      : `<a href="${escBB(bbMessage(l.created_by, `"${l.title}" ilanı hakkında:`, l.id))}" style="display:block;text-align:center;text-decoration:none;background:var(--red);color:#fff;border-radius:11px;padding:13px;font-size:14px;font-weight:600;">💬 Mesaj Gönder</a>`;
+
+    const shareHtml = `<div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--sand);"><div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">Bu İlanı Paylaş</div><div style="display:flex;gap:8px;"><button onclick="ldShareWhatsApp()" style="flex:1;background:#1E7B4B;color:#fff;border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.8.9.9-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.7.9-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.4l-.7-1.7c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3A2.8 2.8 0 0 0 6 8.9a4.9 4.9 0 0 0 1 2.6 11 11 0 0 0 4.3 3.8c1.6.6 1.9.5 2.2.5a2.4 2.4 0 0 0 1.6-1.1 2 2 0 0 0 .1-1.1c0-.2-.2-.2-.4-.3z"/></svg>WhatsApp</button><button onclick="ldShareEmail()" style="flex:1;background:var(--navy,#003399);color:#fff;border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;">✉️ E-posta</button></div></div>`;
+
+    root.innerHTML=`<div>
+        <div class="gallery" id="ld-gallery"></div>
+        ${isSold?'<div style="margin:14px 0;background:var(--red);color:#fff;text-align:center;padding:8px;border-radius:10px;font-weight:700;">'+(l.tip==='satilik'?'SATILDI':'KİRALANDI')+'</div>':''}
+        <div class="li-price">${bbPrice(l)}</div>
+        <div class="li-title" data-no-translate>${escBB(l.title)}</div>
+        <div style="color:var(--muted);font-size:14px;margin:8px 0 20px;"><span>${cat.e} ${cat.l}</span>${loc?` <span data-no-translate>· 📍 ${escBB(loc)}</span>`:''}</div>
+        ${l.description?`<div data-no-translate style="font-size:15px;line-height:1.7;color:var(--ink);margin-bottom:8px;white-space:pre-line;overflow-wrap:anywhere;">${escBB(l.description)}</div>`:''}
+        ${facts?`<table style="width:auto;font-size:14px;border-collapse:collapse;margin-top:14px;"><tbody>${facts}</tbody></table>`:''}
+      </div>
+      <div class="right-col"><div class="seller-card">
+        <div style="font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;">İlan Sahibi ile İletişim</div>
+        ${contact}
+        <div style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5;">Güvenliğin için tüm iletişim BizdenBize üzerinden yapılır. Kişisel bilgilerini paylaşmadan önce dikkatli ol.</div>
+        ${own?'':'<button id="ld-report" style="background:none;border:none;padding:4px 0;margin-top:6px;font-size:12px;font-weight:600;color:var(--muted);text-decoration:underline;cursor:pointer;font-family:inherit;">🚩 Bu ilanı bildir</button>'}
+        ${shareHtml}
+      </div></div>`;
+    bbGallery(document.getElementById('ld-gallery'), l.photos, cat.e);
+    if(!own) document.getElementById('ld-report').addEventListener('click', ()=>bbReport('emlak', l.id));
+  }
+
+  function ldShareData(){
+    return { url:BB_SITE+location.pathname+'?id='+ldItem.id, price:bbText(bbPrice(ldItem)), title:ldItem.title };
+  }
+
+  window.ldShareWhatsApp=function(){
+    const s=ldShareData();
+    const text='"'+s.title+'" · '+s.price+'\n\n'+bbText('Bu ilanı BizdenBize\'de gör:')+'\n'+s.url;
+    window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
+  };
+
+  // ── SMART SHARE MODAL (OPTION B) ──
+  let shareSubject = '';
+  let shareBody = '';
+
+  window.ldShareEmail = function() {
+    const s = ldShareData();
+    shareSubject = bbText('BizdenBize\'de bir ilan:') + ' ' + s.title;
+    shareBody = [bbText('Merhaba,'), bbText('Bu ilanı BizdenBize\'de gördüm, ilgini çekebilir:'), '"' + s.title + '" · ' + s.price, s.url,
+      bbText('BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi.')].join('\n\n');
+
+    document.getElementById('share-email-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.closeShareModal = function() {
+    document.getElementById('share-email-modal').classList.remove('open');
+    document.body.style.overflow = '';
+  };
+
+  window.copyShareText = async function() {
+    try { await navigator.clipboard.writeText(shareBody); }
+    catch (e) { prompt('Kopyalanamadı. Metni buradan kopyala:', shareBody); return; } // the browser does not allow it
+    closeShareModal();
+    toastMsg('📋 İlan metni ve bağlantısı kopyalandı!');
+  };
+
+  window.openShareMailApp = function() {
+    closeShareModal();
+    location.href = 'mailto:?subject=' + encodeURIComponent(shareSubject) + '&body=' + encodeURIComponent(shareBody);
+  };
+
+  function toastMsg(msg) {
+    let t = document.getElementById('share-toast');
+    if (t) t.remove();
+    t = document.createElement('div');
+    t.id = 'share-toast';
+    t.setAttribute('role', 'status');
+    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1E7B4B;color:#fff;padding:12px 24px;border-radius:10px;font-size:13px;font-weight:600;z-index:99999;box-shadow:0 4px 20px rgba(0,0,0,0.2);';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3500);
+  }
+
+  bbReady(me=>{ ldMe=me; loadListing(); });
+</script>
+<script type="module" src="nav-msg-badge.js"></script>
+  <script src="site-footer.js" defer></script>
+<div id="bb-sandbox-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#D42B2B;color:#fff;font:600 12px/1.2 system-ui,sans-serif;text-align:center;padding:6px 8px;pointer-events:none;letter-spacing:.02em">SANDBOX — test environment, no real data</div></body>
+</html>

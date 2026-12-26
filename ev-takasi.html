@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script src="auth-gate.js"></script>
+  <script src="bb-ortak.js"></script>
+  <script src="ilan-ortak.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>BizdenBize — Tatil Takası</title>
+  <meta property="og:site_name" content="BizdenBize">
+  <meta property="og:title" content="Tatil Takası — BizdenBize">
+  <meta property="og:description" content="Avrupa'daki Türk topluluğunun üyeleri arasında tatil takası. Para yok, güven var.">
+  <meta property="og:image" content="https://bizdenbize.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
+  <meta property="og:url" content="https://bizdenbize.com/ev-takasi.html">
+  <meta property="og:type" content="website">
+  <script type="module">
+    import { createClient } from '/supabase.js';
+    const _authSb = createClient(
+      'https://nsizpnhffjmockgeyqto.supabase.co',
+      'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft'
+    );
+    window._authSb = _authSb;
+    window._authReady = _authSb.auth.getSession().then(({ data: { session } }) => {
+      window._currentSession = session || null;
+    });
+  </script>
+  <style>
+    :root {
+      --red:#D42B2B; --red2:#E8393A; --cream:#FAF7F2; --warm:#F0EAE0;
+      --sand:#D4C5A9; --ink:#1A1208;--deep:#002266; --deep:#002266; --muted:#6B5E4E; --white:#FFFFFF;
+      --gold:#C9A84C; --green:#1E7B4B; --blue:#185FA5; --teal:#0E7C7B;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Instrument Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;}
+
+    /* NAV */
+    nav{position:sticky;top:0;z-index:200;background:rgba(250,247,242,.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,.4);height:58px;display:flex;align-items:center;padding:0 16px 0 12px;gap:4px;}
+    .nav-logo-link{display:flex;align-items:center;flex-shrink:0;margin-right:12px;}
+
+    .nav-right{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto;}
+    .nav-avatar{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer;}
+        @media (max-width:900px) { .nav-primary { display:none!important; } .bottom-tabbar { display:flex!important; } body{ padding-bottom:64px; } }
+
+    /* ── SIMPLIFIED PRIMARY NAV ── */
+    .nav-primary{display:flex;align-items:center;gap:2px;margin-left:10px;}
+    .nav-primary a,.nav-kesfet-btn{
+      display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:8px;
+      font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;
+      background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;
+    }
+    .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
+    .nav-primary a.active{background:var(--warm);color:#C32828;}
+
+    /* ── UTILITY: messages icon (matches existing notif-bell styling) ── */
+    .nav-msg{position:relative;background:none;border:none;font-size:19px;cursor:pointer;
+      padding:8px;border-radius:8px;text-decoration:none;display:inline-flex;color:var(--ink);}
+    .nav-msg:hover{background:var(--warm);}
+
+    /* ── BOTTOM TAB BAR (mobile only) ── */
+    .bottom-tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:300;
+      background:#fff;border-top:1px solid var(--sand);
+      padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
+    .bt-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+      font-size:10px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 0;
+      background:none;border:none;font-family:inherit;cursor:pointer;}
+    .bt-item.active{color:var(--red);}
+    .bt-icon{font-size:20px;}
+
+    /* HERO */
+    .hero{background:var(--deep, #002266);padding:52px 24px 44px;text-align:center;position:relative;overflow:hidden;}
+    .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 0%,rgba(14,124,123,.25) 0%,transparent 55%),radial-gradient(ellipse at 10% 100%,rgba(201,168,76,.15) 0%,transparent 50%);}
+    .hero-inner{position:relative;max-width:700px;margin:0 auto;}
+    .hero-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5CC4C2;border:1px solid rgba(14,124,123,.35);padding:4px 12px;border-radius:20px;margin-bottom:18px;}
+    .hero h1{font-family:'Playfair Display',serif;font-size:clamp(36px,5vw,58px);font-weight:900;color:#fff;line-height:1.05;margin-bottom:14px;}
+    .hero h1 em{color:var(--gold);font-style:italic;}
+    .hero-sub{font-size:15px;color:rgba(255,255,255,.5);line-height:1.65;margin-bottom:28px;max-width:500px;margin-left:auto;margin-right:auto;}
+    .hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+    .btn-primary{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;background:var(--gold);color:var(--ink);border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;text-decoration:none;}
+    .btn-primary:hover{background:#d4a93c;transform:translateY(-1px);}
+    .btn-ghost{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);border:1.5px solid rgba(255,255,255,.15);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;text-decoration:none;}
+    .btn-ghost:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.3);}
+    .hero-stats{display:flex;justify-content:center;gap:32px;margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,.08);}
+    .hstat-val{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#fff;}
+    .hstat-label{font-size:11px;color:rgba(255,255,255,.6);margin-top:1px;}
+
+    /* HOW IT WORKS */
+    .how-section{background:var(--white);padding:48px 24px;border-bottom:1px solid var(--warm);}
+    .how-inner{max-width:900px;margin:0 auto;}
+    .how-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--ink);margin-bottom:6px;}
+    .how-sub{font-size:13px;color:var(--muted);margin-bottom:28px;}
+    .how-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;}
+    .how-step{text-align:center;padding:20px 14px;}
+    .how-step-num{width:36px;height:36px;border-radius:50%;background:var(--teal);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;}
+    .how-step-icon{font-size:28px;margin-bottom:8px;}
+    .how-step-title{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:4px;}
+    .how-step-desc{font-size:12px;color:var(--muted);line-height:1.55;}
+
+    /* PAGE BODY */
+    .page-body{max-width:1100px;margin:0 auto;padding:28px 24px 80px;display:grid;grid-template-columns:260px 1fr;gap:24px;}
+    @media(max-width:768px){.page-body{grid-template-columns:1fr;}.filter-sidebar{display:none;}}
+
+    /* SIDEBAR FILTERS */
+    .kind-tab{padding:9px 16px;border-radius:22px;font-size:13px;font-weight:600;font-family:inherit;color:var(--muted);background:var(--white);border:1.5px solid var(--sand);cursor:pointer;transition:all .15s;}
+    .kind-tab.active{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700;}
+    .filter-sidebar{display:flex;flex-direction:column;gap:14px;}
+    .filter-box{background:var(--white);border:1px solid var(--sand);border-radius:14px;padding:16px;}
+    .filter-box-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:12px;}
+    .filter-opt{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:7px;cursor:pointer;transition:background .15s;}
+    .filter-opt:hover{background:var(--warm);}
+    .filter-opt input{accent-color:var(--teal);cursor:pointer;}
+    .filter-opt label{font-size:13px;color:var(--ink);cursor:pointer;flex:1;}
+    .filter-input{width:100%;padding:8px 10px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .15s;}
+    .filter-input:focus{border-color:var(--teal);}
+
+    /* RESULTS BAR */
+    .results-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+    .results-count{font-size:13px;color:var(--muted);}
+    .results-count strong{color:var(--ink);}
+    .sort-select{padding:7px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:12px;color:var(--ink);background:var(--white);cursor:pointer;outline:none;}
+
+    /* SWAP CARDS */
+    .swap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+    .swap-card{background:var(--white);border:1px solid var(--sand);border-radius:16px;overflow:hidden;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;}
+    .swap-card:hover{border-color:var(--teal);box-shadow:0 6px 24px rgba(14,124,123,.1);transform:translateY(-2px);}
+    .swap-card.featured{border-color:var(--gold);}
+    .card-img{height:160px;background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:48px;position:relative;overflow:hidden;}
+    .card-verified{position:absolute;top:10px;left:10px;background:var(--green);color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;}
+    .card-featured-badge{position:absolute;top:10px;right:10px;background:var(--gold);color:var(--ink);font-size:9px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.05em;text-transform:uppercase;}
+    .card-body{padding:16px 18px;flex:1;display:flex;flex-direction:column;gap:10px;}
+    .card-location{display:flex;align-items:center;gap:6px;}
+    .card-city{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--ink);}
+    .card-flag{font-size:18px;}
+    .card-wants{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+    .card-wants-arrow{font-size:16px;color:var(--teal);}
+    .card-wants-dest{font-size:13px;font-weight:600;color:var(--teal);}
+    .card-details{display:flex;gap:8px;flex-wrap:wrap;}
+    .card-detail-tag{font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;background:var(--warm);color:var(--muted);}
+    .card-desc{font-size:12px;color:var(--muted);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
+    .card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--warm);margin-top:auto;}
+    .card-user{display:flex;align-items:center;gap:7px;}
+    .card-avatar{width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .card-username{font-size:12px;font-weight:600;color:var(--ink);overflow-wrap:anywhere;}
+    .card-date{font-size:11px;color:var(--muted);}
+    .card-disclaimer{font-size:10px;color:var(--muted);padding:8px 18px;border-top:1px dashed var(--warm);}
+
+    /* POST MODAL */
+    .modal-overlay{position:fixed;inset:0;z-index:400;background:rgba(26,18,8,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:var(--white);border-radius:20px;max-width:540px;width:92%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:slideUp .3s ease;}
+    @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .modal-header{padding:22px 24px 16px;border-bottom:1px solid var(--warm);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;}
+    .modal-header h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;}
+    .modal-close{background:none;border:none;font-size:24px;color:var(--muted);cursor:pointer;line-height:1;}
+    .modal-body{overflow-y:auto;flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:14px;}
+    .modal-footer{padding:14px 24px 20px;border-top:1px solid var(--warm);flex-shrink:0;}
+    .field-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:5px;}
+    .field-input{width:100%;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .15s;}
+    .field-input:focus{border-color:var(--teal);}
+    textarea.field-input{resize:none;min-height:80px;line-height:1.5;}
+    select.field-input{cursor:pointer;}
+    .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .submit-btn{width:100%;padding:13px;background:var(--teal);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;}
+    .submit-btn:hover{background:#0a6b6a;}
+    .submit-btn:disabled{opacity:.6;cursor:default;}
+
+    /* DETAIL MODAL */
+    .detail-modal{background:var(--white);border-radius:20px;max-width:580px;width:92%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:slideUp .3s ease;overflow:hidden;}
+    .detail-img{height:200px;background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:60px;position:relative;flex-shrink:0;}
+    .detail-verified{position:absolute;top:14px;left:14px;background:var(--green);color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;}
+    .detail-close{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.4);border:none;color:#fff;font-size:20px;cursor:pointer;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1;}
+    .detail-body{overflow-y:auto;flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:14px;}
+    .detail-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+    .detail-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--ink);}
+    .detail-wants{display:flex;align-items:center;gap:8px;margin-top:4px;}
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .info-box{background:var(--warm);border-radius:10px;padding:12px 14px;}
+    .info-box-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px;}
+    .info-box-val{font-size:13px;font-weight:600;color:var(--ink);}
+    .detail-footer{padding:14px 24px 20px;border-top:1px solid var(--warm);display:flex;gap:8px;flex-shrink:0;}
+    .btn-teal{flex:1;padding:13px;background:var(--teal);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:6px;}
+    .btn-teal:hover{background:#0a6b6a;}
+    .post-success{display:none;text-align:center;padding:40px 20px;}
+    .post-success h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin:16px 0 8px;}
+    .post-success p{font-size:14px;color:var(--muted);line-height:1.6;}
+
+    /* TABS OF "TALEPLERİM" */
+    .req-tab{flex:1;padding:8px;border-radius:7px;border:none;background:none;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;}
+    .req-tab.active{background:var(--white);color:var(--ink);}
+
+    /* TRUST BOX */
+    .trust-box{background:rgba(14,124,123,.06);border:1px solid rgba(14,124,123,.18);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;}
+    .trust-icon{font-size:22px;flex-shrink:0;}
+    .trust-title{font-size:13px;font-weight:700;color:#0D7776;margin-bottom:3px;}
+    .trust-text{font-size:12px;color:var(--muted);line-height:1.6;}
+  </style>
+  <!-- Loaded here, not at the end of <body>: this page calls
+       mhTranslateMenuHtml() as soon as its fetch resolves, which can
+       beat a bottom-of-page script and throw before anything renders. -->
+  <script src="translate-widget.js"></script>
+  <link rel="stylesheet" href="brand.css">
+<script src="lang.js"></script>
+</head>
+<body>
+
+<nav style="position:sticky;top:0;z-index:200;background:rgba(250,247,242,0.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,0.4);height:58px;display:flex;align-items:center;padding:0 16px 0 12px;gap:4px;">
+  <a href="mahallem.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
+  <div class="nav-primary">
+    <a href="mahallem.html" id="np-mahallem">🏘️ Mahallem</a>
+    <a href="abibot.html" id="np-abibot">🤖 AbiBOT</a>
+    <a href="classifieds.html" id="np-ilanlar">🛍️ İlanlar</a>
+    <button class="nav-kesfet-btn" onclick="toggleKesfet(event)" id="np-kesfet">🔍 Keşfet</button>
+  </div>
+  <div style="flex:1;"></div>
+  <div class="nav-right">
+    <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
+    <div class="nav-avatar" id="nav-avatar" onclick="toggleAvatarMenu()" title="Profilim" style="position:relative;">—</div>
+    <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
+      <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
+      <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
+      <button onclick="bbLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+    </div>
+  </div>
+  <script>
+    // Populate the nav avatar with the real logged-in user's initials/photo,
+    // reusing the existing session promise this page already sets up above
+    // (window._authReady / window._currentSession) — same visual logic as
+    // mahallem.html's avatar, for consistency.
+    bbMenuPicture();
+  </script>
+</nav>
+
+<!-- BOTTOM TAB BAR (mobile) -->
+<div class="bottom-tabbar" id="bottom-tabbar">
+  <a class="bt-item" href="mahallem.html" id="bt-mahallem"><span class="bt-icon">🏘️</span>Mahallem</a>
+  <a class="bt-item" href="abibot.html" id="bt-abibot"><span class="bt-icon">🤖</span>AbiBOT</a>
+  <a class="bt-item" href="classifieds.html" id="bt-ilanlar"><span class="bt-icon">🛍️</span>İlanlar</a>
+  <button class="bt-item" onclick="openKesfetSheet()" id="bt-kesfet"><span class="bt-icon">🔍</span>Keşfet</button>
+  <a class="bt-item" href="profile.html" id="bt-profil"><span class="bt-icon">👤</span>Profil</a>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">🔄 Topluluk ile Güvenli Takas</div>
+    <h1>Tatil <em>Takası</em></h1>
+    <p class="hero-sub">Tatilini topluluk içinde geçir — Avrupa'daki Türk topluluğunun üyelerinde konakla, kendi evini de misafirlere aç. Para yok, puan var, güven var.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="openPostModal()">🏠 Takas İlanı Ver</button>
+      <button class="btn-ghost" onclick="openRequestsModal()">📋 Taleplerim</button>
+      <button class="btn-ghost" onclick="document.querySelector('.page-body').scrollIntoView({behavior:'smooth'})">İlanları Gör →</button>
+    </div>
+    <div class="hero-stats">
+      <div><div class="hstat-val" id="stat-total">—</div><div class="hstat-label">Aktif İlan</div></div>
+      <div><div class="hstat-val" style="font-size:20px;">Almanya'da</div><div class="hstat-label">Şimdilik</div></div>
+      <div><div class="hstat-val">Ücretsiz</div><div class="hstat-label">Para yok</div></div>
+    </div>
+    <div id="my-points-box" style="display:none;margin-top:18px;align-items:center;gap:8px;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);border-radius:20px;padding:8px 18px;">
+      <span style="font-size:16px;">🪙</span>
+      <span style="font-size:13px;color:rgba(255,255,255,.7);">Puanınız:</span>
+      <span style="font-size:15px;font-weight:700;color:var(--gold);" id="my-points-val">—</span>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="how-section">
+  <div class="how-inner">
+    <div class="how-title">Nasıl çalışır?</div>
+    <div class="how-sub">Dört adımda güvenli tatil takası — karşılıklı takas veya puanla tek taraflı konaklama</div>
+    <div style="background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.2);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:20px;">
+      🪙 <strong style="color:var(--ink);">İki şekilde takas yapabilirsiniz:</strong> Birbirinizin evine aynı anda gitmek zorunda değilsiniz. Birini misafir ettiğinizde puan kazanırsınız; bu puanları daha sonra, dilediğiniz zaman, başka bir üyenin evinde kalmak için kullanabilirsiniz.
+    </div>
+    <div class="how-steps">
+      <div class="how-step"><div class="how-step-icon">🏠</div><div class="how-step-num">1</div><div class="how-step-title">İlanını Ver</div><div class="how-step-desc">Evini, uygun tarihleri ve nereye gitmek istediğini paylaş.</div></div>
+      <div class="how-step"><div class="how-step-icon">🔍</div><div class="how-step-num">2</div><div class="how-step-title">Eşleştir</div><div class="how-step-desc">Hedef şehrinde seni isteyen birine ulaş veya onlar sana ulaşsın.</div></div>
+      <div class="how-step"><div class="how-step-icon">🤝</div><div class="how-step-num">3</div><div class="how-step-title">Anlaş</div><div class="how-step-desc">Tarihler, kurallar ve beklentiler üzerinde mutabık kal.</div></div>
+      <div class="how-step"><div class="how-step-icon">⭐</div><div class="how-step-num">4</div><div class="how-step-title">Değerlendir</div><div class="how-step-desc">Takasın ardından birbirinizi değerlendirin — topluluk güveni büyüsün.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="page-body">
+
+  <!-- SIDEBAR -->
+  <aside class="filter-sidebar">
+      <div class="filter-box">
+      <div class="filter-box-title">Konum</div>
+      <select class="filter-input" id="f-loc" aria-label="Konum" onchange="filterAndRenderSwaps()" style="margin-bottom:8px;cursor:pointer;">
+        <option value="all">📍 Tüm Konumlar</option>
+        <option value="eu">🌍 Tüm Avrupa</option>
+        <option value="de">🇩🇪 Tüm Almanya</option>
+        <option value="tr">🇹🇷 Türkiye</option>
+      </select>
+      <input class="filter-input" id="f-city" type="text" aria-label="Şehir" placeholder="Şehir ara..." oninput="filterAndRenderSwaps()">
+    </div>
+    <div class="filter-box">
+      <div class="filter-box-title">Ne zaman?</div>
+      <label for="f-from" style="font-size:11px;color:var(--muted);">Gidiş</label>
+      <input class="filter-input" id="f-from" type="date" onchange="filterAndRenderSwaps()" style="margin-bottom:8px;">
+      <label for="f-to" style="font-size:11px;color:var(--muted);">Dönüş</label>
+      <input class="filter-input" id="f-to" type="date" onchange="filterAndRenderSwaps()">
+      <label class="filter-opt" style="padding:6px 0;margin-top:6px;">
+        <input type="checkbox" id="f-include-anytime" checked onchange="filterAndRenderSwaps()">
+        <span style="font-size:12px;">Yıl boyu müsait evleri de göster</span>
+      </label>
+      <button onclick="clearDateFilter()" style="font-size:11px;color:var(--muted);background:none;border:none;padding:4px 0;cursor:pointer;font-family:inherit;text-decoration:underline;">Tarihleri temizle</button>
+    </div>
+
+    <div class="filter-box">
+      <div class="filter-box-title">Nereye Gitmek İstiyor?</div>
+      <input class="filter-input" id="f-dest" type="text" aria-label="Hedef şehir" placeholder="Hedef şehir..." list="dest-suggestions" oninput="filterAndRenderSwaps()">
+      <datalist id="dest-suggestions">
+        <option value="Tüm Almanya"></option>
+        <option value="Tüm Avrupa"></option>
+      </datalist>
+    </div>
+    <div class="filter-box">
+      <div class="filter-box-title">Ev Tipi</div>
+      <div class="filter-opt"><input type="checkbox" id="f-daire" onchange="filterAndRenderSwaps()"><label for="f-daire">🏢 Daire</label></div>
+      <div class="filter-opt"><input type="checkbox" id="f-ev" onchange="filterAndRenderSwaps()"><label for="f-ev">🏡 Müstakil Ev</label></div>
+      <div class="filter-opt"><input type="checkbox" id="f-villa" onchange="filterAndRenderSwaps()"><label for="f-villa">🌊 Villa / Yazlık</label></div>
+    </div>
+    <div class="filter-box">
+      <div class="filter-box-title">Aile Büyüklüğü</div>
+      <div class="filter-opt"><input type="checkbox" id="f-1" onchange="filterAndRenderSwaps()"><label for="f-1">👤 1-2 kişi</label></div>
+      <div class="filter-opt"><input type="checkbox" id="f-family" onchange="filterAndRenderSwaps()"><label for="f-family">👨‍👩‍👧 Aile (3-5)</label></div>
+      <div class="filter-opt"><input type="checkbox" id="f-large" onchange="filterAndRenderSwaps()"><label for="f-large">👨‍👩‍👧‍👦 Büyük Aile (6+)</label></div>
+    </div>
+    <div class="trust-box">
+      <div class="trust-icon">🛡️</div>
+      <div><div class="trust-title">E-postası doğrulanmış üyeler</div><div class="trust-text">Üyeler e-posta adresini doğrular. Bu bir kimlik kontrolü değildir. Para transferi olmaz.</div></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+    <!-- Own entries, drawn by bbOwnListings -->
+    <section id="own-listings" hidden></section>
+    <div id="list-note" role="status" hidden style="font-size:13px;background:var(--warm);border-radius:10px;padding:10px 14px;margin-bottom:16px;"></div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+      <button class="kind-tab active" id="kind-tab-offer" onclick="setKindTab('offer')">🏠 Ev Sahipliği Verenler</button>
+      <button class="kind-tab" id="kind-tab-seeking" onclick="setKindTab('seeking')">🔎 Konaklama Arayanlar</button>
+    </div>
+    <div class="results-bar">
+      <div class="results-count" id="results-count"><strong>—</strong> takas ilanı</div>
+      <select class="sort-select" id="sort-select" aria-label="Sıralama" onchange="filterAndRenderSwaps()">
+        <option value="new">En yeni</option>
+        <option value="soon">Yakında müsait</option>
+      </select>
+    </div>
+    <div class="swap-grid" id="swap-grid"></div>
+  </main>
+</div>
+
+<footer style="background:var(--deep, #002266);color:rgba(255,255,255,.55);font-family:'Instrument Sans',sans-serif;padding:56px 24px 32px;margin-top:auto;">
+  <div style="max-width:1100px;margin:0 auto;">
+
+    <!-- Top row -->
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.08);">
+
+      <!-- Brand -->
+      <div>
+        <div class="bb-logo bb-logo--plain">Bizden<span>Bize</span></div>
+        <p style="font-size:13px;line-height:1.7;max-width:280px;margin-bottom:16px;">Avrupa'daki Türk topluluğu için güvenilir dijital platform. Mahallenle bağlan, bilgine ulaş, işini bul.</p>
+        <!-- Social -->
+        <div style="display:flex;gap:10px;margin-top:4px;">
+          <a href="https://instagram.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="Instagram">📸</a>
+          <a href="https://tiktok.com/@bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="TikTok">🎵</a>
+          <a href="https://facebook.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="Facebook">👤</a>
+          <a href="https://wa.me/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="WhatsApp">💬</a>
+        </div>
+      </div>
+
+      <!-- Platform -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Platform</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="mahallem.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🏘️ Mahallem</a>
+          <a href="classifieds.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🛍️ İlanlar</a>
+          <a href="events.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🎉 Etkinlikler</a>
+          <a href="business.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🏢 İşletmeler</a>
+          <a href="is-guc.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">💼 İş Ver & Bul</a>
+          <a href="ogrenim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🎓 Öğrenim</a>
+          <a href="library.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">📚 Kütüphane</a>
+          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🤖 AbiBOT</a>
+        </div>
+      </div>
+
+      <!-- Destek -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Destek</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="hakkimizda.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Hakkımızda</a>
+          <a href="sss.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">SSS</a>
+          <a href="iletisim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">İletişim</a>
+          <a href="mailto:support@bizdenbize.com" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">support@bizdenbize.com</a>
+          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🤖 AbiBOT'a Sor</a>
+        </div>
+      </div>
+
+      <!-- Yasal -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Yasal</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="legal.html#privacy" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Gizlilik Politikası</a>
+          <a href="legal.html#terms" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Kullanım Koşulları</a>
+          <a href="legal.html#cookies" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Çerez Politikası</a>
+          <a href="legal.html#impressum" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Impressum</a>
+          <a href="legal.html#section-listings" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">İlan Kuralları</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:20px;flex-wrap:wrap;gap:10px;">
+      <div style="font-size:12px;color:rgba(255,255,255,.25);">© <span data-bb-year>2026</span> BizdenBize. Tüm hakları saklıdır.</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.2);">BizdenBize bu platformdaki üçüncü taraf içerik ve ilanlardan sorumlu değildir.</div>
+    </div>
+
+  </div>
+
+  <style>
+    @media (max-width: 768px) {
+      footer > div > div:first-child { grid-template-columns: 1fr 1fr !important; gap: 28px !important; }
+      footer > div > div:first-child > div:first-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 480px) {
+      footer > div > div:first-child { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</footer>
+
+<!-- POST MODAL -->
+<div class="modal-overlay" id="post-modal" onclick="if(event.target===this)closePostModal()">
+  <div class="modal">
+    <div class="modal-header"><h3>🔄 Takas İlanı Ver</h3><button class="modal-close" onclick="closePostModal()">×</button></div>
+    <div class="modal-body" id="post-body">
+      <div class="trust-box"><div class="trust-icon">ℹ️</div><div><div class="trust-title">Nasıl çalışır?</div><div class="trust-text">İlanın yayınlandıktan sonra ilgilenen üyeler sana mesaj atar. Para talep edemezsiniz — bu saf bir tatil takasıdır.</div></div></div>
+      <div><div class="field-label">İlan Sahibi</div><div class="field-input" id="p-name-display" data-no-translate style="background:var(--warm);color:var(--muted);display:flex;align-items:center;"></div></div>
+      <div class="field-row">
+        <div style="grid-column:1/-1;" role="radiogroup" aria-labelledby="p-kind-label">
+          <div class="field-label" id="p-kind-label">İlan türü *</div>
+          <label class="filter-opt" style="padding:6px 0;">
+            <input type="radio" name="p-kind" id="p-kind-offer" value="offer" checked onchange="toggleKindFields()">
+            <span style="font-size:13px;">🏠 Evimi sunuyorum</span>
+          </label>
+          <label class="filter-opt" style="padding:6px 0;">
+            <input type="radio" name="p-kind" id="p-kind-seeking" value="seeking" onchange="toggleKindFields()">
+            <span style="font-size:13px;">🔎 Konaklama arıyorum — karşılığında evimi sunuyorum</span>
+          </label>
+        </div>
+        <div style="grid-column:1/-1;"><label class="field-label" for="p-city">Evimin bulunduğu şehir *</label>
+          <input class="field-input" id="p-city" type="text" placeholder="Antalya, Roma, Cape Town...">
+          <div id="p-city-hint" style="font-size:11px;color:var(--muted);margin-top:4px;">Listeden seçersen ülke kendiliğinden seçilir.</div>
+        </div>
+        <div style="grid-column:1/-1;"><label class="field-label" for="p-country">Ülke *</label>
+          <select class="field-input" id="p-country"><option value="">Ülke seç…</option><option value="other">Başka bir ülke</option></select>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:8px;background:var(--warm);border-radius:8px;padding:10px 12px;margin-bottom:4px;">
+        <input type="checkbox" id="p-no-dest" onchange="toggleDestField()" style="margin-top:2px;">
+        <label for="p-no-dest" style="font-size:12px;color:var(--ink);cursor:pointer;">🎯 Sadece ev sahipliği yapmak istiyorum (belirli bir yere gitmek istemiyorum, puan karşılığında ev sahipliği yapacağım)</label>
+      </div>
+      <div id="p-dest-wrap"><label class="field-label" for="p-dest">Nereye gitmek istiyorum? *</label><input class="field-input" id="p-dest" type="text" placeholder="Paris, İstanbul veya Hollanda..." list="dest-suggestions"></div>
+      <div class="field-row">
+        <div><label class="field-label" for="p-type">Ev Tipi</label><select class="field-input" id="p-type"><option value="Daire">🏢 Daire</option><option value="Müstakil Ev">🏡 Müstakil Ev</option><option value="Villa / Yazlık">🌊 Villa / Yazlık</option></select></div>
+        <div><label class="field-label" for="p-rooms">Oda Sayısı</label><select class="field-input" id="p-rooms"><option value="1+1">1+1</option><option value="2+1">2+1</option><option value="3+1">3+1</option><option value="4+1 ve üzeri">4+1 ve üzeri</option></select></div>
+      </div>
+      <div class="field-row">
+        <div style="grid-column:1/-1;" role="radiogroup" aria-labelledby="p-date-label">
+          <div class="field-label" id="p-date-label">Ne zaman müsait? *</div>
+          <label class="filter-opt" style="padding:6px 0;">
+            <input type="radio" name="p-avail" id="p-avail-window" value="window" checked onchange="toggleAvailFields()">
+            <span style="font-size:13px;">📅 Belirli tarihlerde (seyahatteyken)</span>
+          </label>
+          <label class="filter-opt" style="padding:6px 0;">
+            <input type="radio" name="p-avail" id="p-avail-anytime" value="anytime" onchange="toggleAvailFields()">
+            <span style="font-size:13px;">🗓️ Yıl boyunca — tarihleri talep geldikçe belirlerim</span>
+          </label>
+        </div>
+        <div id="p-date-wrap" style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div><label class="field-label" for="p-from">Müsait Tarih *</label><input class="field-input" id="p-from" type="date"></div>
+          <div><label class="field-label" for="p-to">Bitiş Tarihi *</label><input class="field-input" id="p-to" type="date"></div>
+        </div>
+      </div>
+      <div><label class="field-label" for="p-family">Aile Büyüklüğü</label><select class="field-input" id="p-family"><option value="👤 1-2 kişi">👤 1-2 kişi</option><option value="👨‍👩‍👧 Aile (3-5)">👨‍👩‍👧 Aile (3-5)</option><option value="👨‍👩‍👧‍👦 Büyük Aile (6+)">👨‍👩‍👧‍👦 Büyük Aile (6+)</option></select></div>
+      <div><label class="field-label" for="p-duration">Önerilen Konaklama Süresi</label><select class="field-input" id="p-duration">
+        <option value="">Esnek / Belirtilmedi</option>
+        <option value="weekend">Hafta sonu (2-3 gece)</option>
+        <option value="1week">~1 hafta</option>
+        <option value="2weeks">~2 hafta</option>
+        <option value="1month">~1 ay</option>
+      </select></div>
+      <div><label class="field-label" for="p-desc">Açıklama *</label><textarea class="field-input" id="p-desc" rows="3" placeholder="Evin hakkında, çevre, ulaşım, kurallar..."></textarea></div>
+      <div id="p-error" role="alert" style="display:none;font-size:12px;color:#B82424;padding:8px 12px;background:rgba(212,43,43,.06);border-radius:8px;border-left:2px solid var(--red);"></div>
+    </div>
+    <div class="modal-footer" id="post-footer"><button class="submit-btn" onclick="submitPost()">İlanı Yayınla →</button><div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;">Para talep etmek yasaktır. Kural ihlalleri hesap kapatılmasına yol açar.</div></div>
+    <div class="post-success" id="post-success"><div style="font-size:48px;">⏳</div><h3>İlanın alındı!</h3><p>İlanın yönetici onayına gönderildi.<br>Onaylandıktan sonra yayında görünecek.</p></div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal" onclick="if(event.target===this)closeDetailModal()">
+  <div class="detail-modal">
+    <div class="detail-img" id="d-img"></div>
+    <div class="detail-body">
+      <div class="detail-header">
+        <div>
+          <div class="detail-title" id="d-city"></div>
+          <div class="detail-wants"><span id="d-dest-label" style="font-size:13px;color:var(--muted);">Gitmek istiyor:</span><span class="card-wants-arrow" id="d-dest-arrow">→</span><span class="card-wants-dest" id="d-dest"></span></div>
+        </div>
+        <div style="text-align:right;max-width:50%;"><div style="font-size:10px;color:var(--muted);" id="d-dates-label">Tarih</div><div style="font-size:13px;font-weight:700;color:var(--teal);" id="d-dates"></div></div>
+      </div>
+      <div class="info-grid" id="d-info-grid"></div>
+      <div><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px;">Açıklama</div><div style="font-size:13px;color:var(--ink);line-height:1.7;" id="d-desc" data-no-translate></div><div id="d-desc-translate-wrap" style="margin-top:4px;"></div></div>
+      <div class="trust-box"><div class="trust-icon">🛡️</div><div><div class="trust-title">Güvenli Takas</div><div class="trust-text">Üyeler e-posta adresini doğrular. Bu bir kimlik kontrolü değildir. Para istemek yasaktır. Şüpheli bir durum görürsen bize bildir.</div></div></div>
+      <div style="text-align:right;" id="d-report"><button onclick="bbReport('swap', window._currentDetailOffer.id)" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;text-decoration:underline;padding:2px 0;">🚩 Bu ilanı bildir</button></div>
+      <div class="trust-box" id="d-points-box" style="background:rgba(201,168,76,.07);border-color:rgba(201,168,76,.2);"><div class="trust-icon">🪙</div><div><div class="trust-title" style="color:#7D6626;">Puanla Konaklama</div><div class="trust-text">Karşılıklı takas yapmak zorunda değilsiniz. "Konaklama Talep Et" ile puanınızı kullanarak tek taraflı kalabilirsiniz — ev sahibi daha sonra puanlarını başka bir yerde kullanır.</div></div></div>
+      <div style="font-size:11px;color:var(--muted);padding:8px 0;border-top:1px dashed var(--warm);">⚠️ BizdenBize takas anlaşmalarından sorumlu değildir. Taşınmadan önce detayları yazılı olarak netleştirin.</div>
+    </div>
+    <div class="detail-footer" id="d-footer" style="flex-wrap:wrap;">
+      <button class="btn-primary" id="d-request-btn" style="flex:1 1 100%;justify-content:center;">📅 Konaklama Talep Et</button>
+      <button class="btn-teal" id="d-msg-btn">✉️ Mesaj Gönder</button>
+    </div>
+  </div>
+</div>
+
+<!-- STAY REQUEST MODAL -->
+<div class="modal-overlay" id="request-modal" onclick="if(event.target===this)closeRequestModal()">
+  <div class="modal">
+    <div class="modal-header"><h3>📅 Konaklama Talep Et</h3><button class="modal-close" onclick="closeRequestModal()">×</button></div>
+    <div class="modal-body" id="request-body">
+      <div class="trust-box"><div class="trust-icon">🪙</div><div><div class="trust-title">Puan sistemi nasıl işler?</div><div class="trust-text">1 gece = 1 puan. Konaklama tamamlandığında (her iki taraf da onayladığında) puanlar hesabınızdan düşer, ev sahibinin hesabına eklenir.</div></div></div>
+      <div id="rq-host-info" style="font-size:13px;color:var(--muted);"></div>
+      <div id="rq-availability-note" style="font-size:11px;color:#7D6626;font-weight:600;"></div>
+      <div class="field-row">
+        <div><label class="field-label" for="rq-checkin">Giriş Tarihi *</label><input class="field-input" id="rq-checkin" type="date" oninput="updateRequestPoints()"></div>
+        <div><label class="field-label" for="rq-checkout">Çıkış Tarihi *</label><input class="field-input" id="rq-checkout" type="date" oninput="updateRequestPoints()"></div>
+      </div>
+      <div id="rq-points-preview" role="status" style="font-size:13px;font-weight:600;display:none;"></div>
+      <div><label class="field-label" for="rq-message">Mesajınız</label><textarea class="field-input" id="rq-message" rows="3" maxlength="1000" placeholder="Kendinizi tanıtın, ziyaret amacınızı kısaca belirtin..."></textarea></div>
+      <div id="rq-error" role="alert" style="display:none;font-size:12px;color:#B82424;padding:8px 12px;background:rgba(212,43,43,.06);border-radius:8px;border-left:2px solid var(--red);"></div>
+    </div>
+    <div class="modal-footer" id="request-footer"><button class="submit-btn" onclick="submitStayRequest()">Talep Gönder →</button></div>
+    <div class="post-success" id="request-success"><div style="font-size:48px;">📬</div><h3>Talebiniz gönderildi!</h3><p>Ev sahibi kabul ettiğinde bildirim alacaksınız.<br>Durumu "Taleplerim" bölümünden takip edebilirsiniz.</p>
+      <p id="rq-no-message" hidden style="font-size:12px;margin-top:8px;">Talebin kaydedildi, ancak mesaj gönderilemedi. <a id="rq-write" style="color:var(--teal);font-weight:600;">Ev sahibine yazmak için tıkla</a>.</p></div>
+  </div>
+</div>
+
+<!-- MY REQUESTS MODAL -->
+<div class="modal-overlay" id="requests-modal" onclick="if(event.target===this)closeRequestsModal()">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header"><h3>📋 Taleplerim</h3><button class="modal-close" onclick="closeRequestsModal()">×</button></div>
+    <div class="modal-body">
+      <div style="display:flex;gap:4px;background:var(--warm);border-radius:10px;padding:4px;margin-bottom:14px;">
+        <button class="req-tab active" id="req-tab-guest" onclick="setRequestsTab('guest')">Gönderdiklerim</button>
+        <button class="req-tab" id="req-tab-host" onclick="setRequestsTab('host')">Gelen Talepler</button>
+      </div>
+      <div id="requests-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- REVIEW MODAL -->
+<div class="modal-overlay" id="review-modal" onclick="if(event.target===this)closeReviewModal()">
+  <div class="modal">
+    <div class="modal-header"><h3>⭐ Deneyiminizi Değerlendirin</h3><button class="modal-close" onclick="closeReviewModal()">×</button></div>
+    <div class="modal-body" id="review-body">
+      <div id="rv-target-name" style="font-size:13px;color:var(--muted);"></div>
+      <div style="display:flex;gap:6px;justify-content:center;padding:8px 0;" id="rv-stars" role="group" aria-labelledby="rv-target-name"></div>
+      <div><label class="field-label" for="rv-comment">Yorumunuz</label><textarea class="field-input" id="rv-comment" rows="3" placeholder="Deneyiminizi kısaca anlatın (opsiyonel)"></textarea></div>
+      <div id="rv-error" role="alert" style="display:none;font-size:12px;color:#B82424;padding:8px 12px;background:rgba(212,43,43,.06);border-radius:8px;border-left:2px solid var(--red);"></div>
+    </div>
+    <div class="modal-footer" id="review-footer"><button class="submit-btn" onclick="submitReview()">Gönder →</button></div>
+    <div class="post-success" id="review-success" style="display:none;"><div style="font-size:48px;">🙏</div><h3>Teşekkürler!</h3><p>Değerlendirmeniz kaydedildi.</p></div>
+  </div>
+</div>
+<script>
+  const _SB_URL = 'https://nsizpnhffjmockgeyqto.supabase.co';
+  const _SB_KEY = 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft';
+
+  // Reads with the login of the member
+  async function sbGetAuth(table, params) {
+    const r = await fetch(_SB_URL + '/rest/v1/' + table + '?' + params, {
+      headers: { 'apikey': _SB_KEY, 'Authorization': 'Bearer ' + window._currentSession.access_token }
+    });
+    if (!r.ok) throw new Error(table + ': ' + r.status);
+    return r.json();
+  }
+
+const HOME_TYPE_LABELS = { 'Daire':'🏢 Daire', 'Müstakil Ev':'🏡 Müstakil Ev', 'Villa / Yazlık':'🌊 Villa / Yazlık' };
+const DURATION_LABELS = { weekend:'Hafta sonu (2-3 gece)', '1week':'~1 hafta', '2weeks':'~2 hafta', '1month':'~1 ay' };
+// Everything the form saves; the list and "İlanlarım" read these columns
+const SWAP_COLUMNS = ['user_id', 'city', 'country', 'destination', 'listing_kind', 'home_type', 'rooms', 'family_size',
+  'availability_type', 'available_from', 'available_to', 'suggested_duration', 'description'].join();
+
+const today = () => new Date().toLocaleDateString('sv-SE'); // 2026-12-23, the day on this device
+const isOver = s => s.availability_type !== 'anytime' && !!s.available_to && s.available_to < today();
+const swapById = id => (window._swaps || []).find(s => String(s.id) === String(id));
+const isCountry = code => /^[a-z]{2}$/i.test(code || '');
+const regions = new Intl.DisplayNames([window.BB_LANG === 'de' ? 'de' : 'tr'], { type: 'region' });
+const countryName = code => regions.of(code.toUpperCase());
+const countryFlag = code => isCountry(code) // two special letters make a flag; Windows shows them as "DE"
+  ? `<span role="img" aria-label="${escBB(countryName(code))}" title="${escBB(countryName(code))}">${[...code.toUpperCase()].map(c => String.fromCodePoint(127397 + c.charCodeAt(0))).join('')}</span>` : '';
+
+async function renderSwaps() {
+  const grid = document.getElementById('swap-grid');
+  grid.innerHTML = '<div style="text-align:center;padding:48px;color:var(--muted);grid-column:1/-1">⏳ Yükleniyor...</div>';
+
+  let rows;
+  try {
+    rows = await sbGetAuth('swap_offers', `select=id,${SWAP_COLUMNS},verified,featured,created_at&active=is.true&status=eq.approved`
+      + `&or=(expires_at.is.null,expires_at.gt.${new Date().toISOString()})&order=featured.desc.nullslast,created_at.desc&limit=500`);
+  } catch(e) {
+    console.error('Swap fetch error:', e);
+    bbLoadFailed(grid, () => location.reload());
+    return;
+  }
+  rows = rows.filter(s => !isOver(s));
+
+  const [ratings, nameOf] = await Promise.all([
+    sbGetAuth('swap_user_ratings', 'select=user_id,avg_rating,review_count').catch(e => { console.error('Ratings fetch error:', e); return []; }),
+    bbNames(sbGetAuth, [window._currentSession.user.id, ...rows.map(s => s.user_id)])
+  ]);
+  window._ratings = Object.fromEntries(ratings.map(r => [r.user_id, r]));
+  window._nameOf = nameOf;
+  window._swaps = rows;
+  document.getElementById('stat-total').textContent = rows.length;
+
+  filterAndRenderSwaps();
+}
+
+function filterAndRenderSwaps() {
+  const allSwaps = window._swaps;
+  if (!allSwaps) return; // not loaded: the message in the list stays
+  const cityQ = bbFold(document.getElementById('f-city').value);
+  // Country-level scope. Uses the real country column, so "Tüm Almanya"
+  // here means every home in Germany — a broad filter, unlike classifieds
+  // where the same label means "listing scoped to Germany".
+  const locQ = document.getElementById('f-loc')?.value || 'all';
+  const kindQ = window._kindTab || 'offer';
+  const wantFrom = document.getElementById('f-from')?.value || '';
+  const wantTo   = document.getElementById('f-to')?.value || '';
+  const includeAnytime = document.getElementById('f-include-anytime')?.checked !== false;
+
+  // Overlap, not containment: someone free 1–31 July matches a search for
+  // 10–20 July. Requiring the listing to sit inside the search window would
+  // hide most real matches. Dates are ISO strings, so string compare is safe.
+  function dateMatches(s) {
+    if (!wantFrom && !wantTo) return true;              // no date filter set
+    if (s.availability_type === 'anytime') return includeAnytime;
+    const aFrom = s.available_from, aTo = s.available_to;
+    if (!aFrom || !aTo) return includeAnytime;          // treat unknown as flexible
+    if (wantFrom && aTo   < wantFrom) return false;     // listing ends before you arrive
+    if (wantTo   && aFrom > wantTo)   return false;     // listing starts after you leave
+    return true;
+  }
+  const destQ = bbFold(document.getElementById('f-dest').value);
+  const typeDaire = document.getElementById('f-daire').checked;
+  const typeEv = document.getElementById('f-ev').checked;
+  const typeVilla = document.getElementById('f-villa').checked;
+  const fam1 = document.getElementById('f-1').checked;
+  const famF = document.getElementById('f-family').checked;
+  const famL = document.getElementById('f-large').checked;
+
+  let filtered = allSwaps.filter(s => {
+    const sCountry = (s.country || '').toLowerCase(); // '' = not known
+    const size = String(s.family_size || '').replace('–', '-');
+    if (locQ === 'de' && sCountry !== 'de') return false;
+    if (locQ === 'tr' && sCountry !== 'tr') return false;
+    if (locQ === 'eu' && !EU_COUNTRY_CODES.includes(sCountry)) return false;
+    // Rows default to 'offer' so listings created before this feature
+    // keep showing up on the offers tab.
+    if ((s.listing_kind || 'offer') !== kindQ) return false;
+    if (!dateMatches(s)) return false;
+    if (cityQ && !bbFold(s.city).includes(cityQ)) return false;
+    if (destQ && !bbFold(s.destination).includes(destQ)) return false;
+    if ((typeDaire||typeEv||typeVilla) && !((typeDaire && s.home_type==='Daire')||(typeEv && s.home_type==='Müstakil Ev')||(typeVilla && s.home_type==='Villa / Yazlık'))) return false;
+    if ((fam1||famF||famL) && !((fam1 && size.includes('1-2'))||(famF && size.includes('3-5'))||(famL && size.includes('6+')))) return false;
+    return true;
+  });
+
+  document.getElementById('results-count').innerHTML = `<strong>${filtered.length}</strong> ${kindQ === 'seeking' ? 'konaklama arayan' : 'takas ilanı'}`;
+
+  const sortBy = document.getElementById('sort-select')?.value || 'new';
+  if (sortBy === 'soon') {
+    // Free since last week counts as free today; year-round listings come after the dated ones.
+    const start = s => !s.available_from ? '9999' : s.available_from < today() ? today() : s.available_from;
+    filtered = [...filtered].sort((a, b) => start(a).localeCompare(start(b)));
+  } else {
+    filtered = [...filtered].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+  }
+
+  const grid = document.getElementById('swap-grid');
+  if (!filtered.length) {
+    // Distinguish "your filters matched nothing" from "this tab is empty",
+    // and let the seeking tab invite the first post rather than look broken.
+    const anyInTab = allSwaps.some(x => (x.listing_kind || 'offer') === (window._kindTab || 'offer'));
+    const et = kindEmptyText();
+    grid.innerHTML = anyInTab
+      ? `<div style="text-align:center;padding:64px 24px;color:var(--muted);grid-column:1/-1"><div style="font-size:40px;margin-bottom:12px">🔍</div><div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--ink);margin-bottom:8px">Sonuç bulunamadı</div><p style="font-size:13px">Farklı filtreler deneyin.</p></div>`
+      : `<div style="text-align:center;padding:64px 24px;color:var(--muted);grid-column:1/-1"><div style="font-size:40px;margin-bottom:12px">🏠</div><div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--ink);margin-bottom:8px">${escBB(et.title)}</div><p style="font-size:13px;margin-bottom:16px">${escBB(et.body)}</p><button onclick="openPostModal()" style="padding:11px 24px;background:var(--gold);color:var(--ink);border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">+ İlan Ver</button></div>`;
+    return;
+  }
+
+  const _myId = window._currentSession.user.id;
+  const tag = text => text ? `<span class="card-detail-tag">${escBB(text)}</span>` : '';
+  grid.innerHTML = filtered.map(s => {
+    const name = window._nameOf(s.user_id), rating = window._ratings[s.user_id];
+    return `
+    <div class="swap-card ${s.featured?'featured':''}" data-listing-id="${bbId(s.id)}" onclick="openDetail('${bbId(s.id)}')">
+      <div class="card-img">
+        <div style="font-size:52px">🏠</div>
+        ${s.verified?'<div class="card-verified">✅ Doğrulanmış</div>':''}
+        ${s.featured?'<div class="card-featured-badge">⭐ Öne Çıkan</div>':''}
+      </div>
+      <div class="card-body">
+        <div class="card-location">
+          <span class="card-flag">${countryFlag(s.country)}</span>
+          <span class="card-city" data-no-translate>${escBB(s.city)}</span>
+          <a href="${escBB(swapMapsUrl(s))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Google Haritalar'da aç" style="font-size:12px;text-decoration:none;margin-left:2px;">🗺️</a>
+        </div>
+        ${s.listing_kind === 'seeking' ? `<div style="font-size:11px;font-weight:700;color:var(--teal);margin-bottom:2px;">🔎 KONAKLAMA ARIYOR</div>` : ''}
+        <div class="card-wants">
+          <span>${s.destination ? (s.listing_kind === 'seeking' ? 'Gitmek istediği yer:' : 'Gitmek istiyor:') : ''}</span>
+          <span class="card-wants-arrow">${s.destination ? '→' : ''}</span>
+          <span class="card-wants-dest">${destText(s)}</span>
+        </div>
+        <div class="card-details">
+          ${tag(HOME_TYPE_LABELS[s.home_type] || s.home_type)}
+          ${tag(s.rooms)}
+          ${tag(s.family_size)}
+          <span class="card-detail-tag">${s.availability_type === 'anytime' ? '🗓️ Yıl boyu — tarih talebe göre' : '📅 <span>' + formatDate(s.available_from) + '</span>'}</span>
+          ${s.suggested_duration ? `<span class="card-detail-tag">⏱️ <span>${escBB(DURATION_LABELS[s.suggested_duration] || s.suggested_duration)}</span></span>` : ''}
+        </div>
+        ${s.description ? `<div class="card-desc" data-no-translate>${escBB(s.description)}</div><div onclick="event.stopPropagation()" style="margin:2px 0 4px;">${mhTranslateMenuHtml('.card-desc')}</div>` : ""}
+        <div class="card-footer">
+          <div class="card-user">
+            <div class="card-avatar" aria-hidden="true">${escBB(name.split(' ').map(n => n[0]).join('').slice(0, 2))}</div>
+            <span class="card-username" data-no-translate>${escBB(name)}</span>
+            ${rating ? `<span style="font-size:11px;color:#8B712A;margin-left:4px;">⭐ ${escBB(rating.avg_rating)} (${escBB(rating.review_count)})</span>` : ''}
+          </div>
+          ${s.user_id === _myId ? `
+            <span style="display:flex;gap:6px;flex-shrink:0;" onclick="event.stopPropagation()">
+              <button onclick="openEditSwap(swapById('${bbId(s.id)}'))" style="font-size:11px;font-weight:600;color:var(--ink);background:none;border:1.5px solid var(--sand);border-radius:20px;padding:4px 10px;cursor:pointer;font-family:inherit;">✏️ Düzenle</button>
+              <button onclick="deleteSwap('${bbId(s.id)}')" style="font-size:11px;font-weight:600;color:#C52727;background:none;border:1.5px solid rgba(212,43,43,.3);border-radius:20px;padding:4px 10px;cursor:pointer;font-family:inherit;">🗑️ Sil</button>
+            </span>` : `<span class="card-date" aria-hidden="true">→</span>`}
+        </div>
+      </div>
+      <div class="card-disclaimer">⚠️ BizdenBize takas anlaşmalarından sorumlu değildir.</div>
+    </div>`;
+  }).join('');
+  bbPaged(grid);
+}
+
+function destText(s) { // HTML
+  return s.destination ? `<span data-no-translate>${escBB(s.destination)}</span>` : '🪙 Puan karşılığında ev sahipliği';
+}
+
+function formatDate(d) { // year-round listings have no dates
+  return d ? bbDate(String(d).slice(0, 10) + 'T12:00', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Belirtilmemiş';
+}
+
+function openDetail(id) {
+  const s = swapById(id);
+  if (!s) return;
+  const seeking = s.listing_kind === 'seeking';
+  const contact = !!s.user_id && s.user_id !== window._currentSession.user.id;
+  const rating = window._ratings[s.user_id];
+  const info = (label, value) => value ? `<div class="info-box"><div class="info-box-label">${label}</div><div class="info-box-val">${value}</div></div>` : '';
+  const text = v => v ? `<span>${escBB(v)}</span>` : '';
+  document.getElementById('d-img').innerHTML = `<div style="font-size:72px">🏠</div>${s.verified ? '<div class="detail-verified">✅ Doğrulanmış Üye</div>' : ''}<button class="detail-close" onclick="closeDetailModal()">×</button>`;
+  document.getElementById('d-city').innerHTML =
+    `${countryFlag(s.country)} <span data-no-translate>${escBB(s.city)}</span> <a href="${escBB(swapMapsUrl(s))}" target="_blank" rel="noopener" style="font-size:12px;font-weight:600;color:var(--teal);text-decoration:none;margin-left:8px;white-space:nowrap;">🗺️ Haritada gör</a>`;
+  document.getElementById('d-dest-label').style.display = s.destination ? 'inline' : 'none';
+  document.getElementById('d-dest-arrow').style.display = s.destination ? 'inline' : 'none';
+  document.getElementById('d-dest').innerHTML = destText(s);
+  document.getElementById('d-dates-label').textContent = seeking ? 'Gitmek İstediği Tarihler' : 'Tarih';
+  document.getElementById('d-dates').textContent = s.availability_type === 'anytime'
+    ? 'Yıl boyu müsait — tarihler talep üzerine karşılıklı belirlenir'
+    : `${formatDate(s.available_from)} – ${formatDate(s.available_to)}`;
+  document.getElementById('d-desc').textContent = s.description || '';
+  document.getElementById('d-desc-translate-wrap').innerHTML = s.description ? mhTranslateMenuHtml('#d-desc') : '';
+  document.getElementById('d-info-grid').innerHTML =
+    info('Ev Tipi', [HOME_TYPE_LABELS[s.home_type] || s.home_type, s.rooms].filter(Boolean).map(text).join(' · '))
+    + info('Aile', text(s.family_size))
+    + info('Önerilen Süre', text(DURATION_LABELS[s.suggested_duration] || s.suggested_duration))
+    + info('İlan Sahibi', text(window._nameOf(s.user_id)) + (rating ? ` · ⭐ ${escBB(rating.avg_rating)} (${escBB(rating.review_count)})` : ''))
+    + info(s.destination ? 'Gitmek İstiyor' : 'Takas Türü', s.destination ? '→ ' + destText(s) : '🪙 Sadece Ev Sahipliği (Puan)');
+
+  window._currentDetailOffer = s;
+  clearTimeout(closeTimer);
+  document.getElementById('d-footer').style.display = contact ? '' : 'none';
+  document.getElementById('d-report').style.display = contact ? '' : 'none';
+  // Somebody who looks for a stay has nothing to book: only the message is left.
+  document.getElementById('d-points-box').style.display = seeking ? 'none' : '';
+  document.getElementById('d-request-btn').style.display = seeking ? 'none' : '';
+  document.getElementById('d-request-btn').onclick = () => openRequestModal(s);
+  document.getElementById('d-msg-btn').onclick = () => {
+    window.location.href = bbMessage(s.user_id, s.destination
+      ? `Merhaba, BizdenBize üzerinden ${s.city} → ${s.destination} tatil takası ilanınızla ilgili görüşmek istiyorum.`
+      : `Merhaba, BizdenBize üzerinden ${s.city} şehrindeki ev sahipliği ilanınızla ilgili görüşmek istiyorum.`);
+  };
+  document.getElementById('detail-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDetailModal() { document.getElementById('detail-modal').classList.remove('open'); document.body.style.overflow=''; }
+
+async function checkReviewGate() {
+  await window._authReady;
+  const session = window._currentSession;
+  if (!session) return { pending: [], overdue: [] };
+  const uid = session.user.id;
+  let rows = [];
+  try {
+    rows = await sbGetAuth('swap_review_status', `select=host_user_id,guest_user_id,host_reviewed,guest_reviewed,check_out&or=(host_user_id.eq.${uid},guest_user_id.eq.${uid})`);
+  } catch(e) { console.error('Review gate fetch error:', e); return { pending: [], overdue: [] }; }
+  const now = new Date();
+  const pending = [], overdue = [];
+  rows.forEach(r => {
+    const amIHost = r.host_user_id === uid;
+    const myReviewed = amIHost ? r.host_reviewed : r.guest_reviewed;
+    if (!myReviewed) {
+      pending.push(r);
+      if ((now - new Date(r.check_out)) / 86400000 >= 7) overdue.push(r);
+    }
+  });
+  return { pending, overdue };
+}
+
+function showReviewToast(message) {
+  const toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;padding:14px 18px;border-radius:10px;font-size:13px;font-weight:600;max-width:320px;box-shadow:0 4px 16px rgba(0,0,0,.15);z-index:9999;cursor:pointer;';
+  toast.textContent = message;
+  toast.onclick = () => { toast.remove(); openRequestsModal(); };
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 6000);
+}
+
+async function openPostModal() {
+  await window._authReady;
+  if (!window._currentSession) { bbLogin(); return; }
+  const gate = await checkReviewGate();
+  if (gate.overdue.length) {
+    alert(`Yeni ilan verebilmek için önce ${gate.overdue.length} geçmiş takas deneyiminizi değerlendirmelisiniz. "Taleplerim" bölümünden değerlendirin.`);
+    openRequestsModal();
+    return;
+  }
+  if (gate.pending.length) {
+    showReviewToast(`📝 ${gate.pending.length} geçmiş takas deneyiminizi henüz değerlendirmediniz. Taleplerim'den değerlendirebilirsiniz.`);
+  }
+  resetPostForm();
+  __swapDraft.restore();
+  countryFromCity = !!countrySelect.value;
+  toggleKindFields();
+  toggleAvailFields();
+  toggleDestField();
+  showPostModal();
+}
+
+function showPostModal() {
+  clearTimeout(closeTimer);
+  document.getElementById('p-name-display').textContent = ownName();
+  ['p-from', 'p-to'].forEach(id => { document.getElementById(id).min = today(); });
+  document.getElementById('post-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+let closeTimer = 0; // closes a window some seconds after "saved"
+const ownName = () => window._nameOf ? window._nameOf(window._currentSession.user.id) : 'Üye';
+
+function resetPostForm() {
+  document.querySelectorAll('#post-body input, #post-body select, #post-body textarea').forEach(el => {
+    if (el.type === 'radio' || el.type === 'checkbox') el.checked = el.defaultChecked;
+    else if (el.tagName === 'SELECT') el.selectedIndex = 0;
+    else el.value = '';
+  });
+}
+
+// ── DRAFT AUTOSAVE (protects typed data if the tab is discarded/reloaded) ──
+function bbDraft(opts){
+  var TTL_MS = 1000*60*60*24*3; // 3 days
+  function read(){
+    try{
+      var raw=localStorage.getItem(opts.key);
+      if(!raw) return null;
+      var obj=JSON.parse(raw);
+      if(!obj || !obj.t || (Date.now()-obj.t)>TTL_MS){ localStorage.removeItem(opts.key); return null; }
+      return obj.v||null;
+    }catch(e){ return null; }
+  }
+  function write(){
+    try{
+      var v={};
+      opts.fields.forEach(function(f){
+        var el=document.getElementById(f.id);
+        if(!el) return;
+        v[f.id]=(f.type==='checkbox')?el.checked:el.value;
+      });
+      localStorage.setItem(opts.key, JSON.stringify({t:Date.now(), v:v}));
+    }catch(e){}
+  }
+  var timer=null;
+  function schedule(){ if(opts.guard && !opts.guard()) return; clearTimeout(timer); timer=setTimeout(write,500); }
+  opts.fields.forEach(function(f){
+    var el=document.getElementById(f.id);
+    if(!el) return;
+    el.addEventListener((f.type==='select'||f.type==='checkbox')?'change':'input', schedule);
+  });
+  return {
+    restore:function(){
+      var v=read(); if(!v) return false;
+      var any=false;
+      opts.fields.forEach(function(f){
+        var el=document.getElementById(f.id); if(!el) return;
+        var val=v[f.id];
+        if(val===undefined||val===null||val==='') return;
+        if(f.type==='checkbox'){ el.checked=!!val; } else { el.value=val; }
+        any=true;
+      });
+      return any;
+    },
+    clear:function(){ clearTimeout(timer); try{ localStorage.removeItem(opts.key); }catch(e){} }
+  };
+}
+// ── City and country ─────────────────────────────────────────
+// The city field gets suggestions from Google Places (as in onboarding.html); a suggestion also sets the
+// country. Who types a city by hand chooses the country. The flag and the filter "Konum" need it.
+const EU_COUNTRY_CODES = ['de','al','at','be','ba','bg','cz','dk','ee','fi','fr','hr','nl','gb','ie','es','se','ch','it','is','me','cy','xk','lv','lt','lu','hu','mk','mt','no','pl','pt','ro','rs','sk','si','gr'];
+
+const countrySelect = document.getElementById('p-country');
+function addCountry(code) {
+  const option = new Option(countryName(code), code);
+  option.setAttribute('data-no-translate', ''); // the name is in the language of the page
+  countrySelect.add(option, countrySelect.lastElementChild); // "Başka bir ülke" stays last
+}
+['de', 'tr', ...EU_COUNTRY_CODES.slice(1).sort((a, b) => countryName(a).localeCompare(countryName(b)))].forEach(addCountry);
+
+let countryFromCity = false; // set together with the city: it has to go when another city is typed
+function setCountry(code) {
+  code = (code || '').toLowerCase();
+  countryFromCity = isCountry(code);
+  if (countryFromCity && ![...countrySelect.options].some(o => o.value === code)) addCountry(code);
+  countrySelect.value = countryFromCity ? code : '';
+}
+countrySelect.addEventListener('change', () => { countryFromCity = false; });
+document.getElementById('p-city').addEventListener('input', () => { if (countryFromCity) setCountry(''); });
+
+// Google Maps link for a listing — no API call, just a search URL.
+function swapMapsUrl(s) {
+  const q = [s.city, isCountry(s.country) ? countryName(s.country) : ''].filter(Boolean).join(', ');
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+}
+
+window.initSwapPlaces = function () {
+  const input = document.getElementById('p-city');
+  if (!input || !window.google) return;
+  input.setAttribute('autocomplete', 'new-password');
+  // Places API (New) ueber bb-places.js; die alte Klasse ist nicht freischaltbar.
+  const ac = BBPlaces.attach(input);
+  ac.onPlaceChanged(function () {
+    const place = ac.getPlace();
+    if (!place || !place.address_components) return;
+    let city = '', code = '';
+    place.address_components.forEach(c => {
+      if ((c.types.includes('locality') || c.types.includes('postal_town')) && !city) city = c.long_name;
+      if (c.types.includes('administrative_area_level_1') && !city) city = c.long_name;
+      if (c.types.includes('country')) code = (c.short_name || '').toLowerCase();
+    });
+    input.value = city || place.name || input.value;
+    setCountry(code);
+  });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+};
+
+const __swapDraft = bbDraft({
+  key:'bb_draft_ev_takasi',
+  guard:function(){ return !_editingSwapId; },
+  fields:[
+    {id:'p-kind-offer',type:'checkbox'},{id:'p-kind-seeking',type:'checkbox'},{id:'p-avail-window',type:'checkbox'},{id:'p-avail-anytime',type:'checkbox'},
+    {id:'p-city',type:'text'},{id:'p-country',type:'select'},{id:'p-no-dest',type:'checkbox'},
+    {id:'p-dest',type:'text'},{id:'p-type',type:'select'},{id:'p-rooms',type:'select'},
+    {id:'p-from',type:'text'},{id:'p-to',type:'text'},{id:'p-family',type:'select'},
+    {id:'p-duration',type:'select'},{id:'p-desc',type:'textarea'}
+  ]
+});
+// ── Own listings: edit, delete, renew ───────────────────────
+let _editingSwapId = null;
+
+function openEditSwap(s) {
+  _editingSwapId = s.id;
+  resetPostForm();
+  const set = (id, value) => { document.getElementById(id).value = value == null ? '' : value; };
+  set('p-city', s.city);
+  setCountry(s.country);
+  if (!countrySelect.value) countrySelect.value = 'other'; // saved as "Başka bir ülke"
+  set('p-dest', s.destination);
+  set('p-type', s.home_type);
+  set('p-rooms', s.rooms);
+  set('p-family', s.family_size);
+  set('p-duration', s.suggested_duration);
+  set('p-desc', s.description);
+  document.getElementById('p-kind-seeking').checked = s.listing_kind === 'seeking';
+  document.getElementById('p-avail-anytime').checked = s.availability_type === 'anytime';
+  document.getElementById('p-no-dest').checked = !s.destination;
+  toggleKindFields();
+  toggleAvailFields();
+  toggleDestField();
+  set('p-from', s.available_from);
+  set('p-to', s.available_to);
+  document.querySelector('#post-modal .modal-header h3').textContent = '✏️ İlanı Düzenle';
+  document.querySelector('#post-footer .submit-btn').textContent = 'Değişiklikleri Kaydet →';
+  showPostModal();
+}
+
+async function deleteSwap(id) {
+  if (!confirm('Bu ilan silinsin mi? Geri alınamaz.')) return;
+  try {
+    await bbDelete('swap_offers', id);
+  } catch (e) {
+    alert(e.message);
+    return;
+  }
+  renderSwaps();
+  loadOwn();
+}
+
+function loadOwn() {
+  bbOwnListings({
+    box: 'own-listings', me: window._currentSession.user.id, get: sbGetAuth, changed: renderSwaps, edit: openEditSwap,
+    sources: [{
+      table: 'swap_offers', owner: 'user_id', columns: SWAP_COLUMNS + ',status', only: 'active=is.true',
+      title: r => `<span data-no-translate>${escBB(r.city)}${r.destination ? ' → ' + escBB(r.destination) : ''}</span>`,
+      live: r => r.status === 'approved', over: isOver
+    }]
+  });
+}
+
+function closePostModal() {
+  document.getElementById('post-modal').classList.remove('open');
+  document.body.style.overflow='';
+  document.getElementById('post-success').style.display='none';
+  document.getElementById('post-body').style.display='flex';
+  document.getElementById('post-footer').style.display='block';
+  document.getElementById('p-error').style.display='none';
+  _editingSwapId = null;
+  document.querySelector('#post-modal .modal-header h3').textContent = '🔄 Takas İlanı Ver';
+  document.querySelector('#post-footer .submit-btn').textContent = 'İlanı Yayınla →';
+}
+window._kindTab = 'offer';
+function kindEmptyText() {
+  return window._kindTab === 'seeking'
+    ? { title: 'Henüz konaklama arayan yok', body: 'Bir yere gitmek istiyorsan ilk ilanı sen ver — evini de karşılığında sunarsın.' }
+    : { title: 'Henüz takas ilanı yok', body: 'İlk ilanı sen ver!' };
+}
+
+function setKindTab(kind) {
+  window._kindTab = kind;
+  document.getElementById('kind-tab-offer').classList.toggle('active', kind === 'offer');
+  document.getElementById('kind-tab-seeking').classList.toggle('active', kind === 'seeking');
+  filterAndRenderSwaps();
+}
+
+function clearDateFilter() {
+  const f = document.getElementById('f-from'), t = document.getElementById('f-to');
+  if (f) f.value = ''; if (t) t.value = '';
+  filterAndRenderSwaps();
+}
+
+function toggleAvailFields() {
+  const anytime = document.getElementById('p-avail-anytime')?.checked;
+  const wrap = document.getElementById('p-date-wrap');
+  if (wrap) wrap.style.display = anytime ? 'none' : 'grid';
+  if (anytime) {
+    // Clear rather than hide-and-keep: a stale value would be saved and
+    // the CHECK constraint would then contradict what the card shows.
+    const f = document.getElementById('p-from'), t = document.getElementById('p-to');
+    if (f) f.value = ''; if (t) t.value = '';
+  }
+}
+
+function toggleKindFields() {
+  const seeking = document.getElementById('p-kind-seeking')?.checked;
+  const noDestWrap = document.getElementById('p-no-dest')?.closest('div');
+  // "Nereye gitmek istediğimi bilmiyorum" contradicts a seeking post, so
+  // the option is hidden and the destination becomes required.
+  if (noDestWrap) noDestWrap.style.display = seeking ? 'none' : '';
+  if (seeking) {
+    const nd = document.getElementById('p-no-dest');
+    if (nd) nd.checked = false;
+    toggleDestField();
+  }
+  const dateLabel = document.getElementById('p-date-label');
+  if (dateLabel) dateLabel.textContent = seeking ? 'Ne zaman gitmek istiyorum? *' : 'Ne zaman müsait? *';
+}
+
+function toggleDestField() {
+  const noDest = document.getElementById('p-no-dest').checked;
+  document.getElementById('p-dest-wrap').style.display = noDest ? 'none' : 'block';
+  if (noDest) document.getElementById('p-dest').value = '';
+}
+async function submitPost() {
+  const session = window._currentSession;
+  if (!session) { bbLogin(); return; }
+
+  const city = document.getElementById('p-city').value.trim();
+  const country = countrySelect.value;
+  const noDest = document.getElementById('p-no-dest').checked;
+  const dest = noDest ? '' : document.getElementById('p-dest').value.trim();
+  const desc = document.getElementById('p-desc').value.trim();
+  const from = document.getElementById('p-from').value;
+  const to   = document.getElementById('p-to').value;
+  const err  = document.getElementById('p-error');
+  const listingKind = document.getElementById('p-kind-seeking')?.checked ? 'seeking' : 'offer';
+  const availType = document.getElementById('p-avail-anytime')?.checked ? 'anytime' : 'window';
+  if (listingKind === 'seeking' && !dest) { err.textContent = 'Konaklama arayan ilanlarda nereye gitmek istediğinizi belirtmelisiniz.'; err.style.display='block'; return; }
+  if (!city||!country||(!noDest && !dest)||!desc||(availType === 'window' && (!from||!to))) { err.textContent='Lütfen zorunlu alanları doldurun.'; err.style.display='block'; return; }
+  if (availType === 'window' && from && to && to < from) { err.textContent='Bitiş tarihi başlangıçtan önce olamaz.'; err.style.display='block'; return; }
+  const isEdit = !!_editingSwapId;
+  if (availType === 'window' && (to < today() || (!isEdit && from < today()))) { err.textContent='Geçmiş bir tarih seçemezsin.'; err.style.display='block'; return; }
+  err.style.display='none';
+
+  const listing = {
+    city,
+    country:        country === 'other' ? '' : country, // may not be null
+    destination:    dest || null,
+    description:    desc,
+    listing_kind:   listingKind,
+    availability_type: availType,
+    available_from: availType === 'anytime' ? null : from,
+    available_to:   availType === 'anytime' ? null : to,
+    // undefined is not sent: an older value that is not in the list stays as it is
+    home_type:      document.getElementById('p-type').value || undefined,
+    rooms:          document.getElementById('p-rooms').value || undefined,
+    family_size:    document.getElementById('p-family').value || undefined,
+    suggested_duration: document.getElementById('p-duration').value || null
+  };
+  if (!isEdit) Object.assign(listing, { user_id: session.user.id, user_name: ownName(), active: true });
+
+  const btn = document.querySelector('#post-footer .submit-btn');
+  btn.disabled = true;
+  try {
+    await bbSave('swap_offers', listing, _editingSwapId);
+  } catch(e) {
+    err.textContent = e.message;
+    err.style.display = 'block';
+    return;
+  } finally {
+    btn.disabled = false;
+  }
+  if (!isEdit) __swapDraft.clear();
+
+  document.querySelector('#post-success h3').textContent = isEdit ? 'Değişiklikler kaydedildi!' : 'İlanın alındı!';
+  document.querySelector('#post-success p').innerHTML = (isEdit
+    ? 'Yeniden yönetici onayı gerekebilir.'
+    : 'İlanın yönetici onayına gönderildi. Onaylandıktan sonra yayında görünecek.')
+    + '<br>Durumunu “İlanlarım” bölümünde görebilirsin.';
+  document.getElementById('post-body').style.display='none';
+  document.getElementById('post-footer').style.display='none';
+  document.getElementById('post-success').style.display='block';
+  closeTimer = setTimeout(closePostModal, 5000);
+  renderSwaps();
+  loadOwn();
+}
+
+// ── Points & Stay Requests ──────────────────────────────────
+
+async function loadMyPoints() {
+  try {
+    window._myPoints = await bbRpc('bb_swap_balance');
+  } catch(e) { console.error('Points fetch error:', e); return; }
+  document.getElementById('my-points-val').textContent = window._myPoints;
+  document.getElementById('my-points-box').style.display = 'inline-flex';
+}
+
+async function openRequestModal(offer) {
+  const gate = await checkReviewGate();
+  if (gate.overdue.length) {
+    alert(`Konaklama talep edebilmek için önce ${gate.overdue.length} geçmiş takas deneyiminizi değerlendirmelisiniz. "Taleplerim" bölümünden değerlendirin.`);
+    openRequestsModal();
+    return;
+  }
+  if (gate.pending.length) {
+    showReviewToast(`📝 ${gate.pending.length} geçmiş takas deneyiminizi henüz değerlendirmediniz. Taleplerim'den değerlendirebilirsiniz.`);
+  }
+  document.getElementById('rq-host-info').innerHTML = `<strong data-no-translate>${escBB(window._nameOf(offer.user_id))}</strong> · ${escBB(offer.city)} şehrindeki ev için talep gönderiyorsun.`;
+  document.getElementById('rq-checkin').value = '';
+  document.getElementById('rq-checkout').value = '';
+  const anytime = offer.availability_type === 'anytime' || !offer.available_from || !offer.available_to;
+  ['rq-checkin','rq-checkout'].forEach(id => {
+    const el = document.getElementById(id);
+    el.min = anytime || offer.available_from < today() ? today() : offer.available_from;
+    el.max = anytime ? '' : offer.available_to;
+  });
+  document.getElementById('rq-availability-note').textContent = anytime
+    ? 'Ev sahibi yıl boyu müsait — istediğiniz tarihleri önerin, ev sahibi onaylayacak.'
+    : `Ev sahibi ${formatDate(offer.available_from)} – ${formatDate(offer.available_to)} arasında müsait.`;
+  document.getElementById('rq-message').value = '';
+  document.getElementById('rq-points-preview').style.display = 'none';
+  document.getElementById('rq-error').style.display = 'none';
+  document.getElementById('request-body').style.display = 'flex';
+  document.getElementById('request-footer').style.display = 'block';
+  document.getElementById('request-success').style.display = 'none';
+  clearTimeout(closeTimer);
+  document.getElementById('request-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeRequestModal() { document.getElementById('request-modal').classList.remove('open'); document.body.style.overflow=''; }
+
+function updateRequestPoints() {
+  const inEl = document.getElementById('rq-checkin'), outEl = document.getElementById('rq-checkout');
+  const preview = document.getElementById('rq-points-preview');
+  if (!inEl.value || !outEl.value) { preview.style.display = 'none'; return; }
+  const nights = Math.round((new Date(outEl.value) - new Date(inEl.value)) / 86400000);
+  const have = window._myPoints;
+  const few = typeof have === 'number' && have < nights; // the database checks it again
+  preview.style.color = nights <= 0 || few ? '#B82424' : '#7D6626';
+  preview.textContent = nights <= 0 ? 'Çıkış tarihi giriş tarihinden sonra olmalı.'
+    : few ? `🪙 ${nights} gece = ${nights} puan. Sende ${have} puan var, bu tarihler için yetmiyor.`
+    : `🪙 ${nights} gece = ${nights} puan.`;
+  preview.style.display = 'block';
+}
+
+// The host also gets the request as a message, so that both can talk about it. One thread per
+// person with listing_id null, as findOrCreateConversation() in messages.html.
+async function messageHostAboutRequest(offer, checkIn, checkOut, nights, note) {
+  const sb = window._authSb, me = window._currentSession.user.id, host = offer.user_id;
+  let thread = await sb.from('conversations').select('id').is('listing_id', null).limit(1)
+    .or(`and(participant_1.eq.${me},participant_2.eq.${host}),and(participant_1.eq.${host},participant_2.eq.${me})`);
+  if (!thread.error && !thread.data.length) thread = await sb.from('conversations').insert({ participant_1: me, participant_2: host }).select('id');
+  if (thread.error) throw thread.error;
+  // Not in the language of the guest: we do not know in which one the host reads the page.
+  const dates = `${formatDate(checkIn)} – ${formatDate(checkOut)}`;
+  const lines = ['📅 Konaklama talebi gönderdim.', `Ev: ${offer.city}`, `Tarihler: ${dates} (${nights} gece)`, `Puan: ${nights}`, note && `Notum: ${note}`, 'Talebi “Taleplerim” bölümünden onaylayabilir veya reddedebilirsin.']; // stays Turkish
+  const { error } = await sb.from('messages').insert({ conversation_id: thread.data[0].id, sender_id: me, content: lines.filter(Boolean).join('\n') });
+  if (error) throw error;
+}
+
+async function submitStayRequest() {
+  const offer = window._currentDetailOffer;
+  if (!offer) return;
+  const checkIn = document.getElementById('rq-checkin').value;
+  const checkOut = document.getElementById('rq-checkout').value;
+  const message = document.getElementById('rq-message').value.trim();
+  const err = document.getElementById('rq-error');
+  if (!checkIn || !checkOut) { err.textContent = 'Lütfen giriş ve çıkış tarihlerini seçin.'; err.style.display = 'block'; return; }
+  const nights = Math.round((new Date(checkOut) - new Date(checkIn)) / 86400000);
+  if (nights <= 0) { err.textContent = 'Çıkış tarihi giriş tarihinden sonra olmalı.'; err.style.display = 'block'; return; }
+  if (checkIn < today()) { err.textContent = 'Geçmiş bir tarih seçemezsin.'; err.style.display = 'block'; return; }
+  const isAnytimeOffer = offer.availability_type === 'anytime' || !offer.available_from || !offer.available_to;
+  if (!isAnytimeOffer && (checkIn < offer.available_from || checkOut > offer.available_to)) {
+    err.textContent = `Seçtiğiniz tarihler ev sahibinin müsaitlik aralığının (${formatDate(offer.available_from)} – ${formatDate(offer.available_to)}) dışında.`;
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+
+  const btn = document.querySelector('#request-footer .submit-btn');
+  btn.disabled = true;
+  try {
+    await bbRpc('bb_swap_request', { p_offer: offer.id, p_check_in: checkIn, p_check_out: checkOut, p_message: message || null });
+  } catch(e) {
+    err.textContent = e.message;
+    err.style.display = 'block';
+    return;
+  } finally {
+    btn.disabled = false;
+  }
+  loadMyPoints();
+  // The booking is saved at this point. If the message fails, say so
+  // plainly rather than pretending the host was notified.
+  let messaged = true;
+  try {
+    await messageHostAboutRequest(offer, checkIn, checkOut, nights, message);
+  } catch(e) {
+    console.error('Stay request message error:', e);
+    messaged = false;
+  }
+
+  document.getElementById('rq-no-message').hidden = messaged;
+  document.getElementById('rq-write').href = 'messages.html?with=' + encodeURIComponent(offer.user_id);
+
+  document.getElementById('request-body').style.display = 'none';
+  document.getElementById('request-footer').style.display = 'none';
+  document.getElementById('request-success').style.display = 'block';
+  closeTimer = setTimeout(() => { closeRequestModal(); closeDetailModal(); }, 6000);
+}
+
+let _requestsTab = 'guest';
+function openRequestsModal(tab = 'guest') {
+  if (!window._currentSession) { bbLogin(); return; }
+  document.getElementById('requests-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setRequestsTab(tab);
+}
+function closeRequestsModal() { document.getElementById('requests-modal').classList.remove('open'); document.body.style.overflow=''; }
+
+async function setRequestsTab(tab) {
+  _requestsTab = tab;
+  document.getElementById('req-tab-guest').classList.toggle('active', tab === 'guest');
+  document.getElementById('req-tab-host').classList.toggle('active', tab === 'host');
+  await renderRequestsList(tab);
+}
+
+const STATUS_LABELS = { requested:'⏳ Bekliyor', accepted:'✅ Kabul edildi', declined:'✗ Reddedildi', completed:'🎉 Tamamlandı', cancelled:'İptal edildi' };
+
+async function renderRequestsList(tab) {
+  const list = document.getElementById('requests-list');
+  const me = window._currentSession.user.id;
+  const guest = tab === 'guest';
+  list.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);">⏳ Yükleniyor...</div>';
+  // Moves the points of stays that both sides confirmed and that are over now
+  await bbRpc('finalize_due_swap_bookings').catch(e => console.error('Finalize sweep error:', e));
+  let bookings, reviews;
+  try {
+    [bookings, reviews] = await Promise.all([
+      sbGetAuth('swap_bookings', 'select=id,offer_id,host_user_id,guest_user_id,offer_city,offer_destination,check_in,check_out,points_needed,guest_message,status,host_confirmed_at,guest_confirmed_at'
+        + `&${guest ? 'guest_user_id' : 'host_user_id'}=eq.${me}&order=created_at.desc&limit=200`),
+      sbGetAuth('swap_reviews', `select=booking_id&reviewer_id=eq.${me}`)
+    ]);
+  } catch(e) {
+    console.error('Bookings fetch error:', e);
+    if (tab === _requestsTab) bbLoadFailed(list, () => renderRequestsList(tab));
+    return;
+  }
+  if (tab !== _requestsTab) return; // the other tab was opened in the meantime
+  window._currentBookingsList = bookings;
+  const reviewedIds = new Set(reviews.map(r => r.booking_id));
+  if (!bookings.length) {
+    list.innerHTML = `<div style="text-align:center;padding:32px;color:var(--muted);">${guest ? 'Henüz talep göndermediniz.' : 'Henüz gelen talebiniz yok.'}</div>`;
+    return;
+  }
+  const button = (id, action, text, style) => `<button onclick="${action}('${bbId(id)}')" style="padding:6px 14px;border-radius:7px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;${style}">${text}</button>`;
+  const plain = 'background:none;border:1.5px solid var(--sand);color:var(--muted);';
+  const hint = text => `<span style="font-size:11px;color:var(--muted);padding:6px 0;">${text}</span>`;
+  list.innerHTML = bookings.map(b => {
+    const waiting = b.status === 'requested', accepted = b.status === 'accepted', done = b.status === 'completed';
+    const started = b.check_in <= today();
+    const myConfirmed = guest ? b.guest_confirmed_at : b.host_confirmed_at;
+    const bothConfirmed = b.host_confirmed_at && b.guest_confirmed_at;
+    return `
+    <div style="background:var(--white);border:1px solid var(--sand);border-radius:12px;padding:14px 16px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
+        <div style="font-size:13px;font-weight:700;color:var(--ink);"><span data-no-translate>${escBB(b.offer_city)}${b.offer_destination ? ' → ' + escBB(b.offer_destination) : ''}</span>${b.offer_destination ? '' : ' <span>· 🪙 Ev sahipliği</span>'}</div>
+        <div style="font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;">${STATUS_LABELS[b.status] || ''}</div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">${formatDate(b.check_in)} – ${formatDate(b.check_out)} · 🪙 ${escBB(b.points_needed)} puan</div>
+      ${b.guest_message ? `<div data-no-translate style="font-size:12px;color:var(--ink);background:var(--warm);border-radius:8px;padding:8px 10px;margin-bottom:8px;overflow-wrap:anywhere;">${escBB(b.guest_message)}</div>` : ''}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <a href="messages.html?with=${encodeURIComponent(guest ? b.host_user_id : b.guest_user_id)}" style="padding:6px 14px;background:var(--gold);color:var(--ink);border-radius:7px;font-size:12px;font-weight:700;text-decoration:none;">💬 Mesajlaş</a>
+        ${!guest && waiting ? button(b.id, 'acceptBooking', 'Kabul Et', 'background:none;border:1.5px solid var(--teal);color:var(--teal);') + button(b.id, 'declineBooking', 'Reddet', plain) : ''}
+        ${(guest && waiting) || (accepted && !started) ? button(b.id, 'cancelBooking', 'İptal et', plain) : ''}
+        ${accepted && started && !myConfirmed ? button(b.id, 'confirmCompletion', 'Konaklama Tamamlandı ✓', 'background:var(--gold);color:var(--ink);border:none;') : ''}
+        ${!guest && waiting ? `<div style="font-size:11px;color:var(--muted);width:100%;margin-top:4px;">Acele etmeyin — karar vermeden önce dilediğiniz kadar mesajlaşabilirsiniz.</div>` : ''}
+        ${accepted && !started ? hint('Konaklama başlayınca burada onaylayabilirsin.') : ''}
+        ${accepted && myConfirmed && !bothConfirmed ? hint('Onayınız kaydedildi, diğer tarafın onayı bekleniyor.') : ''}
+        ${accepted && bothConfirmed ? hint(`Her iki taraf da onayladı. Takas tarihi (${formatDate(b.check_out)}) geçtiğinde puanlar otomatik aktarılacak.`) : ''}
+        ${done && !reviewedIds.has(b.id) ? button(b.id, 'openReviewModalById', '⭐ Değerlendir', 'background:none;border:1.5px solid var(--gold);color:#7D6626;') : ''}
+        ${done && reviewedIds.has(b.id) ? hint('✓ Değerlendirildi') : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// One step of a request. The buttons are off until the database has answered.
+async function bookingStep(name, params) {
+  document.querySelectorAll('#requests-list button').forEach(b => { b.disabled = true; });
+  let done = true;
+  try {
+    await bbRpc(name, params);
+  } catch(e) { alert(e.message); done = false; }
+  loadMyPoints();
+  renderRequestsList(_requestsTab); // also after a refusal: the other side may have been faster
+  return done;
+}
+
+async function acceptBooking(id) {
+  const booking = window._currentBookingsList.find(b => String(b.id) === id);
+  if (!await bookingStep('bb_swap_decide', { p_booking: id, p_accept: true })) return;
+  // Once a stay is agreed, the listing usually needs other dates or has to go. Nothing does this by itself, so ask.
+  const offer = swapById(booking.offer_id);
+  if (offer && confirm('Talebi kabul ettiniz. İlanınızı şimdi güncellemek ister misiniz?\n\nTarihleri daraltabilir veya ilanı yayından kaldırabilirsiniz.')) {
+    closeRequestsModal();
+    openEditSwap(offer);
+  }
+}
+
+function declineBooking(id) { bookingStep('bb_swap_decide', { p_booking: id, p_accept: false }); }
+
+function cancelBooking(id) {
+  if (confirm('Bu talep iptal edilsin mi?')) bookingStep('bb_swap_cancel', { p_booking: id });
+}
+
+function confirmCompletion(id) { bookingStep('confirm_swap_completion', { p_booking_id: id }); }
+
+let _reviewBooking = null;
+let _reviewRating = 0;
+function openReviewModalById(id) {
+  const b = (window._currentBookingsList||[]).find(x => String(x.id) === String(id));
+  if (b) openReviewModal(b);
+}
+function openReviewModal(booking) {
+  if (!window._currentSession) return;
+  _reviewBooking = booking;
+  _reviewRating = 0;
+  const isGuest = booking.guest_user_id === window._currentSession.user.id;
+  document.getElementById('rv-target-name').textContent = isGuest ? 'Ev sahibiyle deneyiminiz nasıldı?' : 'Misafirinizle deneyiminiz nasıldı?';
+  document.getElementById('rv-comment').value = '';
+  document.getElementById('rv-error').style.display = 'none';
+  renderStars();
+  document.getElementById('review-body').style.display = 'flex';
+  document.getElementById('review-footer').style.display = 'block';
+  document.getElementById('review-success').style.display = 'none';
+  clearTimeout(closeTimer);
+  document.getElementById('review-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeReviewModal() { document.getElementById('review-modal').classList.remove('open'); document.body.style.overflow=''; }
+function setRating(n) { _reviewRating = n; renderStars(); document.getElementById('rv-stars').children[n - 1].focus(); }
+function renderStars() {
+  const el = document.getElementById('rv-stars');
+  el.innerHTML = [1,2,3,4,5].map(n => `<button type="button" onclick="setRating(${n})" aria-label="${n} yıldız" aria-pressed="${n === _reviewRating}" style="font-size:28px;line-height:1;padding:4px;background:none;border:none;cursor:pointer;color:#A5852F;">${n <= _reviewRating ? '★' : '☆'}</button>`).join('');
+}
+async function submitReview() {
+  const err = document.getElementById('rv-error');
+  if (!_reviewRating) { err.textContent = 'Lütfen bir puan seçin.'; err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  const session = window._currentSession;
+  const b = _reviewBooking;
+  const revieweeId = b.host_user_id === session.user.id ? b.guest_user_id : b.host_user_id;
+  const btn = document.querySelector('#review-footer .submit-btn');
+  btn.disabled = true;
+  try {
+    await bbSave('swap_reviews', {
+      booking_id: b.id,
+      reviewer_id: session.user.id,
+      reviewee_id: revieweeId,
+      rating: _reviewRating,
+      comment: document.getElementById('rv-comment').value.trim() || null
+    });
+  } catch(e) {
+    err.textContent = e.message;
+    err.style.display = 'block';
+    return;
+  } finally {
+    btn.disabled = false;
+  }
+  document.getElementById('review-body').style.display = 'none';
+  document.getElementById('review-footer').style.display = 'none';
+  document.getElementById('review-success').style.display = 'block';
+  closeTimer = setTimeout(closeReviewModal, 3000);
+  renderRequestsList(_requestsTab);
+}
+
+document.addEventListener("DOMContentLoaded", async function() {
+  await window._authReady;
+  if (window._currentSession) { loadMyPoints(); loadOwn(); }
+  const address = new URLSearchParams(window.location.search), listingId = address.get('listing');
+  if (address.has('talepler')) openRequestsModal(address.get('talepler') === 'gelen' ? 'host' : 'guest'); // from a notice
+  await renderSwaps();
+  if (!listingId || !window._swaps) return;
+  if (swapById(listingId)) { openDetail(listingId); return; }
+  const note = document.getElementById('list-note');
+  note.textContent = 'Bu ilan artık yayında değil. Diğer ilanları aşağıda görebilirsin.';
+  note.hidden = false;
+});
+</script>
+  <script type="module" src="nav-msg-badge.js"></script>
+  <!-- language=de&region=DE ist hier keine Kosmetik: ohne diese beiden
+       Angaben liefert Google die Ortsnamen in der SPRACHE DES BROWSERS
+       zurueck. Ein tuerkisch eingestellter Browser schreibt dann
+       "Münih" statt "München" in dasselbe Feld, aus dem auch
+       onboarding.html und profile.html ihre Staedte beziehen — und
+       eine Stadt zerfaellt wieder in mehrere Schreibweisen, genau das,
+       was 04-staedte-vereinheitlichen.sql aufgeraeumt hat. -->
+  <script src="bb-places.js"></script>
+  <!-- Google Maps wird NICHT mehr beim Seitenaufruf geladen.
+
+       Vorher stand hier ein <script src="maps.googleapis.com…">. Das
+       lief beim blossen Oeffnen der Seite los: die IP-Adresse jedes
+       Besuchers ging an Google, und Maps legte Daten im Browser ab,
+       ohne dass jemand etwas angeklickt hatte.
+
+       § 25 TDDG verlangt dafuer eine Einwilligung, solange der
+       Zugriff nicht unbedingt erforderlich ist — und eine
+       Staedte-Autovervollstaendigung ist Komfort, nicht
+       Notwendigkeit.
+
+       Jetzt gilt dasselbe wie bei den Videos in der Videothek:
+       geladen wird, was der Mensch anfordert. Unter dem Feld steht
+       ein Hinweis; beruehrt jemand das Feld, wird nachgeladen. Wer
+       kein Stadtfeld benutzt, sendet nichts an Google. -->
+  <script>
+    (function () {
+      var FELD     = 'p-city';
+      var RUECKRUF = 'initSwapPlaces';
+      var SCHLUESSEL = 'AIzaSyDWaa92cmVyEfJHMkImWe01RBq17HM9PNA';
+      var geladen = false;
+
+      function hinweisFeld() { return document.getElementById('maps-hinweis'); }
+
+      function laden() {
+        if (geladen) return;
+        geladen = true;
+        // Wo es einen Rueckfall auf Handeingabe gibt (Onboarding),
+        // beginnt dessen Frist JETZT — nicht beim Seitenaufruf.
+        if (typeof window._starteRueckfallFrist === 'function') {
+          window._starteRueckfallFrist();
+        }
+        var h = hinweisFeld();
+        if (h) h.textContent = 'Şehir önerileri yükleniyor...';
+        var s = document.createElement('script');
+        s.src = 'https://maps.googleapis.com/maps/api/js?key=' + SCHLUESSEL +
+                '&libraries=places&language=de&region=DE&callback=' + RUECKRUF;
+        s.async = true;
+        s.defer = true;
+        // Faellt das Laden aus, bleibt das Feld ein normales Textfeld.
+        // Niemand darf hier haengenbleiben.
+        s.onerror = function () {
+          var h2 = hinweisFeld();
+          if (h2) h2.textContent = 'Şehir önerileri şu an çalışmıyor — şehrinizi elle yazabilirsiniz.';
+        };
+        s.onload = function () {
+          var h2 = hinweisFeld();
+          if (h2) h2.textContent = 'Yazmaya başladığınızda öneriler Google Maps\'ten gelir.';
+        };
+        document.head.appendChild(s);
+      }
+      window._mapsLaden = laden;
+
+      function anhaengen() {
+        var feld = document.getElementById(FELD);
+        if (!feld) return;
+
+        // Der Hinweis steht da, BEVOR etwas geladen wird — sonst
+        // weiss niemand, was beim Antippen geschieht.
+        if (!hinweisFeld()) {
+          var h = document.createElement('div');
+          h.id = 'maps-hinweis';
+          h.style.cssText = 'font-size:11px;color:var(--muted,#6B5E4E);margin-top:4px;line-height:1.4;';
+          h.textContent = 'Şehir alanına dokunduğunuzda şehir önerileri Google Maps\'ten yüklenir.';
+          feld.parentNode.insertBefore(h, feld.nextSibling);
+        }
+
+        // focus genuegt: es ist die bewusste Handlung, mit der jemand
+        // die Vervollstaendigung anfordert. pointerdown kommt dazu,
+        // weil ein Antippen auf dem Handy den Fokus manchmal erst
+        // spaeter ausloest.
+        feld.addEventListener('focus', laden, { once: true });
+        feld.addEventListener('pointerdown', laden, { once: true });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', anhaengen);
+      } else {
+        anhaengen();
+      }
+    })();
+  </script>
+  <script src="smart-email.js"></script>
+</body>
+</html>
+  <script src="site-footer.js" defer></script>
+<div id="bb-sandbox-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#D42B2B;color:#fff;font:600 12px/1.2 system-ui,sans-serif;text-align:center;padding:6px 8px;pointer-events:none;letter-spacing:.02em">SANDBOX — test environment, no real data</div></body>
+</html>

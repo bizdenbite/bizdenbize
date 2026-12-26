@@ -1,0 +1,46 @@
+BizdenBize — Paket 01.12. v6 (neu gegenüber v5: bei İş ilanları in is-guc.html Knopf "Link kopyala" + "Paylaş" (Teilen-Menü) + Direktlink ?ilan=<id>; lang-de.js)
+BizdenBize — Paket 30.11. v5 (Stand 01.12.2026: TR | DE, Charta-Gate, Nachweis-Frist, Gate in Formularen, Paketseiten, Mahalle-Texte)
+
+REIHENFOLGE
+1. SQL ZUERST: charta_verification_migration.sql im Supabase SQL Editor ausführen
+   (alles markieren, Run). Erwartete Antwort: "9/9 Spalten, 2/2 Trigger, 7/7 Funktionen, 1/1 Bucket".
+   Das Skript ist wiederholbar. Es schaltet noch NICHTS scharf (Charta ist noch keine Pflicht,
+   es gibt noch keinen Cron-Job).
+2. Alle übrigen Dateien (HTML/JS) in den Sandbox-Branch hochladen. Neu: charta.js, nachweis.html,
+   verification-banner.js, lang.js, lang-de.js.
+3. In der Sandbox-Vorschau testen (NICHT registrieren, nichts posten – echte Datenbank):
+   Startseite TR/DE, hakkimizda, login.html?tab=register: Button gesperrt, bis alle Häkchen gesetzt;
+   Rolle "Unternehmen" zeigt die zweite Karte; "Volltext lesen" öffnet das Fenster.
+   NEU: uzman-basvuru.html und business.html ("+ Betrieb hinzufügen"): Absenden-Knopf ist gesperrt,
+   bis die 3 Häkchen der Geschäftsethik-Charta gesetzt sind. Beim Absenden wird die Frist (7 Tage)
+   über die Funktion start_business_verification gesetzt. Ohne SQL-Schritt 1 funktioniert das Absenden
+   NICHT (Fehlermeldung "Bestätigung konnte nicht gespeichert werden") — SQL also wirklich zuerst.
+   Nur bis zur Absende-Schaltfläche testen, nicht wirklich einreichen (echte Datenbank).
+4. PR, Squash and merge, Strg+F5.
+5. Danach auf der echten Seite als Fremde registrieren (privates Fenster), einmal als Nachbar.
+   In Supabase prüfen:  select charta_version, charta_accepted_at, account_role, verification_status,
+   verification_deadline from profiles order by created_at desc limit 3;
+
+SPÄTER (nicht jetzt)
+a) Probelauf:   select * from public.process_verification_deadlines();   -- ändert nichts
+b) Cron an:     select cron.schedule('verification-deadlines','15 3 * * *',
+                  $c$ select public.process_verification_deadlines(false) $c$);
+c) Charta zur Pflicht (erst wenn die neue login.html live ist):
+                create or replace function public.charta_enforced() returns boolean
+                language sql immutable as $f$ select true $f$;
+
+BESTEHENDE MITGLIEDER, DIE SPÄTER EXPERTE/UNTERNEHMEN WERDEN (neu in v3)
+Ihr Konto wird bei abgelaufener Frist OHNE Nachweis NICHT gelöscht. Stattdessen: Profil zurück auf
+"Mitglied", nur der noch offene Antrag (experts/businesses mit status 'pending') wird entfernt.
+Gelöscht wird das ganze Konto nur bei Neuregistrierung als Unternehmen/Experte ohne Nachweis.
+Probelauf zeigt es: 'delete' (Konto) bzw. 'revert_application' (nur Antrag).
+Erneutes Absenden verlängert eine laufende Frist nicht.
+
+NEU IN v4: PAKETE (3 Familien x 3 Stufen, TR | DE)
+Neue Seiten: uzman-paketleri.html, isletme-paketleri.html, partner-paketleri.html.
+Geändert: ucretlendirme.html (Übersicht mit 3 Karten, altes Modell entfernt), iletisim.html (Themen
+"Paket talebi" / "15 dakikalık görüşme", Paketfeld wird über den Link vorbelegt), platform-config.js
+(PREISE stehen NUR dort, Abschnitt "packages"), lang-de.js.
+Preise (€/Monat zzgl. MwSt.): Experte 19/49/99, Unternehmen 19/49/99, Partner 99/249/499.
+Jahreszahlung = 10 Monate. Monatlich kündbar. Es wird NICHT bezahlt: Knöpfe führen zur Anfrage.
+Kein SQL nötig. Vor Livegang bitte rechtlich prüfen lassen (Kündigung, MwSt., Kennzeichnung).

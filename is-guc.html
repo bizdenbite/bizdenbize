@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script src="auth-gate.js"></script>
+  <script src="bb-ortak.js"></script>
+  <script src="ilan-ortak.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>BizdenBize — İş Ver & Bul</title>
+  <meta property="og:site_name" content="BizdenBize">
+  <meta property="og:title" content="İş Ver & Bul — BizdenBize">
+  <meta property="og:description" content="Almanya'daki Türk topluluğu için iş ilanları ve freelance hizmetler.">
+  <meta property="og:image" content="https://bizdenbize.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
+  <meta property="og:url" content="https://bizdenbize.com/is-guc.html">
+  <meta property="og:type" content="website">
+  <script type="module">
+    // The session: who is logged in, and the token for sbGetAuth below
+    import { createClient } from '/supabase.js';
+    const _authSb = createClient(
+      'https://nsizpnhffjmockgeyqto.supabase.co',
+      'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft'
+    );
+    window._authSb = _authSb;
+    window._authReady = _authSb.auth.getSession().then(({ data: { session } }) => {
+      window._currentSession = session || null;
+    });
+  </script>
+<style>
+    :root {
+      --red:#D42B2B; --red2:#E8393A; --cream:#FAF7F2; --warm:#F0EAE0;
+      --sand:#D4C5A9; --ink:#1A1208;--deep:#002266; --deep:#002266; --muted:#6B5E4E; --white:#FFFFFF;
+      --gold:#C9A84C; --green:#1E7B4B; --blue:#185FA5; --navy:#003399;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Instrument Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; }
+
+    /* ── NAV ── */
+    nav {
+      height: 58px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px 0 12px;
+      background: rgba(250,247,242,0.95); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(212,197,169,0.4);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-logo-link { display: flex; align-items: center; flex-shrink: 0; margin-right: 8px; }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .nav-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    /* ── HERO ── */
+    .hero {
+      background:var(--deep, #002266); padding: 52px 24px 44px; text-align: center; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 0%, rgba(201,168,76,.18) 0%, transparent 55%),
+                  radial-gradient(ellipse at 20% 100%, rgba(212,43,43,.12) 0%, transparent 50%);
+    }
+    .hero-inner { position: relative; max-width: 700px; margin: 0 auto; }
+    .hero-tabs {
+      display: inline-flex; background: rgba(255,255,255,.07); border-radius: 10px; padding: 4px; gap: 2px; margin-bottom: 28px;
+    }
+    .hero-tab {
+      padding: 8px 24px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer;
+      border: none; font-family: inherit; transition: all .2s; color: rgba(255,255,255,.5); background: none;
+    }
+    .hero-tab.active { background: var(--white); color: var(--ink); }
+    .hero h1 {
+      font-family: 'Playfair Display', serif; font-size: clamp(32px, 5vw, 52px);
+      font-weight: 900; color: var(--white); line-height: 1.1; margin-bottom: 12px;
+    }
+    .hero h1 em { color: var(--gold); font-style: normal; }
+    .hero-sub { font-size: 15px; color: rgba(255,255,255,.5); line-height: 1.65; margin-bottom: 28px; }
+
+    /* Search */
+    .search-row { display: flex; gap: 8px; max-width: 600px; margin: 0 auto; }
+    .search-wrap {
+      flex: 1; display: flex; align-items: center; background: var(--white);
+      border-radius: 10px; padding: 4px 4px 4px 14px; box-shadow: 0 4px 20px rgba(0,0,0,.15);
+    }
+    .search-wrap input { flex: 1; min-width: 0; border: none; outline: none; font-family: inherit; font-size: 14px; color: var(--ink); padding: 8px 0; background: none; }
+    .search-wrap input::placeholder { color: var(--sand); }
+    .search-btn { padding: 10px 20px; background: var(--red); color: var(--white); border: none; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background .2s; white-space: nowrap; }
+    .search-btn:hover { background: var(--red2); }
+    .post-btn { padding: 10px 20px; background: var(--gold); color: var(--ink); border: none; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all .2s; white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,.15); }
+    .post-btn:hover { background: #d4a93c; transform: translateY(-1px); }
+
+    /* Stats */
+    .hero-stats { display: flex; justify-content: center; gap: 32px; margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.1); }
+    .hstat-val { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--white); }
+    .hstat-label { font-size: 11px; color: rgba(255,255,255,.6); margin-top: 1px; }
+
+    /* ── BODY ── */
+    .page-body { max-width: 1100px; margin: 0 auto; padding: 28px 24px 80px; display: grid; grid-template-columns: 220px 1fr; gap: 24px; }
+
+    /* ── SIDEBAR ── */
+    .sidebar { display: flex; flex-direction: column; gap: 16px; }
+    @media (max-width: 768px) {
+      .page-body { grid-template-columns: 1fr; }
+      .sidebar .filter-box:first-child { display: none; } /* the pills above the list do the same */
+      .hero-tabs { display: flex; }
+      .hero-tab { flex: 1; padding: 8px 4px; font-size: 12px; }
+      .search-row { flex-wrap: wrap; }
+      .search-wrap { flex-basis: 100%; }
+      .post-btn { flex: 1; }
+    }
+    .filter-box { background: var(--white); border: 1px solid var(--sand); border-radius: 14px; padding: 16px; }
+    .filter-box-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px; }
+    .filter-opt { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; transition: background .15s; }
+    .filter-opt:hover { background: var(--warm); }
+    .filter-opt input { accent-color: var(--red); cursor: pointer; }
+    .filter-opt label { font-size: 13px; color: var(--ink); cursor: pointer; flex: 1; }
+    .filter-opt span { font-size: 11px; color: var(--muted); }
+
+    /* ── MAIN ── */
+    .main { min-width: 0; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 8px; flex-wrap: wrap; }
+    .results-count { font-size: 13px; color: var(--muted); }
+    .results-count strong { color: var(--ink); }
+    .sort-select { padding: 7px 12px; border: 1.5px solid var(--sand); border-radius: 8px; font-family: inherit; font-size: 12px; color: var(--ink); background: var(--white); cursor: pointer; outline: none; }
+
+    /* Category pills */
+    .cat-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+    .cat-pill { padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; border: 1.5px solid var(--sand); background: var(--white); color: var(--muted); cursor: pointer; font-family: inherit; transition: all .15s; white-space: nowrap; }
+    .cat-pill:hover { border-color: var(--ink); color: var(--ink); }
+    .cat-pill.active { border-color: var(--red); background: var(--red); color: var(--white); }
+
+    /* ── LISTING CARDS ── */
+    .listings { display: flex; flex-direction: column; gap: 10px; }
+    .listing-card {
+      background: var(--white); border: 1px solid var(--sand); border-radius: 14px;
+      padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start;
+      cursor: pointer; transition: all .2s; text-decoration: none; color: inherit;
+      position: relative;
+    }
+    .listing-card:hover { border-color: var(--red); box-shadow: 0 4px 20px rgba(212,43,43,.07); transform: translateY(-1px); }
+    .listing-card.featured { border-color: var(--gold); background: linear-gradient(135deg, #fff 0%, rgba(201,168,76,.04) 100%); }
+    .featured-badge {
+      position: absolute; top: -1px; right: 16px;
+      background: var(--gold); color: var(--ink); font-size: 9px; font-weight: 700;
+      padding: 3px 10px; border-radius: 0 0 8px 8px; letter-spacing: .06em; text-transform: uppercase;
+    }
+
+    .listing-avatar {
+      width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 700;
+    }
+    .listing-body { flex: 1; min-width: 0; }
+    .listing-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .listing-title { font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.3; min-width: 0; overflow-wrap: anywhere; }
+    .listing-price { font-size: 15px; font-weight: 700; color: var(--green); max-width: 45%; flex-shrink: 0; text-align: right; overflow-wrap: anywhere; }
+    .listing-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .listing-author { font-size: 12px; color: var(--muted); }
+    .listing-location { font-size: 12px; color: var(--muted); }
+    .listing-desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+    .listing-footer { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .listing-tag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+    .tag-gig { background: rgba(24,95,165,.08); color: var(--blue); }
+    .tag-job { background: rgba(30,123,75,.08); color: var(--green); }
+    .tag-remote { background: rgba(201,168,76,.1); color: #8a6d00; }
+    .tag-cat { background: var(--warm); color: var(--muted); }
+    .listing-time { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+    /* ── POST MODAL ── */
+    .modal-overlay { position: fixed; inset: 0; z-index: 400; background: rgba(26,18,8,.55); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--white); border-radius: 20px; max-width: 520px; width: 92%; max-height: 92vh; display: flex; flex-direction: column; animation: slideUp .3s ease; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header { padding: 22px 24px 16px; border-bottom: 1px solid var(--warm); flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; }
+    .modal-header h3 { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; }
+    .modal-close { background: none; border: none; font-size: 22px; color: var(--muted); cursor: pointer; line-height: 1; }
+    .modal-body { overflow-y: auto; flex: 1; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-footer { padding: 14px 24px 20px; border-top: 1px solid var(--warm); flex-shrink: 0; }
+    .field-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); display: block; margin-bottom: 5px; }
+    .field-input { width: 100%; padding: 10px 12px; border: 1.5px solid var(--sand); border-radius: 9px; font-family: inherit; font-size: 13px; color: var(--ink); background: var(--cream); outline: none; transition: border-color .15s; }
+    .field-input:focus { border-color: var(--red); }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    textarea.field-input { resize: none; min-height: 80px; line-height: 1.5; }
+    select.field-input { cursor: pointer; }
+
+    /* Type toggle */
+    .type-toggle { display: flex; gap: 6px; }
+    .type-btn { flex: 1; padding: 10px; border-radius: 9px; border: 1.5px solid var(--sand); background: var(--white); font-family: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all .15s; text-align: center; }
+    .type-btn.active.job { border-color: var(--green); background: rgba(30,123,75,.07); color: var(--green); }
+    .type-btn.active.gig { border-color: var(--blue); background: rgba(24,95,165,.07); color: var(--blue); }
+
+    /* Yakinda: bezahlpflichtige Buendel sichtbar, aber gesperrt. */
+    #bundle-1-wrap, #bundle-3-wrap, #bundle-10-wrap { opacity: .5; cursor: not-allowed; }
+    #payment-step input[disabled] { background: var(--warm); color: var(--muted); cursor: not-allowed; }
+
+    .submit-btn { width: 100%; padding: 13px; background: var(--red); color: var(--white); border: none; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background .2s; }
+    .submit-btn:hover { background: var(--red2); }
+    .submit-btn:disabled { opacity: .6; cursor: default; }
+
+    /* Success */
+    .post-success { display: none; text-align: center; padding: 40px 20px; }
+    .post-success h3 { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; margin: 16px 0 8px; }
+    .post-success p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    /* ── DROPDOWN NAV ── */
+    .nav-logo-link { display:flex;align-items:center;flex-shrink:0;margin-right:12px; }
+
+    .nav-right { display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto; }
+        @media (max-width:900px) { .nav-primary { display:none!important; } .bottom-tabbar { display:flex!important; } body{ padding-bottom:64px; } }
+
+    /* ── SIMPLIFIED PRIMARY NAV ── */
+    .nav-primary{display:flex;align-items:center;gap:2px;margin-left:10px;}
+    .nav-primary a,.nav-kesfet-btn{
+      display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:8px;
+      font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;
+      background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;
+    }
+    .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
+    .nav-primary a.active{background:var(--warm);color:#C32828;}
+
+    /* ── UTILITY: messages icon (matches existing notif-bell styling) ── */
+    .nav-msg{position:relative;background:none;border:none;font-size:19px;cursor:pointer;
+      padding:8px;border-radius:8px;text-decoration:none;display:inline-flex;color:var(--ink);}
+    .nav-msg:hover{background:var(--warm);}
+
+    /* ── BOTTOM TAB BAR (mobile only) ── */
+    .bottom-tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:300;
+      background:#fff;border-top:1px solid var(--sand);
+      padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
+    .bt-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+      font-size:10px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 0;
+      background:none;border:none;font-family:inherit;cursor:pointer;}
+    .bt-item.active{color:var(--red);}
+    .bt-icon{font-size:20px;}
+
+  </style>
+  <!-- Loaded here, not at the end of <body>: renderListings() calls
+       mhTranslateMenuHtml() as soon as the jobs fetch resolves, which can
+       beat a bottom-of-page script and throw. -->
+  <script src="translate-widget.js"></script>
+  <link rel="stylesheet" href="brand.css">
+<script src="lang.js"></script>
+</head>
+<body>
+<!-- NAV -->
+<nav style="position:sticky;top:0;z-index:200;background:rgba(250,247,242,0.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,0.4);height:58px;display:flex;align-items:center;padding:0 16px 0 12px;gap:4px;">
+  <a href="mahallem.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
+  <div class="nav-primary">
+    <a href="mahallem.html" id="np-mahallem">🏘️ Mahallem</a>
+    <a href="abibot.html" id="np-abibot">🤖 AbiBOT</a>
+    <a href="classifieds.html" id="np-ilanlar">🛍️ İlanlar</a>
+    <button class="nav-kesfet-btn" onclick="toggleKesfet(event)" id="np-kesfet">🔍 Keşfet</button>
+  </div>
+  <div style="flex:1;"></div>
+  <div class="nav-right">
+    <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
+    <div class="nav-avatar" id="nav-avatar" onclick="toggleAvatarMenu()" title="Profilim" style="position:relative;">—</div>
+    <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
+      <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
+      <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
+      <button onclick="bbLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+    </div>
+  </div>
+  <script>
+    // Populate the nav avatar with the real logged-in user's initials/photo,
+    // reusing the existing session promise this page already sets up above
+    // (window._authReady / window._currentSession) — same visual logic as
+    // mahallem.html's avatar, for consistency.
+    bbMenuPicture();
+  </script>
+</nav>
+
+<!-- BOTTOM TAB BAR (mobile) -->
+<div class="bottom-tabbar" id="bottom-tabbar">
+  <a class="bt-item" href="mahallem.html" id="bt-mahallem"><span class="bt-icon">🏘️</span>Mahallem</a>
+  <a class="bt-item" href="abibot.html" id="bt-abibot"><span class="bt-icon">🤖</span>AbiBOT</a>
+  <a class="bt-item" href="classifieds.html" id="bt-ilanlar"><span class="bt-icon">🛍️</span>İlanlar</a>
+  <button class="bt-item" onclick="openKesfetSheet()" id="bt-kesfet"><span class="bt-icon">🔍</span>Keşfet</button>
+  <a class="bt-item" href="profile.html" id="bt-profil"><span class="bt-icon">👤</span>Profil</a>
+</div>
+
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-tabs">
+      <button class="hero-tab active" onclick="setMode('all',this)">Tümü</button>
+      <button class="hero-tab" onclick="setMode('job',this)">💼 İş İlanları</button>
+      <button class="hero-tab" onclick="setMode('gig',this)">⚡ Freelance & Gig</button>
+      <button class="hero-tab" onclick="setMode('seeker',this)">👤 İş Arayanlar</button>
+    </div>
+    <h1>İş <em>Ver</em> & <em>Bul</em></h1>
+    <p class="hero-sub">Almanya'daki Türk topluluğu için iş ilanları ve freelance hizmetler.<br>İş ver, iş bul — güvenilir insanlarla.</p>
+    <div class="search-row">
+      <div class="search-wrap">
+        <input type="text" id="search-input" placeholder="Beceri, unvan veya şirket ara..." oninput="renderListings()">
+        <button class="search-btn" onclick="renderListings()">Ara</button>
+      </div>
+      <button class="post-btn" onclick="openPostModal()">+ İlan Ver</button>
+    </div>
+    <div class="hero-stats">
+      <div><div class="hstat-val" id="stat-total">—</div><div class="hstat-label">Aktif İlan</div></div>
+      <div><div class="hstat-val" id="stat-jobs">—</div><div class="hstat-label">İş İlanı</div></div>
+      <div><div class="hstat-val" id="stat-gigs">—</div><div class="hstat-label">Freelance Hizmet</div></div>
+      <div><div class="hstat-val">Ücretsiz</div><div class="hstat-label">İlan ver</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="page-body">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="filter-box">
+      <div class="filter-box-title">Kategori</div>
+      <div class="filter-opt"><input type="checkbox" id="f-gastronomi" onchange="renderListings()"><label for="f-gastronomi">🍽️ Gastronomi</label></div>
+      <div class="filter-opt"><input type="checkbox" id="f-satis" onchange="renderListings()"><label for="f-satis">🛍️ Satış & Pazarlama</label></div>
+      <div class="filter-opt"><input type="checkbox" id="f-nakliye" onchange="renderListings()"><label for="f-nakliye">🚚 Nakliye</label></div>
+      <div class="filter-opt"><input type="checkbox" id="f-insaat" onchange="renderListings()"><label for="f-insaat">🏗️ İnşaat</label></div>
+      <div class="filter-opt"><input type="checkbox" id="f-ev" onchange="renderListings()"><label for="f-ev">🧹 Ev İşleri</label></div>
+      <div class="filter-opt"><input type="checkbox" id="f-bakim" onchange="renderListings()"><label for="f-bakim">🏥 Hasta Bakımı</label></div>
+      <div class="filter-opt"><input type="checkbox" id="f-berber" onchange="renderListings()"><label for="f-berber">💈 Berber & Kuaför</label></div>
+      <div class="filter-opt"><input type="checkbox" id="f-temizlik" onchange="renderListings()"><label for="f-temizlik">🧽 Temizlik</label></div>
+      <div class="filter-opt"><input type="checkbox" id="f-lojistik" onchange="renderListings()"><label for="f-lojistik">📦 Lojistik & Depo</label></div>
+      <div class="filter-opt"><input type="checkbox" id="f-uretim" onchange="renderListings()"><label for="f-uretim">🏭 Üretim & Fabrika</label></div>
+      <div class="filter-opt"><input type="checkbox" id="f-diger" onchange="renderListings()"><label for="f-diger">📦 Diğer</label></div>
+    </div>
+
+    <div class="filter-box">
+      <div class="filter-box-title">Çalışma Şekli</div>
+      <div class="filter-opt"><input type="checkbox" id="f-remote" onchange="renderListings()"><label for="f-remote">🌍 Remote</label></div>
+      <div class="filter-opt"><input type="checkbox" id="f-onsite" onchange="renderListings()"><label for="f-onsite">📍 Yerinde</label></div>
+      <div class="filter-opt"><input type="checkbox" id="f-hybrid" onchange="renderListings()"><label for="f-hybrid">🔄 Hibrit</label></div>
+    </div>
+
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <!-- Own entries, drawn by bbOwnListings -->
+    <section id="own-listings" hidden></section>
+
+    <!-- Category pills -->
+  <!-- KONUM FİLTRESİ -->
+  <div id="loc-bar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px;">
+    <label for="loc-select" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);">Konum</label>
+    <select id="loc-select" onchange="setLocFilter(this.value)" style="padding:7px 12px;border-radius:20px;font-size:12.5px;font-weight:600;border:1.5px solid var(--sand);background:var(--white);color:var(--ink);cursor:pointer;font-family:inherit;">
+      <option value="all">📍 Tüm Konumlar</option>
+      <option value="Tüm Avrupa">🌍 Tüm Avrupa</option>
+      <option value="Tüm Almanya">🇩🇪 Tüm Almanya</option>
+      <option value="Berlin">📍 Berlin</option>
+      <option value="Düsseldorf">📍 Düsseldorf</option>
+      <option value="Frankfurt">📍 Frankfurt</option>
+      <option value="Hamburg">📍 Hamburg</option>
+      <option value="Köln">📍 Köln</option>
+      <option value="München">📍 München (Münih)</option>
+      <option value="Stuttgart">📍 Stuttgart</option>
+    </select>
+  </div>
+
+    <div class="cat-pills" id="cat-pills">
+      <button class="cat-pill active" data-cat="all" onclick="setCat('all',this)">Tümü</button>
+      <button class="cat-pill" data-cat="gastronomi" onclick="setCat('gastronomi',this)">🍽️ Gastronomi</button>
+      <button class="cat-pill" data-cat="satis" onclick="setCat('satis',this)">🛍️ Satış & Pazarlama</button>
+      <button class="cat-pill" data-cat="nakliye" onclick="setCat('nakliye',this)">🚚 Nakliye</button>
+      <button class="cat-pill" data-cat="insaat" onclick="setCat('insaat',this)">🏗️ İnşaat</button>
+      <button class="cat-pill" data-cat="ev" onclick="setCat('ev',this)">🧹 Ev İşleri</button>
+      <button class="cat-pill" data-cat="bakim" onclick="setCat('bakim',this)">🏥 Hasta Bakımı</button>
+      <button class="cat-pill" data-cat="berber" onclick="setCat('berber',this)">💈 Berber & Kuaför</button>
+      <button class="cat-pill" data-cat="temizlik" onclick="setCat('temizlik',this)">🧽 Temizlik</button>
+      <button class="cat-pill" data-cat="lojistik" onclick="setCat('lojistik',this)">📦 Lojistik & Depo</button>
+      <button class="cat-pill" data-cat="uretim" onclick="setCat('uretim',this)">🏭 Üretim & Fabrika</button>
+      <button class="cat-pill" data-cat="diger" onclick="setCat('diger',this)">📦 Diğer</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="results-count" id="results-count"><strong>—</strong> ilan bulundu</div>
+      <select class="sort-select" id="sort-select" aria-label="Sıralama" onchange="renderListings()">
+        <option value="featured">Öne çıkanlar</option>
+        <option value="newest">En yeni</option>
+      </select>
+    </div>
+
+    <div id="list-note" role="status" hidden style="font-size:13px;background:var(--warm);border-radius:10px;padding:10px 14px;margin-bottom:16px;"></div>
+
+    <div id="scam-box" hidden style="background:rgba(212,43,43,.06);border:1.5px solid rgba(212,43,43,.2);border-radius:14px;padding:16px 20px;margin-bottom:16px;">
+      <div style="font-size:13px;font-weight:700;color:#C52727;margin-bottom:6px;">⚠️ Dolandırıcılığa Dikkat!</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.7;" data-de="Kein seriöser Arbeitgeber oder Berater verlangt <strong>vorab Geld</strong> von dir. Halte dich von Leuten fern, die Geld verlangen.<br>Ist ein Angebot verdächtig, dann <strong>brich den Kontakt ab</strong> und sag uns Bescheid.">
+        Hiçbir meşru işveren veya danışman sizden <strong>önceden para talep etmez.</strong> Para isteyen kişilerden uzak durun.<br>
+        Şüpheli bir teklifle karşılaşırsan <strong>uzaklaş</strong> ve durumu bize bildir.
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <a href="abibot.html" style="font-size:12px;font-weight:600;color:#C52727;text-decoration:none;padding:5px 12px;border:1.5px solid rgba(212,43,43,.3);border-radius:20px;">🤖 AbiBOT'a sor</a>
+        <button onclick="toggleScamReport(this)" aria-expanded="false" aria-controls="scam-report" style="font-size:12px;font-weight:600;color:var(--muted);background:none;border:1.5px solid var(--sand);border-radius:20px;padding:5px 12px;cursor:pointer;font-family:inherit;">🚨 Dolandırıcı Bildir</button>
+      </div>
+      <div id="scam-report" hidden>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;">
+          <label for="scam-listing" style="font-size:12px;font-weight:600;">Hangi ilan?</label>
+          <select id="scam-listing" class="sort-select" style="flex:1 1 180px;min-width:0;"></select>
+          <button class="list-btn" onclick="reportScam()">Devam</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="listings" id="listings"></div>
+  </main>
+</div>
+
+<!-- POST MODAL -->
+<div class="modal-overlay" id="post-modal" onclick="if(event.target===this)closePostModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>💼 İlan Ver</h3>
+      <button class="modal-close" onclick="closePostModal()">×</button>
+    </div>
+    <div class="modal-body" id="post-form-body">
+      <!-- Type toggle -->
+      <div role="group" aria-labelledby="p-type-label">
+        <div class="field-label" id="p-type-label">İlan Türü</div>
+        <input type="hidden" id="p-kind" value="job">
+        <div class="type-toggle">
+          <button class="type-btn active job" aria-pressed="true" data-kind="job" onclick="selectPostType('job')">💼 İş İlanı</button>
+          <button class="type-btn gig" aria-pressed="false" data-kind="gig" onclick="selectPostType('gig')">⚡ Hizmet / Freelance</button>
+          <button class="type-btn" aria-pressed="false" data-kind="seeker" onclick="selectPostType('seeker')">👤 İş Arıyorum</button>
+        </div>
+      </div>
+      <!-- Title -->
+      <div>
+        <label class="field-label" for="p-title">Başlık *</label>
+        <input class="field-input" id="p-title" type="text" placeholder="örn: Almanca-Türkçe Tercüman Aranıyor">
+      </div>
+      <!-- Category + Location -->
+      <div class="field-row">
+        <div>
+          <label class="field-label" for="p-cat">Kategori</label>
+          <select class="field-input" id="p-cat">
+            <option value="gastronomi">🍽️ Gastronomi</option>
+            <option value="satis">🛍️ Satış & Pazarlama</option>
+            <option value="nakliye">🚚 Nakliye</option>
+            <option value="insaat">🏗️ İnşaat</option>
+            <option value="ev">🧹 Ev İşleri</option>
+            <option value="bakim">🏥 Hasta Bakımı</option>
+            <option value="berber">💈 Berber & Kuaför</option>
+            <option value="temizlik">🧽 Temizlik</option>
+            <option value="lojistik">📦 Lojistik & Depo</option>
+            <option value="uretim">🏭 Üretim & Fabrika</option>
+            <option value="diger">📦 Diğer</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="p-location">Konum</label>
+          <select class="field-input" id="p-location">
+            <option value="Tüm Avrupa">🌍 Tüm Avrupa (Genel / Dijital / Remote)</option>
+            <option value="Tüm Almanya">🇩🇪 Tüm Almanya</option>
+            <option value="Berlin">Berlin</option>
+            <option value="Düsseldorf">Düsseldorf</option>
+            <option value="Frankfurt">Frankfurt</option>
+            <option value="Hamburg">Hamburg</option>
+            <option value="Köln">Köln</option>
+            <option value="München">München (Münih)</option>
+            <option value="Stuttgart">Stuttgart</option>
+          </select>
+        </div>
+      </div>
+      <!-- Work type + Price -->
+      <div class="field-row">
+        <div>
+          <label class="field-label" for="p-worktype">Çalışma Şekli</label>
+          <select class="field-input" id="p-worktype">
+            <option value="remote">🌍 Remote</option>
+            <option value="onsite">📍 Yerinde</option>
+            <option value="hybrid">🔄 Hibrit</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" id="price-label" for="p-price">Ücret / Bütçe</label>
+          <input class="field-input" id="p-price" type="text" placeholder="€500 / ay veya müzakere">
+        </div>
+      </div>
+      <!-- Description -->
+      <div>
+        <label class="field-label" for="p-desc">Açıklama *</label>
+        <textarea class="field-input" id="p-desc" rows="4" placeholder="Aranan profil, gereksinimler ve detaylar..."></textarea>
+      </div>
+      <!-- İlan sahibi / şirket adı -->
+      <div>
+        <label class="field-label" for="p-name">İlan sahibi / Şirket adı</label>
+        <input class="field-input" id="p-name" type="text" placeholder="Örn: Nalan Kiosk / Ad Soyad">
+      </div>
+      <!-- Web sitesi -->
+      <div>
+        <label class="field-label" for="p-website">Web sitesi (opsiyonel)</label>
+        <input class="field-input" id="p-website" type="url" placeholder="https://...">
+      </div>
+      <!-- İşveren iletişim (yalnızca İş İlanı türünde) -->
+      <div id="employer-contact" style="display:none;">
+        <label class="field-label" for="p-email">İletişim <span style="font-weight:400;color:var(--muted);font-size:11px;">(yalnızca işveren ilanlarında, tüm üyelere görünür)</span></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input class="field-input" id="p-email" type="email" aria-label="E-posta" placeholder="E-posta" style="flex:1;min-width:140px;">
+          <input class="field-input" id="p-whatsapp" type="tel" aria-label="WhatsApp" placeholder="WhatsApp (+49...)" style="flex:1;min-width:140px;">
+        </div>
+      </div>
+      <div id="individual-contact-note" style="font-size:12px;color:var(--muted);line-height:1.5;">🔒 Bireysel ilanlarda iletişim, güvenlik için yalnızca uygulama içi mesajla sağlanır.</div>
+      <!-- Featured upsell — YAKINDA.
+           Stand 10.10.2026: es gibt keinen Zahlungsdienstleister. Die
+           bezahlpflichtigen Optionen sind deshalb sichtbar, aber nicht
+           auswaehlbar (disabled), und das Kartenformular weiter unten
+           ist eine Vorschau mit gesperrten Feldern. Sobald das Bezahlen
+           echt ist, fallen die disabled-Attribute und der Yakinda-Hinweis
+           weg — sonst nichts. -->
+      <div id="featured-section">
+        <div class="field-label">⭐ Öne Çıkan İlan <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);">— yakında</span></div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:8px;padding:8px 12px;background:rgba(201,168,76,.08);border-radius:8px;border-left:2px solid var(--gold);">
+          ⏳ Öne çıkarma henüz açılmadı. Şu anda <strong>hiçbir ödeme alınmıyor</strong>; ilanın ücretsiz yayınlanır. Hazır olduğunda buradan seçebileceksin.
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;" id="bundle-options">
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;cursor:pointer;transition:border-color .15s;" id="bundle-none-wrap">
+            <input type="radio" name="bundle" value="none" checked onchange="selectBundle('none')" style="accent-color:var(--red);">
+            <div style="flex:1;"><div style="font-size:13px;font-weight:500;color:var(--ink);">Öne çıkarma — hayır teşekkürler</div><div style="font-size:11px;color:var(--muted);">Standart ilan · 60 gün yayında</div></div>
+            <div style="font-size:13px;font-weight:700;color:var(--muted);">Ücretsiz</div>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;cursor:pointer;transition:border-color .15s;" id="bundle-1-wrap">
+            <input type="radio" name="bundle" value="1" onchange="selectBundle('1')" style="accent-color:var(--gold);" disabled>
+            <div style="flex:1;"><div style="font-size:13px;font-weight:600;color:var(--ink);">⭐ 1 Öne Çıkan İlan</div><div style="font-size:11px;color:var(--muted);">Liste başında · Altın çerçeve · 60 gün aktif</div></div>
+            <div style="font-size:13px;font-weight:700;color:var(--gold);">€4,99</div>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;cursor:pointer;transition:border-color .15s;position:relative;" id="bundle-3-wrap">
+            <span style="position:absolute;top:-1px;right:10px;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:2px 8px;border-radius:0 0 6px 6px;letter-spacing:.05em;">EN POPÜLER</span>
+            <input type="radio" name="bundle" value="3" onchange="selectBundle('3')" style="accent-color:var(--gold);" disabled>
+            <div style="flex:1;"><div style="font-size:13px;font-weight:600;color:var(--ink);">⭐⭐ 3 Öne Çıkan Hak</div><div style="font-size:11px;color:var(--muted);">3 farklı ilan için kullan · Devredilmez</div></div>
+            <div style="font-size:13px;font-weight:700;color:var(--gold);">€12 <span style="font-size:10px;color:var(--muted);font-weight:400;">€4/ilan</span></div>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--sand);border-radius:9px;cursor:pointer;transition:border-color .15s;" id="bundle-10-wrap">
+            <input type="radio" name="bundle" value="10" onchange="selectBundle('10')" style="accent-color:var(--gold);" disabled>
+            <div style="flex:1;"><div style="font-size:13px;font-weight:600;color:var(--ink);">⭐⭐⭐ 10 Öne Çıkan Hak</div><div style="font-size:11px;color:var(--muted);">Ajanslar ve düzenli işverenler için · 1 yıl geçerli</div></div>
+            <div style="font-size:13px;font-weight:700;color:var(--gold);">€35 <span style="font-size:10px;color:var(--muted);font-weight:400;">€3,50/ilan</span></div>
+          </label>
+        </div>
+      </div>
+      <!-- Error -->
+      <div id="p-error" role="alert" style="display:none;font-size:12px;color:var(--red);padding:8px 12px;background:rgba(212,43,43,.06);border-radius:8px;border-left:2px solid var(--red);"></div>
+    </div>
+    <div class="modal-footer" id="post-footer">
+      <button class="submit-btn" id="post-submit-btn" onclick="submitPost()">İlanı Yayınla →</button>
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;">Topluluk kurallarına uygun ilanlar yayınlanır. Spam kaldırılır.</div>
+    </div>
+
+    <!-- PAYMENT STEP -->
+    <div id="payment-step" style="display:none;flex-direction:column;">
+      <div style="overflow-y:auto;flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:14px;">
+        <!-- Order summary -->
+        <div style="background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.25);border-radius:12px;padding:14px 16px;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:10px;">Sipariş Özeti</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:13px;color:var(--ink);" id="order-desc">⭐ 1 Öne Çıkan İlan</span>
+            <span style="font-size:15px;font-weight:700;color:var(--gold);" id="order-price">€4,99</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);" id="order-sub">60 gün aktif · Liste başında görünüm</div>
+        </div>
+        <!-- Vorschau, YAKINDA. Die Felder sind gesperrt (disabled) und
+             autocomplete="off": ein beschreibbares Kartenfeld zieht die
+             Autovervollstaendigung des Browsers an, und es gibt keinen
+             Zahlungsdienstleister, der die Nummer entgegennehmen koennte.
+             Gesperrte Felder werden ausserdem nicht mit abgeschickt. -->
+        <div style="font-size:12px;color:var(--ink);line-height:1.5;padding:10px 12px;background:rgba(201,168,76,.1);border-radius:8px;border-left:2px solid var(--gold);">
+          ⏳ <strong>Yakında.</strong> Ödeme altyapısı henüz bağlı değil — bu ekran yalnızca ön izlemedir. Şu anda kart bilgisi girilemez ve <strong>hiçbir ödeme alınmıyor</strong>.
+        </div>
+        <!-- Card form (ön izleme) -->
+        <div>
+          <label class="field-label" for="pay-card">Kart Numarası</label>
+          <input class="field-input" id="pay-card" type="text" placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="off" disabled>
+        </div>
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="pay-exp">Son Kullanma</label>
+            <input class="field-input" id="pay-exp" type="text" placeholder="AA/YY" maxlength="5" autocomplete="off" disabled>
+          </div>
+          <div>
+            <label class="field-label" for="pay-cvv">CVV</label>
+            <input class="field-input" id="pay-cvv" type="text" placeholder="123" maxlength="3" autocomplete="off" disabled>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="pay-name">Kart Üzerindeki İsim</label>
+          <input class="field-input" id="pay-name" type="text" data-no-translate placeholder="Ayşe Yılmaz" autocomplete="off" disabled>
+        </div>
+        <div id="pay-error" style="display:none;font-size:12px;color:var(--red);padding:8px 12px;background:rgba(212,43,43,.06);border-radius:8px;border-left:2px solid var(--red);"></div>
+      </div>
+      <div style="padding:14px 24px 20px;border-top:1px solid var(--warm);display:flex;gap:8px;">
+        <button onclick="goBackToForm()" style="padding:13px 16px;background:var(--warm);color:var(--ink);border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">← Geri</button>
+        <button onclick="processPayment()" style="flex:1;padding:13px;background:var(--warm);color:var(--muted);border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:not-allowed;font-family:inherit;" id="pay-btn" disabled>Yakında</button>
+      </div>
+    </div>
+
+    <div class="post-success" id="post-success">
+      <div style="font-size:48px;">🎉</div>
+      <h3>İlanın alındı!</h3>
+      <p>Ekip onayından sonra yayında olacak.<br>Durumunu “İlanlarım” bölümünde görebilirsin.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Auf die Sitzung warten, nicht auf das Versprechen. 30.10.2026 ──
+  // window._authReady entsteht oben in einem Modul-Skript (type=module).
+  // Module laufen IMMER verzoegert, erst nach allen gewoehnlichen Skripten.
+  // Dieser Block ist ein gewoehnliches Skript und laeuft frueher — zu dem
+  // Zeitpunkt ist _authReady noch undefined. Die alte Zeile
+  //     await (window._authReady || Promise.resolve());
+  // wartete deshalb auf nichts: _currentSession blieb leer, und der Abruf
+  // ging mit dem oeffentlichen Schluessel hinaus statt mit der Sitzung.
+  //
+  // Solange die Leseregel auf `jobs` bedingungslos war, fiel das nie auf —
+  // der oeffentliche Schluessel durfte die freigegebenen Anzeigen lesen.
+  // Seit der Verengung auf Mitglieder am 30.10. blieb die Liste leer,
+  // obwohl zwei Anzeigen da waren. Der Fehler war vorher schon da, nur
+  // unsichtbar.
+  //
+  // Deshalb nicht auf die Reihenfolge der Skripte vertrauen, sondern
+  // nachsehen, bis die Sitzung steht.
+  async function warteAufSitzung(maxMs = 5000) {
+    const start = Date.now();
+    while (Date.now() - start < maxMs) {
+      if (window._currentSession) return window._currentSession;
+      if (window._authReady) {
+        try { await window._authReady; } catch (_) { /* egal */ }
+        return window._currentSession || null;
+      }
+      await new Promise(r => setTimeout(r, 50));
+    }
+    // Nach fuenf Sekunden aufgeben statt die Seite haengen zu lassen. Wer
+    // abgemeldet ist, wird ohnehin von auth-gate.js zur Anmeldung geschickt.
+    return window._currentSession || null;
+  }
+
+  // ── Supabase Integration ──
+  const _SB_URL = 'https://nsizpnhffjmockgeyqto.supabase.co';
+  const _SB_KEY = 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft';
+  async function sbGetAuth(table, params) {
+    const session = window._currentSession;
+    const r = await fetch(_SB_URL + '/rest/v1/' + table + '?' + params, { headers: { apikey: _SB_KEY, Authorization: 'Bearer ' + (session ? session.access_token : _SB_KEY) } });
+    if (!r.ok) throw new Error(table + ': ' + r.status);
+    return r.json();
+  }
+  function timeAgo(ts) {
+    if (!ts) return '';
+    const diff = (Date.now() - new Date(ts)) / 1000;
+    if (diff < 3600) return Math.round(diff / 60) + ' dk önce';
+    if (diff < 86400) return Math.round(diff / 3600) + ' saat önce';
+    if (diff < 604800) return Math.round(diff / 86400) + ' gün önce';
+    return Math.round(diff / 604800) + ' hafta önce';
+  }
+
+  // The entries of the list; null until they are loaded
+  window._dbListings = null;
+
+  let activeMode = 'all';
+  let activeCat = 'all';
+
+  let activeLoc = 'all';
+
+  // Strict location match: "Berlin" shows only Berlin posts — never
+  // Tüm Almanya or Tüm Avrupa ones. Product decision, deliberate.
+  function locMatches(row) {
+    if (activeLoc === 'all') return true;
+    return bbFold(row.city) === bbFold(activeLoc);
+  }
+
+  function setLocFilter(val) {
+    activeLoc = val || 'all';
+    renderListings();
+  }
+  function setMode(mode, btn) {
+    activeMode = mode;
+    document.querySelectorAll('.hero-tab').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderListings();
+  }
+
+  function setCat(cat, btn) {
+    activeCat = cat;
+    document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderListings();
+  }
+
+  function getFiltered() {
+    const q = bbFold(document.getElementById('search-input').value);
+    const checkedCats = ['gastronomi','satis','nakliye','insaat','ev','bakim','berber','temizlik','lojistik','uretim','diger'].filter(c => document.getElementById('f-'+c)?.checked);
+    const checkedWork = ['remote','onsite','hybrid'].filter(w => document.getElementById('f-'+w)?.checked);
+    return window._dbListings.filter(l => {
+      const lcat = l.category;
+      if (activeMode !== 'all' && l.type !== activeMode) return false;
+      if (activeCat !== 'all' && lcat !== activeCat) return false;
+      if (checkedCats.length && !checkedCats.includes(lcat)) return false;
+      if (checkedWork.length && !checkedWork.includes(l.worktype)) return false;
+      if (!locMatches(l)) return false;
+      if (q && !bbFold(l.title + ' ' + l.description + ' ' + l.name).includes(q)) return false;
+      return true;
+    });
+  }
+
+  const catEmoji = { gastronomi:'🍽️', satis:'🛍️', nakliye:'🚚', insaat:'🏗️', ev:'🧹', bakim:'🏥', berber:'💈', temizlik:'🧽', lojistik:'📦', uretim:'🏭', diger:'📦' };
+  const catColor = { gastronomi:'#D42B2B', satis:'#a83270', nakliye:'#185FA5', insaat:'#8a6d00', ev:'#1E7B4B', bakim:'#D42B2B', berber:'#a83270', temizlik:'#1E7B4B', lojistik:'#6B5E4E', uretim:'#185FA5', diger:'#6B5E4E' };
+  const catBg    = { gastronomi:'rgba(212,43,43,.1)', satis:'rgba(168,50,112,.1)', nakliye:'rgba(24,95,165,.1)', insaat:'rgba(201,168,76,.12)', ev:'rgba(30,123,75,.1)', bakim:'rgba(212,43,43,.08)', berber:'rgba(168,50,112,.1)', temizlik:'rgba(30,123,75,.1)', lojistik:'rgba(107,94,78,.1)', uretim:'rgba(24,95,165,.1)', diger:'rgba(107,94,78,.1)' };
+
+  const TYPE_LABEL = { job: '💼 İş İlanı', gig: '⚡ Hizmet', seeker: '👤 İş Arıyorum' };
+  const WORK_LABEL = { remote: '🌍 Remote', onsite: '📍 Yerinde', hybrid: '🔄 Hibrit' };
+
+  function renderListings() {
+    const dbItems = window._dbListings;
+    if (!dbItems) return;
+    const onlyDate = document.getElementById('sort-select').value === 'newest';
+    const sorted = getFiltered().sort((a, b) => (onlyDate ? 0 : b.featured - a.featured) || String(b.created_at).localeCompare(String(a.created_at)));
+    const jobs = dbItems.filter(l => l.type === 'job').length;
+    const gigs = dbItems.filter(l => l.type === 'gig').length;
+    document.getElementById('stat-total').textContent = jobs + gigs;
+    document.getElementById('stat-jobs').textContent = jobs;
+    document.getElementById('stat-gigs').textContent = gigs;
+    document.getElementById('results-count').innerHTML = `<strong>${sorted.length}</strong> ilan bulundu`;
+    document.getElementById('scam-box').hidden = !sorted.length;
+
+    const container = document.getElementById('listings');
+    if (!sorted.length) {
+      container.innerHTML = dbItems.length
+        ? `<div style="text-align:center;padding:64px 24px;color:var(--muted)"><div style="font-size:40px;margin-bottom:12px">🔍</div><div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--ink);margin-bottom:8px">Sonuç bulunamadı</div><p style="font-size:13px">Farklı filtreler veya arama terimleri deneyin.</p></div>`
+        : `<div style="text-align:center;padding:64px 24px;color:var(--muted)"><div style="font-size:40px;margin-bottom:12px">📋</div><div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--ink);margin-bottom:8px">Henüz ilan yok</div><p style="font-size:13px;margin-bottom:16px">İlk ilanı sen ver!</p><button onclick="openPostModal()" style="padding:10px 24px;background:var(--red);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">+ İlan Ver</button></div>`;
+      return;
+    }
+    container.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px;">` + sorted.map(l => `
+      <div class="listing-card ${l.featured ? 'featured' : ''}" data-listing-id="${bbId(l.id)}" onclick="openDetail('${bbId(l.id)}')" style="cursor:pointer;">
+        ${l.featured ? '<div class="featured-badge">⭐ Öne Çıkan</div>' : ''}
+        <div class="listing-avatar" style="background:${catBg[l.category]||'rgba(24,95,165,.1)'};color:${catColor[l.category]||'#185FA5'}">${catEmoji[l.category]||'📦'}</div>
+        <div class="listing-body">
+          <div class="listing-top">
+            <div class="listing-title" data-no-translate>${escBB(l.title)}</div>
+            <div class="listing-price" data-no-translate>${escBB(l.price)}</div>
+          </div>
+          <div class="listing-meta">
+            <span class="listing-author" data-no-translate>${escBB(l.name)}</span>
+            <span style="color:var(--sand)" aria-hidden="true">·</span>
+            <span class="listing-location">📍 ${escBB(l.location)}</span>
+          </div>
+          ${l.description ? `<div class="listing-desc" data-no-translate>${escBB(l.description)}</div><div onclick="event.stopPropagation()">${mhTranslateMenuHtml('.listing-desc')}</div>` : ''}
+          <div class="listing-footer">
+            <span class="listing-tag ${l.type === 'gig' ? 'tag-gig' : 'tag-job'}">${TYPE_LABEL[l.type]}</span>
+            <span class="listing-tag tag-remote">${WORK_LABEL[l.worktype] || WORK_LABEL.onsite}</span>
+            <span class="listing-time">${timeAgo(l.created_at)}</span>
+          </div>
+        </div>
+      </div>`).join('') + `</div>`;
+    bbPaged(container.firstElementChild);
+  }
+
+  // The report button of the warning box: first choose the entry
+  function toggleScamReport(btn) {
+    const row = document.getElementById('scam-report');
+    row.hidden = !row.hidden;
+    btn.setAttribute('aria-expanded', String(!row.hidden));
+    if (row.hidden) return;
+    const box = document.getElementById('scam-listing');
+    box.innerHTML = '<option value="">İlan seç…</option>' + window._dbListings.filter(l => !isMine(l))
+      .map(l => `<option value="${bbId(l.id)}" data-no-translate>${escBB(l.title)} · ${escBB(l.name)}</option>`).join('');
+    box.focus();
+  }
+  function reportScam() {
+    const box = document.getElementById('scam-listing');
+    if (box.value) bbReport('job', box.value); else box.focus();
+  }
+  function isMine(l) { return !!window._currentSession && l.author_id === window._currentSession.user.id; }
+
+  // ── POST MODAL ──
+  let selectedPostType = 'job';
+  let selectedBundle = 'none';
+
+  const bundleDetails = {
+    none:  { desc: 'Standart İlan', price: 'Ücretsiz', sub: '60 gün yayında · Standart görünüm' },
+    '1':   { desc: '⭐ 1 Öne Çıkan İlan', price: '€4,99', sub: '60 gün aktif · Liste başında görünüm' },
+    '3':   { desc: '⭐⭐ 3 Öne Çıkan Hak', price: '€12,00', sub: '3 farklı ilan için kullan · Devredilmez' },
+    '10':  { desc: '⭐⭐⭐ 10 Öne Çıkan Hak', price: '€35,00', sub: '10 farklı ilan için · 1 yıl geçerli' },
+  };
+
+  function selectBundle(val) {
+    selectedBundle = val;
+    ['none','1','3','10'].forEach(v => {
+      const wrap = document.getElementById('bundle-'+v+'-wrap');
+      if (wrap) wrap.style.borderColor = v !== val ? '#D4C5A9' : v === 'none' ? '#1A1208' : '#C9A84C';
+    });
+    const btn = document.getElementById('post-submit-btn');
+    btn.textContent = val === 'none' ? 'İlanı Yayınla →' : `Devam Et — ${bundleDetails[val].price} →`;
+  }
+
+  // ── DRAFT AUTOSAVE (protects typed data if the tab is discarded/reloaded) ──
+  // Payment fields (pay-card/pay-exp/pay-cvv/pay-name) are NEVER included —
+  // card details must never be persisted client-side.
+  function bbDraft(opts){
+    var TTL_MS = 1000*60*60*24*3; // 3 days
+    function read(){
+      try{
+        var raw=localStorage.getItem(opts.key);
+        if(!raw) return null;
+        var obj=JSON.parse(raw);
+        if(!obj || !obj.t || (Date.now()-obj.t)>TTL_MS){ localStorage.removeItem(opts.key); return null; }
+        return obj.v||null;
+      }catch(e){ return null; }
+    }
+    function write(){
+      try{
+        var v={};
+        opts.fields.forEach(function(f){
+          var el=document.getElementById(f.id);
+          if(!el) return;
+          v[f.id]=el.value;
+        });
+        localStorage.setItem(opts.key, JSON.stringify({t:Date.now(), v:v}));
+      }catch(e){}
+    }
+    var timer=null;
+    function schedule(){ clearTimeout(timer); timer=setTimeout(write,500); }
+    opts.fields.forEach(function(f){
+      var el=document.getElementById(f.id);
+      if(!el) return;
+      el.addEventListener((f.type==='select')?'change':'input', schedule);
+    });
+    return {
+      restore:function(){
+        var v=read(); if(!v) return false;
+        var any=false;
+        opts.fields.forEach(function(f){
+          var el=document.getElementById(f.id); if(!el) return;
+          var val=v[f.id];
+          if(val===undefined||val===null||val==='') return;
+          el.value=val; any=true;
+        });
+        return any;
+      },
+      clear:function(){ try{ localStorage.removeItem(opts.key); }catch(e){} }
+    };
+  }
+  const __jobDraft = bbDraft({
+    key:'bb_draft_is_veren',
+    fields:[
+      {id:'p-kind',type:'text'},{id:'p-title',type:'text'},{id:'p-location',type:'select'},{id:'p-cat',type:'select'},
+      {id:'p-worktype',type:'select'},{id:'p-price',type:'text'},{id:'p-desc',type:'textarea'},
+      {id:'p-name',type:'text'},{id:'p-website',type:'text'},{id:'p-email',type:'text'},{id:'p-whatsapp',type:'text'}
+    ]
+  });
+  function openPostModal() {
+    document.getElementById('post-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    __jobDraft.restore();
+    selectPostType(document.getElementById('p-kind').value);
+  }
+
+  let successTimer = 0;
+  function closePostModal() {
+    clearTimeout(successTimer);
+    document.getElementById('post-modal').classList.remove('open');
+    document.body.style.overflow = '';
+    document.getElementById('post-success').style.display = 'none';
+    document.getElementById('post-form-body').style.display = 'flex';
+    document.getElementById('post-footer').style.display = 'block';
+    document.getElementById('payment-step').style.display = 'none';
+    document.getElementById('p-error').style.display = 'none';
+    document.getElementById('post-modal').querySelector('.modal-header h3').textContent = '💼 İlan Ver';
+    selectedBundle = 'none';
+    selectBundle('none');
+    document.querySelectorAll('input[name="bundle"]')[0].checked = true;
+  }
+
+  function selectPostType(type) {
+    selectedPostType = type;
+    const kind = document.getElementById('p-kind');
+    if (kind.value !== type) { kind.value = type; kind.dispatchEvent(new Event('input')); } // the draft keeps it
+    document.querySelectorAll('.type-btn').forEach(b => { const on = b.dataset.kind === type; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+    document.getElementById('price-label').textContent = type === 'gig' ? 'Fiyat' : 'Ücret / Bütçe';
+    syncContactFields(type);
+  }
+  function syncContactFields(type) {
+    var emp = document.getElementById('employer-contact');
+    var note = document.getElementById('individual-contact-note');
+    if (emp)  emp.style.display  = (type === 'job') ? '' : 'none';
+    if (note) note.style.display = (type === 'job') ? 'none' : '';
+  }
+
+  // Hier stand `let _pendingPost = null;`, ein Zwischenspeicher fuer den
+  // Weg Formular → Bezahlung. Gefuellt wurde er nie: in der ganzen Datei
+  // gab es keine einzige Zuweisung. Die Zeile, die ihn als hervorgehobene
+  // Anzeige in die Tabelle `listings` schrieb, konnte deshalb nie laufen —
+  // und war der einzige Schreibzugriff auf diese Tabelle. Entfernt am
+  // 10.10.2026, damit die sperrweit offene Schreibregel auf `listings`
+  // geschlossen werden kann.
+
+  async function submitPost() {
+    const session = window._currentSession;
+    if (!session) { bbLogin(); return; }
+    const title = document.getElementById('p-title').value.trim();
+    const desc  = document.getElementById('p-desc').value.trim();
+    const err   = document.getElementById('p-error');
+    const isEmp = selectedPostType === 'job';
+    const email = isEmp ? document.getElementById('p-email').value.trim() : '', whatsapp = isEmp ? document.getElementById('p-whatsapp').value.trim() : '';
+    const wrong = !title || !desc ? 'Lütfen en azından başlık ve açıklama girin.'
+      : email && !bbMail(email) ? 'Geçerli bir e-posta adresi yaz.'
+      : whatsapp && !bbPhone(whatsapp) ? 'Numaranı ülke koduyla yaz (örn: +49 151 234 5678).' : ''; // otherwise nobody would see a button
+    err.textContent = wrong;
+    err.style.display = wrong ? 'block' : 'none';
+    if (wrong) return;
+    const typeMap = { job:'is_ilani', gig:'hizmet', seeker:'is_ariyorum' };
+    const nm = (document.getElementById('p-name')?.value || '').trim();
+    const payload = {
+      author_id:    session.user.id,
+      listing_type: typeMap[selectedPostType] || 'hizmet',
+      title,
+      company:      isEmp ? (nm || null) : null,
+      contact_name: nm || null,
+      category:     document.getElementById('p-cat').value,
+      worktype:     document.getElementById('p-worktype').value,
+      city:         document.getElementById('p-location').value.trim() || null,
+      country:      'DE',
+      salary:       document.getElementById('p-price').value.trim() || null,
+      description:  desc,
+      website:      (document.getElementById('p-website')?.value || '').trim() || null,
+      email:        email || null,
+      whatsapp:     whatsapp || null
+    };
+    const btn = document.getElementById('post-submit-btn');
+    btn.disabled = true;
+    try {
+      await bbSave('jobs', payload);
+    } catch(e) {
+      err.textContent = e.message;
+      err.style.display = 'block'; return;
+    } finally {
+      btn.disabled = false;
+    }
+    ['p-title','p-price','p-desc','p-name','p-website','p-email','p-whatsapp'].forEach(id => { document.getElementById(id).value = ''; });
+    __jobDraft.clear();
+    showSuccess();
+    loadOwn();
+  }
+
+  function goBackToForm() {
+    document.getElementById('payment-step').style.display = 'none';
+    document.getElementById('post-form-body').style.display = 'flex';
+    document.getElementById('post-footer').style.display = 'block';
+    document.getElementById('post-modal').querySelector('.modal-header h3').textContent = '💼 İlan Ver';
+  }
+
+  // YAKINDA. Vorher stand hier eine Strecke, die Kartennummer, Ablaufdatum
+  // und Pruefziffer einlas, 1,5 Sekunden wartete und dann "Erfolg" zeigte.
+  // Abgebucht wurde nichts, und hervorgehoben wurde auch nichts, weil
+  // _pendingPost nie gefuellt war. Sichtbar war die Strecke ebenfalls nie.
+  // Jetzt sagt sie, was wahr ist, statt etwas zu versprechen. Wenn das
+  // Bezahlen kommt, kommt es ueber einen echten Zahlungsdienstleister:
+  // die Kartendaten gehen dann direkt zu dessen Formular und beruehren
+  // diese Seite nicht.
+  function processPayment() {
+    const err = document.getElementById('pay-error');
+    if (err) {
+      err.textContent = 'Öne çıkarma henüz açılmadı. İlanın ücretsiz yayınlanıyor.';
+      err.style.display = 'block';
+    }
+  }
+
+  function showSuccess() {
+    document.getElementById('post-form-body').style.display = 'none';
+    document.getElementById('post-footer').style.display = 'none';
+    document.getElementById('payment-step').style.display = 'none';
+    document.getElementById('post-success').style.display = 'block';
+    successTimer = setTimeout(closePostModal, 5000);
+  }
+
+  const _TYPE_MAP = { is_ilani:'job', hizmet:'gig', is_ariyorum:'seeker' };
+  function normJob(r, nameOf) {
+    return {
+      id: r.id, author_id: r.author_id,
+      city: r.city || null,
+      type: _TYPE_MAP[r.listing_type] || 'gig',
+      title: r.title || '',
+      name: r.company || r.contact_name || nameOf(r.author_id),
+      location: (function(){
+        var c = (r.city||'').trim();
+        if (!c) return '';
+        if (c.toLowerCase() === 'tüm avrupa') return '🌍 ' + c;
+        return c + (r.country === 'DE' ? ' 🇩🇪' : '');
+      })(),
+      category: r.category || 'diger',
+      worktype: r.worktype || 'onsite', price: r.salary || '',
+      description: r.description || '',
+      featured: !!r.is_featured,
+      created_at: r.created_at,
+      website: r.website || ''
+    };
+  }
+  async function fetchListings() {
+    const container = document.getElementById('listings');
+    window._dbListings = null;
+    document.getElementById('scam-box').hidden = true;
+    container.innerHTML = '<div style="text-align:center;padding:48px;color:var(--muted);">⏳ Yükleniyor...</div>';
+    let rows;
+    try {
+      await warteAufSitzung();   // 30.10.: siehe Hinweis bei warteAufSitzung()
+      // E-mail and WhatsApp are not in this list: openDetail loads them for one entry
+      rows = await sbGetAuth('jobs', 'select=id,author_id,listing_type,title,company,contact_name,category,worktype,city,country,salary,description,website,is_featured,created_at'
+        + '&status=eq.approved&or=(expires_at.is.null,expires_at.gt.' + new Date().toISOString() + ')&order=is_featured.desc,created_at.desc&limit=500');
+    } catch(e) {
+      console.error('Jobs fetch error:', e);
+      bbLoadFailed(container, fetchListings);
+      return;
+    }
+    const nameOf = await bbNames(sbGetAuth, rows.map(r => r.author_id));
+    window._dbListings = rows.map(r => normJob(r, nameOf));
+    renderListings();
+    const shared = new URLSearchParams(window.location.search).get('ilan');
+    if (shared && !window._sharedOpened) {
+      window._sharedOpened = true;
+      if (!openDetail(shared)) {
+        const note = document.getElementById('list-note');
+        note.textContent = 'Bu ilan artık yayında değil. Diğer ilanları aşağıda görebilirsin.';
+        note.hidden = false;
+      }
+    }
+  }
+
+  async function loadOwn() {
+    const session = await warteAufSitzung();
+    if (!session) return;
+    bbOwnListings({
+      box: 'own-listings', me: session.user.id, get: sbGetAuth, changed: fetchListings,
+      sources: [{ table: 'jobs', owner: 'author_id', columns: 'title,status', title: r => `<span data-no-translate>${escBB(r.title)}</span>`, live: r => r.status === 'approved' }]
+    });
+  }
+
+  // Init
+  fetchListings();
+  loadOwn();
+
+</script>
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal" onclick="if(event.target===this)closeDetailModal()">
+  <div class="modal" style="max-width:580px;">
+    <div class="modal-header" id="detail-header">
+      <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;">
+        <div id="detail-icon" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;"></div>
+        <div style="min-width:0;">
+          <div id="detail-title" data-no-translate style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--ink);line-height:1.2;"></div>
+          <div id="detail-company" style="font-size:12px;color:var(--muted);margin-top:2px;"></div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeDetailModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <!-- Meta row -->
+      <div style="display:flex;gap:6px;flex-wrap:wrap;" id="detail-tags"></div>
+      <!-- Price highlight -->
+      <div id="detail-price-box" style="background:rgba(30,123,75,.06);border:1px solid rgba(30,123,75,.15);border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:12px;color:var(--muted);">💰 Ücret / Bütçe</div>
+        <div id="detail-price" style="font-size:18px;font-weight:700;color:var(--green);"></div>
+      </div>
+      <!-- Description -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px;">İlan Açıklaması</div>
+        <div id="detail-desc" data-no-translate style="font-size:14px;color:var(--ink);line-height:1.7;overflow-wrap:anywhere;"></div>
+        <div id="detail-desc-translate-wrap" style="margin-top:4px;"></div>
+      </div>
+      <!-- Details grid -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" id="detail-grid"></div>
+      <!-- Disclaimer -->
+      <div style="font-size:12px;color:var(--muted);padding:10px 12px;background:rgba(212,43,43,.06);border:1px solid rgba(212,43,43,.15);border-radius:8px;line-height:1.5;">
+        ⚠️ BizdenBize bu ilan içeriğinden sorumlu değildir. Doğrulama yapmadan ödeme yapmayın.
+      </div>
+      <button id="detail-report-btn" onclick="bbReport('job', window._openListingId)" style="align-self:flex-start;background:none;border:none;padding:4px 0;font-size:12px;font-weight:600;color:var(--muted);text-decoration:underline;cursor:pointer;font-family:inherit;">🚩 Bu ilanı bildir</button>
+    </div>
+    <div class="modal-footer" style="display:flex;flex-wrap:wrap;gap:8px;">
+      <a id="detail-contact-btn" href="#" style="flex:1;padding:13px;background:var(--red);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s;" onmouseover="this.style.background='var(--red2)'" onmouseout="this.style.background='var(--red)'">✉️ E-posta Gönder</a>
+      <button id="detail-copy-btn" onclick="copyListingLink()" style="padding:13px 14px;background:var(--warm);color:var(--ink);border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">🔗 Link kopyala</button>
+      <button id="detail-share-btn" onclick="shareListing()" style="padding:13px 14px;background:var(--warm);color:var(--ink);border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;display:none;">↗ Paylaş</button>
+      <button onclick="closeDetailModal()" style="padding:13px 20px;background:var(--warm);color:var(--ink);border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let detailTurn = 0; // counts the openings: a late answer must not land in the next entry
+  function openDetail(id) {
+    const l = window._dbListings.find(x => String(x.id) === String(id));
+    if (!l) return false;
+
+    window._openListingId = l.id;
+    const lcat = l.category;
+    document.getElementById('detail-icon').style.background = catBg[lcat] || 'rgba(24,95,165,.1)';
+    document.getElementById('detail-icon').style.color = catColor[lcat] || '#185FA5';
+    document.getElementById('detail-icon').textContent = catEmoji[lcat] || '📋';
+    document.getElementById('detail-title').textContent = l.title;
+    document.getElementById('detail-company').innerHTML = `<span data-no-translate>${escBB(l.name)}</span> &nbsp;·&nbsp; <span>📍 ${escBB(l.location)}</span>`;
+    document.getElementById('detail-price').innerHTML = l.price ? `<span data-no-translate>${escBB(l.price)}</span>` : 'Belirtilmemiş';
+    document.getElementById('detail-desc').textContent = l.description;
+    document.getElementById('detail-desc-translate-wrap').innerHTML = l.description ? mhTranslateMenuHtml('#detail-desc') : '';
+
+    const pill = [...document.querySelectorAll('.cat-pill')].find(b => b.dataset.cat === lcat);
+    document.getElementById('detail-tags').innerHTML = `
+      <span class="listing-tag ${l.type === 'gig' ? 'tag-gig' : 'tag-job'}" style="font-size:12px;padding:4px 12px;">${TYPE_LABEL[l.type]}</span>
+      <span class="listing-tag tag-remote" style="font-size:12px;padding:4px 12px;">${WORK_LABEL[l.worktype] || WORK_LABEL.onsite}</span>
+      <span class="listing-tag tag-cat" style="font-size:12px;padding:4px 12px;">${pill ? escBB(pill.textContent) : '📦 Diğer'}</span>
+      ${l.featured ? '<span class="listing-tag" style="background:rgba(201,168,76,.15);color:#7D6200;font-size:12px;padding:4px 12px;">⭐ Öne Çıkan</span>' : ''}
+    `;
+
+    document.getElementById('detail-grid').innerHTML = `
+      <div style="background:var(--warm);border-radius:10px;padding:12px 14px;">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px;">Konum</div>
+        <div style="font-size:13px;font-weight:600;color:var(--ink);">📍 ${escBB(l.location)}</div>
+      </div>
+      <div style="background:var(--warm);border-radius:10px;padding:12px 14px;">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px;">Yayın Tarihi</div>
+        <div style="font-size:13px;font-weight:600;color:var(--ink);">🕐 <span>${timeAgo(l.created_at) || '—'}</span></div>
+      </div>
+    `;
+
+    // Contact: a message for everyone; an employer also gives e-mail and WhatsApp
+    const mine = isMine(l);
+    document.getElementById('detail-report-btn').style.display = mine ? 'none' : '';
+    document.querySelectorAll('.detail-extra-contact').forEach(e => e.remove());
+    const contactBtn = document.getElementById('detail-contact-btn');
+    contactBtn.style.display = mine || !l.author_id ? 'none' : 'flex';
+    contactBtn.href = bbMessage(l.author_id, '「' + l.title + '」 iş ilanı hakkında:');
+    contactBtn.textContent = '💬 Mesaj Gönder';
+    const add = (href, label, bg) => {
+      const a = document.createElement('a');
+      a.className = 'detail-extra-contact';
+      a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label;
+      a.style.cssText = 'flex:1;padding:13px;background:' + bg + ';color:#fff;border-radius:9px;font-size:14px;font-weight:600;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;';
+      contactBtn.parentElement.insertBefore(a, contactBtn.parentElement.lastElementChild);
+    };
+    const site = l.website && bbUrl('https://' + l.website.replace(/^https?:\/\//i, ''));
+    if (site) add(site, '🌐 Web', 'var(--muted)');
+    detailTurn++;
+    if (l.type === 'job' && !mine) addEmployerContact(l, add, detailTurn);
+
+    document.getElementById('detail-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    return true;
+  }
+
+  async function addEmployerContact(l, add, turn) {
+    const [c] = await sbGetAuth('jobs', 'select=email,whatsapp&id=eq.' + bbId(l.id)).catch(() => []);
+    if (!c || turn !== detailTurn) return;
+    if (bbMail(c.email)) add('mailto:' + bbMail(c.email) + '?subject=' + encodeURIComponent('BizdenBize: ' + l.title), '✉️ E-posta', '#185FA5');
+    const phone = bbPhone(c.whatsapp);
+    if (phone) add('https://wa.me/' + phone + '?text=' + encodeURIComponent(bbText('Merhaba, BizdenBize’deki 「' + l.title + '」 iş ilanı hakkında bilgi almak istiyorum.')), '💬 WhatsApp', '#1A7F45');
+  }
+
+  // Anzeige teilen: Link mit ?ilan=<id>
+  function listingUrl() {
+    const id = window._openListingId;
+    return id ? window.location.origin + window.location.pathname + '?' + new URLSearchParams({ ilan: id }) : '';
+  }
+  // Link direkt in die Zwischenablage
+  async function copyListingLink() {
+    const url = listingUrl();
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      const b = document.getElementById('detail-copy-btn');
+      if (b) { const t = b.textContent; b.textContent = '✓ Kopyalandı'; setTimeout(() => { b.textContent = t; }, 2000); }
+    } catch(e) { prompt('Bağlantıyı kopyalayın:', url); }
+  }
+  // Teilen-Menue des Geraets (nur wo vorhanden, z. B. Handy)
+  async function shareListing() {
+    const url = listingUrl();
+    if (!url || !navigator.share) return;
+    const l = (window._dbListings||[]).find(x => String(x.id) === String(window._openListingId)) || {};
+    try { await navigator.share({ title: 'BizdenBize', text: (l.title || 'İlan') + ' — BizdenBize', url }); }
+    catch(e) { /* Abbruch im Teilen-Menue ist kein Fehler */ }
+  }
+  window.shareListing = shareListing;
+  window.copyListingLink = copyListingLink;
+  if (navigator.share) { const sb = document.getElementById('detail-share-btn'); if (sb) sb.style.display = ''; }
+
+  function closeDetailModal() {
+    document.getElementById('detail-modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+</script>
+<!-- SITE FOOTER -->
+<footer style="background:var(--deep, #002266);color:rgba(255,255,255,.55);font-family:'Instrument Sans',sans-serif;padding:56px 24px 32px;margin-top:auto;">
+  <div style="max-width:1100px;margin:0 auto;">
+
+    <!-- Top row -->
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.08);">
+
+      <!-- Brand -->
+      <div>
+        <div class="bb-logo bb-logo--plain">Bizden<span>Bize</span></div>
+        <p style="font-size:13px;line-height:1.7;max-width:280px;margin-bottom:16px;">Avrupa'daki Türk topluluğu için güvenilir dijital platform. Mahallenle bağlan, bilgine ulaş, işini bul.</p>
+        <!-- Social -->
+        <div style="display:flex;gap:10px;margin-top:4px;">
+          <a href="https://instagram.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="Instagram">📸</a>
+          <a href="https://tiktok.com/@bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="TikTok">🎵</a>
+          <a href="https://facebook.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="Facebook">👤</a>
+          <a href="https://wa.me/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="WhatsApp">💬</a>
+        </div>
+      </div>
+
+      <!-- Platform -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Platform</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="mahallem.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🏘️ Mahallem</a>
+          <a href="classifieds.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🛍️ İlanlar</a>
+          <a href="events.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🎉 Etkinlikler</a>
+          <a href="business.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🏢 İşletmeler</a>
+          <a href="is-guc.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">💼 İş Ver & Bul</a>
+          <a href="ogrenim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🎓 Öğrenim</a>
+          <a href="library.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">📚 Kütüphane</a>
+          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🤖 AbiBOT</a>
+        </div>
+      </div>
+
+      <!-- Destek -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Destek</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="hakkimizda.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Hakkımızda</a>
+          <a href="sss.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">SSS</a>
+          <a href="iletisim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">İletişim</a>
+          <a href="mailto:support@bizdenbize.com" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">support@bizdenbize.com</a>
+          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🤖 AbiBOT'a Sor</a>
+        </div>
+      </div>
+
+      <!-- Yasal -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Yasal</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="legal.html#privacy" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Gizlilik Politikası</a>
+          <a href="legal.html#terms" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Kullanım Koşulları</a>
+          <a href="legal.html#cookies" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Çerez Politikası</a>
+          <a href="legal.html#impressum" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Impressum</a>
+          <a href="legal.html#section-listings" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">İlan Kuralları</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:20px;flex-wrap:wrap;gap:10px;">
+      <div style="font-size:12px;color:rgba(255,255,255,.25);">© <span data-bb-year>2026</span> BizdenBize. Tüm hakları saklıdır.</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.2);">BizdenBize bu platformdaki üçüncü taraf içerik ve ilanlardan sorumlu değildir.</div>
+    </div>
+
+  </div>
+
+  <style>
+    @media (max-width: 768px) {
+      footer > div > div:first-child { grid-template-columns: 1fr 1fr !important; gap: 28px !important; }
+      footer > div > div:first-child > div:first-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 480px) {
+      footer > div > div:first-child { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</footer>
+  <script type="module" src="nav-msg-badge.js"></script>
+  <script src="smart-email.js"></script>
+</body>
+</html>
+  <script src="legal-footer.js" defer></script>
+  <script src="site-footer.js" defer></script>
+<div id="bb-sandbox-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#D42B2B;color:#fff;font:600 12px/1.2 system-ui,sans-serif;text-align:center;padding:6px 8px;pointer-events:none;letter-spacing:.02em">SANDBOX — test environment, no real data</div></body>
+</html>

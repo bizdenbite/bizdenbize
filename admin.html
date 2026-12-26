@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script src="auth-gate.js"></script>
+  <script src="bb-ortak.js"></script>
+  <script src="ilan-ortak.js"></script>
+  <script type="module">
+    import { createClient } from '/supabase.js';
+    const _authSb = createClient('https://nsizpnhffjmockgeyqto.supabase.co', 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft');
+    window._authSb = _authSb;
+    window._authReady = _authSb.auth.getSession().then(({ data: { session } }) => { window._currentSession = session || null; });
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>BizdenBize — Admin Paneli</title>
+<style>
+    :root {
+      --red:#D42B2B; --cream:#FAF7F2; --warm:#F0EAE0; --sand:#D4C5A9;
+      --ink:#1A1208; --deep:#002266; --muted:#6B5E4E; --gold:#897234; --green:#1E7B4B;
+      --navy:#003399; --white:#FFFFFF; --alarm:#B82424;
+      --sidebar-w: 220px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Instrument Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; }
+    [hidden] { display: none !important; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w); background: var(--deep); position: fixed;
+      top: 0; left: 0; bottom: 0; display: flex; flex-direction: column;
+      z-index: 50; overflow-y: auto;
+    }
+    .sidebar-logo {
+      padding: 20px 20px 16px; border-bottom: 1px solid rgba(255,255,255,.08);
+      font-family: Georgia, 'Times New Roman', serif; font-size: 18px; font-weight: 700;
+      color: var(--white); text-decoration: none; display: block;
+    }
+    .sidebar-tag {
+      font: 700 9px 'Instrument Sans', sans-serif; letter-spacing: .1em; text-transform: uppercase;
+      color: rgba(255,255,255,.65); display: block; margin-top: 2px;
+    }
+    .nav-section { padding: 16px 12px 8px; }
+    .nav-label {
+      font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      color: rgba(255,255,255,.65); padding: 0 8px; margin-bottom: 4px; display: block;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+      border-radius: 8px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.7); text-decoration: none;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.06); color: var(--white); }
+    .nav-item.active { background: rgba(255,255,255,.1); color: var(--white); font-weight: 600; }
+    .nav-badge {
+      margin-left: auto; background: var(--red); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px;
+    }
+    .tab-btn .nav-badge { margin-left: 6px; }
+    .sidebar-footer { margin-top: auto; padding: 16px; border-top: 1px solid rgba(255,255,255,.08); }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; }
+    .sidebar-avatar {
+      width: 32px; height: 32px; border-radius: 50%; background: var(--red);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .sidebar-user-name { font-size: 12px; font-weight: 600; color: var(--white); overflow-wrap: anywhere; }
+    .sidebar-user-role { font-size: 10px; color: rgba(255,255,255,.65); }
+    .sidebar-back { display: block; margin-top: 10px; font-size: 12px; color: rgba(255,255,255,.65); text-decoration: none; }
+    .sidebar-back:hover { color: var(--white); }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); }
+    .topbar {
+      background: var(--white); border-bottom: 1px solid var(--sand);
+      padding: 0 28px; height: 56px; display: flex; align-items: center; gap: 12px;
+      justify-content: space-between; position: sticky; top: 0; z-index: 40;
+    }
+    .topbar-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; }
+    .topbar-time { font-size: 12px; color: var(--muted); }
+    .topbar-back, .mobile-nav-select { display: none; }
+    .content { padding: 28px; min-height: calc(100vh - 150px); }
+    .section h2 { font-size: 14px; font-weight: 700; }
+    .section-text { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--white); border: 1px solid var(--sand); border-radius: 14px;
+      padding: 20px 18px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .stat-card.red { border-color: rgba(212,43,43,.25); background: rgba(212,43,43,.03); }
+    .stat-card.green { border-color: rgba(30,123,75,.25); background: rgba(30,123,75,.03); }
+    .stat-card.gold { border-color: rgba(201,168,76,.3); background: rgba(201,168,76,.04); }
+    .stat-card.navy { border-color: rgba(27,58,140,.2); background: rgba(27,58,140,.03); }
+    .stat-num { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 900; line-height: 1; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .open-work { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 20px; font-size: 13px; }
+    .open-work .list-failed { flex: 1; }
+
+    .card { background: var(--white); border: 1px solid var(--sand); border-radius: 14px; overflow: hidden; margin-bottom: 20px; }
+    .card-head {
+      padding: 16px 20px; border-bottom: 1px solid var(--warm);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .card-body { padding: 24px; }
+    .card-body h2 { margin-bottom: 16px; }
+    .entry { padding: 14px 16px; margin-bottom: 10px; font-size: 13px; }
+    .entry-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 12px; }
+    .entry-title { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+    .entry-text { color: var(--muted); font-size: 12.5px; line-height: 1.6; margin-top: 4px; overflow-wrap: anywhere; white-space: pre-line; }
+    .search-input {
+      padding: 7px 14px; border: 1.5px solid var(--sand); border-radius: 8px;
+      font-family: inherit; font-size: 13px; color: var(--ink); background: var(--cream); min-width: 220px; max-width: 100%;
+    }
+    .search-input:focus { border-color: var(--ink); }
+
+    .card .rows { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left; font-size: 10px; font-weight: 700; letter-spacing: .07em;
+      text-transform: uppercase; color: var(--muted); padding: 10px 12px;
+      background: var(--cream); border-bottom: 1px solid var(--warm);
+    }
+    td { max-width: 260px; padding: 12px; font-size: 13px; vertical-align: middle; overflow-wrap: break-word; }
+    tbody { border-bottom: 1px solid var(--warm); }
+    tbody:last-child { border-bottom: 0; }
+    tbody:hover td { background: rgba(240,234,224,.4); }
+    td small { display: block; font-size: 11px; color: var(--muted); }
+    .rows-more td { padding: 0 12px 12px; }
+
+    /* Everything a member filled in */
+    .facts summary { font-size: 12px; font-weight: 600; color: var(--navy); cursor: pointer; padding: 6px 0; }
+    .facts dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px 20px; background: var(--cream); border-radius: 10px; padding: 12px 14px; }
+    .facts dt { font-size: 11px; color: var(--muted); }
+    .facts dd { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
+    .facts .long { grid-column: 1 / -1; }
+    .facts img { width: 76px; height: 76px; object-fit: cover; border-radius: 8px; border: 1px solid var(--sand); font-size: 11px; }
+    .rows a, .notice a { color: var(--navy); }
+
+    .badge { display: inline-block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 10px; }
+    .badge-green { background: rgba(30,123,75,.1); color: var(--green); }
+    .badge-red { background: rgba(212,43,43,.1); color: var(--alarm); }
+    .badge-gold { background: rgba(201,168,76,.15); color: #7A5C10; }
+    .badge-navy { background: rgba(27,58,140,.1); color: var(--navy); }
+    .badge-muted { background: var(--warm); color: var(--muted); }
+
+    .btn {
+      display: inline-block; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none;
+      cursor: pointer; border: 1px solid transparent; font-family: inherit;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 7px; }
+    .btn:disabled { opacity: .5; cursor: default; }
+    .btn-primary { background: var(--deep); color: #fff; }
+    .btn-danger { background: var(--alarm); color: #fff; }
+    .rows .btn-green, .btn-green { background: rgba(30,123,75,.1); color: var(--green); border-color: rgba(30,123,75,.2); }
+    .rows .btn-red, .btn-red { background: rgba(212,43,43,.08); color: var(--alarm); border-color: rgba(212,43,43,.2); }
+    .rows .btn-gold, .btn-gold { background: rgba(201,168,76,.1); color: #7A5C10; border-color: rgba(201,168,76,.35); }
+    .rows .btn-navy, .btn-navy { background: rgba(27,58,140,.1); color: var(--navy); border-color: rgba(27,58,140,.2); }
+    .rows .btn-muted, .btn-muted { background: var(--warm); color: var(--muted); border-color: var(--sand); }
+    .btn-primary:hover:enabled { background: var(--red); }
+    .btn-sm:hover:enabled, a.btn-sm:hover { border-color: currentColor; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .actions .badge { align-self: center; }
+    .entry .actions { margin-top: 10px; }
+    .notice .actions { margin-top: 6px; }
+    .notice .btn-green, .notice .btn-red { background: var(--white); }
+    td .actions { max-width: 240px; } /* leaves the other columns their room */
+
+    .mini-avatar {
+      width: 30px; height: 30px; border-radius: 50%; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .user-cell { display: flex; align-items: center; gap: 10px; }
+    .user-cell > div { min-width: 0; overflow-wrap: break-word; }
+
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--sand); }
+    .card .tab-bar { padding: 8px 12px 0; margin-bottom: 0; }
+    .tab-btn {
+      padding: 8px 16px; font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none;
+      border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; font-family: inherit; margin-bottom: -1px;
+    }
+    .tab-btn.active { color: var(--ink); border-bottom-color: var(--ink); }
+
+    .form-group { display: block; margin-bottom: 14px; }
+    .form-label { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+    .form-input {
+      width: 100%; padding: 10px 14px; border: 1.5px solid var(--sand); border-radius: 9px;
+      font-family: inherit; font-size: 14px; color: var(--ink); background: var(--white);
+    }
+    .form-input:focus { border-color: var(--ink); }
+    textarea.form-input { resize: vertical; min-height: 80px; line-height: 1.6; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 0 12px; }
+    .ticks { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 14px; }
+    .tick { display: flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; }
+    .form-error { font-size: 13px; color: var(--alarm); line-height: 1.5; }
+    .form-error:not(:empty) { margin-bottom: 12px; }
+    .two-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; align-items: start; }
+
+    .lib-numbers { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-bottom: 12px; }
+    .lib-numbers strong { display: block; font-family: 'Playfair Display', serif; font-size: 20px; }
+    .lib-numbers span { font-size: 11px; color: var(--muted); }
+    .lib-numbers .search-input { margin-left: auto; }
+    .checked { border-left: 3px solid var(--green); }
+    .unchecked { border-left: 3px solid var(--gold); }
+
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+    .empty-state .btn { margin-top: 14px; }
+    .rows > .list-more { display: block; margin: 14px auto; }
+    .notice { background: #FBF6E9; border: 1px solid rgba(201,168,76,.5); border-radius: 11px; padding: 14px 16px; margin-bottom: 16px; font-size: 13px; line-height: 1.6; }
+    .notice strong { overflow-wrap: anywhere; }
+    .notice .address { user-select: all; }
+
+    #ask { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px); margin: auto; border: 1px solid var(--sand); border-radius: 14px; padding: 20px; color: var(--ink); }
+    #ask::backdrop { background: rgba(26,18,8,.5); }
+    #ask fieldset { border: 0; min-width: 0; }
+    #ask h2 { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 10px; overflow-wrap: anywhere; }
+    .ask-text { font-size: 13.5px; line-height: 1.6; margin-bottom: 14px; white-space: pre-line; overflow-wrap: anywhere; }
+    .ask-note { font-size: 13px; color: var(--muted); }
+    .ask-note:not(:empty) { margin-bottom: 12px; }
+    .ask-buttons { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; max-width: calc(100vw - 48px); background: var(--ink); color: #fff;
+      padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 600; line-height: 1.5;
+      z-index: 999; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.failed { background: var(--alarm); }
+
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .sidebar, .topbar-title, .topbar-time { display: none; }
+      .main { margin-left: 0; }
+      .topbar { padding: 0 14px; }
+      .topbar-back { display: block; font-size: 13px; font-weight: 600; color: var(--navy); white-space: nowrap; }
+      .mobile-nav-select { display: block; flex: 0 1 260px; min-width: 0; font-size: 15px; padding: 8px 12px; border-radius: 8px; border: 1px solid #d0c4a8; background: #fff; color: var(--ink); font-weight: 600; font-family: inherit; }
+      .content { padding: 16px 14px; }
+      .search-input { flex: 1 1 100%; min-width: 0; }
+      .btn-sm { padding: 9px 13px; font-size: 13px; }
+      .form-input, .search-input { font-size: 16px; } /* a smaller one makes the iPhone zoom in */
+    }
+    @media (max-width: 1100px) { /* a table becomes one block per entry, the heading of the column stands in front of each value */
+      table, tbody, tr { display: block; }
+      thead { display: none; }
+      tbody { padding: 12px 16px; border-color: var(--sand); }
+      td { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; max-width: none; padding: 4px 0; }
+      td .actions { max-width: none; }
+      td::before { content: attr(data-th); font-size: 11px; line-height: 18px; color: var(--muted); }
+      .rows-more td { display: block; padding: 4px 0 0; }
+      .rows-more td::before { content: none; }
+    }
+  </style>
+  <link rel="stylesheet" href="brand.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="mahallem.html" class="sidebar-logo">
+    <span class="bb-logo bb-logo--plain">Bizden<span>Bize</span></span>
+    <span class="sidebar-tag">⚙️ Admin Paneli</span>
+  </a>
+
+  <!-- data-open: these numbers of bb_admin_counts() wait here; the list for phones is made from the same links -->
+  <div id="menu" hidden>
+    <nav class="nav-section" aria-label="Genel bakış">
+      <span class="nav-label">Genel Bakış</span>
+      <a class="nav-item" href="#dashboard">📊 Dashboard</a>
+    </nav>
+    <nav class="nav-section" aria-label="Yönetim">
+      <span class="nav-label">Yönetim</span>
+      <a class="nav-item" href="#users" data-open="pending_members">👥 Kullanıcılar</a>
+      <a class="nav-item" href="#experts" data-open="pending_experts">🛡️ Uzmanlar</a>
+      <a class="nav-item" href="#documents" data-open="open_documents">📄 Belgeler</a>
+      <a class="nav-item" href="#events" data-open="pending_events">📅 Etkinlikler</a>
+      <a class="nav-item" href="#videos" data-open="open_submissions">🎬 Videothek → Görüşler</a>
+      <a class="nav-item" href="#resources">📚 Kütüphane</a>
+      <a class="nav-item" href="#businesses" data-open="pending_businesses pending_claims">🏪 İşletmeler</a>
+      <a class="nav-item" href="#jobs" data-open="pending_jobs">💼 İş İlanları</a>
+      <a class="nav-item" href="#gundem">📰 Gündem</a>
+      <a class="nav-item" href="#webinars" data-open="pending_webinars">🎥 Webinarlar</a>
+      <a class="nav-item" href="#content" data-open="pending_swaps pending_doctors pending_tutors open_suggestions">📋 İçerik</a>
+      <a class="nav-item" href="#messages" data-open="open_contact">📬 Mesajlar</a>
+      <a class="nav-item" href="#notifications">🔔 Bildirimler</a>
+      <a class="nav-item" href="#reports" data-open="open_reports">🚩 Şikayetler</a>
+      <a class="nav-item" href="#deletions" data-open="open_deletions">🗑️ Silme Talepleri</a>
+      <a class="nav-item" href="#modlog">📋 Moderasyon Kayıtları</a>
+      <a class="nav-item" href="admin-steuer.html">🧾 Vergi Paketleri</a>
+    </nav>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="nav-avatar"></div>
+      <div>
+        <div class="sidebar-user-name" id="admin-name"></div>
+        <div class="sidebar-user-role" id="admin-role" hidden>Platform Yöneticisi</div>
+      </div>
+    </div>
+    <a href="mahallem.html" class="sidebar-back">← Mahallem'e Dön</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <select class="mobile-nav-select" id="mobile-nav-select" aria-label="Bölüm" hidden></select>
+    <h1 class="topbar-title" id="topbar-title">⚙️ Admin Paneli</h1>
+    <span class="topbar-time" id="topbar-time"></span>
+    <a href="mahallem.html" class="topbar-back">← Mahallem</a>
+  </div>
+
+  <div class="content">
+    <div class="empty-state" id="gate" role="status">Yükleniyor…</div>
+    <div id="notices"></div>
+
+    <div id="panel" hidden>
+    <!-- DASHBOARD -->
+    <section class="section" id="section-dashboard" data-title="📊 Dashboard" hidden>
+      <div class="stats-grid" id="dashboard-stats"></div>
+      <div class="card">
+        <div class="card-head"><h2>⏳ Bekleyen İşler</h2></div>
+        <div class="open-work" id="open-work">Yükleniyor…</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>🆕 Son Kayıt Olan Kullanıcılar</h2></div>
+        <div data-list="recent"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>🧰 Son Hatalar</h2><p class="section-text">Son 7 günde üyelerin tarayıcısında çıkan hatalar.</p></div>
+        <div data-list="errors"></div>
+      </div>
+    </section>
+
+    <!-- USERS -->
+    <section class="section" id="section-users" data-title="👥 Kullanıcı Yönetimi" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>👥 Kullanıcı Yönetimi</h2>
+          <input class="search-input" type="search" data-search="users" aria-label="Üye ara" placeholder="🔍 Ad, e-posta veya şehir ara…">
+        </div>
+        <div data-list="users"></div>
+      </div>
+    </section>
+
+    <!-- EXPERTS -->
+    <section class="section" id="section-experts" data-title="🛡️ Uzman Yönetimi" hidden>
+      <div class="card">
+        <div class="card-head"><h2>🆕 Bekleyen Uzman Başvuruları</h2></div>
+        <div data-list="applications"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>🛡️ Uzman Yönetimi</h2></div>
+        <div data-list="experts"></div>
+      </div>
+    </section>
+
+    <!-- DOCUMENTS -->
+    <section class="section" id="section-documents" data-title="📄 Belgeler" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>📄 Doğrulama Belgeleri</h2>
+          <p class="section-text">Dosyanın bağlantısı 5 dakika çalışır. Kabul edersen üye “Doğrulandı” olur; reddedersen notunu görür ve yeni belge yükleyebilir.</p>
+        </div>
+        <div data-list="documents"></div>
+      </div>
+    </section>
+
+    <!-- CONTENT -->
+    <section class="section" id="section-content" data-title="📋 İçerik Yönetimi" hidden>
+      <div class="tab-bar">
+        <a class="tab-btn" href="#content/listings">📋 İlanlar</a>
+        <a class="tab-btn" href="#content/emlak">🔑 Emlak</a>
+        <a class="tab-btn" href="#content/swaps" data-open="pending_swaps">🏠 Tatil Takası</a>
+        <a class="tab-btn" href="#content/reviews">⭐ Değerlendirmeler</a>
+        <a class="tab-btn" href="#content/doctors" data-open="pending_doctors">🏥 Doktorlar</a>
+        <a class="tab-btn" href="#content/tutors" data-open="pending_tutors">📚 Öğretmenler</a>
+        <a class="tab-btn" href="#content/seekers">🔍 Ders Arayanlar</a>
+        <a class="tab-btn" href="#content/suggestions" data-open="open_suggestions">💡 Öneriler</a>
+      </div>
+      <div class="card"><div data-list="listings"></div></div>
+      <div class="card" hidden><div data-list="emlak"></div></div>
+      <div class="card" hidden><div data-list="swaps"></div></div>
+      <div class="card" hidden><div data-list="reviews"></div></div>
+      <div class="card" hidden><div data-list="doctors"></div></div>
+      <div class="card" hidden><div data-list="tutors"></div></div>
+      <div class="card" hidden><div data-list="seekers"></div></div>
+      <div class="card" hidden><div data-list="suggestions"></div></div>
+    </section>
+
+    <!-- MESSAGES -->
+    <section class="section" id="section-messages" data-title="📬 İletişim Mesajları" hidden>
+      <div data-list="messages"></div>
+    </section>
+
+    <!-- KÜTÜPHANE -->
+    <section class="section" id="section-resources" data-title="📚 Kütüphane" hidden>
+      <div class="card card-body">
+        <div class="lib-numbers">
+          <div><strong id="lib-stat-total">—</strong><span>Kaynak</span></div>
+          <div><strong id="lib-stat-ok">—</strong><span>Doğrulanmış</span></div>
+          <div><strong id="lib-stat-todo">—</strong><span>Kontrol bekliyor</span></div>
+          <input class="search-input" type="search" data-search="resources" aria-label="Kaynak ara" placeholder="Ara…">
+        </div>
+        <p class="section-text">En eski kontrol edilenler en üstte. Bağlantıyı aç, çalışıyorsa <strong>Kontrol ettim</strong>, çalışmıyorsa <strong>Bozuk</strong> de — bozuk olanlar yayından kalkar.</p>
+      </div>
+      <div data-list="resources"></div>
+      <form class="card card-body" data-form="resource" style="max-width:640px;margin-top:28px;">
+        <h2>Yeni Kaynak Ekle</h2>
+        <p class="section-text" style="margin-bottom:16px;">Yalnızca resmî ve doğrulanmış kaynak ekle.</p>
+        <div id="new-resource"></div>
+        <p class="form-error" role="alert"></p>
+        <button type="submit" class="btn btn-primary">Kaynağı Ekle</button>
+      </form>
+    </section>
+
+    <!-- VIDEOS -->
+    <section class="section" id="section-videos" data-title="🎬 Videothek → Görüşler" hidden>
+      <div class="notice" style="max-width:640px;padding:20px;">
+        <h2 style="margin-bottom:8px;">Videothek artık Görüşler'de</h2>
+        <p class="section-text" style="margin-bottom:14px;">Videolar, yazılar, podcast'ler, gönderilen okur yazıları ve yorumlar tek yerde: Görüşler Yönetimi. Video eklemek, düzenlemek ya da yayından kaldırmak için orayı kullan.</p>
+        <a href="blog-admin.html" class="btn btn-danger" style="color:#fff;" data-open="open_submissions">✍️ Görüşler Yönetimi'ne git →</a>
+      </div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section class="section" id="section-notifications" data-title="🔔 Bildirim Gönder" hidden>
+      <div class="two-columns">
+        <form class="card card-body" data-form="notice" id="notice-form">
+          <h2>🔔 Bildirim Gönder</h2>
+          <label class="form-group"><span class="form-label">Alıcı</span>
+            <select class="form-input" name="target">
+              <option value="all">📢 Bütün onaylı üyeler</option>
+              <option value="city">📍 Bir şehirdeki üyeler</option>
+              <option value="member">👤 Tek bir üye</option>
+            </select></label>
+          <label class="form-group" data-target="city" hidden><span class="form-label">Şehir</span>
+            <input class="form-input" name="city" maxlength="80" placeholder="Köln"></label>
+          <div class="form-group" data-target="member" hidden>
+            <label class="form-label" for="notice-search">Üye ara</label>
+            <input class="form-input" type="search" id="notice-search" placeholder="Ad, soyad veya kullanıcı adı…">
+            <div id="notice-members" role="group" aria-label="Bulunan üyeler" aria-live="polite" style="display:grid;gap:8px;margin-top:10px;font-size:13px;"></div>
+          </div>
+          <label class="form-group"><span class="form-label">Başlık</span>
+            <input class="form-input" name="title" required minlength="3" maxlength="200" placeholder="Bildirim başlığı…"></label>
+          <label class="form-group"><span class="form-label">Mesaj</span>
+            <textarea class="form-input" name="body" required maxlength="1000" placeholder="Bildirim içeriği…"></textarea></label>
+          <label class="form-group"><span class="form-label">Link (isteğe bağlı)</span>
+            <input class="form-input" name="link" maxlength="300" placeholder="abibot.html"></label>
+          <p class="form-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary" style="width:100%;">🔔 Bildirimi Gönder</button>
+        </form>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>📋 Son Gönderilen Bildirimler</h2>
+            <p class="section-text">Burada yalnız sana da ulaşan duyurular görünür. Tek bir üyeye veya başka bir şehre giden görünmez.</p>
+          </div>
+          <div class="card-body" data-list="sent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EVENTS -->
+    <section class="section" id="section-events" data-title="📅 Etkinlik Yönetimi" hidden>
+      <div data-list="events"></div>
+    </section>
+
+    <!-- BUSINESSES -->
+    <section class="section" id="section-businesses" data-title="🏪 İşletme Yönetimi" hidden>
+      <div data-list="businesses"></div>
+    </section>
+
+    <!-- JOBS -->
+    <section class="section" id="section-jobs" data-title="💼 İş İlanları" hidden>
+      <div data-list="jobs"></div>
+    </section>
+
+    <!-- WEBINARS -->
+    <section class="section" id="section-webinars" data-title="🎥 Webinarlar" hidden>
+      <div data-list="webinars"></div>
+    </section>
+
+    <!-- GÜNDEM (community_news, Mahallem "Mahallede Bugün") -->
+    <section class="section" id="section-gundem" data-title="📰 Gündem (Mahallede Bugün)" hidden>
+      <p class="section-text" style="margin-bottom:12px;">Yeni gündem Mahallem'deki „＋ Gündem ekle“ ile eklenir. Burada var olanları düzenler, sabitler veya silersin.</p>
+      <div data-list="gundem"></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="section" id="section-reports" data-title="🚩 Şikayet Yönetimi" hidden>
+      <div class="card">
+        <div class="card-head"><h2>🚩 Şikayet Yönetimi</h2></div>
+        <div data-list="reports"></div>
+      </div>
+    </section>
+
+    <!-- DELETIONS -->
+    <section class="section" id="section-deletions" data-title="🗑️ Silme Talepleri" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>🗑️ Hesap Silme Talepleri</h2>
+          <p class="section-text">Talebi uygula veya reddet. Uygularsan hesap, içerikleri ve dosyaları kalıcı olarak silinir; talep satırı da onunla birlikte kaybolur. Üye talebini o ana kadar geri alabilir.</p>
+        </div>
+        <div data-list="deletions"></div>
+      </div>
+    </section>
+
+    <!-- MODERASYON KAYITLARI: the Digital Services Act wants every decision written down, not only told to the person -->
+    <section class="section" id="section-modlog" data-title="📋 Moderasyon Kayıtları" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>📋 Moderasyon Kayıtları</h2>
+          <p class="section-text">Her engelleme ve kaldırma burada kayıtlıdır. &laquo;Gösterilen açıklama&raquo;, ilgili kişinin gördüğü metindir; iç not ona gösterilmez.</p>
+        </div>
+        <div data-list="modlog"></div>
+      </div>
+    </section>
+    </div>
+  </div>
+</main>
+
+<!-- The window for every question and form of this page, see ask() -->
+<dialog id="ask" aria-labelledby="ask-title"><form></form></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+  /* How this page works
+     LISTS    every list: where its rows come from, how a row looks, what can be done with it. load(name) reads it in parts of 50 and draws it
+     DO       what a button with data-do does; its row is the element with data-id around it
+     act()    one change: the button is off until the database has answered, then a sentence comes and the lists are read again
+     ask()    the window for every question and form: it stays open until the change is really done and shows what went wrong
+     h`…`     makes HTML: everything in ${…} is escaped, except another h`…`. Addresses go through web(), bbWeb() or bbUrl() first
+     Who may do all this is decided by the database. This page only shows what it gets. */
+  const $ = (id) => document.getElementById(id);
+  const PART = 50;
+  const STORAGE = 'https://nsizpnhffjmockgeyqto.supabase.co/storage/v1/object/public/';
+  let ME = '', COUNTS = {};
+
+  // ── HTML ──
+  class Html { constructor(text) { this.text = text; } }
+  const plain = (v) => (v instanceof Html ? v.text : Array.isArray(v) ? v.map(plain).join('') : v == null || v === false ? '' : escBB(v));
+  const h = (parts, ...values) => new Html(parts.map((part, i) => (i ? plain(values[i - 1]) : '') + part).join(''));
+  const put = (box, html) => { box.innerHTML = plain(html); };
+
+  const button = (what, text, colour) => h`<button type="button" class="btn btn-sm btn-${colour}" data-do="${what}">${text}</button>`;
+  const badge = (text, colour) => h`<span class="badge badge-${colour}">${text}</span> `;
+  const link = (address, text, style) => h`<a href="${address}" target="_blank" rel="noopener noreferrer" class="${style}">${text}</a>`;
+  const OWN_PAGE = /^\/[a-z0-9-]+\.html([?#][\w=&%.-]*)?$/i; // a source of the library can be one of our own guides; same rule as in db/88-panel.sql
+  const web = (v) => { const address = bbWeb(v); return address ? link(address, v) : v; }; // no address: only the text
+  const day = (d) => (d && bbDate(d, { day: '2-digit', month: 'short', year: 'numeric' })) || '—';
+  const dayTime = (d) => (d && bbDate(d, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })) || '—';
+  const full = (p) => `${(p && p.first_name) || ''} ${(p && p.last_name) || ''}`.trim();
+
+  function person(p, below) {
+    const letters = [p.first_name, p.last_name].map((n) => Array.from((n || '').trim())[0] || '').join('').toLocaleUpperCase('tr') || '?';
+    const colour = ['#D42B2B', '#185FA5', '#1E7B4B', '#897234', '#534AB7'][letters.charCodeAt(0) % 5]; // the same rule as bbMenuPicture
+    return h`<div class="user-cell"><span class="mini-avatar" style="background:${colour}" aria-hidden="true">${letters}</span><div><strong>${full(p) || 'İsimsiz üye'}</strong>${below && h`<small>${below}</small>`}</div></div>`;
+  }
+
+  // Fields of a form. The label stands around the field, so every field has its name.
+  const line = (name, label, value, more) => h`<label class="form-group"><span class="form-label">${label}</span><input class="form-input" name="${name}" value="${value}" ${more}></label>`;
+  const area = (name, label, value, more) => h`<label class="form-group"><span class="form-label">${label}</span><textarea class="form-input" name="${name}" ${more}>${value}</textarea></label>`;
+  const tick = (name, label, on) => h`<label class="tick"><input type="checkbox" name="${name}" ${on && h`checked`}> ${label}</label>`;
+  const choice = (name, label, options, chosen, more) => h`<label class="form-group"><span class="form-label">${label}</span><select class="form-input" name="${name}" ${more}>${
+    options.map(([v, text]) => h`<option value="${v}" ${v === chosen && h`selected`}>${text}</option>`)}</select></label>`;
+  const values = (form) => Object.fromEntries([...form.elements].filter((e) => e.name && (e.type !== 'radio' || e.checked)).map((e) => [e.name, e.type === 'checkbox' ? e.checked : e.value.trim()]));
+
+  // ── Words ── (__proto__: null, so that a word of a member finds only what stands here)
+  const LABEL = { __proto__: null,
+    title: 'Başlık', field: 'Alan', categories: 'Kategoriler', languages: 'Diller', language: 'Dil', bio: 'Hakkında', website: 'Web sitesi', address: 'Adres', phone: 'Telefon', email: 'E-posta',
+    whatsapp: 'WhatsApp', whatsapp_number: 'WhatsApp', whatsapp_consent: 'WhatsApp izni', phone_verified: 'Telefon doğrulandı', free_consult: 'İlk görüşme ücretsiz', free_consult_note: 'Ücretsiz görüşme notu',
+    offers_probono: 'Pro bono cevap veriyor', description: 'Açıklama', category: 'Kategori', event_type: 'Kayıt', price: 'Fiyat', capacity: 'Kontenjan', event_note: 'Saat', venue: 'Yer', city: 'Şehir', country: 'Ülke',
+    target_audience: 'Kimler için', agenda: 'Program', organizer_name: 'Organizatör', organizer_info: 'Organizatör hakkında', contact_info: 'İletişim', registration_url: 'Kayıt bağlantısı', link_url: 'Bağlantı',
+    link_label: 'Bağlantı yazısı', topic: 'Konu', host_name: 'Sunan', host_type: 'Düzenleyen', kind: 'Tür', price_val: 'Ücret (€)', event_time: 'Saat', duration: 'Süre', is_featured: 'Öne çıkan', recording_url: 'Kayıt adresi',
+    hours: 'Çalışma saatleri', source: 'Kaynak', source_name: 'Kaynak adı', source_url: 'Kaynak adresi', image_url: 'Fotoğraf', logo_url: 'Logo', listing_type: 'İlan türü', company: 'İşyeri', contact_name: 'İletişim kişisi',
+    worktype: 'Çalışma yeri', salary: 'Ücret', subject: 'Ders', levels: 'Seviyeler', level: 'Seviye', format: 'Ders şekli', price_label: 'Fiyat', contact: 'İletişim', budget: 'Bütçe', listing_kind: 'İlan türü', home_type: 'Ev tipi',
+    rooms: 'Oda', family_size: 'Aile', availability_type: 'Müsaitlik', available_from: 'Başlangıç', available_to: 'Bitiş', suggested_duration: 'Süre', destination: 'Gitmek istediği yer', condition: 'Durumu', location: 'Yer',
+    delivery: 'Teslim', photos: 'Fotoğraflar', tip: 'Tür', nebenkosten: 'Yan giderler (€)', kaution: 'Depozito (€)', size_sqm: 'Metrekare', floor: 'Kat', furnished: 'Eşyalı', specialty: 'Uzmanlık', insurance: 'Sigorta',
+  };
+  // What the forms store as a short word
+  const WORD = { __proto__: null,
+    is_ilani: 'İş ilanı', hizmet: 'Hizmet', is_ariyorum: 'İş arıyor', remote: 'Uzaktan', onsite: 'Yerinde', hybrid: 'Hibrit', external: 'Başka sitede', hosted_free: "Ücretsiz, BizdenBize'de", hosted_paid: 'Ücretli',
+    offer: 'Evini veriyor', seeking: 'Konaklama arıyor', anytime: 'Yıl boyu', window: 'Belirli tarihler', weekend: 'Hafta sonu', '1week': '~1 hafta', '2weeks': '~2 hafta', '1month': '~1 ay', sifir: 'Sıfır gibi', iyi: 'İyi',
+    orta: 'Kullanılmış', elden: 'Elden teslim', kargo: 'Kargo', ikisi: 'Elden veya kargo', kiralik: 'Kiralık', satilik: 'Satılık', sublet: 'Sublet', paylasimli: 'Paylaşımlı ev', online: 'Online', inperson: 'Yüz yüze',
+    both: 'Yüz yüze veya online', free: 'Ücretsiz', paid: 'Ücretli', upcoming: 'Canlı', recorded: 'Kayıtlı', community: 'Topluluk', bizdenbize: 'BizdenBize',
+    arac: 'Araç', elektronik: 'Elektronik', mobilya: 'Mobilya', giyim: 'Giyim', diger: 'Diğer', gastronomi: 'Gastronomi', satis: 'Satış & Pazarlama', nakliye: 'Nakliye', insaat: 'İnşaat', ev: 'Ev İşleri', bakim: 'Hasta Bakımı',
+    berber: 'Berber & Kuaför', temizlik: 'Temizlik', lojistik: 'Lojistik & Depo', uretim: 'Üretim & Fabrika', genel: 'Genel Buluşma', is: 'İş & Girişim', spor: 'Spor', yemek: 'Yemek', muzik: 'Müzik & Kültür', komedi: 'Komedi',
+    aile: 'Aile', restoran: 'Restoran', hukuk: 'Avukat', saglik: 'Doktor / Sağlık', market: 'Market', usta: 'Usta / Tamir', nakliyat: 'Nakliyat', egitim: 'Eğitim',
+    public: 'Herkese açık kaynak', official: 'Resmî kaynak', library: 'Kütüphane', ogrenim: 'Öğrenim',
+  };
+  const CODED = /^(listing_type|worktype|event_type|listing_kind|availability_type|suggested_duration|condition|delivery|tip|format|price|host_type|kind|category|source)$/;
+  const LANGUAGE = { __proto__: null, tr: 'Türkçe', de: 'Almanca', en: 'İngilizce', fr: 'Fransızca', nl: 'Felemenkçe', ku: 'Kürtçe', ar: 'Arapça' };
+  const FIELD = { __proto__: null, legal: 'Hukuki', visa: 'Vize', medical: 'Tıbbi', tax: 'Vergi', housing: 'Konut', employment: 'İş', school: 'Okul', insurance: 'Sigorta', migration: 'Göç', other: 'Diğer' }; // of an expert
+  const DOCUMENT = { __proto__: null,
+    gewerbe: 'Ticaret kaydı (Gewerbeanmeldung)', kammer: 'Oda belgesi / oda üyeliği', diplom: 'Diploma / mezuniyet belgesi', zulassung: 'Ruhsat / izin belgesi', other: 'Diğer belge',
+    submitted: ['⏳ Bekliyor', 'gold'], accepted: ['✓ Kabul edildi', 'green'], rejected: ['✕ Reddedildi', 'red'],
+  };
+  const REASON = { __proto__: null, // of a ban: login.html shows it to the member
+    harassment: 'Taciz / rahatsız etme', spam: 'Spam / toplu mesaj', scam: 'Dolandırıcılık', fake_account: 'Sahte hesap', hate_speech: 'Nefret söylemi', illegal_content: 'Yasa dışı içerik',
+    rules_violation: 'Topluluk kurallarının ihlali', other: 'Diğer',
+  };
+  const BASIS = { __proto__: null, terms: 'Topluluk kuralları', law: 'Yasal yükümlülük' };
+  const ACTION = { __proto__: null, ban: '🚫 Engelleme', unban: '↩ Engel kaldırma', warning: '⚠ Uyarı', content_removed: '🗑 İçerik kaldırma', remove_content: '🗑 İçerik kaldırma' };
+  const DELETE_REASON = { __proto__: null,
+    abuse: 'Kötüye kullanım', harassment: 'Taciz / rahatsız etme', spam: 'Spam', fake_account: 'Sahte hesap', scam: 'Dolandırıcılık', user_request: 'Kullanıcının kendi talebi (GDPR)', other: 'Diğer',
+  };
+  const REPORT_REASON = { __proto__: null,
+    fake: 'Sahte hesap veya ilan', scam: 'Dolandırıcılık', harassment: 'Taciz, hakaret veya tehdit', inappropriate: 'Uygunsuz içerik', spam: 'Spam veya reklam', wrong: 'Yanlış bilgi', other: 'Başka bir sebep',
+  };
+  const TYPE = { __proto__: null, // what can be reported or removed → its name and its page
+    post: ['Paylaşım', 'mahallem.html?mod=1&post='], comment: ['Yorum', 'mahallem.html?mod=1&post='], group_post: ['Grup yazısı', 'gruppen.html'], blog_comment: ['Yazı yorumu', 'blog-admin.html'], message: ['Sohbet'],
+    user: ['Üye', 'profil.html?id='], expert: ['Uzman', 'expert-profile.html?id='], listing: ['İkinci el ilan', 'listing-detail.html?id='], emlak: ['Emlak ilanı', 'emlak-detail.html?id='], job: ['İş ilanı', 'is-guc.html?ilan='],
+    tutor: ['Özel ders', 'nachhilfe.html'], seeker: ['Ders arayan', 'nachhilfe.html'], swap: ['Takas ilanı', 'ev-takasi.html?listing='], event: ['Etkinlik', 'event-detail.html?id='], webinar: ['Webinar', 'webinar.html?edit='],
+    business: ['İşletme', 'business-detail.html?id='], doctor: ['Doktor', 'saglik.html'], swap_review: ['Takas değerlendirmesi'],
+  };
+  const typeName = (type) => (TYPE[type] ? TYPE[type][0] : type || '—');
+  const pageOf = (type, id) => { const to = (TYPE[type] || [])[1] || ''; return to.endsWith('=') ? id && to + encodeURIComponent(id) : to; };
+  const CONTACT = { __proto__: null,
+    genel: 'Genel Soru', teknik: 'Teknik Sorun', bildir: 'İlan / Kullanıcı Bildirimi', isbirligi: 'İş Birliği', paket: 'Paket talebi', gorusme: '15 dakikalık görüşme', elster: 'ELSTER oturumu', basin: 'Basın & Medya',
+    kvkk: 'KVKK / Veri Talebi', diger: 'Diğer',
+  };
+
+  // ── What belongs to a row but stands in another table ── (filled by load, id → …)
+  const NAMES = {}, ANSWERS = {}, PAPERS = {}, FILES = {}, MEETING = {}, RATING = {}, MAILS = {};
+  const member = (id) => (!id ? '' : NAMES[id] === 'Eski üye' ? NAMES[id] : link('profil.html?id=' + encodeURIComponent(id), NAMES[id] || 'Üye'));
+  const listed = (ids) => `in.(${[...new Set(ids.filter(Boolean))].join()})`;
+
+  async function readPapers(ids) {
+    if (!ids.filter(Boolean).length) return;
+    ids.forEach((id) => { PAPERS[id] = []; });
+    for (const d of await bbGet('verification_documents', `select=id,profile_id,doc_type,original_name,storage_path,status&order=submitted_at&profile_id=${listed(ids)}`)) (PAPERS[d.profile_id] ||= []).push(d);
+  }
+  async function readMeetings(table, key, column, rows) {
+    rows.forEach((r) => { delete MEETING[r.id]; });
+    if (rows.length) for (const m of await bbGet(table, `select=${key},${column}&${key}=${listed(rows.map((r) => r.id))}`)) MEETING[m[key]] = m[column];
+  }
+  const fileButton = (d) => { FILES[d.id] = d.storage_path; return h`<button type="button" class="btn btn-sm btn-navy" data-do="file" data-file="${d.id}">📎 Aç</button>`; };
+  const papers = (id) => (PAPERS[id] || []).length
+    ? PAPERS[id].map((d) => h`<div class="actions">${DOCUMENT[d.doc_type] || d.doc_type}: ${d.original_name} ${badge(...(DOCUMENT[d.status] || [d.status, 'muted']))} ${fileButton(d)}</div>`) : 'Henüz belge yüklememiş';
+
+  // ── One entry ──
+  // Only pictures from our own storage are shown, any other address stays a link
+  const pictures = (list) => list.map((v) => { const to = bbUrl(v); return h`${to.startsWith(STORAGE) ? link(to, h`<img src="${to}" alt="Fotoğraf" loading="lazy">`) : web(v)} `; });
+  function shown(column, v) {
+    if (v === true) return 'Evet';
+    if (/^(photos|image_url|logo_url)$/.test(column)) return pictures([].concat(v));
+    if (/^languages?$/.test(column)) return [].concat(v).map((x) => LANGUAGE[String(x).toLowerCase()] || x).join(', ');
+    if (Array.isArray(v)) return v.map((x) => FIELD[x] || x).join(', ');
+    if (/(_url|^website)$/.test(column)) return web(v);
+    if (column === 'email' && bbMail(v)) return h`<a href="mailto:${bbMail(v)}">${v}</a>`;
+    if (/^(phone|whatsapp|whatsapp_number)$/.test(column) && bbPhone(v)) return h`<a href="tel:+${bbPhone(v)}">${v}</a>`;
+    if (/^(available_from|available_to|event_date)$/.test(column)) return day(v);
+    return (CODED.test(column) && WORD[v]) || (column === 'price' && bbEuro(v)) || v;
+  }
+  // Every filled field of an entry with its name, so that nothing goes online unseen
+  function facts(r, columns, more = [], open = false) {
+    const list = columns.split(' ').filter((c) => r[c] != null && r[c] !== false && String(r[c]) !== '').map((c) => [LABEL[c] || c, shown(c, r[c])]).concat(more.filter(([, v]) => v && v !== '—'));
+    return list.length > 0 && h`<details class="facts" ${open && h`open`}><summary>Ayrıntılar</summary><dl>${list.map(([name, v]) => h`<div class="${typeof v === 'string' && v.length > 110 && 'long'}"><dt>${name}</dt><dd>${v}</dd></div>`)}</dl></details>`;
+  }
+
+  const STATE = { __proto__: null,
+    approved: ['✓ Yayında', 'green'], pending: ['⏳ Onay bekliyor', 'gold'], rejected: ['✕ Reddedildi', 'red'], removed: ['Kaldırıldı', 'muted'],
+    hidden: ['🙈 Gizli', 'muted'], over: ['⌛ Süresi doldu', 'muted'], satildi: ['Satıldı', 'muted'], dolu: ['Doldu', 'muted'],
+  };
+  function stateOf(name, r) {
+    if (r.status && !/^(approved|aktif|active)$/.test(r.status)) return r.status;
+    if (r.active === false) return LISTS[name].off || 'hidden';
+    return r.expires_at && new Date(r.expires_at) < Date.now() ? 'over' : 'approved';
+  }
+  const state = (name, r) => { const s = stateOf(name, r); return badge(...(STATE[s] || [s, 'muted'])); };
+
+  // The steps an entry can take: its button, the sentence afterwards and, where one has to be sure, the question before
+  const STEP = {
+    approve: ['✓ Onayla', 'green', 'Onaylandı ✓'],
+    reject: ['✕ Reddet', 'red', 'Reddedildi.', 'reddedilsin mi?', 'Yayına çıkmaz. Gönderen, kendi listesinde “Reddedildi” görür.'],
+    offline: ['↩ Yayından kaldır', 'muted', 'Yayından kaldırıldı.', 'yayından kaldırılsın mı?', 'Silinmez; yeniden onay bekler.'],
+    hide: ['🙈 Gizle', 'muted', 'Gizlendi.'],
+    show: ['↩︎ Geri getir', 'green', 'Yeniden yayında ✓'],
+  };
+  const OFFER = { __proto__: null, pending: ['approve', 'reject'], rejected: ['approve'], hidden: ['show', 'offline'], approved: ['offline', 'hide'], over: ['offline', 'hide'], satildi: ['hide'], dolu: ['hide'] };
+  // What a step writes. A list without approval can only hide and show.
+  const APPROVAL = { approve: { status: 'approved' }, reject: { status: 'rejected' }, offline: { status: 'pending' } };
+  const SWITCH = { show: { active: true }, hide: { active: false } };
+  const steps = (name, r) => (OFFER[stateOf(name, r)] || []).filter((s) => LISTS[name].steps[s]).map((s) => button(s, STEP[s][0], STEP[s][1]));
+  const buttons = (name, r, ...more) => h`<div class="actions">${steps(name, r)}${more}${button('remove', '🗑 Kaldır', 'red')}</div>`;
+  const edit = (address) => link(address, '✏️ Düzenle', 'btn btn-sm btn-muted');
+  const entry = (name, title, below, r, details, more) => h`<div class="entry-head"><div class="entry-title">${title}</div>${state(name, r)}</div><div class="entry-text">${below}</div>${details}${buttons(name, r, more)}`;
+  const waiting = (name, r) => stateOf(name, r) === 'pending'; // its details are open from the start
+
+  // ── The lists ──
+  // table, columns, order    where the rows come from; or all: () => every row at once
+  // tabs                     key: [name, filter for the database, number in bb_admin_counts]; the first one is open
+  // where, pick              a further filter for the database / for rows that are already here
+  // people, also             ids whose names are needed / what else has to be read for these rows
+  // head + cells + more      a table: names of the columns, the cells of a row, a second line below it;  card instead: one box per row
+  // type, title, steps       for bb_admin_remove_content, for the questions, what the buttons write
+  const NEWEST = 'created_at.desc,id';
+  const ONLINE = 'or=(status.eq.approved,status.is.null)';
+  const approvalTabs = (number) => ({ pending: ['⏳ Onay Bekleyen', 'status=eq.pending', number], approved: ['✓ Yayında', ONLINE], all: ['Tümü', ''] });
+  const SEARCH = { users: '', resources: '' };
+
+  const LISTS = {
+    recent: {
+      table: 'profiles', columns: 'id,first_name,last_name,city,is_premium,is_admin,created_at', order: NEWEST, part: 8,
+      head: ['Kullanıcı', 'Şehir', 'Kayıt Tarihi', 'Durum'],
+      cells: (u) => [person(u), u.city || '—', day(u.created_at), h`${u.is_admin && badge('Admin', 'red')}${u.is_premium ? badge('Premium', 'gold') : badge('Standart', 'muted')}`],
+    },
+    errors: {
+      all: () => bbRpc('bb_admin_errors', { p_days: 7 }), part: 10, none: 'Son 7 günde hata yok.',
+      head: ['Sayfa', 'Hata', 'Yer', 'Tarayıcı', 'Kaç kez', 'Son'],
+      cells: (e) => [e.page, e.message, e.place, e.browser, Number(e.count), dayTime(e.last_seen)],
+    },
+
+    users: {
+      table: 'profiles', columns: 'id,first_name,last_name,username,email,city,status,is_admin,is_premium,expert_credits,account_role,verification_status,created_at', order: NEWEST, none: 'Üye bulunamadı.',
+      tabs: {
+        all: ['Tümü', ''], pending: ['⏳ Onay bekleyen', 'status=eq.pending', 'pending_members'], approved: ['✓ Onaylı', 'status=eq.approved'], banned: ['🚫 Engelli', 'status=eq.banned'],
+        deactivated: ['💤 Kendi kapatan', 'status=eq.deactivated'], rejected: ['✕ Reddedilen', 'status=eq.rejected'],
+      },
+      where: () => found(['first_name', 'last_name', 'username', 'email', 'city'], SEARCH.users),
+      also: async (rows) => { // the three optional questions of the sign-up form; without them the list works too
+        const list = rows.length ? await bbGet('signup_answers', `select=*&user_id=${listed(rows.map((u) => u.id))}`).catch((e) => { console.error('Sign-up answers:', e); return []; }) : [];
+        list.forEach((a) => { ANSWERS[a.user_id] = a; });
+      },
+      title: (u) => full(u) || u.username || 'İsimsiz üye',
+      head: ['Kullanıcı', 'E-posta', 'Şehir', 'Kredi', 'Durum', 'Kayıt', 'İşlemler'],
+      cells: (u) => {
+        const email = u.email || MAILS[u.id], own = u.id === ME;
+        return [
+          person(u, '@' + (u.username || '—')),
+          email ? h`${email} <button type="button" class="btn btn-sm btn-muted" data-do="copy" aria-label="E-posta adresini kopyala">📋</button>` : button('email', 'Adresi göster', 'muted'),
+          u.city || '—', Number(u.expert_credits) || 0,
+          h`${badge(...({ __proto__: null, approved: ['✓ Onaylı', 'green'], banned: ['🚫 Engelli', 'red'], deactivated: ['💤 Kendi kapattı', 'muted'], rejected: ['✕ Reddedildi', 'red'] }[u.status] || ['⏳ Onay bekliyor', 'gold']))}
+            ${!(u.first_name || '').trim() || !(u.last_name || '').trim() ? badge('⚠ İsim eksik', 'red') : ''}${u.is_admin && badge('Admin', 'red')}${u.is_premium ? badge('Premium', 'gold') : badge('Standart', 'muted')}`,
+          day(u.created_at),
+          h`<div class="actions">
+            ${!own && (u.status === 'banned' ? button('unban', '↩ Engeli kaldır', 'green') : u.status === 'approved' ? button('suspend', '⏸ Onayı kaldır', 'muted') : u.status !== 'deactivated' && button('admit', '✓ Onayla', 'green'))}
+            ${!own && /^(approved|pending)$/.test(u.status) && button('ban', '🚫 Engelle', 'red')}
+            ${button('premium', u.is_premium ? 'Premium kaldır' : '⭐ Premium', u.is_premium ? 'muted' : 'gold')}
+            ${!own && button('deleteMember', '🗑️ Sil', 'red')}</div>`,
+        ];
+      },
+      more: (u) => {
+        const a = ANSWERS[u.id] || {};
+        return facts({}, '', [["Almanya'da karşılaştığı zorluklar", a.challenges], ['Neden katılmak istedi', a.reason], ['Bizi nereden duydu', a.source],
+          ['Hesap türü', { expert: 'Uzman', business: 'İşletme' }[u.account_role]], ['Belge durumu', { pending_verification: 'Belge bekleniyor', verified: 'Doğrulandı' }[u.verification_status]]]);
+      },
+    },
+
+    applications: {
+      table: 'experts', columns: '*,profiles!profile_id(first_name,last_name,email,city,verification_deadline)', order: 'created_at.asc,id', where: () => 'status=eq.pending', none: 'Bekleyen başvuru yok.',
+      also: (rows) => readPapers(rows.map((e) => e.profile_id)),
+      title: (e) => full(e.profiles) || e.title, steps: { approve: { status: 'approved', is_active: true }, reject: { status: 'rejected' } },
+      head: ['Aday', 'Unvan', 'Kategoriler', 'Şehir', 'Tarih', 'İşlemler'],
+      cells: (e) => [person(e.profiles || {}), e.title || '—', (e.categories || []).map((c) => FIELD[c] || c).join(', ') || '—', (e.profiles && e.profiles.city) || '—', day(e.created_at), h`<div class="actions">${steps('applications', e)}</div>`],
+      more: (e) => facts(e, 'bio field languages address phone phone_verified website whatsapp_number whatsapp_consent free_consult free_consult_note offers_probono',
+        [['E-posta', shown('email', e.profiles && e.profiles.email)], ['Belgeleri', papers(e.profile_id)], ['Belge için son gün', day(e.profiles && e.profiles.verification_deadline)]], true),
+    },
+    experts: {
+      table: 'experts', columns: 'id,profile_id,title,categories,status,is_active,is_verified,created_at,profiles!profile_id(first_name,last_name)', order: NEWEST, where: () => 'or=(status.neq.pending,status.is.null)', none: 'Uzman bulunamadı.',
+      also: async (rows) => {
+        rows.forEach((e) => { delete RATING[e.id]; });
+        if (rows.length) for (const e of await bbGet('experts_public', `select=id,rating,response_count&id=${listed(rows.map((x) => x.id))}`)) RATING[e.id] = e;
+      },
+      title: (e) => full(e.profiles) || e.title, steps: { approve: { status: 'approved', is_active: true } },
+      head: ['Uzman', 'Kategoriler', 'Puan', 'Yanıt', 'Durum', 'İşlemler'],
+      cells: (e) => {
+        const { rating, response_count: answers } = RATING[e.id] || {};
+        return [
+          person(e.profiles || {}, e.title), (e.categories || []).map((c) => FIELD[c] || c).join(', ') || '—', rating == null ? '—' : `${Number(rating).toFixed(1)} ★`, Number(answers) || 0,
+          h`${e.status === 'rejected' ? badge('✕ Reddedildi', 'red') : e.is_active ? badge('Aktif', 'green') : badge('Pasif', 'red')}${e.is_verified && badge('Doğrulandı', 'navy')}`,
+          h`<div class="actions">${e.status === 'rejected' ? steps('experts', e) : h`${link('expert-profile.html?id=' + encodeURIComponent(e.id), 'Profili', 'btn btn-sm btn-muted')}
+            ${button('expertActive', e.is_active ? 'Pasif yap' : '✓ Aktif yap', e.is_active ? 'red' : 'green')}${button('verified', e.is_verified ? 'Doğrulamayı kaldır' : '✓ Doğrulandı yap', 'navy')}`}</div>`,
+        ];
+      },
+    },
+
+    documents: {
+      all: (tab) => bbRpc('bb_admin_documents', { p_status: tab }), none: 'Burada belge yok.',
+      tabs: { submitted: ['⏳ Bekleyen', '', 'open_documents'], accepted: ['✓ Kabul edilen', ''], rejected: ['✕ Reddedilen', ''], all: ['Tümü', ''] },
+      title: (d) => full(d) || d.email,
+      head: ['Üye', 'Belge', 'Yüklendi', 'Son gün', 'Durum', 'İşlemler'],
+      cells: (d) => [person(d, h`${d.email} · ${{ expert: 'Uzman', business: 'İşletme' }[d.account_role] || 'Üye'}`), h`${DOCUMENT[d.doc_type] || d.doc_type}<small>${d.original_name}</small>`, day(d.created_at), day(d.verification_deadline),
+        badge(...(DOCUMENT[d.status] || [d.status, 'muted'])), h`<div class="actions">${fileButton(d)}${d.status === 'submitted' && h`${button('acceptPaper', '✓ Kabul et', 'green')}${button('refusePaper', '✕ Reddet', 'red')}`}</div>`],
+    },
+
+    events: {
+      table: 'events', order: NEWEST, tabs: approvalTabs('pending_events'), none: 'Etkinlik yok.', type: 'event', title: (e) => e.title, steps: APPROVAL, people: (e) => [e.created_by],
+      also: (rows) => readMeetings('event_meeting_links', 'event_id', 'meeting_url', rows),
+      card: (e) => entry('events', e.title, [day(e.event_date), e.event_note, e.city].filter(Boolean).join(' · '), e,
+        facts(e, 'category event_type price capacity venue city description target_audience agenda organizer_name organizer_info contact_info registration_url link_url link_label',
+          [['Online bağlantı', web(MEETING[e.id])], ['Gönderen', member(e.created_by)]], waiting('events', e)), edit('events.html?edit=' + encodeURIComponent(e.id))),
+    },
+    webinars: {
+      table: 'webinars', order: NEWEST, tabs: approvalTabs('pending_webinars'), none: 'Webinar yok.', type: 'webinar', title: (w) => w.title, steps: APPROVAL, people: (w) => [w.created_by],
+      also: (rows) => readMeetings('webinar_links', 'webinar_id', 'meeting_link', rows),
+      card: (w) => entry('webinars', w.title, h`${[day(w.event_date), String(w.event_time || '').slice(0, 5), w.host_name].filter(Boolean).join(' · ')} ${w.is_featured && badge('⭐ Öne çıkan', 'gold')}${w.host_type === 'bizdenbize' && badge('⭐ BizdenBize', 'navy')}${w.kind === 'recorded' && badge('▶️ Kayıtlı', 'green')}`, w,
+        facts(w, 'topic description host_name host_type kind price price_val duration capacity language recording_url', [['Katılım bağlantısı', web(MEETING[w.id])], ['Gönderen', member(w.created_by)]], waiting('webinars', w)),
+        [edit('webinar.html?edit=' + encodeURIComponent(w.id)), button('webinar', '⭐ Öne çıkar / kayıt', 'gold')]),
+    },
+    businesses: {
+      table: 'businesses', order: NEWEST, none: 'İşletme yok.', type: 'business', title: (b) => b.name, steps: APPROVAL, people: (b) => [b.owner_id, b.created_by, b.claimed_by],
+      tabs: { pending: ['⏳ Onay Bekleyen', 'status=eq.pending', 'pending_businesses'], claims: ['🏷️ Sahiplik Talepleri', 'claim_status=eq.pending', 'pending_claims'], approved: ['✓ Yayında', ONLINE], all: ['Tümü', ''] },
+      also: (rows) => readPapers(rows.map((b) => b.claimed_by)),
+      card: (b) => {
+        const claim = b.claim_status === 'pending';
+        const details = facts(b, 'category description address city phone email website hours languages image_url logo_url source source_name source_url', [['Sahibi', member(b.owner_id)], ['Öneren', !b.owner_id && member(b.created_by)]], claim || waiting('businesses', b));
+        const more = [b.owner_id && button('noOwner', 'Sahibini boşalt', 'muted'), stateOf('businesses', b) === 'approved' && button('verified', b.is_verified ? 'Doğrulamayı kaldır' : '✓ Doğrulandı yap', 'navy')];
+        return h`${entry('businesses', b.name, h`${[WORD[b.category] || b.category, b.city].filter(Boolean).join(' · ')} ${b.is_verified && badge('Doğrulandı', 'navy')}`, b, details, more)}
+          ${claim && h`<div class="notice" style="margin:12px 0 0"><strong>🏷️ Sahiplik talebi</strong> · ${b.claimed_by ? member(b.claimed_by) : 'Talep eden üye bulunamadı'} · ${day(b.claimed_at)}<br>Belgeleri: ${papers(b.claimed_by)}
+            <div class="actions">${button('acceptClaim', '✓ Talebi onayla', 'green')}${button('refuseClaim', '✕ Talebi reddet', 'red')}</div></div>`}`;
+      },
+    },
+    jobs: {
+      table: 'jobs', order: NEWEST, tabs: approvalTabs('pending_jobs'), none: 'İlan yok.', type: 'job', title: (j) => j.title, steps: APPROVAL, people: (j) => [j.author_id],
+      card: (j) => entry('jobs', j.title, [j.company, j.city, day(j.created_at)].filter(Boolean).join(' · '), j,
+        facts(j, 'listing_type company contact_name category worktype city country salary description website email whatsapp', [['Gönderen', member(j.author_id)]], waiting('jobs', j))),
+    },
+
+    listings: {
+      table: 'classified_listings', order: NEWEST, none: 'İlan bulunamadı.', type: 'listing', title: (l) => l.title, steps: SWITCH, people: (l) => [l.created_by],
+      head: ['Başlık', 'Kategori', 'Şehir', 'Tarih', 'İşlem'],
+      cells: (l) => [h`${link(pageOf('listing', l.id), l.title || '—')} ${state('listings', l)}`, badge(WORD[l.category] || l.category || '—', 'navy'), h`${l.city || l.location || '—'} · <strong>${bbPrice(l)}</strong>`, day(l.created_at), buttons('listings', l)],
+      more: (l) => facts(l, 'condition description location delivery photos', [['Gönderen', member(l.created_by)], ['Son gün', day(l.expires_at)]]),
+    },
+    emlak: {
+      table: 'emlak_listings', order: NEWEST, none: 'İlan bulunamadı.', type: 'emlak', title: (l) => l.title, steps: SWITCH, people: (l) => [l.created_by],
+      head: ['Başlık', 'Tür', 'Şehir', 'Tarih', 'İşlem'],
+      cells: (l) => [h`${link(pageOf('emlak', l.id), l.title || '—')} ${state('emlak', l)}`, badge(WORD[l.tip] || l.tip || '—', 'navy'), h`${l.city || '—'} · <strong>${bbPrice(l)}</strong>`, day(l.created_at), buttons('emlak', l)],
+      more: (l) => facts(l, 'nebenkosten kaution rooms size_sqm floor furnished available_from description photos', [['Gönderen', member(l.created_by)], ['Son gün', day(l.expires_at)]]),
+    },
+    swaps: {
+      table: 'swap_offers', order: NEWEST, tabs: approvalTabs('pending_swaps'), type: 'swap', title: (s) => `${s.city || '—'} → ${s.destination || '—'}`, steps: APPROVAL, people: (s) => [s.user_id],
+      head: ['Başlık', 'Durum', 'Oda', 'Tarih', 'İşlem'],
+      cells: (s) => [h`<strong>${s.city || '—'} → ${s.destination || '—'}</strong>`, state('swaps', s), s.rooms || '—', day(s.created_at), buttons('swaps', s)],
+      more: (s) => facts(s, 'listing_kind home_type family_size availability_type available_from available_to suggested_duration description country', [['Gönderen', member(s.user_id)]], waiting('swaps', s)),
+    },
+    reviews: {
+      table: 'swap_reviews', order: NEWEST, none: 'Değerlendirme bulunamadı.', title: (r) => r.comment || `${Number(r.rating)} yıldız`, people: (r) => [r.reviewer_id, r.reviewee_id],
+      head: ['Değerlendiren', 'Değerlendirilen', 'Puan', 'Yorum', 'Tarih', 'İşlem'],
+      cells: (r) => [member(r.reviewer_id) || '—', member(r.reviewee_id) || '—', '★'.repeat(Math.min(5, Math.max(0, Math.round(r.rating) || 0))) || '—', r.comment || '—', day(r.created_at), button('removeReview', '🗑 Kaldır', 'red')],
+    },
+    doctors: {
+      table: 'doctors', order: 'active.asc,name.asc,id', type: 'doctor', title: (d) => d.name, off: 'pending', steps: { approve: { active: true }, hide: { active: false } }, people: (d) => [d.created_by],
+      tabs: { pending: ['⏳ Onay Bekleyen', 'active=not.is.true', 'pending_doctors'], approved: ['✓ Yayında', 'active=is.true'] },
+      head: ['Ad', 'Uzmanlık', 'Şehir', 'Dil', 'İşlem'],
+      cells: (d) => [h`<strong>${d.name || '—'}</strong> ${state('doctors', d)}`, d.specialty || '—', d.city || '—', (d.languages || []).map((l) => LANGUAGE[l] || l).join(', ') || d.lang || '—', buttons('doctors', d)],
+      more: (d) => facts(d, 'address phone insurance description country', [['Öneren', member(d.created_by)]], waiting('doctors', d)),
+    },
+    tutors: {
+      table: 'tutors', order: NEWEST, tabs: approvalTabs('pending_tutors'), type: 'tutor', title: (t) => `${t.name || '—'} · ${t.subject || '—'}`, people: (t) => [t.user_id],
+      steps: { approve: { status: 'approved', active: true }, reject: { status: 'rejected', active: false }, offline: { status: 'pending', active: false } }, // the page of the lessons looks at both
+      head: ['Öğretmen / İletişim', 'Ders', 'Şehir', 'Fiyat', 'Durum', 'İşlem'],
+      cells: (t) => [h`<strong>${t.name || '—'}</strong><small>${t.contact}</small>`, t.subject || '—', t.city || '—', t.price_label || '—', state('tutors', t), buttons('tutors', t)],
+      more: (t) => facts(t, 'levels format description', [['Gönderen', member(t.user_id)]], waiting('tutors', t)),
+    },
+    seekers: {
+      table: 'seeker_requests', order: NEWEST, type: 'seeker', title: (s) => `${s.parent_name || '—'} · ${s.subject || '—'}`, steps: SWITCH, people: (s) => [s.user_id],
+      head: ['Veli / İletişim', 'Ders', 'Seviye', 'Şehir', 'Bütçe', 'Durum', 'İşlem'],
+      cells: (s) => [h`<strong>${s.parent_name || '—'}</strong><small>${s.contact}</small>`, s.subject || '—', s.level || '—', s.city || '—', s.budget || '—', state('seekers', s), buttons('seekers', s)],
+      more: (s) => facts(s, 'description', [['Gönderen', member(s.user_id)]]),
+    },
+    suggestions: {
+      table: 'suggestions', order: NEWEST, title: (s) => s.title || s.url, people: (s) => [s.submitted_by],
+      tabs: { new: ['⏳ Yeni', 'or=(status.neq.done,status.is.null)', 'open_suggestions'], done: ['✓ İşlenmiş', 'status=eq.done'], all: ['Tümü', ''] },
+      head: ['Başlık / Link', 'Sayfa', 'Konu', 'Durum', 'Tarih', 'İşlem'],
+      cells: (s) => {
+        const done = s.status === 'done';
+        return [h`<strong>${s.title || '—'}</strong><small>${web(s.url)}</small><small>${s.description}</small>${s.submitted_by && h`<small>Öneren: ${member(s.submitted_by)}</small>`}`, WORD[s.source_page] || s.source_page || '—',
+          [topic(s.category), s.resource_type && (LIB_TYPES[s.resource_type] || s.resource_type)].filter(Boolean).join(' · '), done ? badge('✓ İşlendi', 'green') : badge('⏳ Yeni', 'gold'), day(s.created_at),
+          h`<div class="actions">${!done && button('suggestion', '✎ Düzenle & Ekle', 'green')}${button('suggestionDone', done ? '↩︎ Geri al' : '✓ İşlendi', 'muted')}${button('suggestionDelete', '🗑 Sil', 'red')}</div>`];
+      },
+    },
+
+    messages: {
+      table: 'contact_messages', order: NEWEST, none: 'Burada mesaj yok.', title: (m) => m.name || m.email,
+      tabs: { new: ['⏳ Yeni', 'or=(status.eq.new,status.is.null)', 'open_contact'], answered: ['✓ Cevaplanan', 'status=neq.new'], all: ['Tümü', ''] },
+      card: (m) => {
+        const open = (m.status || 'new') === 'new', to = bbMail(m.email), subject = CONTACT[m.subject] || m.subject || 'Genel';
+        return h`<div class="entry-head"><div class="user-cell"><div><strong>${m.name || '—'}</strong><div class="section-text">${m.email || '—'}</div></div></div><div>${badge(subject, 'navy')}${open ? badge('⏳ Yeni', 'gold') : badge('✓ Cevaplandı', 'green')}</div></div>
+          <div class="entry-text">${m.message || '—'}</div><div class="section-text">${dayTime(m.created_at)}</div>
+          <div class="actions">${to && h`<a class="btn btn-sm btn-navy" href="mailto:${to}?subject=${encodeURIComponent('BizdenBize: ' + subject)}">✉️ Cevap yaz</a>`}${button('answered', open ? '✓ Cevaplandı' : '↩︎ Yeniden aç', 'muted')}${button('messageDelete', '🗑 Sil', 'red')}</div>`;
+      },
+    },
+
+    resources: {
+      all: () => bbGet('resources', 'select=*&order=last_verified.asc.nullsfirst,category.asc,id&limit=1000'), none: 'Sonuç yok.', title: (r) => r.title, // never checked first: these are the most likely to be broken
+      pick: (r) => words(SEARCH.resources).every((w) => bbFold([r.title, r.source, r.url, LIB_CATS[r.category]].join(' ')).includes(w)),
+      mark: (r) => (r.last_verified ? 'checked' : 'unchecked'),
+      card: (r) => h`<div class="entry-head"><div class="entry-title">${r.title} ${r.is_published !== true && badge('Yayında değil', 'red')}</div><span class="section-text">${r.last_verified ? `✓ ${day(r.last_verified)}` : '⚠️ Kontrol edilmedi'}</span></div>
+        <div class="section-text">${LIB_CATS[r.category] || r.category} · ${r.source}</div><div class="entry-text">${OWN_PAGE.test(r.url) ? link(r.url, r.url) : web(r.url)}</div>${r.caution && h`<div class="entry-text">ℹ️ ${r.caution}</div>`}
+        <div class="actions">${button('checked', '✓ Kontrol ettim', 'green')}${button('editResource', '✎ Düzenle', 'navy')}${button('broken', 'Bozuk', 'gold')}${button('deleteResource', 'Sil', 'red')}</div>`,
+    },
+
+    sent: {
+      table: 'notifications', columns: 'id,title,body,created_at', order: NEWEST, part: 8, where: () => `type=in.(announcement,admin)&user_id=eq.${ME}`, none: 'Henüz bildirim yok.',
+      card: (n) => h`<strong>${n.title}</strong><div class="entry-text">${n.body}</div><div class="section-text">${day(n.created_at)}</div>`,
+    },
+
+    gundem: {
+      all: () => bbGet('community_news', 'select=*&order=pinned.desc,created_at.desc&limit=300'), title: (n) => n.title_tr || n.title_de,
+      tabs: { active: ['🟢 Yayında', ''], planned: ['🕒 Planlanmış', ''], expired: ['⌛ Süresi dolmuş', ''], all: ['Tümü', ''] },
+      pick: (n, tab) => tab === 'all' || newsState(n) === tab,
+      card: (n) => h`<div class="section-text">${NEWS_KIND[n.kind] || n.kind} ${n.pinned && '· 📌'} ${n.sponsored && badge('Reklam', 'gold')}${badge(...{ active: ['Yayında', 'green'], planned: ['Planlanmış', 'gold'], expired: ['Süresi dolmuş', 'muted'] }[newsState(n)])}</div>
+        <div class="entry-title">${n.title_tr || n.title_de || '(başlıksız)'}</div>${n.title_de && n.title_tr && h`<div class="section-text">🇩🇪 ${n.title_de}</div>`}<div class="section-text">${dayTime(n.starts_at)} → ${dayTime(n.expires_at)}</div>
+        <div class="actions">${button('editNews', '✏️ Düzenle', 'muted')}${button('pinNews', n.pinned ? '📌 Sabitlemeyi kaldır' : '📌 Sabitle', 'gold')}${newsState(n) === 'active' && button('endNews', '⏹ Şimdi bitir', 'muted')}${button('deleteNews', '🗑️ Sil', 'red')}</div>`,
+    },
+
+    reports: {
+      all: (tab) => bbRpc('bb_admin_reports', { p_status: tab }), none: 'Şikayet yok.',
+      tabs: { open: ['⏳ Bekleyen', '', 'open_reports'], closed: ['✅ İncelenen', ''], all: ['Tümü', ''] },
+      head: ['Şikayetçi', 'Hedef', 'Tür', 'Sebep', 'Detay', 'Tarih', 'Durum', 'İşlemler'],
+      cells: (r) => {
+        const open = /^(pending|open)$/.test(r.status), page = pageOf(r.target_type, r.target_type === 'comment' ? r.target_post : r.target_id);
+        return [
+          r.reporter_id ? link('profil.html?id=' + encodeURIComponent(r.reporter_id), r.reporter_name || 'Üye') : '—', r.target_user ? link('profil.html?id=' + encodeURIComponent(r.target_user), r.target_name || 'Üye') : '—',
+          typeName(r.target_type), REPORT_REASON[r.reason] || r.reason || '—', r.details || '—', day(r.created_at), open ? badge('⏳ Bekliyor', 'gold') : badge('✓ İncelendi', 'green'),
+          h`<div class="actions">${page && link(page, 'Aç ↗', 'btn btn-sm btn-muted')}${removable(r.target_type) && button('removeReported', '🗑 İçeriği kaldır', 'red')}${r.target_user && r.target_user !== ME && button('banReported', '🚫 Üyeyi engelle', 'red')}
+            ${open && button('reviewed', '✓ İncelendi', 'green')}</div>`,
+        ];
+      },
+      more: (r) => facts({}, '', [['Şikayet edilen içerik', r.target_text]], /^(pending|open)$/.test(r.status)),
+    },
+
+    deletions: {
+      table: 'deletion_requests', order: NEWEST, part: 25, none: 'Talep yok.', people: (d) => [d.user_id],
+      tabs: { pending: ['⏳ Bekleyen', 'or=(status.eq.pending,status.is.null)', 'open_deletions'], all: ['Tümü', ''] },
+      also: (rows) => Promise.all(rows.map(async (d) => { MAILS[d.user_id] = await bbRpc('admin_user_email', { p_user_id: d.user_id }).catch(() => null); })), // a member can change the address: ask for it every time
+      head: ['Kullanıcı', 'E-posta', 'Sebep', 'Talep Tarihi', 'Durum', 'İşlemler'],
+      cells: (d) => {
+        const open = (d.status || 'pending') === 'pending', days = Math.floor((Date.now() - new Date(d.created_at)) / 864e5);
+        return [member(d.user_id) || '—', MAILS[d.user_id] || 'Okunamadı', d.reason || '—', h`${day(d.created_at)}<small>${days < 1 ? 'bugün' : days === 1 ? 'dün' : `${days} gün önce`}</small>`,
+          open ? badge('⏳ Bekliyor', 'red') : d.status === 'rejected' ? badge('Reddedildi', 'muted') : badge(d.status, 'muted'),
+          open ? h`<div class="actions">${button('applyDeletion', '🗑️ Uygula', 'red')}${button('refuseDeletion', '✕ Reddet', 'muted')}</div>` : '—'];
+      },
+    },
+
+    modlog: {
+      table: 'moderation_actions', order: NEWEST, none: 'Henüz kayıt yok.', people: (m) => [m.user_id, m.created_by],
+      head: ['Tarih', 'Kullanıcı', 'İşlem', 'Sebep', 'Dayanak', 'Gösterilen açıklama', 'Otomatik?', 'İç not'],
+      cells: (m) => [day(m.created_at), member(m.user_id) || '—', h`${ACTION[m.action] || m.action || '—'}${m.target_type && h`<small>${typeName(m.target_type)}</small>`}`, REASON[m.reason_code] || m.reason_code || '—', BASIS[m.legal_basis] || m.legal_basis || BASIS.terms,
+        m.reason_text || '—', m.automated ? badge('evet', 'gold') : 'hayır', m.admin_notes || '—'],
+      more: (m) => facts({}, '', [['Kaldırılan içerik', m.target_text], ['İşlemi yapan', member(m.created_by)]]),
+    },
+  };
+  const removable = (type) => TYPE[type] && !/^(message|user|expert|swap_review)$/.test(type);
+
+  // ── Search ──
+  const words = (text) => bbFold(text).split(/\s+/).filter(Boolean);
+  // The database compares letter by letter. So that "isik" finds "Işık", a letter with relatives stands for all of them.
+  const RELATIVES = ['aâä', 'cç', 'eé', 'gğ', 'iıîİ', 'oö', 'sş', 'uüû'];
+  const pattern = (word) => [...word].map((c) => { const all = RELATIVES.find((r) => r[0] === c); return all ? `[${all}]` : /[\p{L}\p{N}@_-]/u.test(c) ? c : '.'; }).join('').replaceAll('[sş][sş]', '([sş][sş]|ß)');
+  const found = (columns, text) => words(text).map((w) => `or=(${encodeURIComponent(columns.map((c) => `${c}.imatch."${pattern(w)}"`).join())})`).join('&');
+
+  // ── Reading and drawing ──
+  const NOW = {}; // of every list: rows, how many of them were read, open tab
+  const now = (name) => (NOW[name] ||= { rows: [], read: 0, turn: 0, tab: Object.keys(LISTS[name].tabs || {})[0] });
+  const boxOf = (name) => document.querySelector(`[data-list="${name}"]`);
+
+  function rowHtml(list, r) {
+    if (list.card) return h`<article class="card entry ${list.mark && list.mark(r)}" data-id="${r.id}">${list.card(r)}</article>`;
+    const more = list.more && list.more(r);
+    return h`<tbody data-id="${r.id}"><tr>${list.cells(r).map((cell, i) => h`<td data-th="${list.head[i]}"><div>${cell}</div></td>`)}</tr>${more && h`<tr class="rows-more"><td colspan="${list.head.length}">${more}</td></tr>`}</tbody>`;
+  }
+
+  // how: 'more' reads the next part, 'kept' only draws the rows again that are already here
+  async function load(name, how) {
+    const list = LISTS[name], s = now(name), box = boxOf(name), turn = ++s.turn, size = list.part || PART;
+    if (!box.firstElementChild) {
+      put(box, h`${list.tabs && h`<div class="tab-bar" role="group" aria-label="Göster">${Object.entries(list.tabs).map(([key, [text, , number]]) => h`<button type="button" class="tab-btn" data-tab="${key}" ${number && h`data-open="${number}"`}>${text}</button>`)}</div>`}<div class="rows"></div>`);
+      showCounts();
+    }
+    const rows = box.querySelector('.rows'), tabs = [...box.querySelectorAll('[data-tab]')];
+    tabs.forEach((b) => { const on = b.dataset.tab === s.tab; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+    if (!s.rows.length && !how) put(rows, h`<p class="empty-state">Yükleniyor…</p>`);
+    const from = how === 'more' ? s.read : 0, until = how === 'more' ? size : Math.max(size, s.read); // after a change the list is as long as before
+    let got;
+    try {
+      if (list.all && !how) s.all = await list.all(s.tab);
+      got = list.all ? s.all.filter((r) => !list.pick || list.pick(r, s.tab)).slice(from, from + until + 1)
+        : await bbGet(list.table, [`select=${list.columns || '*'}`, list.tabs && list.tabs[s.tab][1], list.where && list.where(), `order=${list.order}`, `limit=${until + 1}`, `offset=${from}`].filter(Boolean).join('&'));
+      const ids = list.people ? [...new Set(got.flatMap(list.people).filter(Boolean))] : [];
+      if (ids.length) { const nameOf = await bbNames((t, q) => bbGet('profiles', q), ids); ids.forEach((id) => { NAMES[id] = nameOf(id); }); }
+      if (list.also) await list.also(got);
+    } catch (e) {
+      console.error(`List ${name}:`, e.message);
+      if (turn !== s.turn) return; // a newer question is on its way
+      if (how === 'more') { toast('Yüklenemedi. İnternetini kontrol edip tekrar dene.', true); rows.querySelector('.list-more').disabled = false; return; }
+      Object.assign(s, { rows: [], read: 0 });
+      bbLoadFailed(rows, () => load(name));
+      return;
+    }
+    if (turn !== s.turn) return;
+    const next = got.length > until;
+    got = got.slice(0, until);
+    s.read = from + got.length;
+    s.rows = how === 'more' ? s.rows.concat(got) : got;
+
+    const old = how === 'more' && rows.querySelector('table, .cards'), html = plain(got.map((r) => rowHtml(list, r)));
+    const first = old && old.children.length;
+    if (old) old.insertAdjacentHTML('beforeend', html);
+    else if (!got.length) put(rows, h`<p class="empty-state">${list.none || 'Kayıt yok.'}</p>`);
+    else put(rows, list.card ? h`<div class="cards">${new Html(html)}</div>` : h`<table><thead><tr>${list.head.map((t) => h`<th scope="col">${t}</th>`)}</tr></thead>${new Html(html)}</table>`);
+    if (list.all && list.pick) tabs.forEach((b) => number(b, s.all.filter((r) => list.pick(r, b.dataset.tab)).length));
+    if (name === 'resources') libraryNumbers(s.all);
+
+    const moreButton = rows.querySelector('.list-more');
+    if (moreButton) moreButton.remove();
+    if (next) rows.insertAdjacentHTML('beforeend', '<button type="button" class="list-btn list-more">Daha fazla göster</button>');
+    if (old && got.length) (old.children[first].querySelector('a, button, summary') || old).focus({ preventScroll: true }); // the keyboard goes on with the new rows
+  }
+
+  const visibleLists = () => [...document.querySelectorAll('.section:not([hidden]) [data-list]')].filter((box) => !box.closest('.card[hidden]')).map((box) => box.dataset.list);
+
+  // After a change: the lists on the screen and the numbers are read again, the keyboard stays at the same row
+  async function refresh(id) {
+    await Promise.all([readCounts(), ...visibleLists().map((name) => load(name))]);
+    const row = id && document.querySelector(`.section:not([hidden]) [data-id="${CSS.escape(id)}"]`), next = row && row.querySelector('button, a, summary');
+    if (next && (!document.activeElement || document.activeElement === document.body)) next.focus({ preventScroll: true });
+  }
+
+  // ── Numbers ──
+  // How many rows fit, without loading them
+  async function count(query) {
+    const { count: n, error } = await query;
+    if (error || n == null) throw new Error('No number');
+    return n;
+  }
+  const rowsOf = (table) => _authSb.from(table).select('id', { count: 'exact', head: true });
+  const online = (table) => count(rowsOf(table).eq('active', true).or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`));
+
+  function number(place, n) {
+    let mark = place.querySelector('.nav-badge');
+    if (!mark) { mark = document.createElement('span'); mark.className = 'nav-badge'; place.append(mark); }
+    mark.textContent = n;
+    mark.hidden = !n;
+  }
+  function showCounts() {
+    for (const place of document.querySelectorAll('[data-open]')) number(place, place.dataset.open.split(' ').reduce((sum, key) => sum + (Number(COUNTS[key]) || 0), 0));
+    const select = $('mobile-nav-select'), chosen = select.value;
+    select.replaceChildren(...[...document.querySelectorAll('.nav-item')].map((a) => {
+      const mark = a.querySelector('.nav-badge:not([hidden])');
+      return new Option(a.firstChild.textContent.trim() + (mark ? ` (${mark.textContent})` : ''), a.getAttribute('href').replace('#', ''));
+    }));
+    select.value = chosen;
+  }
+
+  const WORK = [ // what waits for an answer: number, name, where
+    ['open_reports', '🚩 Şikayet', '#reports'], ['open_deletions', '🗑️ Silme talebi', '#deletions'], ['open_documents', '📄 Belge', '#documents'], ['pending_experts', '🛡️ Uzman başvurusu', '#experts'],
+    ['open_questions', '❓ Uzman sorusu', 'expert-panel.html'], ['open_contact', '📬 Mesaj', '#messages'], ['pending_members', '👥 Üye onayı', '#users/pending'], ['pending_events', '📅 Etkinlik', '#events'],
+    ['pending_webinars', '🎥 Webinar', '#webinars'], ['pending_businesses', '🏪 İşletme', '#businesses'], ['pending_claims', '🏷️ Sahiplik talebi', '#businesses/claims'], ['pending_jobs', '💼 İş ilanı', '#jobs'],
+    ['pending_tutors', '📚 Öğretmen', '#content/tutors'], ['pending_doctors', '🏥 Doktor', '#content/doctors'], ['pending_swaps', '🏠 Takas ilanı', '#content/swaps'], ['open_suggestions', '💡 Öneri', '#content/suggestions'],
+    ['open_submissions', '✍️ Okur yazısı', 'blog-admin.html'],
+  ];
+  async function readCounts() {
+    const box = $('open-work');
+    try {
+      const [n, members] = await Promise.all([bbRpc('bb_admin_counts'), count(rowsOf('profiles').eq('status', 'pending')).catch(() => 0)]);
+      COUNTS = { ...n, pending_members: members };
+    } catch (e) {
+      console.error('Numbers:', e.code || e.message);
+      bbLoadFailed(box, loadDashboard);
+      return false;
+    }
+    showCounts();
+    const open = WORK.filter(([key]) => COUNTS[key] > 0);
+    put(box, open.length ? open.map(([key, text, where]) => h`<a class="btn btn-sm btn-gold" href="${where}">${text}: <strong>${Number(COUNTS[key])}</strong></a>`) : 'Bekleyen iş yok 🎉');
+    return true;
+  }
+
+  const STATS = [ // colour, name, → [number, small line]; every card asks for itself, one that fails does not hide the others
+    ['navy', '👥 Onaylı Üye', async () => [COUNTS.members, `+${Number(COUNTS.new_members_7d)} son 7 günde`]],
+    ['green', '🛡️ Aktif Uzman', async () => [await count(rowsOf('experts').eq('status', 'approved').eq('is_active', true)), `${Number(COUNTS.pending_experts)} başvuru bekliyor`]],
+    ['red', '⏳ Bekleyen Soru', async () => [COUNTS.open_questions, 'uzman cevabı bekliyor']],
+    ['gold', '⭐ Premium Üye', async () => [await count(rowsOf('profiles').eq('is_premium', true)), 'bütün üyeler içinde']],
+    ['', '📋 Yayındaki İlan', async () => { const [a, b] = await Promise.all([online('classified_listings'), online('emlak_listings')]); return [a + b, `${a} ikinci el, ${b} emlak`]; }],
+    ['', '✅ Yanıtlanan Soru', async () => [await count(rowsOf('expert_reviews').in('status', ['answered', 'closed'])), 'bugüne kadar']],
+    ['', '📬 Yeni Mesaj', async () => [COUNTS.open_contact, 'iletişim formundan']],
+    ['green', '⭐ Platform Puanı', async () => {
+      const rated = (await bbGet('experts_public', 'select=rating,review_count&rating=not.is.null&limit=1000')).map((e) => [Number(e.rating), Number(e.review_count) || 1]);
+      const all = rated.reduce((sum, [, n]) => sum + n, 0);
+      return all ? [`${(rated.reduce((sum, [rating, n]) => sum + rating * n, 0) / all).toFixed(1)} ★`, `${all} değerlendirme`] : ['—', 'henüz puan yok'];
+    }],
+  ];
+  async function loadDashboard() {
+    const box = $('dashboard-stats');
+    if (!box.firstElementChild) put(box, STATS.map(([colour, name]) => h`<div class="stat-card ${colour}"><div class="stat-num">…</div><div class="stat-label">${name}</div><div class="stat-sub"></div></div>`));
+    await readCounts();
+    STATS.forEach(async ([, , find], i) => {
+      const [n, , sub] = box.children[i].children;
+      let answer;
+      try { answer = await find(); if (answer[0] == null) throw new Error('No number'); } catch (e) { answer = ['—', 'Yüklenemedi']; }
+      n.textContent = typeof answer[0] === 'number' ? answer[0].toLocaleString('tr-TR') : answer[0];
+      sub.textContent = answer[1];
+    });
+  }
+
+  // ── Changing ──
+  let toastTimer = 0;
+  function toast(text, failed) {
+    const box = $('toast');
+    box.textContent = text;
+    box.className = failed ? 'show failed' : 'show';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { box.className = ''; }, failed ? 10000 : 4000);
+  }
+  const why = (e) => (e.code && e.code !== 'P0001' ? `Veritabanı bunu yapmadı (${e.code}).` : e.message);
+  const stop = (text, reload) => Object.assign(new Error(text), { reload }); // reload: the list on the screen is old
+
+  const read = (table, parameters) => bbGet(table, parameters).catch((e) => { console.error(e.message); throw stop('Veritabanı okunamadı. İnternetini kontrol edip tekrar dene.'); });
+  const add = (table, data) => bbSave(table, data, null, 'id');
+  // Changes a row. It counts only when the database gives the row back with the new values.
+  async function change(table, id, data) {
+    const columns = Object.keys(data);
+    const saved = await bbSave(table, data, id, columns.join());
+    if (columns.some((c) => !/_at$|^last_/.test(c) && (saved[c] ?? null) !== data[c])) throw stop('Veritabanı bu değişikliği kabul etmedi.');
+  }
+  // What is approved or deleted has to be what stands on the screen
+  async function unchanged(name, r) {
+    const { table, columns = '*' } = LISTS[name];
+    const [current] = await read(table, `select=${columns}&id=eq.${encodeURIComponent(r.id)}`);
+    if (!current) throw stop('Bu kayıt artık yok. Listeyi yeniledim.', true);
+    if (JSON.stringify(current) !== JSON.stringify(r)) throw stop('Bu kayıt sen bakarken değişti. Listeyi yeniledim, bir daha bak.', true);
+  }
+
+  async function act(button, run, done) {
+    const row = button.closest('[data-id]');
+    button.disabled = true;
+    try {
+      toast((await run()) || done);
+    } catch (e) {
+      toast(why(e), true);
+      button.disabled = false;
+      if (!e.reload) return;
+    }
+    await refresh(row && row.dataset.id);
+  }
+
+  // o: title, text, body (fields), button, danger, run(values, say) → the change, done → the sentence afterwards
+  function ask(o) {
+    const dialog = $('ask'), form = dialog.firstElementChild, row = document.activeElement.closest('[data-id]');
+    put(form, h`<fieldset><h2 id="ask-title">${o.title}</h2>${o.text && h`<p class="ask-text">${o.text}</p>`}${o.body}<p class="ask-note" role="status"></p><p class="form-error" role="alert"></p>
+      <div class="ask-buttons"><button type="button" class="btn btn-muted" data-close>Vazgeç</button><button type="submit" class="btn ${o.danger ? 'btn-danger' : 'btn-primary'}">${o.button}</button></div></fieldset>`);
+    const all = form.firstElementChild, note = form.querySelector('.ask-note'), error = form.querySelector('.form-error');
+    form.querySelector('[data-close]').onclick = () => dialog.close();
+    dialog.oncancel = (event) => { if (all.disabled) event.preventDefault(); }; // Escape does not close it while something is being changed
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      if (all.disabled) return;
+      const typed = values(form);
+      all.disabled = true;
+      error.textContent = '';
+      let said, failed;
+      try { said = await o.run(typed, (text) => { note.textContent = text; }); } catch (e) { failed = e; }
+      all.disabled = false;
+      note.textContent = '';
+      const here = dialog.open && all.isConnected; // some browsers close it at the second Escape, whatever we say
+      if (failed && !failed.reload && here) {
+        error.textContent = why(failed);
+        form.querySelector('[type=submit]').focus();
+        return;
+      }
+      if (here) dialog.close();
+      toast(failed ? why(failed) : said || o.done, !!failed);
+      await refresh(row && row.dataset.id);
+    };
+    dialog.showModal();
+  }
+  const sure = (title, text, button, run, done, danger = true) => ask({ title, text, button, run, done, danger });
+
+  // Deletes files from the storage: [{ bucket, path }] → how many it really deleted
+  async function removeFiles(files) {
+    let gone = 0;
+    for (const bucket of new Set(files.map((f) => f.bucket))) {
+      const paths = files.filter((f) => f.bucket === bucket).map((f) => f.path);
+      for (let i = 0; i < paths.length; i += 100) { // the storage takes 100 at once
+        const { data, error } = await _authSb.storage.from(bucket).remove(paths.slice(i, i + 100));
+        if (error) throw stop('Dosyalar silinemedi.');
+        gone += (data && data.length) || 0;
+      }
+    }
+    return gone;
+  }
+
+  const logged = (data) => add('moderation_actions', { legal_basis: 'terms', ...data, created_by: ME }).catch((e) => { console.error(e.code); throw stop('Moderasyon kaydı yazılamadı, bu yüzden hiçbir şey yapılmadı. Tekrar dene.'); });
+  const REASON_FIELD = area('reason', 'Sebep (yazan kişi bunu görür)', '', h`required minlength="3" maxlength="500"`);
+
+  // Takes something off the site for good. The database deletes it, writes the reason down and tells the person who wrote it.
+  function removeContent(type, id, title) {
+    ask({
+      title: `${typeName(type)} kaldırılsın mı?`, text: `“${title}”\n\nKalıcı olarak silinir, geri alınamaz. Sebep yazan kişiye bildirilir ve Moderasyon Kayıtları'na geçer.`,
+      body: REASON_FIELD, button: '🗑 Kaldır', danger: true, done: 'Kaldırıldı. Sebep kayda geçti.',
+      run: async (v) => {
+        const addresses = await bbRpc('bb_admin_remove_content', { p_type: type, p_id: String(id), p_reason: v.reason });
+        const files = (addresses || []).flatMap((a) => {
+          try { const [bucket, ...path] = decodeURIComponent(new URL(a).href.split(STORAGE)[1].split('?')[0]).split('/'); return { bucket, path: path.join('/') }; } catch (e) { return []; } // not from our storage
+        });
+        if (await removeFiles(files).catch(() => 0) < files.length) return 'Kaldırıldı ve kayda geçti. Resim dosyası silinemedi ya da zaten yoktu.';
+      },
+    });
+  }
+
+  function ban(id, name) {
+    let noted = false; // a second try must not write the reason twice
+    ask({
+      title: `${name} engellensin mi?`, text: 'Siteden çıkarılır ve giriş yapamaz. İçerikleri ve şikayet geçmişi kalır. Sebep, açıklama ve dayanak giriş ekranında ona gösterilir. Engel geri alınabilir.',
+      body: h`${choice('reason', 'Sebep — kişi görür', [['', 'Sebep seç…'], ...Object.entries(REASON)], '', h`required`)}
+        ${area('text', 'Kısa açıklama (isteğe bağlı) — kişi görür', '', h`maxlength="1000" placeholder="Olgusal yaz, üçüncü kişilerin adını yazma."`)}
+        ${choice('basis', 'Dayanak', Object.entries(BASIS), 'terms')}${area('notes', 'İç not (isteğe bağlı) — kişi görmez', '', h`maxlength="1000"`)}`,
+      button: '🚫 Engelle', danger: true, done: 'Üye engellendi. Sebep kaydedildi.',
+      run: async (v) => {
+        if (!noted) await logged({ user_id: id, action: 'ban', reason_code: v.reason, reason_text: v.text || null, legal_basis: v.basis, admin_notes: v.notes || null });
+        noted = true;
+        await change('profiles', id, { status: 'banned' }).catch((e) => { throw stop(`Sebep kaydedildi, ama üye engellenemedi. ${why(e)}`); });
+      },
+    });
+  }
+
+  // ── Deleting an account ──
+  const RECORDED = new Set(); // members whose deletion record is written already: a second try must not write it twice
+  // The order counts: address and files cannot be found any more once the account is gone. The first step that fails ends it.
+  // The newsletter is an outside service. It comes before the files, so that nothing is lost yet when it does not answer.
+  // It can be started again: a step that is done finds nothing left to do.
+  async function deleteAccount(id, check, reason, note, say) {
+    let email = '';
+    const files = () => bbRpc('bb_admin_user_files', { p_user: id });
+    const list = [
+      ['Durum kontrolü', async () => {
+        await check();
+        const stuck = await bbRpc('bb_admin_try_delete', { p_user: id }); // a rehearsal: the database deletes the account and takes it back
+        if (stuck) throw stop(`Veritabanı bu hesabı silemiyor, ona bağlı bir kayıt var (${stuck}). Dosyaları duruyor.`);
+      }],
+      ['E-posta adresini okuma', async () => { email = (await bbRpc('admin_user_email', { p_user_id: id })) || ''; }],
+      ['Bülten listesinden çıkarma', async () => {
+        if (!email) return; // without an address there is nothing to look for
+        const { data, error } = await _authSb.functions.invoke('newsletter?action=forget', { body: { email } });
+        if (error || !data || data.ok !== true) throw stop('Bülten servisi cevap vermedi.');
+      }],
+      ['Dosyaları silme', async () => { await removeFiles(await files()); if ((await files()).length) throw stop('Bazı dosyalar hâlâ duruyor.'); }],
+      ['Gönderdiği yazıları ve iletişim mesajlarını silme', () => bbRpc('bb_admin_forget_user', { p_user: id })],
+      ['Silme kaydını yazma', async () => {
+        if (RECORDED.has(id)) return;
+        await bbRpc('record_user_deletion', { p_user_id: id, p_deletion_type: reason === 'user_request' ? 'user_request' : 'admin_removal', p_reason_code: reason, p_notes: note || null });
+        RECORDED.add(id);
+      }],
+      ['Hesabı silme', async () => {
+        const failed = await bbRpc('admin_delete_user', { p_user_id: id }).then(() => null, (e) => e);
+        const left = await bbGet('profiles', `select=id&id=eq.${id}`).catch(() => null); // what counts is whether the row is gone
+        if (failed && !left) throw Object.assign(stop(`Son adımda cevap gelmedi: hesap silinmiş olabilir. Adresi not al (${email || 'adres yok'}), internet gelince üye listesine bak. Üye orada değilse ona elle haber ver.`), { whole: true });
+        if (left && left.length) throw failed || stop('Hesap hâlâ duruyor.');
+      }],
+    ];
+    for (const [i, [name, run]] of list.entries()) {
+      say(`${i + 1}/${list.length} · ${name}…`);
+      try { await run(); } catch (e) {
+        console.error(name, e.code || e.message);
+        throw e.reload || e.whole ? e : stop(`Durdu: “${name}” olmadı. ${why(e)} Hesap silinmedi${i > 3 ? ', ama dosyaları silindi' : i === 3 ? ', ama dosyalarının bir kısmı silinmiş olabilir' : ''}; tekrar denersen baştan başlar.`);
+      }
+    }
+    return email;
+  }
+
+  function askDeletion({ id, name, email, about, body, reason, check }) {
+    ask({
+      title: `${name} silinsin mi?`, body, button: '🗑️ Kalıcı olarak sil', danger: true,
+      text: `${name} (${email || 'e-posta adresi bilinmiyor'}) kalıcı olarak silinecek: hesabı, içerikleri ve dosyaları. ${about}\n\nYedek gerekiyorsa önce al. Bu işlem geri alınamaz. Silme kaydı ve şikayet özeti adı olmadan 24 ay saklanır.`,
+      run: async (v, say) => {
+        const code = reason || v.reason, address = await deleteAccount(id, check, code, v.note, say);
+        showNotice(name, address, code);
+        return '🗑️ Hesap silindi. Şimdi kişiye haber ver.';
+      },
+    });
+  }
+
+  // The address is nowhere else any more, so this box stays until it is closed by hand. Every deleted account gets its own.
+  function showNotice(name, email, reason) {
+    const own = reason === 'user_request';
+    const text = `Merhaba ${name},\n\n${own ? 'Talebin üzerine BizdenBize hesabın' : 'BizdenBize hesabın'} kalıcı olarak silindi. Profilin, paylaşımların, ilanların, mesajların ve yüklediğin dosyalar da silindi; bülten listemizden de çıkarıldın.\n${
+      own ? '' : `Sebep: ${DELETE_REASON[reason]}\nKatılmıyorsan bu e-postaya cevap yazabilirsin.\n`}\nBizde kalanlar:\n- Silme işleminin kaydı, 24 ay: adın, adresin ve yazdıkların bu kayıtta yok. Hakkında şikayet olduysa sayısı, türü ve tarihi de burada durur.\n- Ödeme yaptıysan ödeme belgesi, kanun gereği 10 yıl.\n- Görüşler bölümünde yayımlanmış bir yazın varsa yazı yayında kalır. Kaldırılmasını istersen bize yaz.\n\nAyrıntılar: https://bizdenbize.com/legal.html#privacy\n\nBizdenBize\nsupport@bizdenbize.com`;
+    const box = document.createElement('div');
+    box.className = 'notice';
+    put(box, h`<strong>📧 Bu kişiye haber vermen gerekiyor</strong>
+      <p>${name} silindi. E-posta adresi artık veritabanında yok: bu kutuyu kapatırsan adresi kaybedersin.<br>Adres: <strong class="address">${email || 'bulunamadı'}</strong></p>
+      <div class="actions" style="margin-top:10px">${bbMail(email) && h`<a class="btn btn-sm btn-danger" style="color:#fff" href="mailto:${bbMail(email)}?subject=${encodeURIComponent('BizdenBize hesabın silindi')}&body=${encodeURIComponent(text)}">✉️ Bilgilendirme e-postasını aç</a>`}
+      <button type="button" class="btn btn-sm btn-muted">Haber verdim, kapat</button></div>`);
+    box.querySelector('button').onclick = () => sure('Kutu kapansın mı?', `${name} (${email || 'adres yok'}) haber aldı mı? E-posta adresi bir daha gösterilemez.`, 'Haber verdim, kapat', async () => box.remove(), 'Kutu kapatıldı.', false);
+    $('notices').append(box);
+  }
+  addEventListener('beforeunload', (event) => { if ($('notices').firstElementChild) event.preventDefault(); });
+
+  // The member can take the request back at any time, and the list on the screen may be old
+  async function stillWaiting(request) {
+    const [current] = await read('deletion_requests', `select=id,status&id=eq.${encodeURIComponent(request.id)}`);
+    if (!current) throw stop('Üye talebini geri aldı. Hesap silinmedi.', true);
+    if ((current.status || 'pending') !== 'pending') throw stop('Bu talep artık beklemiyor. Hesap silinmedi.', true);
+  }
+
+  // ── Library ──
+  const LIB_CATS = { __proto__: null,
+    visa: '🛂 Oturum & Göç', citizenship: '🇩🇪 Vatandaşlık', employment: '💼 İş & Çalışma', recognition: '🎓 Diploma Denkliği', family: '👶 Aile & Çocuk', medical: '🏥 Sağlık & Sigorta', housing: '🏠 Konut & Kira',
+    tax: '💶 Vergi & Finans', language: '🗣️ Dil & Entegrasyon', driving: '🚗 Ehliyet', pension: '👴 Emeklilik', consulate: '🇹🇷 Konsolosluk', rights: '⚖️ Haklar & Hukuk', emergency: '🚨 Acil Durum',
+  };
+  const LIB_TYPES = { __proto__: null, link: 'Bağlantı', guide: 'Rehber', doc: 'Belge / PDF', video: 'Video' };
+  const UNTESTED_NOTE = 'Bağlantı henüz test edilmedi.';
+  // Topics of older suggestions and of ogrenim.html → category of the library, name. Anything unknown stays empty and has to be chosen.
+  const OLD_TOPIC = { __proto__: null,
+    legal: ['rights', '⚖️ Hukuk'], insurance: ['medical', '🏥 Sigorta'], school: ['family', '🏫 Okul'],
+    ausbildung: ['employment', '🏭 Ausbildung'], university: ['recognition', '🎓 Yükseköğrenim'], diploma: ['recognition', '📜 Diploma Denkliği'],
+  };
+  const topic = (word) => LIB_CATS[word] || (OLD_TOPIC[word] || [])[1] || word || '—';
+
+  function libraryNumbers(all) {
+    const open = all.filter((r) => !r.last_verified).length;
+    $('lib-stat-total').textContent = all.length;
+    $('lib-stat-ok').textContent = all.length - open;
+    $('lib-stat-todo').textContent = open;
+  }
+
+  // The same fields for a new source, for changing one and for taking over a suggestion
+  const resourceFields = (r = { lang: ['DE'], is_official: true }) => {
+    const lang = (r.lang || []).map((l) => String(l).toUpperCase());
+    return h`${line('title', 'Başlık *', r.title, h`required maxlength="200"`)}${line('source', 'Kaynak kurum *', r.source, h`required maxlength="200" placeholder="örn. Bundesagentur für Arbeit"`)}
+      ${line('url', 'Bağlantı *', r.url, h`required inputmode="url" placeholder="https://…"`)}${area('description', 'Türkçe açıklama *', r.description, h`required placeholder="Ne işe yarar, ne zaman lazım olur"`)}
+      ${area('caution', 'Uyarı notu (isteğe bağlı)', r.caution, h`placeholder="Ücret, değişen kural, sivil kuruluş vb."`)}
+      <div class="form-row">${choice('category', 'Kategori *', [['', '— kategori seç —'], ...Object.entries(LIB_CATS)], r.category, h`required`)}${choice('type', 'Tür', Object.entries(LIB_TYPES), r.type || 'link')}</div>
+      <div class="ticks">${tick('TR', 'Türkçe var', lang.includes('TR'))}${tick('DE', 'Almanca', lang.includes('DE'))}${tick('EN', 'İngilizce', lang.includes('EN'))}${tick('is_official', 'Resmî kurum', r.is_official !== false)}</div>
+      <div class="ticks">${tick('verified', 'Bağlantıyı şimdi açıp kontrol ettim', true)}</div>`;
+  };
+  function resourceFrom(v) {
+    const url = OWN_PAGE.test(v.url) ? v.url : /^https:\/\//i.test(v.url) ? bbUrl(v.url) : '', lang = ['TR', 'DE', 'EN'].filter((l) => v[l]);
+    if (!v.title || !v.source || !v.description) throw stop('Başlık, kurum, bağlantı ve açıklama zorunlu.');
+    if (!url) throw stop('Bağlantı https:// ile başlayan tam bir adres olmalı. Kendi sayfamız için: /sayfa.html');
+    if (!LIB_CATS[v.category]) throw stop('Kategori seç.');
+    if (!lang.length) throw stop('En az bir dil seç.');
+    return {
+      title: v.title, source: v.source, url, description: v.description, category: v.category, type: v.type, lang, is_official: v.is_official, last_verified: v.verified ? bbToday() : null,
+      caution: (v.caution !== UNTESTED_NOTE && v.caution) || (v.verified ? null : UNTESTED_NOTE), is_published: true, // library.html shows only what is published
+    };
+  }
+
+  // The form for suggestions does not ask for the institution. These names stand in the library already; it is a proposal, the window says so.
+  const INSTITUTION = {
+    'bamf.de': 'Bundesamt für Migration und Flüchtlinge (BAMF)',
+    'anerkennung-in-deutschland.de': 'Anerkennung in Deutschland (BIBB)',
+    'arbeitsagentur.de': 'Bundesagentur für Arbeit',
+    'bmas.de': 'Bundesministerium für Arbeit und Soziales (BMAS)',
+    'deutsche-rentenversicherung.de': 'Deutsche Rentenversicherung',
+    'familienportal.de': 'Familienportal (BMBFSFJ)',
+    'mieterbund.de': 'Deutscher Mieterbund',
+    'nvi.gov.tr': 'T.C. Nüfus ve Vatandaşlık İşleri Genel Müdürlüğü (NVİ)',
+    'antidiskriminierungsstelle.de': 'Antidiskriminierungsstelle des Bundes',
+    'bundesgesundheitsministerium.de': 'Bundesgesundheitsministerium',
+    'elster.de': 'Finanzverwaltung (ELSTER)',
+    'gkv-spitzenverband.de': 'GKV-Spitzenverband',
+    'hilfetelefon.de': 'Hilfetelefon "Gewalt gegen Frauen" (BMBFSFJ)',
+    'justiz.nrw': 'Justiz (eyalet adalet bakanlıkları)',
+    'konsolosluk.gov.tr': 'T.C. Dışişleri Bakanlığı',
+    'mfa.gov.tr': 'T.C. Dışişleri Bakanlığı', // every consulate has its own address below this one
+    'meineschufa.de': 'SCHUFA (Art. 15 GDPR hakkı)',
+    'msb.gov.tr': 'T.C. Millî Savunma Bakanlığı (MSB)',
+    'rundfunkbeitrag.de': 'Rundfunkbeitrag (ARD/ZDF/Deutschlandradio)',
+    'verwaltung.bund.de': 'Bund.de — Verwaltungsportal',
+    'xn--einbrgerung-whb.de': 'Beauftragte der Bundesregierung für Migration, Flüchtlinge und Integration (Integrationsbeauftragte)', // einbürgerung.de
+  };
+  function institution(url) {
+    const host = url ? new URL(url).hostname : '';
+    return INSTITUTION[Object.keys(INSTITUTION).find((name) => host === name || host.endsWith('.' + name))] || '';
+  }
+  // Only when the address itself says so: a wrong "Türkçe var" would send people to a page they cannot read
+  const inTurkish = (url) => /^https:\/\/[^/]+\.tr(\/|$)|\/tr(\/|$)|[?&](lang|sprache|dil)=tr\b|turkce|tuerkisch|turkisch/i.test(url);
+
+  // ── Gündem ──
+  const NEWS_KIND = { __proto__: null, news: '📰 Haber', petition: '✍️ Dilekçe', announcement: '📣 Duyuru', development: '⚡ Önemli gelişme', expert: '🛡️ Uzman tanıtımı', business: '🏪 İşletme tanıtımı' };
+  const newsState = (n) => (n.starts_at && new Date(n.starts_at) > Date.now() ? 'planned' : n.expires_at && new Date(n.expires_at) <= Date.now() ? 'expired' : 'active');
+  const localTime = (iso) => { const d = new Date(iso); return iso && !isNaN(d) ? new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : ''; }; // for <input type="datetime-local">
+  function editNews(n) {
+    const promoted = /^(expert|business)$/.test(n.kind);
+    ask({
+      title: 'Gündemi düzenle', button: '💾 Kaydet', done: 'Gündem güncellendi ✓',
+      body: h`${choice('kind', 'Tür', Object.entries(NEWS_KIND), n.kind)}${line('title_tr', 'Başlık (TR)', n.title_tr, h`maxlength="140"`)}${line('title_de', 'Başlık (DE)', n.title_de, h`maxlength="140"`)}
+        ${area('summary_tr', 'Özet (TR)', n.summary_tr, h`maxlength="300"`)}${area('summary_de', 'Özet (DE)', n.summary_de, h`maxlength="300"`)}${!promoted && line('url', 'Link (https://…, isteğe bağlı)', n.url, h`inputmode="url"`)}
+        <div class="form-row">${line('starts_at', 'Başlangıç', localTime(n.starts_at), h`type="datetime-local"`)}${line('expires_at', 'Bitiş', localTime(n.expires_at), h`type="datetime-local"`)}</div>
+        <div class="ticks">${tick('pinned', '📌 Sabitlenmiş (üstte)', n.pinned)}${promoted && tick('sponsored', 'Ücretli tanıtım (Reklam)', n.sponsored)}</div>`,
+      run: (v) => {
+        const data = { kind: v.kind, title_tr: v.title_tr || null, title_de: v.title_de || null, summary_tr: v.summary_tr || null, summary_de: v.summary_de || null, pinned: v.pinned };
+        if (!data.title_tr && !data.title_de) throw stop('En az bir başlık yaz.');
+        if ('url' in v) { data.url = bbUrl(v.url) || null; if (v.url && !data.url) throw stop('Link https:// ile başlamalı.'); }
+        if ('sponsored' in v) data.sponsored = v.sponsored;
+        for (const c of ['starts_at', 'expires_at']) if (v[c]) data[c] = new Date(v[c]).toISOString();
+        if (v.starts_at && v.expires_at && v.expires_at <= v.starts_at) throw stop('Bitiş, başlangıçtan sonra olmalı.');
+        return bbSave('community_news', data, n.id, 'id').then(() => '');
+      },
+    });
+  }
+
+  // ── Buttons ── r: the row, b: the button, name: the list
+  const PAPER_QUESTION = (d) => `${full(d) || d.email} — ${DOCUMENT[d.doc_type] || d.doc_type}`;
+  const step = (key) => (r, b, name) => {
+    const [, , done, question, text] = STEP[key], { table, title, steps: write } = LISTS[name];
+    const run = async () => { if (key === 'approve') await unchanged(name, r); await change(table, r.id, write[key]); };
+    if (question) sure(`“${title(r)}” ${question}`, text, STEP[key][0], run, done, key === 'reject');
+    else act(b, run, done);
+  };
+  const DO = {
+    approve: step('approve'), reject: step('reject'), offline: step('offline'), hide: step('hide'), show: step('show'),
+    remove: (r, b, name) => removeContent(LISTS[name].type, r.id, LISTS[name].title(r)),
+
+    // Members
+    copy: (u) => Promise.resolve().then(() => navigator.clipboard.writeText(u.email || MAILS[u.id])).then(() => toast('📋 Kopyalandı'), () => toast('Kopyalanamadı. Adresi seçip elle kopyala.', true)),
+    email: (u, b) => act(b, async () => { MAILS[u.id] = await bbRpc('admin_user_email', { p_user_id: u.id }); if (!MAILS[u.id]) throw stop('Bu üyenin e-posta adresi yok.'); }, 'Adres okundu.'),
+    admit(u) {
+      if (!(u.first_name || '').trim() || !(u.last_name || '').trim()) { toast('Ad ve soyad eksik: bu üye onaylanamaz.', true); return; } // nobody gets in without a full name
+      sure(`${full(u)} onaylansın mı?`, 'Onaylanınca siteye giriş yapabilir.', '✓ Onayla', async () => { await unchanged('users', u); await change('profiles', u.id, { status: 'approved' }); }, 'Üye onaylandı ✓', false);
+    },
+    suspend: (u, b, name) => sure(`${LISTS[name].title(u)}: onayı kaldırılsın mı?`, 'Yeniden onaylanana kadar siteye giriş yapamaz.', '⏸ Onayı kaldır', () => change('profiles', u.id, { status: 'pending' }), 'Onay kaldırıldı.'),
+    ban: (u, b, name) => ban(u.id, LISTS[name].title(u)),
+    unban: (u, b, name) => sure(`${LISTS[name].title(u)}: engel kaldırılsın mı?`, 'Üye yeniden giriş yapabilir. Bu işlem de kayda geçer.', '↩ Engeli kaldır', async () => {
+      await change('profiles', u.id, { status: 'approved' });
+      try { await logged({ user_id: u.id, action: 'unban', reason_code: 'other', reason_text: 'Engel kaldırıldı.' }); } catch (e) { return 'Engel kaldırıldı, ama kayda geçirilemedi.'; }
+    }, 'Engel kaldırıldı ✓', false),
+    premium: (u, b) => act(b, () => change('profiles', u.id, { is_premium: !u.is_premium }), u.is_premium ? 'Premium kaldırıldı.' : '⭐ Premium yapıldı.'),
+    deleteMember: (u, b, name) => askDeletion({
+      id: u.id, name: LISTS[name].title(u), email: u.email || MAILS[u.id], about: u.is_admin ? '\n\n⚠ Bu bir yönetici hesabı.' : '', check: () => unchanged('users', u),
+      body: h`${choice('reason', 'Silme nedeni', [['', 'Neden seç…'], ...Object.entries(DELETE_REASON)], '', h`required`)}${area('note', 'Kısa not (isteğe bağlı) — 24 ay saklanır', '', h`maxlength="500" placeholder="Olgusal yaz, üçüncü kişilerin adını yazma."`)}`,
+    }),
+    applyDeletion(d) {
+      if (d.user_id === ME) { toast('Kendi hesabını buradan silemezsin.', true); return; }
+      askDeletion({ id: d.user_id, name: NAMES[d.user_id] || 'Üye', email: MAILS[d.user_id], about: `\n\nTalep tarihi: ${day(d.created_at)}\nSebep: ${d.reason || '—'}`, reason: 'user_request', check: () => stillWaiting(d) });
+    },
+    refuseDeletion: (d) => sure(`${NAMES[d.user_id] || 'Üye'}: silme talebi reddedilsin mi?`, 'Hesap silinmez. Üye bunu profilinde görür ve yeniden talep edebilir.', '✕ Talebi reddet',
+      async () => { await stillWaiting(d); await change('deletion_requests', d.id, { status: 'rejected', reviewed_at: new Date().toISOString() }); }, 'Talep reddedildi.'),
+
+    // Experts, documents, businesses
+    expertActive: (e, b) => act(b, () => change('experts', e.id, { is_active: !e.is_active }), e.is_active ? 'Uzman artık pasif.' : 'Uzman aktif ✓'),
+    verified: (r, b, name) => act(b, () => change(LISTS[name].table, r.id, { is_verified: !r.is_verified }), r.is_verified ? '“Doğrulandı” kaldırıldı.' : '“Doğrulandı” yazıyor ✓'),
+    async file(r, b) {
+      b.disabled = true;
+      const { data } = await _authSb.storage.from('verification-docs').createSignedUrl(FILES[b.dataset.file], 300).catch(() => ({})), address = bbUrl(data && data.signedUrl);
+      b.disabled = false;
+      if (!address) { toast('Belge açılamadı. Tekrar dene.', true); return; }
+      const place = document.createElement('span');
+      put(place, link(address, '📎 Belgeyi aç ↗ (5 dakika)', 'btn btn-sm btn-navy')); // some browsers do not let the page open it by itself
+      b.replaceWith(place);
+      place.firstChild.focus();
+      window.open(address, '_blank', 'noopener');
+    },
+    acceptPaper: (d) => sure('Belge kabul edilsin mi?', `${PAPER_QUESTION(d)}\n\nÜye “Doğrulandı” olur ve bildirim alır. Belgeyi açıp okudun mu?`, '✓ Kabul et', () => bbRpc('bb_admin_decide_document', { p_id: d.id, p_accept: true, p_note: null }).then(() => ''), 'Belge kabul edildi ✓', false),
+    refusePaper: (d) => ask({
+      title: 'Belge reddedilsin mi?', text: `${PAPER_QUESTION(d)}\n\nÜye notunu görür ve yeni bir belge yükleyebilir.`, body: area('note', 'Neden kabul edilmedi? (üye görür)', '', h`required minlength="3" maxlength="500"`),
+      button: '✕ Reddet', danger: true, done: 'Belge reddedildi, üyeye haber gitti.', run: (v) => bbRpc('bb_admin_decide_document', { p_id: d.id, p_accept: false, p_note: v.note }).then(() => ''),
+    }),
+    acceptClaim: (r) => sure(`“${r.name}” bu üyeye verilsin mi?`, `${NAMES[r.claimed_by] || 'Üye'} işletmenin sahibi olur, bilgilerini değiştirebilir ve bildirim alır.`, '✓ Talebi onayla', () => bbRpc('bb_admin_decide_claim', { p_business: r.id, p_accept: true, p_note: null }).then(() => ''), 'Talep onaylandı ✓', false),
+    refuseClaim: (r) => ask({
+      title: `“${r.name}”: talep reddedilsin mi?`, text: `${NAMES[r.claimed_by] || 'Üye'} sahibi olmaz. İşletme yeniden sahiplenilebilir.`, body: area('note', 'Neden? (isteğe bağlı, üye görür)', '', h`maxlength="500"`),
+      button: '✕ Talebi reddet', danger: true, done: 'Talep reddedildi.', run: (v) => bbRpc('bb_admin_decide_claim', { p_business: r.id, p_accept: false, p_note: v.note || null }).then(() => ''),
+    }),
+    noOwner: (r) => sure(`“${r.name}”: sahibi boşaltılsın mı?`, `${NAMES[r.owner_id] || 'Üye'} artık bu işletmeyi düzenleyemez, “Doğrulandı” yazısı kalkar. Sonra gerçek sahibi işletmeyi sahiplenebilir.`, 'Sahibini boşalt',
+      () => change('businesses', r.id, { owner_id: null, is_verified: false, claim_status: 'unclaimed', claimed_by: null, ...('created_by' in r && !r.created_by && { created_by: r.owner_id }) }), 'İşletmenin artık sahibi yok.'),
+    webinar: (w) => ask({
+      title: w.title, button: '💾 Kaydet', done: 'Kaydedildi ✓',
+      body: h`<div class="ticks">${tick('is_featured', '⭐ Öne çıkan', w.is_featured)}${tick('ours', '⭐ BizdenBize düzenliyor', w.host_type === 'bizdenbize')}</div>
+        ${choice('kind', 'Tür', [['upcoming', 'Canlı'], ['recorded', 'Kayıtlı (video)']], w.kind)}${line('recording_url', 'Kayıt adresi (yalnız “Kayıtlı” için)', w.recording_url, h`inputmode="url" placeholder="https://…"`)}`,
+      run: (v) => {
+        const address = bbWeb(v.recording_url);
+        if (v.recording_url && !address) throw stop('Kayıt adresi tam bir web adresi olmalı, örneğin https://youtu.be/…');
+        if (v.kind === 'recorded' && !address) throw stop('Kayıtlı bir webinar için kayıt adresini yaz.');
+        return change('webinars', w.id, { is_featured: v.is_featured, host_type: v.ours ? 'bizdenbize' : 'community', kind: v.kind, recording_url: address || null });
+      },
+    }),
+
+    // Reviews of a stay have no owner function in the database: the three steps stand here
+    removeReview(r) {
+      let noted = false;
+      ask({
+        title: 'Değerlendirme kaldırılsın mı?', text: `${NAMES[r.reviewer_id] || 'Üye'} → ${NAMES[r.reviewee_id] || 'Üye'}: “${LISTS.reviews.title(r)}”\n\nKalıcı olarak silinir, geri alınamaz. Sebep yazan kişiye bildirilir ve kayda geçer.`,
+        body: REASON_FIELD, button: '🗑 Kaldır', danger: true, done: 'Kaldırıldı. Sebep kayda geçti.',
+        run: async (v) => {
+          if (!noted) await logged({ user_id: r.reviewer_id, action: 'content_removed', reason_code: 'rules_violation', reason_text: v.reason, target_type: 'swap_review', target_id: String(r.id), target_text: r.comment || null });
+          noted = true;
+          await bbDelete('swap_reviews', r.id).catch((e) => { throw stop(`Sebep kayda geçti, ama değerlendirme silinemedi. ${why(e)}`); });
+          try { await bbRpc('bb_admin_notify', { p_title: 'Bir içeriğin kaldırıldı', p_body: `Sebep: ${v.reason}\nKatılmıyorsan iletişim sayfasından bize yazabilirsin.`, p_link: 'iletisim.html', p_user: r.reviewer_id }); } catch (e) { return 'Kaldırıldı ve kayda geçti, ama yazan kişiye haber gönderilemedi.'; }
+        },
+      });
+    },
+
+    // Suggestions and library
+    suggestionDone: (s, b) => act(b, () => change('suggestions', s.id, { status: s.status === 'done' ? 'new' : 'done' }), s.status === 'done' ? 'Öneri yeniden açıldı.' : 'Öneri işlendi ✓'),
+    suggestionDelete: (s) => sure('Öneri silinsin mi?', `“${LISTS.suggestions.title(s)}” kalıcı olarak silinir.`, '🗑 Sil', () => bbDelete('suggestions', s.id), 'Öneri silindi.'),
+    suggestion(s) {
+      const url = bbWeb(s.url), from = institution(url);
+      ask({
+        title: 'Öneriyi kütüphaneye aktar', button: '📚 Kütüphaneye ekle',
+        text: `Öneren sayfa: ${WORD[s.source_page] || s.source_page || '—'} · Önerilen konu: ${topic(s.category)}${from && `\nKurum adı bağlantıdan dolduruldu, kontrol et.`}\n${s.submitted_by ? 'Eklenince öneren üyeye bildirim gider.' : 'Bu öneride gönderen kayıtlı değil, bildirim gitmez.'}`,
+        body: resourceFields({ title: s.title, source: from, url: url || s.url, description: s.description, category: LIB_CATS[s.category] ? s.category : (OLD_TOPIC[s.category] || [])[0], type: LIB_TYPES[s.resource_type] && s.resource_type, lang: inTurkish(url) ? ['TR', 'DE'] : ['DE'] }),
+        run: async (v) => {
+          const data = resourceFrom(v);
+          await add('resources', data);
+          // From here on the source is in the library: a second try would add it twice, so the rest is only told
+          try { await change('suggestions', s.id, { status: 'done' }); } catch (e) { return '📚 Kaynak eklendi, ama öneri “işlendi” olarak işaretlenemedi. Listeden elle işaretle.'; }
+          if (!s.submitted_by) return '📚 Kaynak eklendi ✓';
+          try { await bbRpc('bb_admin_notify', { p_title: '💡 Önerin kütüphaneye eklendi', p_body: `"${data.title}" artık Kütüphane'de. Paylaştığın için teşekkürler!`, p_link: 'library.html', p_user: s.submitted_by }); } catch (e) { return '📚 Kaynak eklendi, ama öneren üyeye bildirim gönderilemedi.'; }
+          return '📚 Kaynak eklendi, öneren üyeye haber verildi ✓';
+        },
+      });
+    },
+    checked: (r, b) => act(b, () => change('resources', r.id, { last_verified: bbToday(), is_published: true, ...(r.caution === UNTESTED_NOTE && { caution: null }) }), '✓ Kontrol tarihi güncellendi.'), // a real warning stays
+    editResource: (r) => ask({ title: 'Kaynağı düzenle', body: resourceFields(r), button: 'Kaydet', done: '✓ Kaynak güncellendi.', run: (v) => bbSave('resources', resourceFrom(v), r.id, 'id').then(() => '') }),
+    broken: (r) => sure('Bağlantı bozuk mu?', `“${r.title}” yayından kaldırılır, listede kalır.`, 'Bozuk, yayından kaldır', () => change('resources', r.id, { is_published: false, last_verified: null, caution: 'Bağlantı çalışmıyor — yenisi bulunmalı.' }), 'Kaynak yayından kaldırıldı.'),
+    deleteResource: (r) => sure('Kaynak silinsin mi?', `“${r.title}” kütüphaneden kalıcı olarak silinir.`, '🗑 Sil', () => bbDelete('resources', r.id), 'Kaynak silindi.'),
+
+    // Messages, Gündem, reports
+    answered: (m, b) => act(b, () => change('contact_messages', m.id, { status: (m.status || 'new') === 'new' ? 'answered' : 'new' }), (m.status || 'new') === 'new' ? 'Mesaj cevaplandı ✓' : 'Mesaj yeniden açıldı.'),
+    messageDelete: (m) => sure('Mesaj silinsin mi?', `“${LISTS.messages.title(m)}” adlı kişinin mesajı kalıcı olarak silinir. Senin yazdığın cevap e-posta kutunda kalır.`, '🗑 Sil', () => bbDelete('contact_messages', m.id), 'Mesaj silindi.'),
+    editNews,
+    pinNews: (n, b) => act(b, () => change('community_news', n.id, { pinned: !n.pinned }), n.pinned ? 'Sabitleme kaldırıldı.' : 'Sabitlendi 📌'),
+    endNews: (n) => sure('Şimdi yayından kalksın mı?', `“${LISTS.gundem.title(n)}” silinmez, “Süresi dolmuş” altında kalır.`, '⏹ Şimdi bitir', () => bbSave('community_news', { expires_at: new Date().toISOString() }, n.id, 'id').then(() => ''), 'Yayından kaldırıldı.'),
+    deleteNews: (n) => sure('Gündem silinsin mi?', `“${LISTS.gundem.title(n)}” kalıcı olarak silinir.`, '🗑️ Sil', () => bbDelete('community_news', n.id), 'Gündem silindi.'),
+    reviewed: (r, b) => act(b, () => change('reports', r.id, { status: 'reviewed', reviewed_at: new Date().toISOString() }), 'Şikayet incelendi ✓'),
+    removeReported: (r) => removeContent(r.target_type, r.target_id, (r.target_text || r.target_name || typeName(r.target_type)).slice(0, 200)),
+    banReported: (r) => ban(r.target_user, r.target_name || 'Bu üye'),
+  };
+
+  // ── Forms on the page ── they return the sentence for the end, or nothing when a window goes on
+  const FORMS = {
+    async resource(form) {
+      await add('resources', resourceFrom(values(form)));
+      put($('new-resource'), resourceFields());
+      return '📚 Kaynak eklendi ve yayına alındı.';
+    },
+    notice(form) {
+      const v = values(form), chosen = form.querySelector('[name=user]:checked');
+      if (v.target === 'member' && !chosen) throw stop('Önce bir üye ara ve seç.');
+      if (v.target === 'city' && !v.city) throw stop('Şehri yaz.');
+      const to = v.target === 'member' ? chosen.parentElement.textContent.trim() : v.target === 'city' ? `${v.city} şehrindeki bütün onaylı üyeler` : `Bütün onaylı üyeler (${Number(COUNTS.members) || 'sayısı bilinmiyor'})`;
+      sure('Bildirim gönderilsin mi?', `Kime: ${to}\nBaşlık: ${v.title}\n\nGönderilen bildirim geri alınamaz.`, '🔔 Gönder', async () => {
+        const n = await bbRpc('bb_admin_notify', { p_title: v.title, p_body: v.body, p_link: v.link || null, p_user: v.target === 'member' ? chosen.value : null, p_city: v.target === 'city' ? v.city : null });
+        form.reset();
+        showTarget();
+        return `✅ ${Number(n)} kişiye gönderildi.`;
+      }, '', false);
+    },
+  };
+  function showTarget() {
+    const target = $('notice-form').elements.target.value;
+    $('notice-form').querySelectorAll('[data-target]').forEach((e) => { e.hidden = e.dataset.target !== target; });
+    $('notice-members').replaceChildren();
+  }
+  let memberTurn = 0;
+  async function findMembers() {
+    const box = $('notice-members'), text = $('notice-search').value.trim(), turn = ++memberTurn;
+    if (text.length < 2) { box.replaceChildren(); return; }
+    let rows;
+    try { rows = await bbRpc('bb_search_members', { p_text: text }); } catch (e) { if (turn === memberTurn) bbLoadFailed(box, findMembers); return; }
+    if (turn !== memberTurn) return;
+    put(box, rows.length ? rows.map((u) => h`<label class="tick"><input type="radio" name="user" value="${u.id}"> ${full(u) || 'İsimsiz üye'} · @${u.username || '—'}${u.city && ` · ${u.city}`}</label>`) : 'Üye bulunamadı.');
+  }
+
+  // ── Start ──
+  // The address says what is open: #reports, #businesses/claims, #content/tutors. So "back" and reloading work.
+  function route() {
+    const [id, part] = location.hash.slice(1).split('/'), section = $('section-' + id) || $('section-dashboard'), name = section.id.slice('section-'.length);
+    document.querySelectorAll('.section').forEach((s) => { s.hidden = s !== section; });
+    document.querySelectorAll('.nav-item').forEach((a) => {
+      const on = a.hash === '#' + name;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    $('mobile-nav-select').value = name;
+    $('topbar-title').textContent = section.dataset.title;
+    if (name === 'content') {
+      const boxes = [...section.querySelectorAll('[data-list]')], chosen = boxes.some((b) => b.dataset.list === part) ? part : 'listings';
+      boxes.forEach((b) => { b.parentElement.hidden = b.dataset.list !== chosen; });
+      section.querySelectorAll('a.tab-btn').forEach((a) => a.classList.toggle('active', a.hash === '#content/' + chosen));
+    } else if (LISTS[name] && Object.hasOwn(LISTS[name].tabs || {}, part) && now(name).tab !== part) {
+      Object.assign(now(name), { tab: part, rows: [], read: 0 });
+    }
+    if (name === 'dashboard') loadDashboard();
+    visibleLists().forEach((list) => load(list));
+    scrollTo(0, 0);
+  }
+
+  function listen() {
+    $('panel').addEventListener('click', (event) => {
+      const b = event.target.closest('button');
+      if (!b) return;
+      const box = b.closest('[data-list]'), name = box && box.dataset.list;
+      if (b.dataset.tab) { Object.assign(now(name), { tab: b.dataset.tab, rows: [], read: 0 }); load(name, LISTS[name].pick && now(name).all ? 'kept' : undefined); }
+      else if (b.matches('.list-more')) { b.disabled = true; load(name, 'more'); }
+      else if (b.dataset.do) DO[b.dataset.do](now(name).rows.find((r) => String(r.id) === b.closest('[data-id]').dataset.id), b, name);
+    });
+    $('panel').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.target, send = form.querySelector('[type=submit]'), error = form.querySelector('.form-error');
+      error.textContent = '';
+      send.disabled = true;
+      try {
+        const said = await FORMS[form.dataset.form](form);
+        if (said) { toast(said); refresh(); }
+      } catch (e) { error.textContent = why(e); }
+      send.disabled = false;
+    });
+    let timer = 0;
+    const soon = (run) => { clearTimeout(timer); timer = setTimeout(run, 300); };
+    document.querySelectorAll('[data-search]').forEach((field) => field.addEventListener('input', () => soon(() => {
+      const name = field.dataset.search;
+      SEARCH[name] = field.value;
+      Object.assign(now(name), { rows: [], read: 0 });
+      load(name, now(name).all ? 'kept' : undefined);
+    })));
+    $('notice-search').addEventListener('input', () => soon(findMembers));
+    $('notice-form').elements.target.addEventListener('change', showTarget);
+    $('mobile-nav-select').addEventListener('change', (event) => {
+      const to = event.target.value;
+      if (!to.endsWith('.html')) { location.hash = to; return; }
+      event.target.value = document.querySelector('.nav-item.active').hash.slice(1); // another page: "back" finds the list as it was
+      location.href = to;
+    });
+    addEventListener('hashchange', route);
+    setInterval(() => { if (!document.hidden) readCounts(); }, 120000); // new work appears by itself
+  }
+
+  async function start(me) {
+    const gate = $('gate');
+    if (!me) { bbLogin(); return; }
+    ME = me;
+    put(gate, 'Yükleniyor…');
+    let admin;
+    try { admin = await bbRpc('bb_is_admin'); } catch (e) { bbLoadFailed(gate, () => start(me)); return; }
+    if (admin !== true) {
+      put(gate, h`<p>Bu sayfa yalnız yöneticiler için.</p><a class="btn btn-primary" href="mahallem.html">← Mahallem'e dön</a>`);
+      return;
+    }
+    gate.hidden = true;
+    ['menu', 'mobile-nav-select', 'panel', 'admin-role'].forEach((id) => { $(id).hidden = false; });
+    put($('new-resource'), resourceFields());
+    listen();
+    showCounts();
+    route();
+    const [own] = await bbGet('profiles', `select=first_name,last_name&id=eq.${me}`).catch(() => []);
+    $('admin-name').textContent = full(own) || 'Admin';
+  }
+
+  const clock = () => { $('topbar-time').textContent = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); };
+  clock();
+  setInterval(clock, 10000);
+  bbReady(start);
+</script>
+  <script src="legal-footer.js" defer></script>
+<div id="bb-sandbox-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#D42B2B;color:#fff;font:600 12px/1.2 system-ui,sans-serif;text-align:center;padding:6px 8px;pointer-events:none;letter-spacing:.02em">SANDBOX — test environment, no real data</div></body>
+</html>

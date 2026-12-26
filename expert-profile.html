@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script src="auth-gate.js"></script>
+  <script src="bb-ortak.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>BizdenBize — Uzman Profili</title>
+<script src="platform-config.js"></script>
+  <style>
+    :root{--red:#D42B2B;--red2:#E8393A;--cream:#FAF7F2;--warm:#F0EAE0;--sand:#D4C5A9;--ink:#1A1208;--deep:#002266; --deep:#002266;--muted:#6B5E4E;--gold:#C9A84C;--green:#1E7B4B;--navy:#003399;--white:#FFFFFF;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Instrument Sans',sans-serif;background:var(--cream);color:var(--ink);}
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(250,247,242,.95);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,.4);}
+    .nav-right{display:flex;align-items:center;gap:10px;}
+
+    /* LAYOUT */
+    .page{padding:78px 24px 60px;max-width:860px;margin:0 auto;}
+
+    /* HERO */
+    .hero{background:var(--white);border:1px solid var(--sand);border-radius:20px;padding:32px;display:flex;gap:28px;align-items:flex-start;margin-bottom:20px;}
+    .hero-avatar{width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--white);flex-shrink:0;font-family:'Playfair Display',serif;}
+    .hero-info{flex:1;min-width:0;}
+    .hero-name{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--ink);line-height:1.2;margin-bottom:4px;overflow-wrap:anywhere;}
+    .hero-title{font-size:15px;color:var(--muted);margin-bottom:12px;overflow-wrap:anywhere;}
+    .hero-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+    .badge{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;}
+    .badge-verified{background:rgba(30,123,75,.1);color:var(--green);border:1px solid rgba(30,123,75,.2);}
+    .badge-cat{background:rgba(27,58,140,.08);color:var(--navy);border:1px solid rgba(27,58,140,.15);}
+    .badge-lang{background:var(--warm);color:var(--muted);border:1px solid var(--sand);}
+    .hero-bio{font-size:14px;color:var(--muted);line-height:1.7;overflow-wrap:anywhere;}
+    .hero-cta{margin-top:18px;}
+    .btn-primary{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;background:var(--red);color:var(--white);border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;font-family:'Instrument Sans',sans-serif;transition:background .15s;}
+    .btn-primary:hover{background:var(--red2);}
+
+    /* STATS ROW */
+    .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;}
+    .stat-card{background:var(--white);border:1px solid var(--sand);border-radius:14px;padding:20px 16px;text-align:center;}
+    .stat-val{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;line-height:1;margin-bottom:4px;}
+    .stat-label{font-size:12px;color:var(--muted);}
+    .stat-stars{font-size:20px;line-height:1;margin-bottom:4px;}
+
+    /* REVIEWS SECTION */
+    .section-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+    .review-list{display:flex;flex-direction:column;gap:10px;}
+    .review-item{background:var(--white);border:1px solid var(--sand);border-radius:12px;padding:16px 18px;}
+    .review-stars{font-size:16px;margin-bottom:6px;}
+    .review-comment{font-size:13px;color:var(--ink);line-height:1.6;font-style:italic;overflow-wrap:anywhere;}
+    .review-meta{font-size:11px;color:var(--muted);margin-top:8px;}
+    .review-cat{font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--warm);color:var(--muted);display:inline-block;margin-bottom:6px;}
+
+    /* Direct ask modal */
+    .modal-overlay{position:fixed;inset:0;z-index:400;background:rgba(26,18,8,.6);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+    .modal-overlay.open{display:flex;}
+    .modal-box{background:var(--white);border-radius:20px;max-width:500px;width:92%;animation:popIn .3s ease;display:flex;flex-direction:column;max-height:92vh;}
+    @keyframes popIn{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+    .modal-head{padding:24px 24px 16px;border-bottom:1px solid var(--warm);flex-shrink:0;}
+    .modal-body{padding:20px 24px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:14px;}
+    .modal-foot{padding:16px 24px 24px;border-top:1px solid var(--warm);flex-shrink:0;}
+    .field-label{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block;}
+    .cat-select{width:100%;padding:10px 14px;border:1.5px solid var(--sand);border-radius:9px;font-family:'Instrument Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .2s;}
+    .cat-select:focus{border-color:var(--ink);}
+    .question-ta{width:100%;padding:12px 14px;border:1.5px solid var(--sand);border-radius:9px;font-family:'Instrument Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--white);outline:none;resize:vertical;min-height:120px;line-height:1.6;transition:border-color .2s;}
+    .question-ta:focus{border-color:var(--ink);}
+    .btn-confirm{display:block;width:100%;text-align:center;text-decoration:none;padding:13px;background:var(--green);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:background .15s;}
+    .btn-confirm:hover{background:#176040;}
+    .btn-confirm:disabled{background:var(--sand);cursor:not-allowed;}
+    .btn-cancel{width:100%;padding:11px;background:none;color:var(--muted);border:1.5px solid var(--sand);border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;margin-top:8px;transition:all .15s;}
+    .btn-cancel:hover{border-color:var(--red);color:var(--red);}
+
+    /* REPORT */
+    .btn-report-expert{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:none;border:1.5px solid rgba(212,43,43,.2);border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .15s;}
+    .btn-report-expert:hover{border-color:var(--red);color:var(--red);background:rgba(212,43,43,.04);}
+    .no-reviews-icon{font-size:32px;margin-bottom:8px;}
+    .no-reviews-text{font-size:13px;color:var(--muted);}
+
+    /* ERROR */
+    .error-state{text-align:center;padding:80px 20px;}
+    .error-icon{font-size:48px;margin-bottom:16px;}
+    .error-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:8px;}
+    .error-sub{font-size:14px;color:var(--muted);}
+
+    @media(max-width:640px){
+      nav{padding:0 12px;}
+      .nav-right{gap:6px;}
+      .nav-right a{padding:8px 10px!important;}
+      .nav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);} /* only the icon; screen readers still read the word */
+      .hero{flex-direction:column;gap:20px;padding:20px;}
+      .stats-row{grid-template-columns:1fr 1fr;}
+      .stats-row .stat-card:nth-child(3){grid-column:1/-1;}
+      .hero-name{font-size:22px;}
+    }
+
+    /* OWNER PANEL — private, visible only to the logged-in expert viewing their own profile */
+    .owner-panel{margin-top:32px;border:1.5px dashed var(--navy);border-radius:20px;padding:24px;background:rgba(27,58,140,.03);}
+    .owner-panel-head{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+    .owner-panel-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--ink);}
+    .owner-panel-note{font-size:12px;color:var(--muted);margin-bottom:16px;}
+    .owner-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+    .owner-tab{padding:7px 14px;border-radius:20px;border:1.5px solid var(--sand);background:var(--white);font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .15s;}
+    .owner-tab.active{background:var(--navy);border-color:var(--navy);color:var(--white);}
+    .owner-card{background:var(--white);border:1px solid var(--sand);border-radius:14px;padding:16px 18px;margin-bottom:10px;}
+    .owner-card.urgent{border-color:var(--red);}
+    .owner-card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+    .owner-card-user{font-size:13px;font-weight:600;color:var(--ink);flex:1;}
+    .owner-card-status{font-size:10px;font-weight:600;padding:3px 10px;border-radius:20px;flex-shrink:0;}
+    .owner-status-pending{background:rgba(201,168,76,.15);color:#854F0B;}
+    .owner-status-assigned{background:rgba(27,58,140,.1);color:var(--navy);}
+    .owner-status-answered{background:rgba(30,123,75,.1);color:var(--green);}
+    .owner-card-time{font-size:11px;color:var(--muted);flex-shrink:0;}
+    .owner-question{font-size:13px;color:var(--ink);line-height:1.6;margin-bottom:12px;padding:12px;background:var(--cream);border-radius:8px;border-left:3px solid var(--navy);}
+    .owner-abibot-answer{font-size:13px;color:var(--ink);line-height:1.6;margin-bottom:12px;padding:14px 16px;background:#FFF9EC;border:1.5px solid #E8D9A8;border-left:4px solid var(--gold);border-radius:8px;}
+    .owner-abibot-label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A6D1F;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+    .owner-abibot-toggle{font-size:12px;font-weight:600;color:var(--navy);cursor:pointer;margin-top:6px;display:inline-block;}
+    .owner-abibot-body.collapsed{max-height:90px;overflow:hidden;position:relative;mask-image:linear-gradient(to bottom, black 50%, transparent 100%);-webkit-mask-image:linear-gradient(to bottom, black 50%, transparent 100%);}
+    .owner-response-ta{width:100%;padding:11px 13px;border:1.5px solid var(--sand);border-radius:9px;font-family:'Instrument Sans',sans-serif;font-size:13px;color:var(--ink);background:var(--white);outline:none;resize:vertical;min-height:100px;line-height:1.6;margin-bottom:8px;}
+    .owner-response-ta:focus{border-color:var(--navy);}
+    .owner-submit-btn{padding:9px 20px;background:var(--green);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;}
+    .owner-submit-btn:disabled{background:var(--sand);cursor:not-allowed;}
+    .owner-answered-box{padding:12px;background:rgba(30,123,75,.05);border-radius:8px;border-left:3px solid var(--green);font-size:13px;color:var(--ink);line-height:1.6;}
+    .owner-unclaimed-note{padding:11px 13px;background:var(--warm);border-radius:8px;border-left:3px solid var(--sand);font-size:12px;color:var(--muted);}
+    .owner-empty{text-align:center;padding:24px;font-size:13px;color:var(--muted);}
+    .owner-more{display:block;margin:4px auto 0;padding:9px 18px;background:none;border:1.5px solid var(--sand);border-radius:8px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;font-family:'Instrument Sans',sans-serif;}
+    .owner-error{font-size:12.5px;font-weight:600;color:#B00020;margin-top:8px;}
+    .owner-error:empty{display:none;}
+  </style>
+  <!-- Loaded here, not at the end of <body>: this page calls
+       mhTranslateMenuHtml() as soon as its fetch resolves, which can
+       beat a bottom-of-page script and throw before anything renders. -->
+  <script src="translate-widget.js"></script>
+  <link rel="stylesheet" href="brand.css">
+<script src="lang.js"></script>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
+  <div class="nav-right">
+    <a href="uzmanlar.html" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;background:var(--navy,#003399);border:none;border-radius:9px;padding:9px 16px;font-size:13.5px;font-weight:700;color:#fff;cursor:pointer;font-family:'Instrument Sans',sans-serif;box-shadow:0 2px 8px rgba(27,58,140,.3);">← <span class="nav-word">Tüm Uzmanlar</span></a>
+    <a href="abibot.html" class="btn-primary" style="font-size:12px;padding:8px 16px;">🤖 <span class="nav-word">AbiBOT</span></a>
+    <div class="nav-avatar" id="nav-avatar" onclick="toggleAvatarMenu()" title="Profilim" style="position:relative;width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;cursor:pointer;">—</div>
+    <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
+      <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
+      <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
+      <button onclick="bbLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+    </div>
+  </div>
+</nav>
+<script>
+    bbMenuPicture();
+</script>
+
+<div class="page" id="page-content">
+  <div class="loading">
+    <div style="font-size:32px;margin-bottom:12px;">⏳</div>
+    <div>Uzman profili yükleniyor...</div>
+  </div>
+</div>
+
+<footer style="background:var(--deep, #002266);color:rgba(255,255,255,.55);font-family:'Instrument Sans',sans-serif;padding:56px 24px 32px;margin-top:auto;">
+  <div style="max-width:1100px;margin:0 auto;">
+
+    <!-- Top row -->
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.08);">
+
+      <!-- Brand -->
+      <div>
+        <div class="bb-logo bb-logo--plain">Bizden<span>Bize</span></div>
+        <p style="font-size:13px;line-height:1.7;max-width:280px;margin-bottom:16px;">Avrupa'daki Türk topluluğu için güvenilir dijital platform. Mahallenle bağlan, bilgine ulaş, işini bul.</p>
+        <!-- Social -->
+        <div style="display:flex;gap:10px;margin-top:4px;">
+          <a href="https://instagram.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="Instagram">📸</a>
+          <a href="https://tiktok.com/@bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="TikTok">🎵</a>
+          <a href="https://facebook.com/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="Facebook">👤</a>
+          <a href="https://wa.me/bizdenbize" target="_blank" rel="noopener" style="width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.08)'" title="WhatsApp">💬</a>
+        </div>
+      </div>
+
+      <!-- Platform -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Platform</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="mahallem.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🏘️ Mahallem</a>
+          <a href="classifieds.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🛍️ İlanlar</a>
+          <a href="events.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🎉 Etkinlikler</a>
+          <a href="business.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🏢 İşletmeler</a>
+          <a href="is-guc.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">💼 İş Ver & Bul</a>
+          <a href="ogrenim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🎓 Öğrenim</a>
+          <a href="library.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">📚 Kütüphane</a>
+          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🤖 AbiBOT</a>
+        </div>
+      </div>
+
+      <!-- Destek -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Destek</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="hakkimizda.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Hakkımızda</a>
+          <a href="sss.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">SSS</a>
+          <a href="iletisim.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">İletişim</a>
+          <a href="mailto:support@bizdenbize.com" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">support@bizdenbize.com</a>
+          <a href="abibot.html" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">🤖 AbiBOT'a Sor</a>
+        </div>
+      </div>
+
+      <!-- Yasal -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;">Yasal</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <a href="legal.html#privacy" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Gizlilik Politikası</a>
+          <a href="legal.html#terms" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Kullanım Koşulları</a>
+          <a href="legal.html#cookies" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Çerez Politikası</a>
+          <a href="legal.html#impressum" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">Impressum</a>
+          <a href="legal.html#section-listings" style="font-size:13px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.55)'">İlan Kuralları</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:20px;flex-wrap:wrap;gap:10px;">
+      <div style="font-size:12px;color:rgba(255,255,255,.25);">© <span data-bb-year>2026</span> BizdenBize. Tüm hakları saklıdır.</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.2);">BizdenBize bu platformdaki üçüncü taraf içerik ve ilanlardan sorumlu değildir.</div>
+    </div>
+
+  </div>
+
+  <style>
+    @media (max-width: 768px) {
+      footer > div > div:first-child { grid-template-columns: 1fr 1fr !important; gap: 28px !important; }
+      footer > div > div:first-child > div:first-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 480px) {
+      footer > div > div:first-child { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</footer>
+
+<script type="module">
+  import { createClient } from '/supabase.js';
+
+  const SUPABASE_URL  = 'https://nsizpnhffjmockgeyqto.supabase.co';
+  const SUPABASE_ANON = 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+  const CAT_ICONS = window.BB_CONFIG.categoryIcons;
+  const CAT_NAMES = window.BB_CONFIG.categoryLabels;
+  const LANG_FLAGS = { tr:'🇹🇷', de:'🇩🇪', en:'🇬🇧', fr:'🇫🇷', nl:'🇳🇱' };
+  const AVATAR_COLORS = ['#D42B2B','#003399','#1E7B4B','#897234','#185FA5','#7B4B8C'];
+  const category = (c) => `${CAT_ICONS[c] || ''} ${escBB(CAT_NAMES[c] || c)}`;
+  const TRY_AGAIN = 'Şu an olmadı. İnternetini kontrol edip tekrar dene.';
+  const reason = (error) => (error?.code === 'P0001' ? error.message : TRY_AGAIN); // P0001: the database refuses with a sentence for people
+
+  // Get expert_id from URL
+  const params = new URLSearchParams(window.location.search);
+  const expertId = params.get('id');
+
+  let session = null;
+  let expert = null; // what every member sees
+  let own = null;    // the own row with phone and state, only when the visitor is this expert
+  const isLive = () => !!own && own.is_active && (own.status || 'approved') === 'approved';
+
+  async function loadProfile() {
+    session = (await supabase.auth.getSession()).data.session;
+    if (!session) { bbLogin(); return; }
+
+    const [profileRes, ratingsRes] = await Promise.all([
+      supabase.from('experts_public')
+        .select('id,profile_id,first_name,last_name,title,bio,categories,languages,is_verified,website,free_consult,free_consult_note,whatsapp_number,rating,review_count,response_count,avg_response_hours')
+        .eq('id', expertId).maybeSingle(),
+      supabase.from('expert_ratings_public')
+        .select('category,rating,rating_comment,rated_at')
+        .eq('expert_id', expertId).order('rated_at', { ascending: false }).limit(10)
+    ]);
+    const badAddress = profileRes.error?.code === '22P02'; // the id in the address is not an id
+    if (profileRes.error && !badAddress) { showLoadError(); return; }
+    expert = profileRes.data;
+
+    // Not in the list: it can be the own profile, which is still waiting for approval.
+    let ownFailed = false;
+    if (!badAddress && (!expert || expert.profile_id === session.user.id)) {
+      const { data, error } = await ownRow(supabase.from('experts'));
+      own = data; ownFailed = !!error;
+    }
+    if (!expert && ownFailed) { showLoadError(); return; }
+    if (!expert && !own) {
+      showError('Uzman bulunamadı', 'Bu profile ait bir uzman bulunamadı.');
+      return;
+    }
+    if (!expert) {
+      expert = { ...own, profile_id: session.user.id, whatsapp_number: null,
+                 first_name: own.profiles?.first_name, last_name: own.profiles?.last_name };
+    }
+
+    renderProfile(ratingsRes.error ? null : ratingsRes.data);
+    if (own) injectOwnerPanel();
+    else if (ownFailed) document.getElementById('page-content').insertAdjacentHTML('beforeend', `<div class="owner-panel" id="owner-panel">${LOAD_FAILED}</div>`);
+    else if (params.get('ask') === '1') openAskModal(); // now the categories of the expert are known
+  }
+
+  // Reads or changes the own row and gives it back. Phone and state are only asked for together with the own profile_id: never the row of somebody else.
+  const ownRow = (query) => query
+    .select('id,title,bio,categories,languages,website,free_consult,free_consult_note,status,is_active,is_verified,phone,phone_verified,whatsapp_number,whatsapp_enabled,profiles:profile_id(first_name,last_name)')
+    .eq('id', expertId).eq('profile_id', session.user.id).maybeSingle();
+
+  // The e-mail is an extra: when it fails, the question or the answer is saved all the same.
+  async function sendMail(type, reviewId) {
+    if (!reviewId) return;
+    try {
+      const res = await fetch(SUPABASE_URL + '/functions/v1/notify-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON, Authorization: 'Bearer ' + await bbToken() },
+        body: JSON.stringify({ type, review_id: reviewId })
+      });
+      if (!res.ok) console.warn('E-mail not sent:', res.status);
+    } catch (e) { console.warn('E-mail not sent:', e); }
+  }
+
+  // ===== OWNER PANEL (private — only the logged-in expert viewing their own profile) =====
+  let myQuestions = [];     // assigned to me, and the pool of my categories
+  let myQuestionsFailed = false;
+  let myAnsweredLimit = 30; // of the answered ones only the newest, more on request
+  let myAnsweredMore = false;
+  let myFilter = 'all';
+  const myDrafts = new Map(); // answers that are being typed; they stay when the list is drawn again
+
+  const OWNER_STATUS_LABELS = { pending:'Bekliyor', assigned:'Atandı', in_review:'İncelemede', answered:'Yanıtlandı', closed:'Kapatıldı' };
+  const LOAD_FAILED = '<div class="owner-empty" role="alert">Yüklenemedi. <button class="owner-more" onclick="location.reload()">Tekrar dene</button></div>';
+
+  async function loadMyQuestions() {
+    const mine = () => supabase.from('expert_reviews')
+      .select('id,category,question,abibot_answer,expert_response,status,claim_status,created_at,asker:profiles_public!user_id(first_name,last_name)')
+      .eq('expert_id', own.id);
+    const [open, answered, pool] = await Promise.all([
+      mine().in('status', ['pending', 'assigned', 'in_review']).order('created_at', { ascending: false }),
+      mine().in('status', ['answered', 'closed']).order('answered_at', { ascending: false, nullsFirst: false }).limit(myAnsweredLimit + 1),
+      isLive() ? bbRpc('bb_question_pool').catch(() => null) : []
+    ]);
+    myQuestionsFailed = !!(open.error || answered.error || !pool);
+    myAnsweredMore = (answered.data || []).length > myAnsweredLimit;
+    myQuestions = [...(open.data || []), ...(answered.data || []).slice(0, myAnsweredLimit),
+      ...(pool || []).map(q => ({ ...q, status: 'pending', inPool: true }))]
+      .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+    renderMyReviews();
+  }
+
+  function myTimeAgo(date) {
+    const diff = Date.now() - new Date(date).getTime();
+    const h = Math.floor(diff / 3600000);
+    const d = Math.floor(diff / 86400000);
+    if (h < 1) return 'Az önce';
+    if (h < 24) return `${h} saat önce`;
+    return `${d} gün önce`;
+  }
+
+  function myMdToHtml(text) {
+    return escBB(text).replace(/\n/g, '<br>');
+  }
+
+  // AbiBOT's stored answers contain real markdown (headers, bold, bullet lists) —
+  // this renders it properly instead of showing raw # / ** / - characters to the expert.
+  // The text is escaped first: only the tags written here are HTML.
+  function renderAbibotMarkdown(text) {
+    if (!text) return '';
+    const lines = escBB(text).split('\n');
+    let html = '';
+    let inList = false;
+    for (let line of lines) {
+      line = line.trim();
+      if (!line) { if (inList) { html += '</ul>'; inList = false; } continue; }
+
+      const inlineBold = (s) => s.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+      if (/^###\s+/.test(line)) {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<div style="font-size:13px;font-weight:700;color:var(--ink);margin:12px 0 4px;">${inlineBold(line.replace(/^###\s+/, ''))}</div>`;
+      } else if (/^##\s+/.test(line)) {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<div style="font-size:14px;font-weight:700;color:var(--ink);margin:14px 0 6px;">${inlineBold(line.replace(/^##\s+/, ''))}</div>`;
+      } else if (/^#\s+/.test(line)) {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<div style="font-size:15px;font-weight:700;color:var(--ink);margin:14px 0 6px;">${inlineBold(line.replace(/^#\s+/, ''))}</div>`;
+      } else if (/^-\s+/.test(line)) {
+        if (!inList) { html += '<ul style="margin:4px 0 8px;padding-left:20px;">'; inList = true; }
+        html += `<li style="margin-bottom:3px;">${inlineBold(line.replace(/^-\s+/, ''))}</li>`;
+      } else {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<div style="margin-bottom:6px;">${inlineBold(line)}</div>`;
+      }
+    }
+    if (inList) html += '</ul>';
+    return html;
+  }
+
+  window.renderOwnerExpertise = function renderOwnerExpertise(message = '') {
+    const box = document.getElementById('owner-expertise');
+    if (!box) return;
+    const cats = own.categories || [];
+    const rows = [['Unvan:', own.title || '—'],
+                  ['Tanıtım:', own.bio || '—']];
+    box.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+        ${cats.length
+          ? cats.map(c => `<span style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;background:rgba(27,58,140,.07);border:1px solid rgba(27,58,140,.2);border-radius:20px;font-size:12.5px;font-weight:600;color:var(--navy,#003399);">${category(c)}</span>`).join('')
+          : '<span style="font-size:12.5px;color:var(--muted);">Henüz uzmanlık alanı tanımlanmamış.</span>'}
+      </div>
+      ${rows.map(([k, v]) => `<div style="font-size:12.5px;color:var(--muted);margin-bottom:4px;"><strong style="color:var(--ink);">${k}</strong> <span data-no-translate>${escBB(v)}</span></div>`).join('')}
+      <div role="status" style="font-size:12.5px;font-weight:600;color:var(--green);">${message}</div>
+      <button onclick="openExpertiseEdit()" style="margin-top:12px;padding:8px 16px;background:var(--navy,#003399);color:#fff;border:none;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;">✏️ Düzenle</button>`;
+  };
+
+  // ---- editing your own expertise ------------------------------------
+  // Writes to the own row of `experts`. The database decides whether the profile has to be approved again
+  // and gives back the stored row: that is what the page shows then.
+  window.openExpertiseEdit = function openExpertiseEdit() {
+    const box = document.getElementById('owner-expertise');
+    if (!box) return;
+    const cfg   = window.BB_CONFIG || {};
+    const cats  = cfg.categories || [];
+    const langs = cfg.languages || [];
+    const e     = own;
+    const mine     = e.categories || [];
+    const myLangs  = e.languages || [];
+    const cb = (id, label, checked, group) =>
+      `<label style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1.5px solid var(--sand);border-radius:20px;font-size:12.5px;cursor:pointer;background:#fff;">
+         <input type="checkbox" class="${group}" value="${id}" ${checked ? 'checked' : ''}> ${label}
+       </label>`;
+    box.innerHTML = `
+      <div style="margin-bottom:10px;">
+        <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Uzmanlık Alanları</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${cats.map(c => cb(c.id, `${c.icon || ''} ${c.label}`, mine.includes(c.id), 'exp-cat')).join('')}
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Diller</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${langs.map(l => cb(l.id, l.label, myLangs.includes(l.id), 'exp-lang')).join('')}
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label for="exp-title" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Unvan</label>
+        <input id="exp-title" type="text" value="${escBB(e.title || '')}" maxlength="80" style="width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label for="exp-bio" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Tanıtım</label>
+        <textarea id="exp-bio" rows="4" maxlength="600" style="width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;resize:vertical;">${escBB(e.bio || '')}</textarea>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label for="exp-website" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Web sitesi</label>
+        <input id="exp-website" type="url" value="${escBB(e.website || '')}" maxlength="200" placeholder="https://www.ornek.de" style="width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;">
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Ücretsiz hizmet</div>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer;margin-bottom:8px;">
+          <input type="checkbox" id="exp-free" ${e.free_consult ? 'checked' : ''} onchange="document.getElementById('exp-free-note').style.display = this.checked ? '' : 'none'" style="margin-top:3px;">
+          <span>İlk görüşmem / ön değerlendirmem ücretsiz</span>
+        </label>
+        <input id="exp-free-note" type="text" value="${escBB(e.free_consult_note || '')}" maxlength="120" placeholder="Örn: ilk 15 dakika ücretsiz" aria-label="Ücretsiz hizmetin kısa açıklaması" style="${e.free_consult ? '' : 'display:none;'}width:100%;padding:9px 12px;border:1.5px solid var(--sand);border-radius:8px;font-family:inherit;font-size:13px;">
+      </div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px;">Unvanını veya uzmanlık alanlarını değiştirirsen ekibimiz profilini yeniden onaylar. O zamana kadar listede görünmezsin ve soru cevaplayamazsın.</div>
+      <div id="exp-msg" role="alert" style="display:none;font-size:12px;margin-bottom:8px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button id="exp-save" onclick="saveExpertise()" style="padding:9px 18px;background:var(--navy,#003399);color:#fff;border:none;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Kaydet</button>
+        <button onclick="renderOwnerExpertise()" style="padding:9px 18px;background:none;border:1.5px solid var(--sand);color:var(--muted);border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">İptal</button>
+      </div>`;
+  };
+
+  window.saveExpertise = async function saveExpertise() {
+    const msg = document.getElementById('exp-msg');
+    const btn = document.getElementById('exp-save');
+    const show = (text) => {
+      msg.textContent = text;
+      msg.style.color = '#D42B2B';
+      msg.style.display = 'block';
+    };
+    const picked = g => Array.from(document.querySelectorAll('.' + g + ':checked')).map(el => el.value);
+    const typed = id => document.getElementById(id).value.trim();
+    let website = typed('exp-website').replace(/^http:/i, 'https:');
+    if (website && !/^https:/i.test(website)) website = 'https://' + website; // "www.ornek.de" is enough
+    const free = document.getElementById('exp-free').checked;
+    const next = {
+      categories: picked('exp-cat'), languages: picked('exp-lang'), title: typed('exp-title'), bio: typed('exp-bio'),
+      website: website || null, free_consult: free, free_consult_note: (free && typed('exp-free-note')) || null
+    };
+    if (website && !/\.\w/.test(bbUrl(website))) { show('Web sitesi adresi geçerli görünmüyor (örn: https://www.ornek.de).'); return; }
+
+    // Routing depends on categories, so an empty set would quietly remove
+    // this expert from every question queue.
+    if (!next.categories.length) { show('En az bir uzmanlık alanı seçmelisiniz.'); return; }
+    if (!next.title) { show('Unvan boş bırakılamaz.'); return; }
+
+    // Only what was changed is sent
+    const plain = v => JSON.stringify(Array.isArray(v) ? [...v].sort() : v || null);
+    const changed = Object.fromEntries(Object.entries(next).filter(([k, v]) => plain(v) !== plain(own[k])));
+    if (!Object.keys(changed).length) { renderOwnerExpertise(); return; }
+
+    btn.disabled = true; btn.textContent = 'Kaydediliyor...';
+    const { data, error } = await ownRow(supabase.from('experts').update(changed));
+    if (error || !data) {
+      console.error('Expertise save error:', error);
+      btn.disabled = false; btn.textContent = 'Kaydet';
+      show(reason(error));
+      return;
+    }
+    Object.assign(own, data);
+    Object.keys(next).forEach(k => { expert[k] = own[k]; });
+    document.getElementById('expert-hero').outerHTML = heroHtml();
+    renderOwnerExpertise(own.status === 'pending' ? 'Kaydedildi. Değişikliğin onay bekliyor.' : 'Kaydedildi.');
+    renderMyReviews(); // while waiting for approval no question can be answered
+  };
+
+  function injectOwnerPanel() {
+    if (document.getElementById('owner-panel')) return; // already injected
+    injectPhonePanel();
+    injectWhatsappPanel();
+    const wrap = document.createElement('div');
+    wrap.className = 'owner-panel';
+    wrap.id = 'owner-panel';
+    wrap.innerHTML = `
+      <div class="owner-panel-head">
+        <div class="owner-panel-title">🎓 Uzmanlık Alanlarım</div>
+      </div>
+      <div class="owner-panel-note">Profilinizde görünen uzmanlık alanlarınız. Sorular size bu alanlara göre yönlendirilir.</div>
+      <div id="owner-expertise" style="margin-bottom:22px;"></div>
+
+      <div class="owner-panel-head">
+        <div class="owner-panel-title">🔒 Sorularım</div>
+      </div>
+      <div class="owner-panel-note">Bu bölümü yalnızca siz görebilirsiniz — size atanan sorular ve ekip havuzundaki atanmamış sorular burada listelenir.</div>
+      <div class="owner-tabs" id="owner-tabs">
+        <button class="owner-tab active" onclick="setMyFilter('all', this)">Tümü</button>
+        <button class="owner-tab" onclick="setMyFilter('assigned', this)">Bana Atanan</button>
+        <button class="owner-tab" onclick="setMyFilter('pool', this)">Ekip Havuzu</button>
+        <button class="owner-tab" onclick="setMyFilter('answered', this)">Yanıtladıklarım</button>
+      </div>
+      <div id="owner-reviews-list"><div class="owner-empty">Yükleniyor...</div></div>
+    `;
+    document.getElementById('page-content').appendChild(wrap);
+    document.getElementById('owner-reviews-list').addEventListener('input', (event) => {
+      const field = event.target.closest('.owner-response-ta');
+      if (field) myDrafts.set(field.dataset.id, field.value);
+    });
+    renderOwnerExpertise();
+    loadMyQuestions();
+  }
+
+  let changingPhone = false; // the form for a new number is open
+  let codeAccepted = '';     // number whose code was right, in case only the saving failed
+
+  function injectPhonePanel() {
+    const wrap = document.createElement('div');
+    wrap.className = 'owner-panel';
+    wrap.id = 'phone-panel';
+    wrap.innerHTML = `
+      <div class="owner-panel-head">
+        <div class="owner-panel-title">📱 Telefon Doğrulama</div>
+      </div>
+      <div class="owner-panel-note">Bu bilgi yalnızca siz ve ekibimiz tarafından görülür.</div>
+      <div id="phone-panel-body"></div>
+    `;
+    document.getElementById('page-content').appendChild(wrap);
+    renderPhonePanel();
+  }
+
+  function renderPhonePanel() {
+    const body = document.getElementById('phone-panel-body');
+    if (own.phone_verified && own.phone && !changingPhone) {
+      body.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;background:rgba(30,123,75,.06);border:1px solid rgba(30,123,75,.2);border-radius:9px;">
+          <div style="font-size:13px;font-weight:600;color:var(--green);">✅ Doğrulandı: ${escBB(own.phone)}</div>
+          <button onclick="window._startPhoneChange()" style="padding:7px 14px;background:none;border:1.5px solid var(--sand);border-radius:8px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;font-family:'Instrument Sans',sans-serif;">Numarayı Değiştir</button>
+        </div>`;
+    } else {
+      body.innerHTML = `
+        <div style="padding:10px 14px;background:rgba(212,43,43,.05);border:1px solid rgba(212,43,43,.15);border-radius:9px;font-size:13px;color:var(--muted);margin-bottom:12px;">
+          ⚠️ Telefon numaranız henüz doğrulanmadı. Doğrulama, uzman profilinizin güvenilirliği için gereklidir.
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input type="tel" class="cat-select" id="phone-panel-input" aria-label="Telefon numarası" placeholder="+49 151 234 5678" style="flex:1;min-width:0;" value="${escBB(own.phone || '')}">
+          <button onclick="window._sendExpertPhoneOtp()" id="phone-panel-send-btn" style="flex-shrink:0;padding:0 18px;background:var(--navy);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Doğrula</button>
+        </div>
+        <div id="phone-panel-otp-box" style="display:none;margin-top:10px;padding:14px;background:var(--warm);border:1.5px solid var(--sand);border-radius:9px;">
+          <label class="field-label" for="phone-panel-otp">Doğrulama Kodu</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" class="cat-select" id="phone-panel-otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 haneli kod" maxlength="6" style="flex:1;min-width:0;">
+            <button onclick="window._verifyExpertPhoneOtp()" style="flex-shrink:0;padding:0 18px;background:var(--green);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Onayla</button>
+          </div>
+        </div>
+        <div id="phone-panel-otp-msg" role="status" style="font-size:12px;margin-top:8px;color:var(--muted);"></div>`;
+    }
+  }
+
+  function injectWhatsappPanel() {
+    const wrap = document.createElement('div');
+    wrap.className = 'owner-panel';
+    wrap.id = 'whatsapp-panel';
+    wrap.innerHTML = `
+      <div class="owner-panel-head">
+        <div class="owner-panel-title">💬 WhatsApp İletişimi (opsiyonel)</div>
+      </div>
+      <div class="owner-panel-note">İsterseniz profilinizde bir WhatsApp numarası gösterebilirsiniz. Bu tamamen isteğe bağlıdır.</div>
+      <div id="whatsapp-panel-body"></div>
+    `;
+    document.getElementById('page-content').appendChild(wrap);
+    renderWhatsappPanel();
+  }
+
+  function renderWhatsappPanel() {
+    const body = document.getElementById('whatsapp-panel-body');
+    body.innerHTML = `
+      <div style="padding:12px 14px;background:rgba(212,43,43,.05);border:1px solid rgba(212,43,43,.15);border-radius:9px;font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5;">
+        ⚠️ <strong>Önemli:</strong> WhatsApp görüşmeleri platform dışında gerçekleşir. Bu nedenle şikayet ve engelleme özelliklerimiz WhatsApp üzerinden yapılan görüşmeler için geçerli değildir. Önemli konularda kullanıcılara platform içi mesajlaşmayı önermenizi tavsiye ederiz.
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:${own.whatsapp_enabled ? '14px' : '0'};">
+        <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;">
+          <input type="checkbox" id="whatsapp-panel-toggle" ${own.whatsapp_enabled ? 'checked' : ''} onchange="window._toggleWhatsappFields()" style="width:18px;height:18px;cursor:pointer;">
+          Profilimde WhatsApp numarası göster
+        </label>
+      </div>
+      <div id="whatsapp-panel-fields" style="display:${own.whatsapp_enabled ? 'block' : 'none'};">
+        <label class="field-label" for="whatsapp-panel-input">WhatsApp Numarası</label>
+        <div style="display:flex;gap:8px;">
+          <input type="tel" class="cat-select" id="whatsapp-panel-input" placeholder="+49 151 234 5678" style="flex:1;min-width:0;" value="${escBB(own.whatsapp_number || own.phone || '')}">
+          <button onclick="window._saveWhatsappSettings()" id="whatsapp-panel-save-btn" style="flex-shrink:0;padding:0 18px;background:var(--green);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Kaydet</button>
+        </div>
+      </div>
+      <div id="whatsapp-panel-msg" role="status" style="font-size:12px;margin-top:8px;color:var(--muted);"></div>
+    `;
+  }
+
+  window._toggleWhatsappFields = function() {
+    const checked = document.getElementById('whatsapp-panel-toggle').checked;
+    document.getElementById('whatsapp-panel-fields').style.display = checked ? 'block' : 'none';
+    if (!checked) {
+      // Turning the toggle off saves immediately — no reason to make the
+      // expert click "Kaydet" separately just to hide their number again.
+      window._saveWhatsappSettings();
+    }
+  };
+
+  // Switched off, the number is deleted: nobody has to wonder who can still see it.
+  window._saveWhatsappSettings = async function() {
+    const toggle = document.getElementById('whatsapp-panel-toggle');
+    const enabled = toggle.checked;
+    const number = document.getElementById('whatsapp-panel-input').value.trim();
+    const say = (text, ok) => {
+      const msg = document.getElementById('whatsapp-panel-msg');
+      msg.textContent = text;
+      msg.style.color = ok ? '#1E7B4B' : '#D42B2B';
+    };
+    if (enabled && !/^(\+|00)[1-9][\d\s()/-]{7,20}$/.test(number)) { say('Numaranı ülke koduyla yaz (örn: +49 151 234 5678).', false); return; }
+
+    const btn = document.getElementById('whatsapp-panel-save-btn');
+    btn.disabled = toggle.disabled = true; btn.textContent = 'Kaydediliyor...';
+    const { data, error } = await ownRow(supabase.from('experts').update({ whatsapp_enabled: enabled, whatsapp_number: enabled ? number : null }));
+    btn.disabled = toggle.disabled = false; btn.textContent = 'Kaydet';
+    if (error || !data) {
+      console.error('WhatsApp settings save error:', error);
+      // Revert the toggle visually if the save failed, so the UI doesn't
+      // claim a state the database doesn't actually have.
+      if (!enabled) toggle.checked = own.whatsapp_enabled;
+      document.getElementById('whatsapp-panel-fields').style.display = toggle.checked ? 'block' : 'none';
+      say(reason(error), false);
+      return;
+    }
+    Object.assign(own, data);
+    say(enabled ? 'Kaydedildi. Üyeler bu numarayı profilinde görür.' : 'Kaydedildi. Numaran profilinden silindi.', true);
+  };
+
+  window._startPhoneChange = function() {
+    changingPhone = true;
+    renderPhonePanel();
+  };
+
+  window._sendExpertPhoneOtp = async function() {
+    const phone = document.getElementById('phone-panel-input').value.trim();
+    if (!phone || phone.length < 8) { alert('Lütfen geçerli bir telefon numarası girin.'); return; }
+    const btn = document.getElementById('phone-panel-send-btn');
+    btn.disabled = true; btn.textContent = 'Gönderiliyor...';
+    try {
+      const { data, error } = await supabase.auth.updateUser({ phone });
+      if (error) throw error;
+      // This login confirmed the number before (for example, only saving it failed): no new code comes then.
+      const digits = (v) => String(v || '').replace(/\D/g, '');
+      if (data.user?.phone_confirmed_at && digits(data.user.phone) === digits(phone)) {
+        await savePhone(phone);
+        btn.textContent = 'Doğrula';
+      } else {
+        document.getElementById('phone-panel-otp-box').style.display = 'block';
+        document.getElementById('phone-panel-otp-msg').textContent = 'Kod gönderildi.';
+        btn.textContent = 'Tekrar Gönder';
+      }
+    } catch(e) {
+      console.error('Expert phone OTP send error:', e);
+      alert('Kod gönderilemedi. Numaranı ülke koduyla yazdığından emin ol (örn: +49 151 234 5678) ve birkaç dakika sonra tekrar dene.');
+      btn.textContent = 'Doğrula';
+    }
+    btn.disabled = false;
+  };
+
+  window._verifyExpertPhoneOtp = async function() {
+    const phone = document.getElementById('phone-panel-input').value.trim();
+    const code = document.getElementById('phone-panel-otp').value.trim();
+    const msg = document.getElementById('phone-panel-otp-msg');
+    if (!code) { msg.textContent = 'Lütfen kodu girin.'; msg.style.color = '#D42B2B'; return; }
+    if (codeAccepted !== phone) {
+      const { error } = await supabase.auth.verifyOtp({ phone, token: code, type: 'phone_change' });
+      if (error) {
+        console.error('Expert phone OTP verify error:', error);
+        msg.textContent = 'Kod hatalı veya süresi dolmuş. Lütfen tekrar deneyin.';
+        msg.style.color = '#D42B2B';
+        return;
+      }
+      codeAccepted = phone;
+    }
+    savePhone(phone);
+  };
+
+  // Whether the number counts as verified is decided by the database: it compares it with the login of the member.
+  async function savePhone(phone) {
+    const { data, error } = await ownRow(supabase.from('experts').update({ phone }));
+    if (error || !data) {
+      const msg = document.getElementById('phone-panel-otp-msg');
+      msg.textContent = reason(error);
+      msg.style.color = '#D42B2B';
+      return;
+    }
+    Object.assign(own, data);
+    changingPhone = false;
+    renderPhonePanel();
+  }
+
+  window.setMyFilter = function(filter, btn) {
+    myFilter = filter;
+    document.querySelectorAll('#owner-tabs .owner-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMyReviews();
+  };
+
+  function renderMyReviews() {
+    const isAnswered = r => r.status === 'answered' || r.status === 'closed';
+    const list = myQuestions.filter(r => ({ assigned: !r.inPool && !isAnswered(r), pool: !!r.inPool, answered: isAnswered(r) }[myFilter] ?? true));
+
+    const container = document.getElementById('owner-reviews-list');
+    const failed = myQuestionsFailed ? `<div class="owner-empty" role="alert">Soruların hepsi yüklenemedi. İnternetini kontrol edip tekrar dene.
+      <button class="owner-more" style="margin-top:10px;" onclick="reloadMyQuestions(this)">Tekrar dene</button></div>` : '';
+    const more = myAnsweredMore && (myFilter === 'all' || myFilter === 'answered')
+      ? '<button class="owner-more" onclick="moreMyAnswers(this)">Daha eski yanıtları göster</button>' : '';
+    if (!list.length) {
+      container.innerHTML = failed || `<div class="owner-empty">Bu filtrede soru yok.</div>`;
+      return;
+    }
+
+    container.innerHTML = failed + list.map(r => {
+      const id = bbId(r.id);
+      const mine = !r.inPool && (r.claim_status || 'approved') === 'approved';
+      const userName = mine ? `${r.asker?.first_name || ''} ${r.asker?.last_name || ''}`.trim() : '';
+      const statusClass = `owner-status-${r.status === 'in_review' ? 'assigned' : bbId(r.status)}`;
+
+      let actionHtml;
+      if (isAnswered(r)) {
+        actionHtml = `<div class="owner-answered-box" data-no-translate>${myMdToHtml(r.expert_response || '')}</div>`;
+      } else if (!isLive()) {
+        actionHtml = `<div class="owner-unclaimed-note">⏳ Profilin onaylanınca burada yanıt yazabilirsin.</div>`;
+      } else if (r.inPool) {
+        actionHtml = `
+          <div class="owner-unclaimed-note" style="margin-bottom:8px;">🕓 Ekip havuzunda bekliyor — henüz size atanmadı.</div>
+          <button class="owner-submit-btn" style="background:var(--navy);" onclick="claimReview('${id}')">🙋 Bu Soruyu Üstlen</button>
+          <div class="owner-error" role="alert"></div>
+        `;
+      } else if (r.claim_status === 'approved' || r.claim_status == null) {
+        // claim_status is null for questions that were asked directly ("Doğrudan Soru Sor"):
+        // they need no approval and can be answered at once.
+        actionHtml = `
+          <textarea class="owner-response-ta" id="owner-resp-${id}" data-id="${id}" maxlength="8000" aria-label="Yanıtınız" placeholder="Yanıtınızı buraya yazın...">${escBB(myDrafts.get(id) || '')}</textarea>
+          <button class="owner-submit-btn" onclick="submitMyResponse('${id}')">✓ Yanıtı Gönder</button>
+          <div class="owner-error" role="alert"></div>
+        `;
+      } else if (r.claim_status === 'pending') {
+        actionHtml = `<div class="owner-unclaimed-note">⏳ Talebiniz admin onayı bekliyor — onaylandığında burada yanıt yazabileceksiniz.</div>`;
+      } else {
+        actionHtml = `<div class="owner-unclaimed-note" style="border-left-color:var(--red);">❌ Bu talep reddedildi.</div>`;
+      }
+
+      return `
+        <div class="owner-card ${r.status === 'pending' ? 'urgent' : ''}" id="owner-card-${id}">
+          <div class="owner-card-top">
+            <div class="owner-card-user">${userName ? `<span data-no-translate>${escBB(userName)}</span>` : mine ? 'Eski üye' : 'Bir üye'} <span style="font-weight:400;color:var(--muted)">· <span>${category(r.category)}</span></span></div>
+            <span class="owner-card-status ${statusClass}">${OWNER_STATUS_LABELS[r.status] || escBB(r.status)}</span>
+            <span class="owner-card-time">${myTimeAgo(r.created_at)}</span>
+          </div>
+          <div class="owner-question" data-no-translate>${myMdToHtml(r.question)}</div>
+          ${r.abibot_answer ? `
+          <div class="owner-abibot-answer">
+            <div class="owner-abibot-label">🤖 AbiBOT'un Önceki Yanıtı — Doğrulayın veya Düzeltin</div>
+            <div class="owner-abibot-body collapsed" id="abibot-body-${id}" data-no-translate>${renderAbibotMarkdown(r.abibot_answer)}</div>
+            <span class="owner-abibot-toggle" onclick="toggleAbibotAnswer('${id}', this)">Tümünü Gör ↓</span>
+          </div>` : ''}
+          ${actionHtml}
+        </div>`;
+    }).join('') + more;
+  }
+
+  window.reloadMyQuestions = function(btn) {
+    btn.disabled = true;
+    loadMyQuestions();
+  };
+  window.moreMyAnswers = function(btn) {
+    myAnsweredLimit += 30;
+    window.reloadMyQuestions(btn);
+  };
+
+  window.toggleAbibotAnswer = function(reviewId, toggleEl) {
+    const body = document.getElementById(`abibot-body-${reviewId}`);
+    const collapsed = body.classList.toggle('collapsed');
+    toggleEl.textContent = collapsed ? 'Tümünü Gör ↓' : 'Daralt ↑';
+  };
+
+  // Runs one database function for a question. The button is off meanwhile; a refusal is shown in the card.
+  async function questionAction(id, busyText, name, params) {
+    const card = document.getElementById('owner-card-' + id);
+    const btn = card.querySelector('.owner-submit-btn');
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = busyText;
+    card.querySelector('.owner-error').textContent = '';
+    try {
+      await bbRpc(name, { p_review: id, ...params });
+      return true;
+    } catch (e) {
+      card.querySelector('.owner-error').textContent = e.message;
+      btn.disabled = false; btn.textContent = label;
+      return false;
+    }
+  }
+
+  window.claimReview = async function(reviewId) {
+    if (!await questionAction(reviewId, 'Üstleniliyor...', 'bb_claim_question')) return;
+    // The database shows the question to the expert again after the approval. Until then the page keeps it.
+    Object.assign(myQuestions.find(q => q.id === reviewId), { inPool: false, claim_status: 'pending' });
+    renderMyReviews();
+  };
+
+  window.submitMyResponse = async function(reviewId) {
+    const p_answer = document.getElementById(`owner-resp-${reviewId}`).value.trim();
+    if (!await questionAction(reviewId, 'Gönderiliyor...', 'bb_answer_question', { p_answer })) return;
+    myDrafts.delete(reviewId);
+    sendMail('expert_answered', reviewId);
+    loadMyQuestions();
+  };
+
+  // Card at the top. The own card has other buttons: nobody asks or reports himself.
+  function heroHtml() {
+    const name = `${expert.first_name || ''} ${expert.last_name || ''}`.trim() || 'Uzman';
+    const initials = ((expert.first_name?.[0] || '') + (expert.last_name?.[0] || '')).toUpperCase() || 'U';
+    const avatarColor = AVATAR_COLORS[name.charCodeAt(0) % AVATAR_COLORS.length];
+
+    const categories = (expert.categories || []).map(c => `<span class="badge badge-cat">${category(c)}</span>`).join('');
+    const languages = (expert.languages || []).map(l =>
+      `<span class="badge badge-lang">${LANG_FLAGS[l] || ''} ${escBB(String(l).toUpperCase())}</span>`
+    ).join('');
+
+    const verifiedBadge = expert.is_verified
+      ? `<span class="badge badge-verified">✓ Doğrulandı</span>` : '';
+
+    const website = bbUrl(String(expert.website || '').replace(/^http:/i, 'https:'));
+    const whatsapp = String(expert.whatsapp_number || '').replace(/\(0\)|\D/g, '').replace(/^00/, '');
+    const isOwner = expert.profile_id === session.user.id;
+
+    let note = '';
+    if (own && own.status === 'pending') note = '⏳ Onay bekliyor. Ekibimiz profilini inceliyor; onaylanınca diğer üyeler görür.';
+    else if (own && own.status === 'rejected') note = 'Profilin onaylanmadı. Nedenini öğrenmek için İletişim sayfasından bize yaz.';
+    else if (own && !isLive()) note = 'Profilin şu an kapalı: diğer üyeler görmüyor. Açılması için İletişim sayfasından bize yaz.';
+
+    return `
+      <div class="hero" id="expert-hero">
+        <div class="hero-avatar" style="background:${avatarColor};">${escBB(initials)}</div>
+        <div class="hero-info">
+          <h1 class="hero-name" data-no-translate>${escBB(name)}</h1>
+          <div class="hero-title"${expert.title ? ' data-no-translate' : ''}>${escBB(expert.title || 'Uzman')}</div>
+          ${note ? `<div class="owner-unclaimed-note" style="margin-bottom:12px;">${note}</div>` : ''}
+          <div class="hero-badges">
+            ${verifiedBadge}
+            ${expert.free_consult ? `<span class="badge" style="background:rgba(30,123,75,.12);color:#19673F;border:1px solid rgba(30,123,75,.25);">💚 Ücretsiz ilk görüşme</span>` : ''}
+            ${categories}
+            ${languages}
+          </div>
+          ${expert.free_consult && expert.free_consult_note ? `<div class="hero-bio" style="margin-top:6px;color:#1E7B4B;font-weight:600;">💚 <span data-no-translate>${escBB(expert.free_consult_note)}</span> <span style="font-weight:500;color:var(--muted);">(Uzmanın beyanı)</span></div>` : ''}
+          ${expert.bio ? `<div class="hero-bio" data-no-translate>${escBB(expert.bio)}</div>` : ''}
+          ${website ? `<div class="hero-bio" style="margin-top:6px;">🌐 <a href="${escBB(website)}" target="_blank" rel="noopener nofollow ugc" data-no-translate style="color:var(--navy,#003399);font-weight:600;overflow-wrap:anywhere;">${escBB(website.replace(/^https:\/\//i, '').replace(/\/$/, ''))}</a></div>` : ''}
+          <div class="hero-cta" id="hero-cta-row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          ${isOwner ? `
+            <span style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:rgba(30,123,75,.1);border:1px solid rgba(30,123,75,.3);color:#1E7B4B;border-radius:9px;font-size:13px;font-weight:700;">✅ Bu sizin uzman profiliniz</span>
+            <button onclick="document.getElementById('owner-panel')?.scrollIntoView({behavior:'smooth'})" style="display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:var(--deep, #002266);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">⚙️ Uzman Panelim</button>
+            <a href="uzmanlar.html" style="display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:none;border:1.5px solid var(--sand);color:var(--muted);border-radius:9px;font-size:14px;font-weight:600;text-decoration:none;font-family:'Instrument Sans',sans-serif;">← Tüm Uzmanlar</a>` : `
+            <a href="abibot.html" class="btn-primary">🤖 AbiBOT'ta Soru Sor →</a>
+            <button onclick="openAskModal()" style="display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:var(--deep, #002266);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:background .15s;" onmouseover="this.style.background='var(--navy)'" onmouseout="this.style.background='var(--deep)'">
+              ✉️ Doğrudan Soru Sor
+            </button>
+            ${whatsapp ? `
+            <a href="https://wa.me/${whatsapp}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:#0F7A3D;color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;text-decoration:none;font-family:'Instrument Sans',sans-serif;">
+              💬 WhatsApp'tan Yaz
+            </a>` : ''}
+            <button class="btn-report-expert" onclick="bbReport('expert', '${bbId(expert.id)}')">🚩 Şikayet Et</button>`}
+          </div>
+          ${whatsapp && !isOwner ? `
+          <div style="font-size:12px;color:var(--muted);margin-top:8px;max-width:480px;line-height:1.4;">
+            ⚠️ WhatsApp görüşmeleri platform dışında gerçekleşir; şikayet ve engelleme özelliklerimiz bu görüşmeler için geçerli değildir. Önemli konularda platform içi mesajlaşmayı tercih etmenizi öneririz.
+          </div>` : ''}
+        </div>
+      </div>`;
+  }
+
+  function renderProfile(reviews) { // null: the ratings could not be loaded
+    const avgRating = expert.rating ? Number(expert.rating) : null;
+    const starDisplay = avgRating
+      ? '⭐'.repeat(Math.round(avgRating)) + '☆'.repeat(5 - Math.round(avgRating))
+      : '☆☆☆☆☆';
+
+    // Measured by the database. Nothing answered yet: nothing is shown.
+    const h = expert.avg_response_hours;
+    const answerTime = h == null ? '' : h < 1 ? '1 saatten az' : h < 48 ? `${Math.round(h)} saat` : `${Math.round(h / 24)} gün`;
+
+    const reviewsHtml = !reviews ? '<div class="no-reviews"><div class="no-reviews-text">Değerlendirmeler yüklenemedi. Sayfayı yenileyip tekrar dene.</div></div>'
+      : reviews.length ? reviews.map(r => {
+      const ratedDate = r.rated_at ? bbDate(r.rated_at, { day:'2-digit', month:'long', year:'numeric' }) : '';
+      const filled = '⭐'.repeat(r.rating);
+      const empty = '☆'.repeat(5 - r.rating);
+      return `
+        <div class="review-item">
+          <div class="review-cat">${category(r.category)}</div>
+          <div class="review-stars">${filled}${empty}</div>
+          ${r.rating_comment
+            ? `<div class="review-comment" data-no-translate>"${escBB(r.rating_comment)}"</div><div style="margin-top:4px;">${mhTranslateMenuHtml('.review-comment')}</div>`
+            : `<div class="review-comment" style="color:var(--muted);">Yorum yapılmadı.</div>`}
+          <div class="review-meta">${ratedDate}</div>
+        </div>`;
+    }).join('') : `
+      <div class="no-reviews">
+        <div class="no-reviews-icon">⭐</div>
+        <div class="no-reviews-text">Henüz değerlendirme yok. İlk değerlendirmeyi siz yapın!</div>
+      </div>`;
+
+    document.getElementById('page-content').innerHTML = `
+      ${heroHtml()}
+
+      <!-- STATS -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-stars">${starDisplay}</div>
+          <div class="stat-val" style="color:#80661F;font-size:24px;">${avgRating ? avgRating.toFixed(1) + ' / 5' : '—'}</div>
+          <div class="stat-label">Ortalama Puan</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">${expert.response_count || 0}</div>
+          <div class="stat-label">✅ Yanıtlanan Soru</div>
+        </div>
+        ${answerTime ? `<div class="stat-card">
+          <div class="stat-val" style="font-size:20px;">${answerTime}</div>
+          <div class="stat-label">⚡ Ortalama Yanıt Süresi</div>
+        </div>` : ''}
+      </div>
+
+      <!-- REVIEWS -->
+      <div class="section-title">
+        ⭐ Kullanıcı Değerlendirmeleri
+        <span style="font-size:13px;font-weight:400;color:var(--muted);font-family:'Instrument Sans',sans-serif;">${expert.review_count || 0} değerlendirme</span>
+      </div>
+      <div class="review-list">${reviewsHtml}</div>
+    `;
+
+    document.title = `BizdenBize — ${`${expert.first_name || ''} ${expert.last_name || ''}`.trim() || 'Uzman'}`;
+  }
+
+  function showLoadError() {
+    document.getElementById('page-content').innerHTML = LOAD_FAILED;
+  }
+
+  function showError(title, sub) {
+    document.getElementById('page-content').innerHTML = `
+      <div class="error-state">
+        <div class="error-icon">🔍</div>
+        <div class="error-title">${escBB(title)}</div>
+        <div class="error-sub">${escBB(sub)}</div>
+        <a href="uzmanlar.html" class="btn-primary" style="display:inline-flex;margin-top:20px;">← Tüm Uzmanlara Dön</a>
+      </div>`;
+  }
+
+  // ===== DIRECT QUESTION =====
+  let asking = false; // a question is on its way
+  let asked = false;  // the window shows "sent": the next time it starts empty
+
+  window.openAskModal = function() {
+    if (asked) {
+      asked = false;
+      document.getElementById('ask-category').value = '';
+      document.getElementById('ask-question').value = '';
+    }
+    // Only the categories of this expert: asking outside of the specialty
+    // defeats the point of picking a specific expert in the first place.
+    const select = document.getElementById('ask-category');
+    const before = select.value;
+    const cats = expert.categories || [];
+    select.innerHTML = '<option value="">Kategori seçin...</option>' + cats.map(c => `<option value="${escBB(c)}">${category(c)}</option>`).join('');
+    select.value = cats.includes(before) ? before : '';
+    select.style.display = cats.length ? '' : 'none';
+    document.getElementById('ask-category-empty').style.display = cats.length ? 'none' : 'block';
+    document.getElementById('modal-expert-name').textContent = [`${expert.first_name || ''} ${expert.last_name || ''}`.trim(), expert.title].filter(Boolean).join(' · ');
+    document.getElementById('ask-error').textContent = '';
+    drawAskModal();
+
+    document.getElementById('ask-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.closeAskModal = function() {
+    document.getElementById('ask-modal').classList.remove('open');
+    document.body.style.overflow = '';
+  };
+
+  // Form or "sent"
+  function drawAskModal() {
+    document.getElementById('ask-form').style.display = asked ? 'none' : '';
+    document.getElementById('ask-done').style.display = asked ? '' : 'none';
+    document.getElementById('ask-confirm-btn').style.display = asked ? 'none' : '';
+    document.getElementById('ask-view-link').style.display = asked ? '' : 'none';
+    document.getElementById('ask-cancel-btn').textContent = asked ? 'Kapat' : 'İptal';
+    updateSubmitBtn();
+  }
+
+  window.updateSubmitBtn = function() {
+    const cat = document.getElementById('ask-category').value;
+    const typed = document.getElementById('ask-question').value;
+    const length = typed.trim().length;
+    const btn = document.getElementById('ask-confirm-btn');
+
+    const counter = document.getElementById('question-char-count');
+    counter.textContent = `${typed.length} / 1000`;
+    counter.style.color = typed.length >= 1000 ? '#D42B2B' : '#6B5E4E';
+
+    btn.disabled = asking || !cat || length < 20;
+    btn.textContent = asking ? 'Gönderiliyor...' : cat && length && length < 20 ? `En az 20 karakter yazın (${length}/20)` : 'Soruyu Gönder →';
+  };
+
+  window.submitDirectQuestion = async function() {
+    const p_category = document.getElementById('ask-category').value;
+    const p_question = document.getElementById('ask-question').value.trim();
+    if (asking || !p_category || p_question.length < 20) return;
+
+    asking = true;
+    document.getElementById('ask-error').textContent = '';
+    updateSubmitBtn();
+    try {
+      const answer = await bbRpc('bb_ask_expert', { p_category, p_question, p_expert: expert.id, p_language: window.BB_LANG === 'de' ? 'de' : 'tr' });
+      sendMail('direct_question', answer?.id);
+      asked = true;
+    } catch (e) {
+      document.getElementById('ask-error').textContent = e.message;
+    }
+    asking = false;
+    drawAskModal();
+    if (asked) document.getElementById('ask-done').focus();
+  };
+
+  if (!expertId) {
+    showError('Uzman bulunamadı', 'Geçerli bir uzman ID\'si belirtilmedi.');
+  } else {
+    loadProfile();
+  }
+</script>
+<!-- DIRECT ASK MODAL -->
+<div class="modal-overlay" id="ask-modal" onclick="if(event.target===this)closeAskModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div class="modal-title" style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--ink);">Doğrudan Soru Sor</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;" id="modal-expert-name" data-no-translate></div>
+        </div>
+        <button onclick="closeAskModal()" style="background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;padding:0;line-height:1;">×</button>
+      </div>
+    </div>
+    <div class="modal-body" id="ask-form">
+      <!-- Category -->
+      <div>
+        <label class="field-label" for="ask-category">Kategori</label>
+        <select class="cat-select" id="ask-category" onchange="updateSubmitBtn()">
+          <option value="">Kategori seçin...</option>
+        </select>
+        <div id="ask-category-empty" style="display:none;font-size:12px;color:var(--muted);margin-top:6px;">
+          Bu uzman henüz herhangi bir kategori için onaylanmamış.
+        </div>
+      </div>
+      <!-- Question -->
+      <div>
+        <label class="field-label" for="ask-question">Sorunuz</label>
+        <textarea class="question-ta" id="ask-question" maxlength="1000" placeholder="Sorunuzu detaylı yazın. Uzman en kısa sürede yanıtlayacak..." oninput="updateSubmitBtn()"></textarea>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;text-align:right;" id="question-char-count">0 / 1000</div>
+      </div>
+      <div class="owner-error" id="ask-error" role="alert"></div>
+    </div>
+    <div class="modal-body" id="ask-done" tabindex="-1" style="display:none;outline:none;">
+      <div style="text-align:center;padding:20px 0;">
+        <div style="font-size:48px;margin-bottom:16px;">✅</div>
+        <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--ink);margin-bottom:8px;">Sorunuz gönderildi!</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.65;">Yanıt gelince bildirim alırsın. Sorunu ve yanıtı AbiBOT sayfasında bulursun.</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-confirm" id="ask-confirm-btn" onclick="submitDirectQuestion()" disabled>
+        Soruyu Gönder →
+      </button>
+      <a class="btn-confirm" id="ask-view-link" href="abibot.html" style="display:none;">AbiBOT'ta Görüntüle →</a>
+      <button class="btn-cancel" id="ask-cancel-btn" onclick="closeAskModal()">İptal</button>
+    </div>
+  </div>
+</div>
+  <script src="site-footer.js" defer></script>
+<div id="bb-sandbox-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#D42B2B;color:#fff;font:600 12px/1.2 system-ui,sans-serif;text-align:center;padding:6px 8px;pointer-events:none;letter-spacing:.02em">SANDBOX — test environment, no real data</div></body>
+</html>

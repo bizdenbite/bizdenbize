@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script src="auth-gate.js"></script>
+  <script src="bb-ortak.js"></script>
+  <script src="ilan-ortak.js"></script>
+  <script src="translate-widget.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>BizdenBize — Etkinlik</title>
+  <meta name="description" content="Almanya’daki güvenilir Türklerin Dijital Mahallesi — bizdenbize.com">
+  <meta property="og:site_name" content="BizdenBize">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BizdenBize — Etkinlik">
+  <meta property="og:description" content="Almanya’daki güvenilir Türklerin Dijital Mahallesi — bizdenbize.com">
+  <meta property="og:image" content="https://bizdenbize.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BizdenBize — Etkinlik">
+  <meta name="twitter:description" content="Almanya’daki güvenilir Türklerin Dijital Mahallesi — bizdenbize.com">
+  <meta name="twitter:image" content="https://bizdenbize.com/og-image.png">
+<style>
+    :root{--red:#D42B2B;--red2:#E8393A;--navy:#1B3A8C;--navy2:#2348A8;--cream:#FAF7F2;--warm:#F0EAE0;--sand:#D4C5A9;--ink:#1A1208;--muted:#6B5E4E;--white:#FFFFFF;--gold:#C9A84C;--green:#1E7B4B;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Instrument Sans',sans-serif;background:var(--cream);color:var(--ink);}
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(250,247,242,.95);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,.4);}
+    .nav-logo-link{display:flex;align-items:center;text-decoration:none;}
+    .nav-logo-link img{height:44px;width:auto;}
+    .nav-right{display:flex;align-items:center;gap:10px;}
+    .nav-avatar{width:34px;height:34px;border-radius:50%;background:var(--red);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer;}
+
+    .breadcrumb{padding:72px 40px 0;max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+    .breadcrumb a{color:var(--muted);text-decoration:none;transition:color .15s;}
+    .breadcrumb a:hover{color:var(--navy);}
+    .breadcrumb span{color:var(--sand);}
+
+    .page{padding:16px 40px 60px;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start;}
+
+    /* Hero banner */
+    .event-hero{height:300px;background:var(--navy);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;margin-bottom:20px;}
+    .event-hero::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--navy) 0%,var(--red) 100%);opacity:.8;}
+    .hero-emoji{font-size:80px;position:relative;z-index:1;margin-bottom:12px;}
+    .hero-date-badge{position:relative;z-index:1;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 20px;font-size:13px;font-weight:600;color:var(--white);}
+
+    /* Event info */
+    .ei-details{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;}
+    .ei-tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:8px;border:1px solid var(--sand);}
+    .ed-main{overflow-wrap:anywhere;}
+    .ed-state{font-size:13px;font-weight:600;color:#735A18;background:#F5E6C0;border-radius:9px;padding:9px 14px;margin-bottom:14px;}
+    .ed-note{font-size:13px;color:var(--muted);margin-top:8px;}
+    .ed-price{font-size:22px;font-weight:800;color:var(--ink);}
+    .rsvp-card.ed-people{text-align:left;font-size:13px;}
+    .ed-people summary{font-size:14px;font-weight:700;cursor:pointer;}
+    .ed-people div{margin-top:10px;color:var(--muted);}
+    .ed-people ol{padding-left:22px;color:var(--ink);line-height:1.9;overflow-wrap:anywhere;}
+    .ed-people li span{font-size:12px;color:var(--muted);}
+
+    /* Comments */
+    .comment{display:flex;gap:10px;margin-bottom:16px;}
+    .comment:last-of-type{margin-bottom:0;}
+
+    /* ── RIGHT ── */
+    .right-col{display:flex;flex-direction:column;gap:16px;position:sticky;top:76px;}
+
+    /* RSVP card */
+    .rsvp-card{background:var(--white);border:1px solid var(--sand);border-radius:16px;padding:24px;text-align:center;}
+    .rc-date{display:inline-flex;flex-direction:column;align-items:center;background:var(--red);border-radius:14px;padding:12px 24px;margin-bottom:16px;}
+    .rc-month{font-size:12px;font-weight:600;color:var(--white);text-transform:uppercase;}
+    .rc-day{font-family:'Playfair Display',serif;font-size:48px;font-weight:900;color:var(--white);line-height:1;}
+    .rc-time{font-size:13px;color:var(--muted);margin-bottom:6px;}
+    .rc-spots{font-size:12px;font-weight:600;color:var(--green);margin-bottom:18px;}
+    .rsvp-btn{display:block;width:100%;padding:14px;text-align:center;text-decoration:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .2s;border:none;}
+    .rsvp-btn.join{background:var(--navy);color:var(--white);}
+    .rsvp-btn.join:hover{background:var(--navy2);}
+    .rsvp-btn.going{background:var(--green);color:var(--white);cursor:default;}
+    .rsvp-btn:disabled,.share-btn:disabled{opacity:.5;cursor:default;}
+    .rsvp-share{display:flex;gap:8px;margin-top:10px;}
+    .share-btn{flex:1;padding:9px;border-radius:8px;border:1.5px solid var(--sand);background:none;font-size:12px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;color:var(--muted);transition:all .15s;}
+    .share-btn:hover{border-color:var(--navy);color:var(--navy);}
+
+    /* Similar events */
+
+    @media(max-width:900px){
+      .page{grid-template-columns:minmax(0,1fr);padding:16px 20px 60px;}
+      .right-col{position:static;}
+      .breadcrumb{padding:72px 20px 0;}
+    }
+
+    /* ── DROPDOWN NAV ── */
+    .nav-logo-link { display:flex;align-items:center;flex-shrink:0;margin-right:12px; }
+
+    .nav-right { display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto; }
+        @media (max-width:900px) { .nav-primary { display:none!important; } .bottom-tabbar { display:flex!important; } body{ padding-bottom:64px; } }
+
+    /* ── SIMPLIFIED PRIMARY NAV ── */
+    .nav-primary{display:flex;align-items:center;gap:2px;margin-left:10px;}
+    .nav-primary a,.nav-kesfet-btn{
+      display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:8px;
+      font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;
+      background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;
+    }
+    .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
+    .nav-primary a.active{background:var(--warm);color:#C32828;}
+
+    /* ── UTILITY: messages icon (matches existing notif-bell styling) ── */
+    .nav-msg{position:relative;background:none;border:none;font-size:19px;cursor:pointer;
+      padding:8px;border-radius:8px;text-decoration:none;display:inline-flex;color:var(--ink);}
+    .nav-msg:hover{background:var(--warm);}
+
+    /* ── BOTTOM TAB BAR (mobile only) ── */
+    .bottom-tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:300;
+      background:#fff;border-top:1px solid var(--sand);
+      padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
+    .bt-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+      font-size:10px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 0;
+      background:none;border:none;font-family:inherit;cursor:pointer;}
+    .bt-item.active{color:var(--red);}
+    .bt-icon{font-size:20px;}
+
+  </style>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BizdenBize">
+  <meta name="application-name" content="BizdenBize">
+  <meta name="theme-color" content="#1B3A8C">
+  <meta name="msapplication-TileColor" content="#1B3A8C">
+  <meta name="msapplication-TileImage" content="icons/icon-144.png">
+  <!-- Apple touch icons -->
+  <link rel="apple-touch-icon" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="72x72"  href="icons/icon-72.png">
+  <link rel="apple-touch-icon" sizes="96x96"  href="icons/icon-96.png">
+  <link rel="apple-touch-icon" sizes="128x128" href="icons/icon-128.png">
+  <link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-96.png">
+  <link rel="shortcut icon" href="icons/icon-96.png">
+  <script type="module">
+    import { createClient } from '/supabase.js';
+    const _authSb = createClient('https://nsizpnhffjmockgeyqto.supabase.co','sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft');
+    window._authSb=_authSb;
+    window._authReady=_authSb.auth.getSession().then(({data:{session}})=>{window._currentSession=session||null;});
+  </script>
+  <link rel="stylesheet" href="brand.css">
+<script src="lang.js"></script>
+</head>
+<body>
+<!-- NAV -->
+<nav style="position:sticky;top:0;z-index:200;background:rgba(250,247,242,0.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,0.4);height:58px;display:flex;align-items:center;padding:0 16px 0 12px;gap:4px;">
+  <a href="mahallem.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
+  <div class="nav-primary">
+    <a href="mahallem.html" id="np-mahallem">🏘️ Mahallem</a>
+    <a href="abibot.html" id="np-abibot">🤖 AbiBOT</a>
+    <a href="classifieds.html" id="np-ilanlar">🛍️ İlanlar</a>
+    <button class="nav-kesfet-btn" onclick="toggleKesfet(event)" id="np-kesfet">🔍 Keşfet</button>
+  </div>
+  <div style="flex:1;"></div>
+  <div class="nav-right">
+    <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
+    <div class="nav-avatar" id="nav-avatar" onclick="toggleAvatarMenu()" title="Profilim" style="position:relative;">—</div>
+    <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
+      <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
+      <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
+      <button onclick="bbLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+    </div>
+  </div>
+</nav>
+
+<!-- BOTTOM TAB BAR (mobile) -->
+<div class="bottom-tabbar" id="bottom-tabbar">
+  <a class="bt-item" href="mahallem.html" id="bt-mahallem"><span class="bt-icon">🏘️</span>Mahallem</a>
+  <a class="bt-item" href="abibot.html" id="bt-abibot"><span class="bt-icon">🤖</span>AbiBOT</a>
+  <a class="bt-item" href="classifieds.html" id="bt-ilanlar"><span class="bt-icon">🛍️</span>İlanlar</a>
+  <button class="bt-item" onclick="openKesfetSheet()" id="bt-kesfet"><span class="bt-icon">🔍</span>Keşfet</button>
+  <a class="bt-item" href="profile.html" id="bt-profil"><span class="bt-icon">👤</span>Profil</a>
+</div>
+
+<div class="breadcrumb" style="flex-direction:column;align-items:flex-start;gap:10px;">
+  <button onclick="bbGoBack('events.html')" style="display:inline-flex;align-items:center;gap:6px;background:var(--navy,#1B3A8C);border:none;border-radius:9px;padding:9px 16px;font-size:13.5px;font-weight:700;color:#fff;cursor:pointer;font-family:'Instrument Sans',sans-serif;box-shadow:0 2px 8px rgba(27,58,140,.3);">← Geri</button>
+  <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);">
+    <a href="mahallem.html">Ana Sayfa</a><span>/</span>
+    <a href="events.html">Etkinlikler</a><span>/</span>
+    <span id="bc-title" style="color:var(--ink)">Etkinlik</span>
+  </div>
+</div>
+<script>
+  function bbGoBack(fallbackUrl) {
+    if (document.referrer && document.referrer.indexOf(window.location.hostname) !== -1 && history.length > 1) {
+      history.back();
+    } else {
+      window.location.href = fallbackUrl;
+    }
+  }
+</script>
+
+<div class="page" id="event-detail-root">
+  <div style="text-align:center;padding:60px;color:var(--muted);">Etkinlik yükleniyor…</div>
+</div>
+
+<script>
+  const ED_CAT = {
+    muzik:{ label:'Müzik & Kültür', color:'#185FA5', sign:'🎵' },
+    is:{ label:'İş & Girişim', color:'#185FA5', sign:'💼' },
+    genel:{ label:'Genel Buluşma', color:'#7A6528', sign:'🎉' },
+    yemek:{ label:'Yemek', color:'#7A6528', sign:'🍽️' },
+    spor:{ label:'Spor', color:'#B82424', sign:'⚽' },
+    aile:{ label:'Aile', color:'#1B7145', sign:'👶' },
+    komedi:{ label:'Komedi', color:'#B82424', sign:'🎭' },
+  };
+  const root=document.getElementById('event-detail-root');
+  const edId=new URLSearchParams(location.search).get('id')||'';
+  let edMe=null, edEvent=null;
+
+  function edMissing(text){
+    root.innerHTML=`<div style="text-align:center;padding:60px;color:var(--red);"><span>${text}</span> <a href="events.html">← Etkinliklere dön</a></div>`;
+  }
+
+  async function loadEventDetail(){
+    if(!/^([0-9a-f-]{36}|\d+)$/i.test(edId)){ edMissing('Etkinlik bulunamadı.'); return; }
+    let joined, count, meeting, profile;
+    try{
+      [[edEvent],[joined],[count],[meeting],[profile]]=await Promise.all([
+        bbGet('events', 'select=id,created_by,status,title,description,category,event_type,price,capacity,event_date,event_note,venue,city,registration_url,link_url,link_label,target_audience,agenda,organizer_name,organizer_info,contact_info&id=eq.'+edId),
+        bbGet('event_registrations', `select=event_id&event_id=eq.${edId}&user_id=eq.${edMe}`),
+        bbGet('event_reg_counts', 'select=registered&event_id=eq.'+edId),
+        bbGet('event_meeting_links', 'select=meeting_url,meeting_note&event_id=eq.'+edId), // the database gives it only to people who take part
+        bbGet('profiles', 'select=is_admin&id=eq.'+edMe),
+      ]);
+    }catch(e){
+      console.error('Event:', e);
+      bbLoadFailed(root, loadEventDetail);
+      return;
+    }
+    if(!edEvent){ edMissing('Etkinlik bulunamadı ya da henüz onaylanmadı.'); return; }
+
+    const e=edEvent, taken=count ? count.registered : 0;
+    const mine=e.created_by===edMe || (!!profile && profile.is_admin===true);
+    const hosted=e.event_type==='hosted_free', past=!!e.event_date && e.event_date<bbToday();
+    const cat=Object.hasOwn(ED_CAT,e.category) ? ED_CAT[e.category] : { label:e.category||'Etkinlik', color:'#6B5E4E', sign:'📅' };
+    const date=new Date(e.event_date+'T00:00:00'), known=!!e.event_date && !isNaN(date);
+    const state=e.status==='rejected' ? 'Reddedildi' : mine ? '⏳ Onay bekliyor' : '⏳ Etkinlik değişti ve yeniden onay bekliyor. Kaydın duruyor.';
+
+    const crumb=document.getElementById('bc-title');
+    crumb.textContent=e.title;
+    crumb.setAttribute('data-no-translate','');
+    document.title='BizdenBize — '+e.title;
+    root.innerHTML=`<div class="ed-main">
+        <div class="event-hero" style="background:${cat.color}"><div class="hero-emoji">${cat.sign}</div>
+          <div class="hero-date-badge">📅 ${known?`<span data-no-translate>${bbDate(date,{day:'numeric',month:'long',year:'numeric'})}</span>`:'<span>Tarih belirtilmemiş</span>'}${e.event_note?` <span data-no-translate>· ${escBB(e.event_note)}</span>`:''}</div></div>
+        ${e.status==='approved'?'':`<p class="ed-state">${state}</p>`}
+        <h1 data-no-translate style="font-family:'Playfair Display',serif;font-size:28px;color:var(--ink);margin:0 0 14px;">${escBB(e.title)}</h1>
+        <div class="ei-details">
+          <div>📍 <strong data-no-translate>${escBB([e.venue,e.city].filter(Boolean).join(', ')||'—')}</strong></div>
+          <div><span class="ei-tag" style="background:${cat.color}1a;color:${cat.color}">${escBB(cat.label)}</span></div>
+        </div>
+        ${e.description?`<div id="ld-description" data-no-translate style="font-size:15px;line-height:1.7;color:var(--ink);margin-bottom:8px;">${escBB(e.description)}</div><div style="margin-bottom:20px;">${window.mhTranslateMenuHtml?mhTranslateMenuHtml('#ld-description'):''}</div>`:''}
+        ${edSection('👥 Kimler için faydalı?', e.target_audience)}
+        ${edSection('🗒️ Program', e.agenda)}
+        ${edMeeting(meeting)}
+        ${edOrganizer(e)}
+        ${edSection('📞 İletişim', e.contact_info)}
+      </div>
+      <div class="right-col">
+        <div class="rsvp-card">
+          <div class="rc-date" data-no-translate><div class="rc-month">${known?bbDate(date,{month:'short'}):'—'}</div><div class="rc-day">${known?date.getDate():'·'}</div></div>
+          ${e.event_note?`<div class="rc-time" data-no-translate>${escBB(e.event_note)}</div>`:''}
+          ${e.capacity&&!past?`<div class="rc-spots"><span>Kontenjan: ${Number(e.capacity)}</span>${hosted&&e.capacity>taken?` · <span>${e.capacity-taken} yer kaldı</span>`:''}</div>`:''}
+          ${past?'<p class="ed-note">Bu etkinlik geçti.</p>':edAction(e, !!joined, taken)}
+          <div class="rsvp-share"><button type="button" class="share-btn" data-act="share">💬 WhatsApp</button></div>
+          ${e.created_by===edMe?'':'<button type="button" data-act="report" style="background:none;border:none;padding:4px 0;margin-top:6px;font-size:12px;font-weight:600;color:var(--muted);text-decoration:underline;cursor:pointer;font-family:inherit;">🚩 Bu etkinliği bildir</button>'}
+        </div>
+        ${mine&&hosted?`<details class="rsvp-card ed-people"><summary>👥 Katılımcılar (${taken})</summary><div></div></details>`:''}
+      </div>`;
+    const people=root.querySelector('details');
+    if(people) people.addEventListener('toggle', ()=>{ if(people.open) edPeople(people.lastElementChild); });
+  }
+
+  // How to take part
+  function edAction(e, joined, taken){
+    if(e.event_type==='hosted_free'){
+      if(joined) return '<div class="rsvp-btn going">✓ Kayıtlısın</div><div class="rsvp-share"><button type="button" class="share-btn" data-act="cancel">Kaydımı iptal et</button></div>';
+      if(e.status!=='approved') return '';
+      if(e.capacity!=null && taken>=e.capacity) return '<p class="ed-note"><strong>Kontenjan dolu</strong></p>';
+      return '<button type="button" class="rsvp-btn join" data-act="register">✓ Ücretsiz Kayıt Ol</button><p class="ed-note">Kaydolursan organizatör adını görür.</p>';
+    }
+    if(e.event_type==='hosted_paid') return `<div class="ed-price">${bbEuro(e.price)}</div><p class="ed-note">Bu etkinliğe buradan kayıt olunmuyor.</p>`;
+    const url=bbWeb(e.registration_url||e.link_url), label=escBB(e.link_label||'Bilet / Bilgi');
+    if(url) return `<a href="${escBB(url)}" target="_blank" rel="noopener" class="rsvp-btn join">🎟️ <span>${label}</span> →</a>`;
+    return e.link_label ? `<p class="ed-note">🔗 <span>${label}</span></p>` : '<p class="ed-note">Bu etkinlik için bağlantı verilmemiş.</p>';
+  }
+
+  function edSection(title, text){
+    return text ? `<div style="margin-bottom:18px;"><div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:6px;">${title}</div>
+      <div data-no-translate style="font-size:14px;line-height:1.7;color:var(--muted);white-space:pre-line;">${escBB(text)}</div></div>` : '';
+  }
+  function edOrganizer(e){
+    return e.organizer_name || e.organizer_info ? `<div style="margin-bottom:18px;padding:14px 16px;background:var(--warm);border-radius:12px;">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Organizatör</div>
+      <div data-no-translate style="font-size:15px;font-weight:700;color:var(--ink);">${escBB(e.organizer_name)}</div>
+      <div data-no-translate style="font-size:13px;color:var(--muted);margin-top:2px;">${escBB(e.organizer_info)}</div></div>` : '';
+  }
+  function edMeeting(m){
+    if(!m || !m.meeting_url) return '';
+    const url=bbWeb(m.meeting_url), look='style="font-size:14px;color:var(--navy);font-weight:600;overflow-wrap:anywhere;"';
+    return `<div style="margin-bottom:18px;padding:14px 16px;background:rgba(30,123,75,.08);border:1px solid rgba(30,123,75,.25);border-radius:12px;">
+      <div style="font-size:13px;font-weight:700;color:#1B7145;margin-bottom:6px;">🔗 Online Katılım Bağlantısı</div>
+      ${url ? `<a href="${escBB(url)}" target="_blank" rel="noopener" data-no-translate ${look}>${escBB(url)}</a>` : `<span data-no-translate ${look}>${escBB(m.meeting_url)}</span>`}
+      <div data-no-translate style="font-size:12px;color:var(--muted);margin-top:4px;">${escBB(m.meeting_note)}</div></div>`;
+  }
+
+  // Only the organiser and an administrator get these names from the database
+  async function edPeople(box){
+    box.textContent='Yükleniyor…';
+    try{
+      const people=await bbRpc('bb_event_participants', {p_event:edId});
+      box.innerHTML=people.length ? `<ol data-no-translate>${people.map(p=>`<li>${escBB(`${p.first_name||''} ${p.last_name||''}`)} <span>${bbDate(p.created_at)}</span></li>`).join('')}</ol>` : 'Henüz kimse kaydolmadı.';
+    }catch(e){ bbLoadFailed(box, ()=>edPeople(box)); }
+  }
+
+  async function edAsk(name, button){
+    button.disabled=true;
+    let answer;
+    try{ answer=await bbRpc(name, {p_event:edId}); }
+    catch(e){ alert(e.message); button.disabled=false; return; }
+    await loadEventDetail();
+    const next=root.querySelector('.rsvp-card button');
+    if(next) next.focus({preventScroll:true}); // the pressed button is gone
+    if(answer==='full') alert('Kontenjan doldu. Biri kaydını iptal ederse yeniden yer açılır.');
+  }
+
+  root.addEventListener('click', event=>{
+    const button=event.target.closest('button[data-act]');
+    if(!button) return;
+    if(button.dataset.act==='register') edAsk('bb_register_event', button);
+    else if(button.dataset.act==='cancel'){ if(confirm('Kaydın iptal edilsin mi? Yerin başkasına açılır.')) edAsk('bb_cancel_event', button); }
+    else if(button.dataset.act==='report') bbReport('event', edEvent.id);
+    else window.open('https://wa.me/?text='+encodeURIComponent(edEvent.title+' — BizdenBize\n'+location.href), '_blank', 'noopener');
+  });
+
+  bbReady(me=>{
+    if(!me){ bbLogin(); return; } // the login has ended
+    edMe=me;
+    loadEventDetail();
+  });
+</script>
+  <script type="module" src="nav-msg-badge.js"></script>
+  <script src="site-footer.js" defer></script>
+<div id="bb-sandbox-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#D42B2B;color:#fff;font:600 12px/1.2 system-ui,sans-serif;text-align:center;padding:6px 8px;pointer-events:none;letter-spacing:.02em">SANDBOX — test environment, no real data</div></body>
+</html>

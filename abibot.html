@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script src="auth-gate.js"></script>
+  <script src="bb-ortak.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>BizdenBize — AbiBOT</title>
+  <meta property="og:site_name" content="BizdenBize">
+  <meta property="og:title" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
+  <meta property="og:description" content="Almanya'daki Türk topluluğu için platform. Topluluk, ilan, etkinlik ve AbiBOT.">
+  <meta property="og:image" content="https://bizdenbize.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
+  <meta property="og:url" content="https://bizdenbize.com">
+<style>
+    :root {
+      --red:#D42B2B; --red2:#E8393A; --cream:#FAF7F2; --warm:#F0EAE0;
+      --sand:#D4C5A9; --ink:#1A1208; --navy:#1B3A8C; --deep:#002266; --muted:#6B5E4E; --white:#FFFFFF;
+      --gold:#C9A84C; --green:#1E7B4B; --blue:#185FA5;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    body { font-family: 'Instrument Sans', sans-serif; background: var(--cream); color: var(--ink); display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+
+    /* ── NAV ── */
+    nav {
+      height: 58px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+      background: rgba(250,247,242,0.95); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(212,197,169,0.4);
+    }
+    .nav-divider { width: 1px; height: 18px; background: var(--sand); }
+    .nav-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .nav-title span { color: var(--red); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .nav-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    /* ── LAYOUT ── */
+    .shell { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / 280px minmax(0, 1fr); overflow: hidden; }
+
+    /* ── LEFT PANEL ── */
+    .left-panel { border-right: 1px solid rgba(212,197,169,0.35); display: flex; flex-direction: column; overflow-y: auto; background: var(--white); }
+    .panel-section { padding: 20px; border-bottom: 1px solid rgba(212,197,169,0.25); }
+    .ps-label { font-size: 10px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+
+    /* Category selector */
+    .cat-list { display: flex; flex-direction: column; gap: 4px; }
+    .cat-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 9px; cursor: pointer; background: none; font: inherit; text-align: left;
+      border: 1.5px solid transparent; transition: all .15s;
+    }
+    .cat-item:hover { background: var(--warm); }
+    .cat-item[aria-pressed="true"] { border-color: var(--red); background: rgba(192,57,43,.05); }
+    .cat-icon { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
+    .cat-name { flex: 1; font-size: 13px; font-weight: 500; color: var(--ink); }
+    .cat-badge {
+      font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px;
+      background: rgba(192,57,43,.1); color: #B82424;
+    }
+
+    /* Escalate box */
+    .escalate-box {
+      margin: 16px; border-radius: 12px;
+      background:var(--deep, #002266); padding: 16px;
+    }
+    .eb-tag { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+    .eb-title { font-size: 13px; font-weight: 600; color: var(--white); margin-bottom: 4px; }
+    .eb-desc { font-size: 11px; color: rgba(255,255,255,.75); line-height: 1.5; margin-bottom: 12px; }
+    .eb-btn {
+      width: 100%; padding: 9px; background: var(--red); color: var(--white);
+      border: none; border-radius: 7px; font-size: 12px; font-weight: 600;
+      cursor: pointer; font-family: 'Instrument Sans', sans-serif;
+      transition: background .2s;
+    }
+    .eb-btn:hover { background: var(--red2); }
+    .eb-btn:disabled { background: rgba(255,255,255,.15); color: rgba(255,255,255,.6); cursor: not-allowed; }
+    .escalate-box.join { margin-top: 0; background: var(--red); }
+    .escalate-box.join .eb-tag, .escalate-box.join .eb-desc { color: #fff; }
+    .escalate-box.join .eb-btn { display: block; text-align: center; text-decoration: none; background: #fff; color: #B82424; }
+    .legal-links { font-size: 11px; color: var(--muted); }
+    .legal-links a { color: var(--muted); }
+
+    /* Starter questions */
+    .starter-list { display: flex; flex-direction: column; gap: 5px; }
+    .starter {
+      padding: 9px 12px; border-radius: 8px; border: 1px solid var(--sand);
+      background: var(--cream); font-size: 12px; color: var(--muted);
+      cursor: pointer; transition: all .15s; line-height: 1.4; text-align: left; font-family: inherit;
+    }
+    .on-phone { display: none; margin-top: 16px; }
+    .starter:hover { border-color: var(--red); color: var(--ink); background: rgba(192,57,43,.03); }
+
+    /* ── CHAT AREA ── */
+    .chat-area { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+    /* Override injected nav CSS that conflicts with abibot layout */
+    nav { position: sticky !important; }
+    .chat-header {
+      padding: 16px 28px; border-bottom: 1px solid rgba(212,197,169,.3);
+      display: flex; align-items: center; gap: 14px; flex-shrink: 0;
+      background: var(--white);
+    }
+    .abibot-avatar {
+      width: 44px; height: 44px; border-radius: 12px;
+      background:var(--deep, #002266); display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; position: relative;
+    }
+    .abibot-avatar-inner { font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 900; color: var(--white); }
+    .abibot-status { position: absolute; bottom: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--green); border: 2px solid var(--white); }
+    .abibot-info { flex: 1; min-width: 0; }
+    .abibot-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .abibot-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+    .tool {
+      position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 12px; flex-shrink: 0;
+      border: 1px solid var(--sand); border-radius: 20px; background: var(--white); color: var(--ink);
+      font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .tool:hover { border-color: var(--ink); }
+    .tool.fresh { border-color: var(--green); background: rgba(30,123,75,.1); color: #17603B; }
+    .cat-phone { display: none; flex: 1 0 100%; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+    .cat-phone select { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--sand); border-radius: 8px; background: var(--cream); color: var(--ink); font: inherit; font-size: 14px; }
+
+    /* Collapsed how-to bar (shown after first visit) */
+    .howto-collapsed {
+      display: flex; align-items: center; gap: 8px; padding: 8px 20px; border: none; font-family: inherit;
+      background:var(--deep, #002266); cursor: pointer; flex-shrink: 0;
+    }
+    .howto-collapsed:hover { background: #2a1f10; }
+    .howto-collapsed span { font-size: 12px; color: rgba(255,255,255,.75); }
+
+    /* How-to bar */
+    .howto-bar {
+      position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+      padding: 11px 44px 11px 20px; background: var(--deep, #002266);
+    }
+    .howto-step { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 1.4; color: rgba(255,255,255,.85); }
+    .howto-step strong { color: #fff; }
+    .howto-close { position: absolute; top: 4px; right: 10px; padding: 6px 8px; background: none; border: none; color: #fff; font-size: 16px; cursor: pointer; }
+    .howto-num {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: rgba(255,255,255,.25); color: #fff; font-size: 11px; font-weight: 700; display: flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,.4);
+    }
+    .howto-divider { color: rgba(255,255,255,.4); font-size: 18px; font-weight: 300; }
+    .active-cat-badge {
+      font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 20px;
+      background: rgba(192,57,43,.08); color: #B82424; flex-shrink: 0;
+      border: 1px solid rgba(192,57,43,.2);
+    }
+
+    /* Hint for the tax category */
+    .tax-banner { flex-shrink: 0; background: var(--white); border: 1px solid var(--sand); border-left: 3px solid var(--green); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.55; position: relative; }
+    .tax-banner b { display: block; font-size: 14px; margin-bottom: 4px; padding-right: 22px; }
+    .tax-banner ol { margin: 4px 0 6px 18px; padding: 0; }
+    .tax-banner .tb-note { font-size: 12px; color: var(--muted); }
+    .tax-banner .tb-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .tax-banner .tb-links > * { font-family: inherit; cursor: pointer; font-size: 12.5px; font-weight: 700; text-decoration: none; padding: 7px 11px; border-radius: 8px; border: 1px solid var(--sand); color: var(--ink); background: var(--cream); }
+    .tax-banner .tb-links .primary { background: var(--green); border-color: var(--green); color: #fff; }
+    .tax-banner .tb-x { position: absolute; top: 6px; right: 8px; background: none; border: none; font-size: 16px; color: var(--muted); cursor: pointer; padding: 2px 6px; }
+    :is(.tb-note, .tc-hint, .info-box) a { color: var(--blue); }
+    .messages { flex: 1; overflow-y: auto; padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; }
+    .messages::-webkit-scrollbar { width: 3px; }
+    .messages::-webkit-scrollbar-thumb { background: var(--sand); border-radius: 2px; }
+
+    /* Welcome state */
+    .welcome-state { text-align: center; margin: auto; max-width: 440px; padding: 40px 20px; }
+    .welcome-icon {
+      width: 72px; height: 72px; border-radius: 18px;
+      background:var(--deep, #002266); display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .welcome-icon-inner { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 900; color: var(--white); }
+    .welcome-title { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; margin-bottom: 10px; letter-spacing: -.4px; }
+    .welcome-title em { color: var(--red); font-style: normal; }
+    .welcome-sub { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 28px; }
+    .welcome-cats { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .welcome-cat {
+      padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500;
+      border: 1px solid var(--sand); background: var(--white); color: var(--muted);
+      cursor: pointer; transition: all .15s; font-family: inherit;
+    }
+    .welcome-cat:hover { border-color: var(--red); color: var(--red); }
+    .welcome-cat.hot { background: rgba(212,43,43,.08); border-color: rgba(212,43,43,.2); color: #B82424; }
+    .own-hint { display: block; width: 100%; margin-bottom: 16px; padding: 11px 14px; border: 1px solid rgba(30,123,75,.35); border-radius: 10px; background: rgba(30,123,75,.07); color: #17603B; font: 600 13px 'Instrument Sans', sans-serif; cursor: pointer; }
+
+    /* Message bubbles */
+    .msg { display: flex; gap: 12px; align-items: flex-start; scroll-margin-top: 14px; }
+    .msg.user { flex-direction: row-reverse; }
+    .msg-avatar {
+      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+    }
+    .msg-avatar.ai { background:var(--deep, #002266); color: var(--white); border-radius: 9px; font-family: 'Playfair Display', serif; }
+    .msg-avatar.user { background: var(--red); color: var(--white); overflow: hidden; }
+    .msg-body { max-width: 72%; min-width: 0; }
+    .msg.user .msg-body { align-items: flex-end; display: flex; flex-direction: column; }
+    .bubble {
+      padding: 12px 16px; border-radius: 14px; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere;
+    }
+    .bubble.user { white-space: pre-wrap; }
+    :is(.bubble.ai, .translation-text, .q-answer) :is(p, ul, ol, h4) + :is(p, ul, ol, h4) { margin-top: 10px; }
+    :is(.bubble.ai, .translation-text, .q-answer) :is(ul, ol) { padding-left: 20px; }
+    :is(.bubble.ai, .translation-text, .q-answer) h4 { font-size: 1em; }
+    :is(.bubble.ai, .translation-text, .q-answer) a { color: var(--blue); }
+    .msg.note .bubble { background: var(--cream); border-color: var(--gold); }
+    .msg.failed .bubble { opacity: .65; }
+    .msg-hint, .verify-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+    .msg-hint { color: var(--ink); font-weight: 600; }
+    .msg-hint:empty { display: none; }
+    .bubble.ai { background: var(--white); border: 1px solid var(--sand); color: var(--ink); border-radius: 4px 14px 14px 14px; }
+    .bubble.user { background:var(--deep, #002266); color: var(--white); border-radius: 14px 4px 14px 14px; }
+    .msg-time { font-size: 10px; color: var(--muted); margin-top: 4px; padding: 0 4px; }
+    .msg-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .msg-action {
+      font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 6px;
+      border: 1px solid var(--sand); background: var(--warm); color: var(--muted);
+      cursor: pointer; font-family: 'Instrument Sans', sans-serif; transition: all .15s;
+    }
+    .msg-action:hover { border-color: var(--red); color: var(--red); }
+    .msg-action.escalate-btn { background:var(--deep, #002266); color: var(--white); border-color: var(--ink); }
+    .msg-action.escalate-btn:hover { background: var(--red); border-color: var(--red); }
+    .verify-box { margin-top: 10px; padding: 12px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.55; border: 1px solid var(--sand); background: var(--cream, #FAF7F2); }
+    .verify-box .vb-head { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 4px; }
+    .verify-box .vb-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+    .verify-box.reliable  { border-color: rgba(30,123,75,.4);  background: rgba(30,123,75,.07); }
+    .verify-box.reliable  .vb-dot { background: #1E7B4B; } .verify-box.reliable  .vb-head { color: #1E7B4B; }
+    .verify-box.partial   { border-color: rgba(201,168,76,.5); background: rgba(201,168,76,.09); }
+    .verify-box.partial   .vb-dot { background: #C9A84C; } .verify-box.partial   .vb-head { color: #7A5F14; }
+    .verify-box.doubtful  { border-color: rgba(212,43,43,.4);  background: rgba(212,43,43,.06); }
+    .verify-box.doubtful  .vb-dot { background: var(--red); } .verify-box.doubtful  .vb-head { color: #B82424; }
+    .verify-box .vb-foot { margin-top: 6px; font-size: 11px; color: var(--muted); }
+    .translate-wrap { position: relative; display: inline-block; }
+    .translate-dropdown {
+      display: none; position: absolute; bottom: calc(100% + 6px); left: 0;
+      background: var(--white); border: 1px solid var(--sand); border-radius: 10px;
+      padding: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.12); z-index: 50;
+      display: none; flex-direction: column; gap: 2px; min-width: 140px;
+    }
+    .translate-dropdown.open { display: flex; }
+    .translate-opt {
+      display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px;
+      font-size: 12px; font-weight: 500; color: var(--ink); cursor: pointer;
+      border: none; background: none; font-family: inherit; text-align: left; transition: background .12s;
+    }
+    .translate-opt:hover { background: var(--warm); }
+    .translation-box {
+      margin-top: 10px; padding: 14px 16px; background: rgba(27,58,140,.04);
+      border: 1px solid rgba(27,58,140,.15); border-radius: 10px; border-left: 3px solid var(--navy);
+    }
+    .translation-box-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .translation-lang-badge { font-size: 11px; font-weight: 700; color: var(--navy); letter-spacing: .05em; }
+    .translation-close { font-size: 14px; color: var(--muted); cursor: pointer; background: none; border: none; padding: 0; line-height: 1; }
+    .translation-close:hover { color: var(--red); }
+    .translation-text { font-size: 13px; color: var(--ink); line-height: 1.75; }
+    .translation-actions { display: flex; gap: 6px; margin-top: 10px; }
+
+    /* Disclaimer */
+    .ai-disclaimer {
+      font-size: 11px; color: var(--muted); margin-top: 8px; padding: 8px 12px;
+      background: rgba(201,168,76,.08); border-radius: 8px; border-left: 2px solid var(--gold);
+      line-height: 1.5;
+    }
+
+    /* TaxAbiBot: Tahmini hesaplama kartı (Steuerrechner) */
+    .tax-card {
+      margin-top: 10px; border: 1px solid var(--sand); border-left: 3px solid var(--green);
+      border-radius: 10px; background: var(--white); padding: 12px 14px; font-size: 13px; color: var(--ink);
+    }
+    .tax-card.info { border-left-color: var(--gold); }
+    .tax-card-title { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .tax-card-main { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+    .tax-card-main.refund { color: var(--green); }
+    .tax-card-main.due { color: var(--red); }
+    .tax-card-range { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .tax-card details { margin-top: 6px; }
+    .tax-card summary { cursor: pointer; font-weight: 600; font-size: 12px; color: var(--blue); }
+    .tax-steps { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12px; }
+    .tax-steps td { padding: 4px 0; border-bottom: 1px solid var(--warm); vertical-align: top; }
+    .tax-steps td.amt { text-align: right; white-space: nowrap; padding-left: 10px; font-variant-numeric: tabular-nums; }
+    .tax-steps .form { display: block; font-size: 11px; color: var(--muted); }
+    .tax-card ul { margin: 6px 0 0 18px; padding: 0; font-size: 12px; line-height: 1.5; }
+    .tax-card-foot { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+    .tax-card-total { font-size: 12.5px; margin-bottom: 4px; }
+    .tc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+    .tc-grid .full { grid-column: 1 / -1; }
+    .tc-field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+    .tc-field label i { font-weight: 400; color: var(--muted); }
+    .tc-field input, .tc-field select { width: 100%; padding: 9px 10px; border: 1px solid var(--sand); border-radius: 8px; font: inherit; font-size: 14px; background: var(--cream); }
+    .tc-hint { font-size: 11.5px; line-height: 1.5; color: var(--muted); margin-top: 2px; }
+    .tc-more { margin-top: 10px; font-size: 12.5px; }
+    .tc-more summary { cursor: pointer; color: var(--blue); font-weight: 600; margin-bottom: 8px; }
+    .tc-error { color: #B82424; font-size: 12.5px; }
+    .tc-error:not(:empty) { margin-bottom: 8px; }
+    .tc-ok { display: flex; gap: 9px; align-items: flex-start; font-size: 12.5px; line-height: 1.5; margin-bottom: 6px; cursor: pointer; }
+    .tc-ok input { margin-top: 3px; flex-shrink: 0; }
+    #tc-church-fields { margin-top: 10px; }
+    html[lang="de"] .tc-field label i { display: none; } /* the German word stands there already */
+    .modal fieldset { border: 0; min-width: 0; }
+    legend.esc-label { padding-top: 14px; }
+    @media (max-width: 520px) { .tc-grid { grid-template-columns: 1fr; } }
+    .tax-card-link { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--blue); text-decoration: none; }
+    .tax-card-link:hover { text-decoration: underline; }
+
+    /* Typing indicator */
+    .typing { display: flex; gap: 4px; align-items: center; padding: 14px 16px; }
+    .typing-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--sand);
+      animation: bounce .9s ease-in-out infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: .15s; }
+    .typing-dot:nth-child(3) { animation-delay: .3s; }
+    @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+
+    /* ── INPUT BAR ── */
+    .input-bar {
+      padding: 16px 24px; border-top: 1px solid rgba(212,197,169,.35);
+      background: var(--white); flex-shrink: 0;
+    }
+    .input-wrap {
+      display: flex; gap: 10px; align-items: flex-end;
+      background: var(--cream); border: 1.5px solid var(--sand);
+      border-radius: 12px; padding: 10px 14px;
+      transition: border-color .2s;
+    }
+    .input-wrap:focus-within { border-color: var(--red); box-shadow: 0 0 0 3px rgba(192,57,43,.08); }
+    #chat-input {
+      flex: 1; border: none; background: none; outline: none; resize: none;
+      font-family: 'Instrument Sans', sans-serif; font-size: 14px; color: var(--ink);
+      padding: 7px 0; min-height: 36px; max-height: 120px; line-height: 1.5;
+    }
+    #chat-input::placeholder { color: var(--muted); }
+    .send-btn {
+      width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+      background: var(--red); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s, transform .1s;
+    }
+    .send-btn:hover { background: var(--red2); }
+    .send-btn:active { transform: scale(.95); }
+    .send-btn:disabled { background: var(--sand); cursor: not-allowed; }
+    .attach-btn {
+      width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+      background: none; border: 1.5px solid var(--sand); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+      transition: background .2s;
+    }
+    .attach-btn:hover { background: var(--warm); }
+    .photo-preview-bar {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+      padding: 8px 10px; background: var(--warm); border-radius: 10px;
+    }
+    .photo-preview-thumb.pdf { display: flex; align-items: center; justify-content: center; font-size: 20px; background: var(--sand); }
+    .input-error { color: #B82424; font-size: 12.5px; }
+    .input-error:not(:empty) { margin-bottom: 8px; }
+    .quota { font-size: 11px; color: var(--muted); }
+    .quota:not(:empty) { margin-top: 6px; }
+    .photo-preview-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .photo-preview-name { flex: 1; font-size: 12px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .photo-preview-remove {
+      background: none; border: none; color: var(--muted); font-size: 20px; line-height: 1;
+      cursor: pointer; flex-shrink: 0; padding: 2px 6px;
+    }
+    .photo-preview-remove:hover { color: var(--red); }
+    .msg-image { max-width: 220px; border-radius: 10px; display: block; margin-bottom: 6px; }
+    .msg-pdf-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; background: rgba(255,255,255,.15); border-radius: 8px; font-size: 12.5px; margin-bottom: 6px; }
+    .bubble.user .msg-pdf-chip { background: rgba(255,255,255,.2); }
+    .bubble.ai .msg-pdf-chip { background: var(--warm); }
+    .input-hints {
+      display: flex; gap: 8px; margin-top: 10px; align-items: center;
+      font-size: 11px; color: var(--muted); flex-wrap: wrap;
+    }
+    @media (max-width: 768px) {
+      .input-hints {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .input-hints::-webkit-scrollbar { display: none; }
+      .hint-tag { white-space: nowrap; flex-shrink: 0; }
+    }
+    .hint-tag {
+      padding: 3px 10px; border-radius: 20px; border: 1px solid var(--sand);
+      background: var(--white); cursor: pointer; transition: all .15s; font: inherit; color: inherit;
+    }
+    .hint-tag:hover { border-color: var(--red); color: var(--red); }
+
+    /* Escalation modal */
+    .modal-overlay { position: fixed; inset: 0; z-index: 400; background: rgba(26,18,8,.55); display: none; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--white); border-radius: 20px; padding: 36px; max-width: 480px; width: 90%; animation: slideUp .3s ease; overflow: hidden; }
+    .modal.modal-flex { padding: 0; display: flex; flex-direction: column; max-width: 560px; width: 94%; max-height: 92vh; max-height: 92dvh; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+    .modal-scroll { padding: 24px 24px 18px; overflow-y: auto; flex: 1; min-height: 0; }
+    .modal-head { padding: 22px 24px 14px; border-bottom: 1px solid var(--warm); }
+    .modal-head .modal-sub { margin: 0; }
+    .modal-foot { padding: 14px 24px 20px; border-top: 1px solid var(--warm); }
+    .modal-foot .modal-submit { margin-top: 0; }
+    .modal-submit.green { background: var(--green); }
+    .modal-submit.navy { background: var(--deep, #002266); }
+    .modal-submit:disabled { opacity: .6; cursor: default; }
+    .esc-label { display: block; margin: 14px 0 6px; font-size: 12px; font-weight: 700; }
+    #esc-question { width: 100%; padding: 10px 12px; border: 1px solid var(--sand); border-radius: 8px; background: var(--cream); color: var(--ink); font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
+    .info-box { padding: 14px 16px; border: 1px solid var(--sand); border-radius: 12px; margin-bottom: 12px; font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+    .info-box.gold { background: rgba(201,168,76,.07); border-color: rgba(201,168,76,.4); }
+    .info-box h4 { font-size: 12.5px; color: var(--ink); margin-bottom: 5px; }
+    .info-box p + p { margin-top: 6px; }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .modal-close { float: right; background: none; border: none; font-size: 22px; color: var(--muted); cursor: pointer; margin: -8px -8px 0 0; }
+    .modal h3 { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+    .expert-option {
+      display: flex; align-items: center; gap: 10px; padding: 11px 12px;
+      border: 1.5px solid var(--sand); border-radius: 12px; margin-bottom: 8px; cursor: pointer; transition: all .15s;
+    }
+    .expert-option:hover, .expert-option:has(input:checked) { border-color: var(--red); }
+    .expert-option:has(input:checked) { background: rgba(192,57,43,.04); }
+    .expert-option a { padding: 4px 8px; border: 1px solid rgba(27,58,140,.25); border-radius: 6px; font-size: 11px; font-weight: 600; color: var(--navy); text-decoration: none; }
+    .exp-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .exp-text > span { display: block; }
+    .exp-rating { font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .exp-avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: var(--white); flex-shrink: 0; overflow: hidden; }
+    .exp-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .exp-avatar.team { background: var(--muted); }
+    .exp-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .exp-cred { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .modal-submit { width: 100%; padding: 13px; background: var(--red); color: var(--white); border: none; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Instrument Sans', sans-serif; margin-top: 12px; transition: background .2s; }
+    .modal-submit:hover { background: var(--red2); }
+
+    @media (max-width: 768px) {
+      .shell { grid-template-columns: minmax(0, 1fr); }
+      .left-panel, .active-cat-badge, .abibot-sub, .howto-divider { display: none; }
+      .howto-bar { padding: 10px 44px 10px 12px; }
+      .on-phone { display: flex; }
+      .messages { padding: 16px; }
+      .msg-body { max-width: calc(100% - 46px); }
+      .welcome-state { max-width: none; padding: 8px 0; }
+      .welcome-icon { display: none; }
+      .welcome-title { font-size: 22px; }
+      .welcome-sub { font-size: 13px; margin-bottom: 16px; }
+      .chat-header { flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
+      .abibot-avatar { width: 34px; height: 34px; border-radius: 9px; }
+      .abibot-name { font-size: 13px; }
+      .tool { padding: 6px 10px; }
+      .tool-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .cat-phone { display: flex; }
+      .input-bar { padding: 10px 12px; }
+      .modal-scroll, .modal-head { padding: 18px 16px 14px; }
+      .modal-foot { padding: 12px 16px 16px; }
+    }
+
+    /* ── RATING WIDGET ── */
+    .q-item { padding: 14px 0; border-bottom: 1px solid var(--warm); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+    .q-item:first-child { padding-top: 0; }
+    .q-item.wanted { margin: 0 -10px; padding: 12px 10px; border-radius: 10px; background: rgba(30,123,75,.07); }
+    .q-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .q-state { padding: 1px 9px; border-radius: 20px; background: var(--warm); }
+    .q-state.done { background: rgba(30,123,75,.12); color: #17603B; }
+    .q-text { margin-top: 6px; white-space: pre-wrap; }
+    .q-answer { margin-top: 10px; padding: 12px 14px; border: 1px solid rgba(30,123,75,.25); border-left: 3px solid var(--green); border-radius: 4px 12px 12px 12px; background: rgba(30,123,75,.05); }
+    .q-rating { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .q-comment { font-size: 12px; font-style: italic; color: var(--muted); }
+    .q-empty { font-size: 13px; line-height: 1.6; color: var(--muted); }
+    .rating-label { font-size: 12px; font-weight: 600; color: var(--ink); }
+    .star-row { display: flex; gap: 4px; }
+    .star-btn {
+      font-size: 24px; background: none; border: none; cursor: pointer;
+      line-height: 1; padding: 0 2px; transition: transform .1s; color: var(--muted);
+    }
+    .star-btn:hover { transform: scale(1.25); }
+    .rating-comment {
+      width: 100%; border: 1px solid var(--sand); border-radius: 8px;
+      padding: 8px 12px; font-size: 13px; font-family: 'Instrument Sans', sans-serif;
+      color: var(--ink); resize: none; outline: none; background: var(--cream);
+      min-height: 58px; line-height: 1.5;
+    }
+    .rating-comment:focus { border-color: var(--green); }
+    .rating-submit {
+      padding: 8px 20px; background: var(--green); color: #fff;
+      border: none; border-radius: 7px; font-size: 12px; font-weight: 600;
+      cursor: pointer; font-family: 'Instrument Sans', sans-serif;
+      align-self: flex-start; transition: background .15s;
+    }
+    .rating-submit:hover { background: #176040; }
+    .rating-submit:disabled { background: var(--sand); color: var(--ink); cursor: not-allowed; }
+    .rating-thanks { font-size: 13px; color: var(--green); font-weight: 600; }
+
+    /* ── LOGO AND MENU ── */
+    .nav-logo-link { display:flex;align-items:center;flex-shrink:0;margin-right:12px; }
+    .nav-menu { display:flex;gap:2px;flex:1;align-items:center; }
+
+    .nav-right { display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto; }
+        @media (max-width:900px) { .nav-primary { display:none!important; } .bottom-tabbar { display:flex!important; } body{ padding-bottom:64px; } }
+
+    /* ── SIMPLIFIED PRIMARY NAV ── */
+    .nav-primary{display:flex;align-items:center;gap:2px;margin-left:10px;}
+    .nav-primary a,.nav-kesfet-btn{
+      display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:8px;
+      font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;
+      background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;
+    }
+    .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
+    .nav-primary a.active{background:var(--warm);color:#C32828;}
+
+    /* ── UTILITY: messages icon (matches existing notif-bell styling) ── */
+    .nav-msg{position:relative;background:none;border:none;font-size:19px;cursor:pointer;
+      padding:8px;border-radius:8px;text-decoration:none;display:inline-flex;color:var(--ink);}
+    .nav-msg:hover{background:var(--warm);}
+
+    /* ── BOTTOM TAB BAR (mobile only) ── */
+    .bottom-tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:300;
+      background:#fff;border-top:1px solid var(--sand);
+      padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
+    .bt-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+      font-size:10px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 0;
+      background:none;border:none;font-family:inherit;cursor:pointer;}
+    .bt-item.active{color:var(--red);}
+    .bt-icon{font-size:20px;}
+  </style>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BizdenBize">
+  <meta name="application-name" content="BizdenBize">
+  <meta name="theme-color" content="#003399">
+  <meta name="msapplication-TileColor" content="#003399">
+  <meta name="msapplication-TileImage" content="icons/icon-144.png">
+  <!-- Apple touch icons -->
+  <link rel="apple-touch-icon" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="72x72"  href="icons/icon-72.png">
+  <link rel="apple-touch-icon" sizes="96x96"  href="icons/icon-96.png">
+  <link rel="apple-touch-icon" sizes="128x128" href="icons/icon-128.png">
+  <link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-96.png">
+  <link rel="shortcut icon" href="icons/icon-96.png">
+  <script src="platform-config.js"></script>
+  <script src="ilan-ortak.js"></script>
+  <script src="tax-api.js"></script>
+  <script src="site-kesfet.js" defer></script>
+  <script type="module">
+    import { createClient } from '/supabase.js';
+    const _authSb = createClient('https://nsizpnhffjmockgeyqto.supabase.co','sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft');
+    window._authSb=_authSb;
+    window._authReady=_authSb.auth.getSession().then(({data:{session}})=>{window._currentSession=session||null;});
+  </script>
+  <link rel="stylesheet" href="brand.css">
+<script src="lang.js"></script>
+</head>
+<body>
+<!-- NAV -->
+<nav style="position:sticky;top:0;z-index:200;background:rgba(250,247,242,0.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,0.4);height:58px;display:flex;align-items:center;padding:0 16px 0 12px;gap:4px;">
+  <a href="mahallem.html" class="nav-logo-link" id="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
+  <div class="nav-primary" id="nav-menu">
+    <a href="mahallem.html" id="np-mahallem">🏘️ Mahallem</a>
+    <a href="abibot.html" id="np-abibot">🤖 AbiBOT</a>
+    <a href="classifieds.html" id="np-ilanlar">🛍️ İlanlar</a>
+    <button class="nav-kesfet-btn" onclick="toggleKesfet(event)" id="np-kesfet">🔍 Keşfet</button>
+  </div>
+  <div style="flex:1;"></div>
+  <div class="nav-right">
+    <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
+    <div class="nav-avatar" id="nav-avatar" onclick="toggleAvatarMenu()" title="Profilim" style="position:relative;">—</div>
+    <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
+      <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
+      <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
+      <button onclick="bbLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+    </div>
+  </div>
+</nav>
+
+<!-- BOTTOM TAB BAR (mobile) -->
+<div class="bottom-tabbar" id="bottom-tabbar">
+  <a class="bt-item" href="mahallem.html" id="bt-mahallem"><span class="bt-icon">🏘️</span>Mahallem</a>
+  <a class="bt-item" href="abibot.html" id="bt-abibot"><span class="bt-icon">🤖</span>AbiBOT</a>
+  <a class="bt-item" href="classifieds.html" id="bt-ilanlar"><span class="bt-icon">🛍️</span>İlanlar</a>
+  <button class="bt-item" onclick="openKesfetSheet()" id="bt-kesfet"><span class="bt-icon">🔍</span>Keşfet</button>
+  <a class="bt-item" href="profile.html" id="bt-profil"><span class="bt-icon">👤</span>Profil</a>
+</div>
+
+<div class="shell">
+
+  <!-- LEFT PANEL -->
+  <aside class="left-panel">
+
+    <div class="panel-section">
+      <h2 class="ps-label">Kategori seç</h2>
+      <div class="cat-list" id="cat-list"></div>
+    </div>
+
+    <div class="panel-section">
+      <h2 class="ps-label">Örnek sorular</h2>
+      <div class="starter-list"></div>
+    </div>
+
+    <div class="escalate-box">
+      <div class="eb-tag">👨‍⚕️ Uzman görüşü</div>
+      <div class="eb-title">AbiBOT cevabını bir uzmana onaylat</div>
+      <div class="eb-desc">Önemli kararlar için AbiBOT cevabını Türkçe konuşan gerçek bir uzman doğrulasın.</div>
+      <button type="button" class="eb-btn" id="escalate-sidebar-btn" disabled>Uzman İncelesin →</button>
+    </div>
+
+    <!-- Solid red: .eb-title/.eb-desc are white by design for the dark box
+         above, so a light background made them nearly unreadable. -->
+    <div class="escalate-box join">
+      <div class="eb-tag">🎓 Uzman mısınız?</div>
+      <div class="eb-title">Uzman olarak topluluğa katıl</div>
+      <div class="eb-desc">Hukuk, sağlık, finans veya vize alanında çalışıyorsanız, Türkçe konuşan topluluğa siz de destek olabilirsiniz.</div>
+      <a href="uzman-basvuru.html" class="eb-btn">Uzman Olarak Kayıt Ol →</a>
+    </div>
+
+    <!-- The legal pages must be reachable from every page. The chat has a fixed height, so a footer
+         would never be visible. On a phone this panel is hidden: there they stand in the window "AbiBOT Hakkında". -->
+    <div class="panel-section legal-links">
+      <a href="legal.html#impressum">Impressum</a> · <a href="legal.html#privacy">Gizlilik</a> · <a href="legal.html#terms">Şartlar</a> · <a href="legal.html#cookies">Çerezler</a>
+    </div>
+
+  </aside>
+
+  <!-- CHAT AREA -->
+  <main class="chat-area">
+    <div class="chat-header">
+      <div class="abibot-avatar">
+        <div class="abibot-avatar-inner">AI</div>
+        <div class="abibot-status"></div>
+      </div>
+      <div class="abibot-info">
+        <h1 class="abibot-name">AbiBOT — Dijital Abiniz</h1>
+        <div class="abibot-sub">Yapay zekâ asistanı. Her dilde sorabilirsin, Türkçe yanıtlar.</div>
+      </div>
+      <span class="active-cat-badge" id="active-cat-badge"></span>
+      <button type="button" class="tool" id="own-btn">📬 <span class="tool-text">Uzman sorularım</span><span id="own-count"></span></button>
+      <button type="button" class="tool" id="new-chat-btn">✏️ <span class="tool-text">Yeni sohbet</span></button>
+      <button type="button" class="tool" id="info-btn">ℹ️ <span class="tool-text">Bilgi</span></button>
+      <label class="cat-phone"><span>Kategori</span><select id="cat-select"></select></label>
+    </div>
+
+    <!-- How-to steps -->
+    <div class="howto-bar" id="howto-bar-full">
+      <div class="howto-step"><span class="howto-num">1</span><strong>Kategori seç</strong></div>
+      <span class="howto-divider" aria-hidden="true">›</span>
+      <div class="howto-step"><span class="howto-num">2</span><span>Hazır sorudan seç veya kendi sorunu yaz</span></div>
+      <span class="howto-divider" aria-hidden="true">›</span>
+      <div class="howto-step"><span class="howto-num">3</span><span>Yanıtı PDF indir, çevir veya uzmana gönder</span></div>
+      <button type="button" class="howto-close" onclick="collapseHowto()" title="Küçült" aria-label="Küçült">×</button>
+    </div>
+    <button type="button" class="howto-collapsed" id="howto-bar-collapsed" onclick="expandHowto()" hidden><span aria-hidden="true">ℹ️</span><span>Nasıl kullanılır?</span></button>
+
+    <div class="messages" id="messages" role="log" tabindex="0" aria-label="Sohbet">
+      <div class="tax-banner" id="tax-banner" hidden>
+        <button type="button" class="tb-x" onclick="closeTaxBanner()" title="Kapat" aria-label="Kapat">×</button>
+        <b>💶 Vergi beyannameni Türkçe destekle kendin hazırla</b>
+        <ol>
+          <li>AbiBOT sorularını Türkçe açıklar.</li>
+          <li>Vergi formu bilgilerini toplar ve tahmini iadeni hesaplar.</li>
+          <li>ELSTER'e aktarma rehberiyle değerleri adım adım ELSTER'e girersin.</li>
+        </ol>
+        <div class="tb-note">Şu an çalışanlar (Arbeitnehmer, Anlage N) için gelir vergisi beyannamesi (Einkommensteuererklärung). Serbest çalışma, kira ve yurt dışı geliri gibi özel durumlar için Ocak 2027'den itibaren anlaşmalı vergi danışmanlarımız (Steuerberater) uzman olarak destek verecek.</div>
+        <div class="tb-note">Vergi sorularında, vergi formunda kayıtlı bilgilerin de yapay zekâ sağlayıcımıza (Anthropic) iletilir. <a href="legal.html#section-abibot">Ayrıntılar</a></div>
+        <div class="tb-links">
+          <button type="button" class="primary" onclick="openTaxCalc()">🧮 Vergimi hesapla</button>
+          <a href="vergi-formu.html">📝 Vergi formuna git</a>
+          <a href="elster-oturumu.html">🗓️ ELSTER oturumu</a>
+        </div>
+      </div>
+
+      <!-- Welcome state -->
+      <div class="welcome-state" id="welcome-state">
+        <div class="welcome-icon"><div class="welcome-icon-inner">AI</div></div>
+        <h2 class="welcome-title">Merhaba, ben <em>AbiBOT.</em></h2>
+        <p class="welcome-sub">Almanya'da yaşamla ilgili sorularını Türkçe yanıtlarım: hukuk, oturum, sağlık, vergi, konut, iş ve daha fazlası. Ben bir yapay zekâ asistanıyım, yanılabilirim. Önemli bir karardan önce bir uzmana danış.</p>
+        <button type="button" class="own-hint" id="own-hint" hidden></button>
+        <div class="welcome-cats" id="welcome-cats">
+          <button type="button" class="welcome-cat" data-cat="legal">⚖️ Hukuki</button>
+          <button type="button" class="welcome-cat" data-cat="medical">🏥 Tıbbi</button>
+          <button type="button" class="welcome-cat" data-cat="visa">🛂 Vize</button>
+          <button type="button" class="welcome-cat" data-cat="tax">💶 Vergi</button>
+          <button type="button" class="welcome-cat" data-cat="housing">🏠 Konut</button>
+          <button type="button" class="welcome-cat hot" data-cat="migration">✈️ Avrupa'ya Göç</button>
+        </div>
+        <div class="starter-list on-phone"></div>
+      </div>
+    </div>
+
+    <div class="input-bar">
+      <div class="photo-preview-bar" id="photo-preview-bar" hidden>
+        <img class="photo-preview-thumb" id="photo-preview-thumb" alt="" hidden>
+        <span class="photo-preview-thumb pdf" id="photo-preview-pdf-icon" aria-hidden="true" hidden>📄</span>
+        <span class="photo-preview-name" id="photo-preview-name" data-no-translate></span>
+        <button type="button" class="photo-preview-remove" onclick="removeAttachedPhoto()" title="Kaldır" aria-label="Kaldır">×</button>
+      </div>
+      <div class="input-error" id="file-error" role="alert"></div>
+      <div class="input-wrap">
+        <input type="file" id="photo-input" accept="image/*,application/pdf" aria-label="Belge veya fotoğraf ekle" hidden onchange="handlePhotoSelect(this)">
+        <button type="button" class="attach-btn" id="attach-btn" onclick="document.getElementById('photo-input').click()" title="Belge veya fotoğraf ekle" aria-label="Belge veya fotoğraf ekle">📎</button>
+        <textarea id="chat-input" aria-label="Sorunu yaz" placeholder="Sorunu yaz…" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button type="button" class="send-btn" id="send-btn" onclick="sendMessage()" title="Gönder" aria-label="Gönder">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="input-hints" id="input-hints">
+        <span>Öneriler:</span>
+        <button type="button" class="hint-tag">Haklarım nelerdir?</button>
+        <button type="button" class="hint-tag">Bu belge ne anlama gelir?</button>
+        <button type="button" class="hint-tag">Nasıl başvurabilirim?</button>
+        <button type="button" class="hint-tag">Ne kadar sürer?</button>
+      </div>
+      <div class="quota" id="quota" role="status"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Quick tax calculation: only code on the server, no AI -->
+<div class="modal-overlay" id="taxcalc-modal">
+  <form class="modal modal-flex" id="taxcalc-form" onsubmit="submitTaxCalc(event)">
+    <div class="modal-scroll">
+      <button type="button" class="modal-close" onclick="closeTaxCalc()" aria-label="Kapat">×</button>
+      <h3>🧮 Vergimi hesapla</h3>
+      <p class="modal-sub">Lohnsteuerbescheinigung belgendeki birkaç bilgiyi gir. Tahmini iade veya ek ödeme hemen sohbette görünür. Bilgilerin vergi formuna da kaydedilir.</p>
+      <fieldset id="tc-fields">
+        <div class="tc-grid">
+          <div class="tc-field"><label for="tc-year">Vergi yılı <i>(Steuerjahr)</i></label><select id="tc-year"></select></div>
+          <div class="tc-field"><label for="tc-ms">Medeni durum <i>(Familienstand)</i></label>
+            <select id="tc-ms" onchange="syncTaxCalcFields()" required>
+              <option value="">Seç…</option>
+              <option value="single">Bekâr / boşanmış / dul</option>
+              <option value="married_de">Evli, eşim Almanya'da</option>
+              <option value="married_sep">Evli, eşim Almanya'da, ayrı beyan</option>
+              <option value="married_tr">Evli, eşim Türkiye'de</option>
+            </select></div>
+          <div class="tc-field"><label for="tc-gross">Brüt yıllık ücret <i>(Bruttoarbeitslohn)</i></label><input id="tc-gross" inputmode="decimal" placeholder="örn. 42.000" required><div class="tc-hint">Lohnsteuerbescheinigung, satır 3</div></div>
+          <div class="tc-field"><label for="tc-lst">Kesilen gelir vergisi <i>(Lohnsteuer)</i></label><input id="tc-lst" inputmode="decimal" placeholder="örn. 5.600" required><div class="tc-hint">Satır 4</div></div>
+          <div class="tc-field tc-spouse"><label for="tc-sgross">Eşinin brüt ücreti</label><input id="tc-sgross" inputmode="decimal" placeholder="çalışmıyorsa 0"></div>
+          <div class="tc-field tc-spouse"><label for="tc-slst">Eşinden kesilen gelir vergisi</label><input id="tc-slst" inputmode="decimal" placeholder="kesinti yoksa 0"></div>
+          <div class="tc-field"><label for="tc-km">Ev – iş mesafesi (km, tek yön)</label><input id="tc-km" inputmode="decimal" placeholder="örn. 25"></div>
+          <div class="tc-field"><label for="tc-days">İşe gidilen gün / yıl</label><input id="tc-days" inputmode="numeric" placeholder="örn. 210"></div>
+          <div class="tc-field"><label for="tc-ho">Evden çalışılan gün / yıl</label><input id="tc-ho" inputmode="numeric" placeholder="örn. 10"></div>
+          <div class="tc-field"><label for="tc-eq">İş araçları (€)</label><input id="tc-eq" inputmode="decimal" placeholder="bilgisayar, kıyafet …"></div>
+        </div>
+        <details class="tc-more">
+          <summary>Daha kesin sonuç için: sigorta primleri (isteğe bağlı)</summary>
+          <div class="tc-grid">
+            <div class="tc-field"><label for="tc-rv">Emeklilik sigortası</label><input id="tc-rv" inputmode="decimal" placeholder="Satır 23a"></div>
+            <div class="tc-field"><label for="tc-kv">Sağlık sigortası</label><input id="tc-kv" inputmode="decimal" placeholder="Satır 25"></div>
+            <div class="tc-field"><label for="tc-pv">Bakım sigortası</label><input id="tc-pv" inputmode="decimal" placeholder="Satır 26"></div>
+            <div class="tc-field"><label for="tc-av">İşsizlik sigortası</label><input id="tc-av" inputmode="decimal" placeholder="Satır 27"></div>
+            <div class="tc-field full"><div class="tc-hint">Boş bırakırsan brüt ücretten kabaca tahmin edilir.</div></div>
+          </div>
+        </details>
+        <!-- Church membership says something about the faith: the question only comes after an own consent -->
+        <details class="tc-more" id="tc-church-box">
+          <summary>Kilise vergisi ödüyorsan (isteğe bağlı)</summary>
+          <label class="tc-ok"><input type="checkbox" id="tc-church-ok"><span id="tc-church-label" data-no-translate></span></label>
+          <div class="tc-hint"><span id="tc-church-why" data-no-translate></span> <a href="legal.html#section-abibot">Ayrıntılar</a></div>
+          <div class="tc-grid" id="tc-church-fields" hidden>
+            <div class="tc-field"><label for="tc-church">Kilise vergisi ödüyor musun?</label>
+              <select id="tc-church" onchange="syncTaxCalcFields()"><option value="false">Hayır</option><option value="true">Evet</option></select></div>
+            <div class="tc-field tc-churchonly"><label for="tc-state">Eyalet <i>(Bundesland)</i></label>
+              <select id="tc-state"><option value="NW">Nordrhein-Westfalen</option><option value="BY">Bayern</option><option value="BW">Baden-Württemberg</option><option value="BE">Berlin</option><option value="HE">Hessen</option><option value="NI">Niedersachsen</option><option value="HH">Hamburg</option><option value="HB">Bremen</option><option value="RP">Rheinland-Pfalz</option><option value="SL">Saarland</option><option value="SH">Schleswig-Holstein</option><option value="BB">Brandenburg</option><option value="MV">Mecklenburg-Vorpommern</option><option value="SN">Sachsen</option><option value="ST">Sachsen-Anhalt</option><option value="TH">Thüringen</option></select></div>
+            <div class="tc-field tc-churchonly"><label for="tc-kist">Kesilen kilise vergisi</label><input id="tc-kist" inputmode="decimal" placeholder="Satır 6"></div>
+          </div>
+        </details>
+      </fieldset>
+    </div>
+    <div class="modal-foot">
+      <div class="tc-error" id="tc-error" role="alert"></div>
+      <button type="submit" class="modal-submit green" id="tc-submit">Hesapla →</button>
+    </div>
+  </form>
+</div>
+
+<!-- Question to an expert -->
+<div class="modal-overlay" id="escalate-modal">
+  <form class="modal modal-flex" onsubmit="submitEscalation(event)" novalidate>
+    <div class="modal-scroll">
+      <button type="button" class="modal-close" onclick="closeEscalate()" aria-label="Kapat">×</button>
+      <h3>Uzman İncelesin</h3>
+      <p class="modal-sub">Türkçe konuşan bir uzman sorunu ve AbiBOT'un yanıtını okur, cevabını "Uzman sorularım" bölümüne yazar. Şu an ücretsiz.</p>
+      <label class="esc-label" for="esc-question">Uzmana gidecek soru</label>
+      <textarea id="esc-question" rows="4" maxlength="4000"></textarea>
+      <div class="tc-hint" id="esc-file-note" hidden>Eklediğin fotoğraf veya belge uzmana gönderilmez. İçinde ne yazdığını burada kısaca anlat.</div>
+      <fieldset>
+        <legend class="esc-label">Kim cevaplasın?</legend>
+        <label class="expert-option"><input type="radio" name="esc-expert" value="" checked>
+          <span class="exp-avatar team" aria-hidden="true">👥</span>
+          <span class="exp-text"><span class="exp-name">Uzman ekibimize bırak</span><span class="exp-cred">İlk müsait uzman yanıtlasın</span></span></label>
+        <div id="esc-expert-list"></div>
+      </fieldset>
+      <div class="tc-hint">Belirli bir uzman seçmezsen sorun önce adın olmadan bu konudaki onaylı uzmanlara gösterilir. Soruyu cevaplayan uzman adını ve soyadını görür. Soru ve cevap hesabında saklanır.</div>
+    </div>
+    <div class="modal-foot">
+      <div class="tc-error" id="esc-error" role="alert"></div>
+      <button type="submit" class="modal-submit" id="esc-main-btn">Uzmana Gönder →</button>
+    </div>
+  </form>
+</div>
+
+<!-- Own questions to experts and their answers -->
+<div class="modal-overlay" id="expert-answers-modal">
+  <div class="modal modal-flex">
+    <div class="modal-head">
+      <button type="button" class="modal-close" onclick="closeExpertAnswersModal()" aria-label="Kapat">×</button>
+      <h3>📬 Uzman sorularım</h3>
+      <p class="modal-sub">Uzmanlara gönderdiğin sorular ve cevapları</p>
+    </div>
+    <div class="modal-scroll" id="expert-answers-list"></div>
+  </div>
+</div>
+
+<!-- About AbiBOT -->
+<div class="modal-overlay" id="info-modal">
+  <div class="modal modal-flex">
+    <div class="modal-head">
+      <button type="button" class="modal-close" onclick="closeInfoModal()" aria-label="Kapat">×</button>
+      <h3>AbiBOT Hakkında</h3>
+      <p class="modal-sub">Bilmen gerekenler</p>
+    </div>
+    <div class="modal-scroll">
+      <section class="info-box gold">
+        <h4>🤖 AbiBOT bir yapay zekâ asistanıdır</h4>
+        <p>Yanıtları bir yapay zekâ yazar; yanlış, eksik veya eski olabilir. AbiBOT avukat, doktor veya mali danışman değildir. Önemli bir karardan önce mutlaka uzman görüşü al.</p>
+      </section>
+      <section class="info-box">
+        <h4>👨‍⚕️ Uzman görüşü</h4>
+        <p>Bir yanıtın altındaki "Uzmana gönder" düğmesiyle soruyu Türkçe konuşan bir uzmana iletebilirsin. Şu an ücretsiz. Cevabı "Uzman sorularım" bölümünde bulursun.</p>
+      </section>
+      <section class="info-box">
+        <h4>💬 Günlük soru hakkı</h4>
+        <p>AbiBOT üyelere ücretsizdir. Her gün belli sayıda soru sorabilirsin; kaçını kullandığın her yanıttan sonra yazı kutusunun altında görünür.</p>
+      </section>
+      <section class="info-box">
+        <h4>🧭 Konu dışı sorular</h4>
+        <p>AbiBOT yalnız Almanya'da yaşamla ilgili konularda yardımcı olur. Konu dışı bir soru yanıtlanmaz ve günlük hakkından düşmez.</p>
+      </section>
+      <section class="info-box">
+        <h4>🔐 Gizlilik</h4>
+        <p>Sohbetinin metnini saklamıyoruz. Yanıt yazılabilsin diye sorun ve eklediğin belge yapay zekâ sağlayıcımıza (Anthropic) iletilir; vergi sorularında kayıtlı vergi bilgilerin de iletilir. "2. Kontrol" düğmesine basarsan soru ve yanıt Google'a (Gemini) iletilir. Uzmana gönderdiğin sorular ve vergi bilgilerin hesabında saklanır.</p>
+        <p>Kimlik numarası, dosya numarası, tam adres veya başkalarının adını yazma. <a href="legal.html#section-abibot">Ayrıntılar</a></p>
+      </section>
+      <div class="legal-links">
+        <a href="legal.html#impressum">Impressum</a> · <a href="legal.html#privacy">Gizlilik</a> · <a href="legal.html#terms">Şartlar</a> · <a href="legal.html#cookies">Çerezler</a>
+      </div>
+    </div>
+    <div class="modal-foot"><button type="button" class="modal-submit navy" onclick="closeInfoModal()">Anladım →</button></div>
+  </div>
+</div>
+
+<script>
+  const SERVER = 'https://nsizpnhffjmockgeyqto.supabase.co/functions/v1/';
+  const KEY = 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft'; // the public key, as in every page
+  const $ = (id) => document.getElementById(id);
+  const CATS = window.BB_CONFIG.categories;
+  const catOf = (id) => CATS.find((c) => c.id === id) || { id, label: id, icon: '❓' };
+
+  let me = null;              // own id
+  let selectedCat = 'legal';
+  let messageHistory = [];    // goes to the server with every question
+  let chat = 0;               // counts the chats: an answer that arrives after "Yeni sohbet" is thrown away
+  let isLoading = false;
+  let attached = null;        // photo or PDF for the next question: { name, pdf, type, data, url }
+  let lastAnswer = null;      // the answer that the button on the left sends to an expert
+  const answers = new WeakMap(); // line of the chat → { question, answer, category, file }: the buttons below an answer always mean this one
+
+  const loggedIn = new Promise((go) => bbReady((id) => {
+    me = id;
+    go();
+    const params = new URLSearchParams(location.search);
+    loadOwnQuestions().then(() => { if (params.has('review')) showOwnQuestion(params.get('review')); }); // link in the e-mail "Uzman yanıtınız hazır"
+    if (CATS.some((c) => c.id === params.get('cat'))) selectCat(params.get('cat')); // abibot-vergi.html: ?cat=tax&calc=1
+    if (params.get('calc') === '1') openTaxCalc();
+  }));
+
+  // A click on the dark area around a window closes it
+  document.querySelectorAll('.modal-overlay').forEach((o) => o.addEventListener('click', (e) => { if (e.target === o) o.querySelector('.modal-close').click(); }));
+
+  // ── HOW-TO: open on the first visit, afterwards one line ──
+  const HOWTO_SEEN_KEY = 'bb_abibot_howto_seen';
+  function showHowto(open) {
+    $('howto-bar-full').hidden = !open;
+    $('howto-bar-collapsed').hidden = open;
+  }
+  function expandHowto() { showHowto(true); }
+  function collapseHowto() {
+    showHowto(false);
+    try { localStorage.setItem(HOWTO_SEEN_KEY, '1'); } catch (e) { /* storage is switched off */ }
+  }
+  try { if (localStorage.getItem(HOWTO_SEEN_KEY) === '1') showHowto(false); } catch (e) { /* storage is switched off */ }
+
+  // The instructions for the AI (prompts) and the check of the topic are on the server: function abibot-chat.
+
+  const startersByCat = {
+    legal: [
+      'Almanya\'da kiracı olarak temel haklarım nelerdir?',
+      'İşten haksız çıkarıldım, dava açabilir miyim?',
+      'Avukat tutmadan hukuki yardım alabileceğim yerler var mı?',
+      'Türkiye\'deki noterden alınan belgeler Almanya\'da geçerli mi?',
+      'Almanya\'da boşanma davası açmak ne kadar sürer ve masrafı nedir?',
+    ],
+    medical: [
+      'Almanya\'ya yeni geldim, hangi sağlık sigortasını seçmeliyim?',
+      'Türkçe konuşan doktor nasıl bulurum?',
+      'Acil durumda ne yapmalıyım, hangi numarayı aramalıyım?',
+      'Türkiye\'de aldığım ilaç reçetesi Almanya\'da geçerli mi?',
+      'Almanya\'da psikolog veya psikiyatrist randevusu nasıl alırım?',
+    ],
+    tax: [
+      'Almanya\'ya yeni geldim, vergi numarası nasıl alırım?',
+      'Çocuğum için Kindergeld başvurusu nasıl yapılır?',
+      'Almanya\'da ilk vergi beyannamemi nasıl veririm?',
+      'Türkiye\'deki gelirim veya hesabım Almanya\'da vergilendirilir mi?',
+      'Wohngeld nedir ve başvuru için hangi belgeler gerekli?',
+    ],
+    visa: [
+      'Almanya\'ya yeni geldim, oturma izni için ne yapmalıyım?',
+      'Aile birleşimi vizesi başvurusu nasıl yapılır, ne kadar sürer?',
+      'Oturma iznim bitiyor, yenileme için hangi belgeler gerekli?',
+      'Niederlassungserlaubnis (kalıcı oturma izni) için şartlar nelerdir?',
+      'Almanya vatandaşlığına başvurabilmek için kaç yıl oturmalıyım?',
+    ],
+    housing: [
+      'Almanya\'da ev kiralamak için hangi belgeler gereklidir?',
+      'Kira sözleşmesi imzalarken nelere dikkat etmeliyim?',
+      'Ev sahibim haksız yere depozitomu kesti, ne yapabilirim?',
+      'Nebenkosten (işletme masrafları) nedir, fatura çok yüksek geldi ne yapmalıyım?',
+      'Almanya\'da sosyal konut (Sozialwohnung) başvurusu nasıl yapılır?',
+    ],
+    employment: [
+      'Almanya\'da iş sözleşmesi imzalarken nelere dikkat etmeliyim?',
+      'Türkiye\'deki mesleki belge veya diplomam Almanya\'da tanınır mı?',
+      'Hasta olduğumda işverene nasıl bildirmeliyim, kaç gün ücret alırım?',
+      'Almanya\'da işsizlik yardımı (Arbeitslosengeld) nasıl alınır?',
+      'Deneme süresinde işten çıkarılırsam haklarım nelerdir?',
+    ],
+    school: [
+      'Çocuğumu Almanya\'daki okula nasıl kaydettiririm?',
+      'Elterngeld (ebeveyn parası) nedir ve nasıl başvurulur?',
+      'Almanya\'da ücretsiz Almanca dil kursu nereden bulabilirim?',
+      'Çocuğum için Kita (kreş) yeri nasıl bulunur, bekleme listesi nasıl işler?',
+      'BAföG öğrenci desteğine başvurabilir miyim, şartlar nelerdir?',
+    ],
+    migration: [
+      'Almanya\'ya ilk geldiğimde önce ne yapmalıyım? (Anmeldung, sigorta, banka)',
+      'Anmeldung (adres kaydı) nedir, nasıl ve nerede yapılır?',
+      'Almanya\'da yaşamak için temel Almanca kelimeler ve bürokratik terimler nelerdir?',
+      'Bir göç danışmanı benden para istedi, bu dolandırıcılık mı?',
+      'Almanya\'da Türk topluluk dernekleri ve destek kurumları nerede bulunur?',
+    ],
+    insurance: [
+      'Türk ehliyetimle Almanya\'da ne kadar süre araç kullanabilirim?',
+      'Türk ehliyetimi Alman ehliyetiyle nasıl değiştiririm, sınav vermem gerekir mi?',
+      'Almanya\'da araç sigortası (Kfz-Versicherung) nasıl yapılır, ne kadar tutabilir?',
+      'Trafik kazası yaptım, polisi aramam gerekiyor mu, sigortaya nasıl bildiririm?',
+      'Almanya\'da ikinci el araç alırken nelere dikkat etmeliyim?',
+    ],
+  };
+
+  // ── CATEGORY ──
+  $('cat-list').innerHTML = CATS.map((c) => `
+    <button type="button" class="cat-item" data-cat="${c.id}"><span class="cat-icon">${c.icon}</span><span class="cat-name">${c.label}</span>${c.badge ? `<span class="cat-badge">${c.badge}</span>` : ''}</button>`).join('');
+  $('cat-select').innerHTML = CATS.map((c) => `<option value="${c.id}">${c.label}</option>`).join('');
+  selectCat(selectedCat);
+
+  function selectCat(id) {
+    selectedCat = id;
+    const c = catOf(id);
+    document.querySelectorAll('.cat-item').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === id));
+    $('cat-select').value = id;
+    $('active-cat-badge').innerHTML = `${c.icon} <span>${c.label}</span>`;
+    document.querySelectorAll('.starter-list').forEach((list) => { list.innerHTML = startersByCat[id].map((q) => `<button type="button" class="starter">${escBB(q)}</button>`).join(''); });
+    syncTaxBanner();
+  }
+  $('cat-list').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (b) selectCat(b.dataset.cat); });
+  $('cat-select').addEventListener('change', (e) => selectCat(e.target.value));
+  $('welcome-cats').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cat]');
+    if (b) { selectCat(b.dataset.cat); $('chat-input').focus(); }
+  });
+  document.querySelectorAll('.starter-list').forEach((list) => list.addEventListener('click', (e) => {
+    const b = e.target.closest('.starter');
+    if (!b || isLoading) return;
+    $('chat-input').value = b.textContent;
+    sendMessage();
+  }));
+  $('input-hints').addEventListener('click', (e) => {
+    const b = e.target.closest('.hint-tag'), input = $('chat-input');
+    if (!b) return;
+    input.value = b.textContent;
+    input.focus();
+    autoResize(input);
+  });
+
+  // Hint for the tax category; once closed it stays closed in this tab
+  function syncTaxBanner() {
+    let closed = false;
+    try { closed = sessionStorage.getItem('bb_tax_banner_closed') === '1'; } catch (e) { /* storage is switched off */ }
+    $('tax-banner').hidden = selectedCat !== 'tax' || closed;
+  }
+  function closeTaxBanner() {
+    try { sessionStorage.setItem('bb_tax_banner_closed', '1'); } catch (e) { /* storage is switched off */ }
+    $('tax-banner').hidden = true;
+  }
+
+  // ── TEXT OF AN ANSWER ──
+  // AbiBOT and the experts write with a few signs: # heading, **bold**, *italic*, lists, [text](address).
+  // Only these become HTML; everything else stays text.
+  const LINK = /\[([^\]\n]+)\]\(([^()\s]+)\)|https:\/\/[^\s<>"'()\[\]*]*[^\s<>"'()\[\]*.,;:!?]/g;
+  function formatLine(line) {
+    const links = [];
+    const text = line.replace(/[\uE000\uE001]/g, '').replace(LINK, (all, label, inBrackets) => {
+      const address = bbLink(inBrackets || all);
+      return address ? `\uE000${links.push(`<a href="${escBB(address)}" target="_blank" rel="noopener">${escBB(label || all)}</a>`) - 1}\uE001` : all;
+    });
+    return escBB(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(\S|\S.*?\S)\*/g, '<em>$1</em>')
+      .replace(/\uE000(\d+)\uE001/g, (all, n) => links[n]);
+  }
+  function format(text) {
+    let html = '', list = '', open = false; // open: inside a paragraph
+    const close = () => { html += (open ? '</p>' : '') + (list ? `</${list}>` : ''); open = false; list = ''; };
+    for (const line of String(text || '').split(/\r?\n/)) {
+      const heading = /^\s*#{1,6}\s+(.+)$/.exec(line), item = /^\s*(?:[-*•]|(\d+)[.)])\s+(.+)$/.exec(line);
+      if (heading) { close(); html += `<h4>${formatLine(heading[1])}</h4>`; continue; }
+      if (item) {
+        const kind = item[1] ? 'ol' : 'ul';
+        if (list !== kind) { close(); list = kind; html += item[1] ? `<ol start="${Number(item[1])}">` : '<ul>'; }
+        html += `<li>${formatLine(item[2])}</li>`;
+        continue;
+      }
+      if (/^\s*(-{3,}|\*{3,}|```.*)?\s*$/.test(line)) { close(); continue; } // empty, a rule, or the frame of a sample letter
+      if (open) html += '<br>';
+      else { close(); html += '<p>'; open = true; }
+      html += formatLine(line);
+    }
+    close();
+    return html;
+  }
+  // The same text without the signs, for copying
+  const plain = (text) => text.replace(/^\s*(#{1,6}\s+|```.*$)/gm, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[([^\]\n]+)\]\(([^()\s]+)\)/g, '$1 ($2)');
+
+  // ── CHAT ──
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMessage(); }
+  }
+  function scrollToBottom() { $('messages').scrollTop = $('messages').scrollHeight; }
+  const showFrom = (line) => line.scrollIntoView({ block: 'start' }); // a long answer is read from the question on
+
+  // An empty line of the chat: picture, bubble, time
+  function addLine(mine) {
+    $('welcome-state').hidden = true;
+    const line = document.createElement('div');
+    line.className = mine ? 'msg user' : 'msg';
+    line.innerHTML = `<div class="msg-avatar ${mine ? 'user' : 'ai'}">${mine ? '' : 'AI'}</div><div class="msg-body"><div class="bubble ${mine ? 'user' : 'ai'}"></div>
+      <div class="msg-time">${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</div></div>`;
+    if (mine) { // the picture or the initials of the member, as in the menu
+      const picture = $('nav-avatar').cloneNode(true), face = line.querySelector('.msg-avatar');
+      face.style.background = picture.style.background;
+      face.setAttribute('data-no-translate', '');
+      face.append(...picture.childNodes);
+    }
+    $('messages').append(line);
+    return line;
+  }
+  function addQuestion(text, file) {
+    const line = addLine(true), bubble = line.querySelector('.bubble');
+    bubble.setAttribute('data-no-translate', '');
+    if (file && file.pdf) {
+      const chip = document.createElement('div');
+      chip.className = 'msg-pdf-chip';
+      chip.textContent = '📄 ' + file.name;
+      bubble.append(chip);
+    } else if (file) {
+      const img = new Image();
+      img.className = 'msg-image'; img.alt = file.name; img.src = file.url;
+      bubble.append(img);
+    }
+    bubble.append(text);
+    scrollToBottom();
+    return line;
+  }
+  // A sentence of the page itself; buttons: [[label, function], …]
+  function addNote(text, buttons = []) {
+    const line = addLine(false), body = line.querySelector('.msg-body');
+    line.classList.add('note');
+    line.querySelector('.bubble').textContent = text;
+    if (buttons.length) {
+      const box = document.createElement('div');
+      box.className = 'msg-actions';
+      for (const [label, press] of buttons) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'msg-action'; b.textContent = label;
+        b.addEventListener('click', press);
+        box.append(b);
+      }
+      body.append(box);
+    }
+    scrollToBottom();
+    return line;
+  }
+  function addAnswer(about) {
+    const line = addLine(false), tax = about.category === 'tax';
+    const bubble = line.querySelector('.bubble');
+    bubble.setAttribute('data-no-translate', '');
+    bubble.innerHTML = format(about.answer);
+    line.querySelector('.msg-body').insertAdjacentHTML('beforeend', `
+      <div class="msg-actions">
+        <button type="button" class="msg-action" data-do="copy">📋 Kopyala</button>
+        <button type="button" class="msg-action" data-do="print">⬇️ PDF indir</button>
+        <span class="translate-wrap">
+          <button type="button" class="msg-action" data-do="languages" aria-expanded="false">🌐 Çevir ▾</button>
+          <span class="translate-dropdown">
+            <button type="button" class="translate-opt" data-do="translate" data-lang="de">🇩🇪 Almanca</button>
+            <button type="button" class="translate-opt" data-do="translate" data-lang="en">🇬🇧 İngilizce</button>
+          </span>
+        </span>
+        <button type="button" class="msg-action" data-do="verify">🔍 2. Kontrol</button>
+        ${tax ? '' : '<button type="button" class="msg-action escalate-btn" data-do="expert">👨‍⚕️ Uzmana gönder →</button>'}
+      </div>
+      <div class="msg-hint" role="status"></div>
+      <div class="verify-note">"2. Kontrol" düğmesine basarsan soru ve yanıt, ikinci bir görüş için Google'a (Gemini) gönderilir.</div>
+      <div class="ai-disclaimer">${tax
+        ? '⚠️ TaxAbiBot bir doldurma yardımcısıdır (Ausfüllhilfe), vergi danışmanı değildir. Beyannameni ELSTER üzerinden kendin verirsin; kesin sonucu Finanzamt belirler.'
+        : '⚠️ Bu yanıtı bir yapay zekâ yazdı. Bilgi amaçlıdır ve profesyonel tavsiye yerine geçmez. Önemli kararlar için bir uzmana danış.'}</div>`);
+    answers.set(line, about);
+    lastAnswer = tax ? null : about; // tax questions: no experts yet
+    $('escalate-sidebar-btn').disabled = !lastAnswer;
+    return line;
+  }
+
+  function addTyping() {
+    const line = addLine(false);
+    line.id = 'typing-indicator';
+    line.querySelector('.msg-time').remove();
+    line.querySelector('.bubble').innerHTML = '<div class="typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div><span class="sr-only">AbiBOT yazıyor…</span></div>';
+    scrollToBottom();
+  }
+  function setLoading(on) {
+    isLoading = on;
+    $('send-btn').disabled = $('attach-btn').disabled = on;
+    if (!on) $('typing-indicator')?.remove();
+  }
+
+  $('new-chat-btn').addEventListener('click', newChat);
+  function newChat() {
+    if (messageHistory.length && !confirm('Bu sohbet kaydedilmez ve ekrandan silinir. Yeni sohbet başlatılsın mı?')) return;
+    chat += 1;
+    messageHistory = [];
+    lastAnswer = null;
+    $('escalate-sidebar-btn').disabled = true;
+    setLoading(false);
+    document.querySelectorAll('#messages .msg').forEach((line) => line.remove());
+    $('welcome-state').hidden = false;
+    $('chat-input').focus(); // what is typed or attached stays
+  }
+
+  // ── SERVER ──
+  // Asks a server function with the login of the member. Never fails: { ok, status, data }; status 0 = no connection
+  async function post(name, body) {
+    const token = await bbToken();
+    if (!token) return { ok: false, status: 401, data: {} };
+    try {
+      const res = await fetch(SERVER + name, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + token }, body: JSON.stringify(body) });
+      return { ok: res.ok, status: res.status, data: (await res.json().catch(() => null)) || {} };
+    } catch (e) { return { ok: false, status: 0, data: {} }; }
+  }
+  // An e-mail is an extra: when it fails, the question or the rating is saved all the same
+  async function sendMail(type, reviewId) {
+    const r = await post('notify-user', { type, review_id: reviewId });
+    if (!r.ok) console.warn('E-mail not sent:', r.status);
+  }
+
+  // Why there is no answer, in words, and what helps
+  function whyNot({ status, data }) {
+    const limit = Number(data.limit) || '';
+    if (status === 401) return ['Oturumun sona ermiş görünüyor. Lütfen tekrar giriş yap.', ['Giriş yap', bbLogin]];
+    if (status === 403) return ['Hesabın henüz aktif değil. E-posta adresine gönderdiğimiz doğrulama bağlantısına tıkladıktan sonra AbiBOT\'u kullanabilirsin.'];
+    if (data.error === 'request_limit') return [`Bugün en fazla ${limit} istek gönderebilirsin ve bu sayıya ulaştın. Yarın yeniden sorabilirsin.`];
+    if (status === 429) return [`Bugünkü ${limit} soru hakkını kullandın. Yarın yeniden sorabilirsin.`];
+    if (data.error === 'too_many_messages') return ['Bu sohbet çok uzadı. Yeni sohbet başlat; sorun yazı kutusunda duruyor.', ['✏️ Yeni sohbet', newChat]];
+    if (data.error === 'attachments_too_large') return ['Bu sohbetteki dosyalar çok fazla veya çok büyük. Yeni sohbet başlat; sorun yazı kutusunda duruyor.', ['✏️ Yeni sohbet', newChat]];
+    if (status === 413) return ['Metin çok uzun. Kısalt ya da yeni sohbet başlat.', ['✏️ Yeni sohbet', newChat]];
+    if (status === 422) return ['Bu dosya okunamadı. Günlük hakkın gitmedi. PDF parolalıysa parolasını kaldır ya da belgenin fotoğrafını çekip ekle.'];
+    if (status === 502) return ['AbiBOT şu an yanıt veremedi. Günlük hakkın gitmedi, biraz sonra tekrar dene.'];
+    if (status === 0) return ['Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.'];
+    return ['Şu an olmadı. Biraz sonra tekrar dene.'];
+  }
+
+  // ── PHOTO / PDF ──
+  const MAX_PDF_BYTES = 10 * 1024 * 1024;
+  async function handlePhotoSelect(input) {
+    const file = input.files[0];
+    input.value = ''; // the same file can be chosen again
+    if (!file || isLoading) return;
+    const pdf = file.type === 'application/pdf';
+    const say = (text) => { $('file-error').textContent = text; };
+    say('');
+    if (!pdf && file.type && !file.type.startsWith('image/')) return say('Lütfen bir fotoğraf veya PDF seç.');
+    if (pdf && file.size > MAX_PDF_BYTES) return say('PDF çok büyük. En fazla 10 MB olabilir.');
+    setLoading(true); // the question must not leave before its file is ready
+    try {
+      const ready = pdf ? file : await bbImage(file); // every kind of picture becomes a JPEG the AI can read, without the place it was taken at
+      const url = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Dosya okunamadı. Tekrar dene.'));
+        reader.readAsDataURL(ready);
+      });
+      showAttached({ name: file.name, pdf, type: ready.type, data: url.split(',')[1], url });
+    } catch (e) { say(e.message); }
+    setLoading(false);
+  }
+  function showAttached(file) {
+    attached = file;
+    $('photo-preview-bar').hidden = !file;
+    if (!file) return;
+    $('photo-preview-thumb').hidden = file.pdf;
+    $('photo-preview-pdf-icon').hidden = !file.pdf;
+    if (!file.pdf) $('photo-preview-thumb').src = file.url;
+    $('photo-preview-name').textContent = file.name;
+  }
+  function removeAttachedPhoto() { showAttached(null); }
+
+  // ── SEND ──
+  async function sendMessage() {
+    const input = $('chat-input'), text = input.value.trim(), file = attached;
+    if (isLoading || (!text && !file)) return;
+    const mine = chat, category = selectedCat;
+    const question = text || 'Bu belgeyi açıklar mısın?';
+    setLoading(true);
+    $('file-error').textContent = '';
+    if (!$('howto-bar-full').hidden) collapseHowto(); // room for the answer
+    const line = addQuestion(question, file);
+    messageHistory.push({ role: 'user', content: file
+      ? [{ type: file.pdf ? 'document' : 'image', source: { type: 'base64', media_type: file.type, data: file.data } }, { type: 'text', text: question }]
+      : question });
+    input.value = '';
+    autoResize(input);
+    removeAttachedPhoto();
+    addTyping();
+    const r = await post('abibot-chat', { mode: 'chat', category, messages: messageHistory });
+    if (mine !== chat) return; // a new chat was started meanwhile
+    setLoading(false);
+
+    if (r.ok && r.data.answer) {
+      const answer = r.data.answer.replace(OPEN_DATA, '').trimEnd();
+      messageHistory.push({ role: 'assistant', content: answer || '…' });
+      const reply = addAnswer({ question, answer, category, file: Boolean(file) });
+      if (r.data.truncated || OPEN_DATA.test(r.data.answer)) {
+        reply.querySelector('.msg-hint').textContent = category === 'tax'
+          ? 'Yanıt yarım kaldı, verdiğin bilgiler vergi formuna yazılmamış olabilir. Soruyu bölüp daha kısa sor.' : 'Yanıt yarım kaldı. Soruyu bölüp daha kısa sor.';
+      }
+      if (category === 'tax') renderTaxEstimate(r.data.taxEstimate, reply, r.data.taxData && r.data.taxData.extracted_data);
+      showFrom(line);
+      if (Number(r.data.limit)) $('quota').textContent = `Bugün ${Number(r.data.used)} / ${Number(r.data.limit)} soru hakkını kullandın.`;
+    } else {
+      messageHistory.pop(); // otherwise every further question would send it again
+      line.classList.add('failed');
+      if (!input.value) { input.value = text; autoResize(input); }
+      if (file && !attached && r.status !== 422) showAttached(file);
+      const [why, help] = r.data.offTopic
+        ? ['Bu soru AbiBOT\'un konularının dışında. Günlük hakkın gitmedi. Almanya\'da yaşamla ilgili bir soru sorabilirsin: hukuk, oturum, sağlık, vergi, konut, iş, okul, sigorta veya göç.'] : whyNot(r);
+      addNote(why, help && [help]);
+    }
+    input.focus();
+  }
+  // In the tax category an answer ends with a data block for the server, which takes it out. When the answer was cut off, the beginning of that block is still there.
+  const OPEN_DATA = /```json(?![\s\S]*```)[\s\S]*$/;
+
+  // ── BUTTONS BELOW AN ANSWER ──
+  const LANGUAGES = { de: '🇩🇪 Almanca', en: '🇬🇧 İngilizce' };
+  const VERDICTS = { reliable: 'Güvenilir görünüyor', partial: 'Kısmen güvenilir — dikkatli ol', doubtful: 'Şüpheli — mutlaka teyit et' };
+
+  const ACTIONS = {
+    copy: (about, button) => copyText(plain(about.answer), button),
+    print: (about, button) => printText(about.answer, catOf(about.category).label, 'tr', button),
+    languages(about, button) {
+      const list = button.nextElementSibling, open = !list.classList.contains('open');
+      closeLanguages();
+      list.classList.toggle('open', open);
+      button.setAttribute('aria-expanded', open);
+    },
+    translate: translateAnswer,
+    verify: verifyAnswer,
+    expert: (about) => openEscalate(about),
+    copyTranslation: (about, button) => copyText(plain(about.translation.text), button),
+    printTranslation: (about, button) => printText(about.translation.text, { de: 'Deutsch', en: 'English' }[about.translation.lang], about.translation.lang, button),
+    closeTranslation: (about, button) => button.closest('.translation-box').remove(),
+  };
+  $('messages').addEventListener('click', (e) => {
+    const button = e.target.closest('[data-do]');
+    if (button) ACTIONS[button.dataset.do](answers.get(button.closest('.msg')), button);
+  });
+  function closeLanguages() {
+    document.querySelectorAll('.translate-dropdown.open').forEach((d) => { d.classList.remove('open'); d.previousElementSibling.setAttribute('aria-expanded', false); });
+  }
+  document.addEventListener('click', (e) => { if (!e.target.closest('.translate-wrap')) closeLanguages(); });
+
+  const hint = (button, text) => { button.closest('.msg').querySelector('.msg-hint').textContent = text; };
+
+  async function copyText(text, button) {
+    try {
+      await navigator.clipboard.writeText(text);
+      hint(button, '✓ Kopyalandı');
+    } catch (e) { hint(button, 'Kopyalanamadı. Metni seçip elle kopyala.'); }
+  }
+
+  // Opens the print window of the browser; "PDF olarak kaydet" is one of its printers
+  const PRINT = {
+    tr: 'Bu yanıtı bir yapay zekâ yazdı. Bilgi amaçlıdır ve profesyonel hukuki, tıbbi veya finansal tavsiye yerine geçmez.',
+    de: 'Diese Antwort hat eine KI geschrieben. Sie dient nur der Information und ersetzt keine professionelle Beratung.',
+    en: 'This answer was written by an AI. It is for information only and does not replace professional advice.',
+  };
+  function printText(text, badge, lang, button) {
+    const w = window.open('', '_blank', 'width=800,height=700');
+    if (!w) return hint(button, 'Tarayıcın yeni pencereyi engelledi. Bu site için açılır pencerelere izin ver ve tekrar dene.');
+    hint(button, '');
+    w.document.write(`<!DOCTYPE html><html lang="${lang}"><head><meta charset="UTF-8"><title>AbiBOT — ${escBB(badge)}</title>
+<style>body{font-family:Arial,sans-serif;max-width:700px;margin:40px auto;padding:0 24px;color:#1A1208;font-size:14px;line-height:1.7;}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.header{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #003399;padding-bottom:12px;margin-bottom:24px;}
+.logo{font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:700;color:#FFCC00;background:#003399;padding:6px 16px;border-radius:8px;}.logo span{color:#FFFFFF;}
+.meta{font-size:12px;color:#6B5E4E;text-align:right;}
+.badge{display:inline-block;background:#F0EAE0;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:16px;color:#6B5E4E;}
+.note{margin-top:32px;padding:12px 16px;background:#FEF9EC;border-left:3px solid #C9A84C;font-size:12px;color:#6B5E4E;border-radius:0 8px 8px 0;}
+.footer{margin-top:32px;border-top:1px solid #D4C5A9;padding-top:12px;font-size:11px;color:#6B5E4E;text-align:center;}</style>
+</head><body>
+<div class="header"><div class="logo">Bizden<span>Bize</span></div><div class="meta">AbiBOT<br>${bbDate(new Date(), { day: '2-digit', month: 'long', year: 'numeric' })}</div></div>
+<div class="badge">${escBB(badge)}</div>
+${format(text)}
+<div class="note">⚠️ ${PRINT[lang]}</div>
+<div class="footer">bizdenbize.com</div>
+</body></html>`);
+    w.document.close();
+    w.focus();
+    w.onafterprint = () => w.close();
+    setTimeout(() => w.print(), 300);
+  }
+
+  async function translateAnswer(about, button) {
+    const lang = button.dataset.lang, actions = button.closest('.msg-actions');
+    closeLanguages();
+    actions.parentElement.querySelector('.translation-box')?.remove();
+    actions.insertAdjacentHTML('afterend', `
+      <div class="translation-box">
+        <div class="translation-box-header"><span class="translation-lang-badge">${LANGUAGES[lang]}</span>
+          <button type="button" class="translation-close" data-do="closeTranslation" aria-label="Kapat">✕</button></div>
+        <div class="translation-text" role="status">⏳ Çevriliyor…</div>
+      </div>`);
+    const box = actions.nextElementSibling, text = box.querySelector('.translation-text');
+    const r = await post('abibot-chat', { mode: 'translate', lang, text: about.answer });
+    if (!r.ok || !r.data.answer) {
+      text.textContent = r.status === 413 ? 'Bu yanıt tek seferde çevrilemeyecek kadar uzun.' : whyNot(r)[0];
+      return;
+    }
+    about.translation = { lang, text: r.data.answer };
+    text.setAttribute('data-no-translate', '');
+    text.innerHTML = format(r.data.answer);
+    box.insertAdjacentHTML('beforeend', `
+      <div class="translation-actions">
+        <button type="button" class="msg-action" data-do="copyTranslation">📋 Kopyala</button>
+        <button type="button" class="msg-action" data-do="printTranslation">⬇️ PDF indir</button>
+      </div>`);
+  }
+
+  // Second opinion of another AI (function abibot-verify). The line below the buttons says where the text goes.
+  async function verifyAnswer(about, button) {
+    const actions = button.closest('.msg-actions');
+    let box = actions.parentElement.querySelector('.verify-box');
+    if (!box) { box = document.createElement('div'); box.setAttribute('role', 'status'); actions.after(box); }
+    box.className = 'verify-box';
+    box.textContent = '⏳ İkinci yapay zekâ yanıtı kontrol ediyor…';
+    button.disabled = true;
+    const r = await post('abibot-verify', { question: about.question, answer: plain(about.answer) });
+    button.disabled = false;
+    if (!r.ok) { box.textContent = [401, 429].includes(r.status) ? whyNot(r)[0] : 'Kontrol şu an yapılamadı. Biraz sonra tekrar dene.'; return; }
+    const verdict = VERDICTS[r.data.verdict] ? r.data.verdict : 'partial';
+    box.classList.add(verdict);
+    box.innerHTML = `<div class="vb-head"><span class="vb-dot"></span><span>${VERDICTS[verdict]}</span></div>
+      <div data-no-translate>${escBB(r.data.reason)}</div>
+      <div class="vb-foot">Bu, ayrı bir yapay zekânın (Gemini) ikinci görüşüdür, kesinlik garantisi değildir. Kesin güvence için uzman incelemesini kullan.</div>`;
+  }
+
+  // ── TAX CARD ──
+  // The numbers are calculated by code on the server (computeTaxEstimate), not by the AI.
+  const TAX_FIELD_TR = {
+    tax_year: 'Vergi yılı', marital_status: 'Medeni durum', spouse_lives_in_germany: 'Eşin Almanya\'da mı yaşıyor?',
+    church_member: 'Kilise vergisi (isteğe bağlı): "Vergimi hesapla" penceresinden ekleyebilirsin',
+    gross_income_brutto: 'Brüt ücret (Lohnsteuerbescheinigung)', wage_tax_paid_lohnsteuer: 'Ödenen gelir vergisi (Lohnsteuer)',
+    spouse_gross_income_brutto: 'Eşinin brüt ücreti', spouse_wage_tax_paid: 'Eşinden kesilen gelir vergisi',
+    foreign_income_before_arrival: "Almanya'ya taşınmadan önceki yurt dışı gelirin",
+  };
+  const TAX_WARN_TR = {
+    vorsorge_estimated: 'Sigorta primleri Lohnsteuerbescheinigung olmadan kabaca tahmin edildi. Belgedeki tutarları girersen sonuç daha kesin olur.',
+    unterhalt_not_included: "Türkiye'deki yakınlara yapılan destek ödemeleri bu hesaba dahil değil. Anlage Unterhalt ile yine de beyan edebilirsin.",
+    unterhalt_simplified: 'Destek ödemeleri basitleştirilerek hesaplandı (desteklenen kişinin kendi geliri dikkate alınmadı).',
+    children_not_included: 'Çocuklar için Kinderfreibetrag bu hesaba dahil değil; dayanışma ve kilise vergisi biraz farklı çıkabilir.',
+    other_income_not_included: 'Ücret dışındaki gelirler (kira, serbest meslek, faiz vb.) bu hesaba dahil değil.',
+    married_no_splitting: 'Eşin Almanya\'da yaşamadığı için tek kişilik tarife ile hesaplandı. Kendi durumun için Finanzamt\'a veya ELSTER yardımına bak.',
+    married_separate: 'Ayrı beyan seçtiğin için tek kişilik tarife ile hesaplandı. Ortak beyanı da hesaplayıp iki sonucu karşılaştırabilirsin.',
+    church_unknown: 'Kilise üyeliği sorusu yanıtlanmadı; tahminde kilise vergisi yok. Ödüyorsan "Vergimi hesapla" penceresinin altında ekleyebilirsin.',
+    church_spouse_unknown: 'Eşinin kilise vergisi bu hesaba dahil değil. Vergi formunda ekleyebilirsin.', // the server has one name for both
+    church_tax_not_included: 'Kilise vergisi hesaplanamadı (eyalet bilgisi veya oran eksik).',
+    church_tax_mixed_simplified: 'Eşlerden yalnızca biri kilise üyesi; kilise vergisi basitleştirilerek hesaplandı.',
+    soli_paid_unknown: 'Ödenen dayanışma vergisi (Soli) girilmedi; 0 kabul edildi.',
+  };
+  const signed = (n) => (n < 0 ? '−' : '') + taxEur(Math.abs(n));
+  const taxEur = (n) => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + '\u00a0€';
+  function taxTotalLine(est) {
+    const step = (k) => (est.steps || []).find((s) => s.key === k);
+    const due = step('due'), paid = step('paid'), soli = step('soli'), kist = step('kist');
+    if (!due || !paid) return '';
+    const parts = `<span>gelir vergisi</span>${soli && soli.amount ? ' + Soli' : ''}${kist && kist.amount ? ' + <span>kilise vergisi</span>' : ''}`;
+    return `<div class="tax-card-total"><span>Yıllık vergi yükün</span> (${parts}): <strong>${taxEur(Math.round(due.amount))}</strong> · <span>Maaştan kesilen:</span> <strong>${taxEur(Math.round(paid.amount))}</strong></div>`;
+  }
+  // known: what the member has told so far; a first question without any data gets no card
+  function renderTaxEstimate(est, line, known) {
+    if (!est) return;
+    const card = document.createElement('div');
+    card.className = 'tax-card';
+    if (est.status === 'ok') {
+      const isRefund = est.refund >= 0;
+      const steps = (est.steps || []).map((st) =>
+        `<tr><td>${escBB(BBTax.pick(st, 'tr', 'de'))}${st.form ? `<span class="form">ELSTER: ${escBB(st.form)}</span>` : ''}</td><td class="amt">${taxEur(st.amount)}</td></tr>`).join('');
+      const own = known && known.church_member != null;
+      const warns = [...new Set(est.warnings)].map((w) => TAX_WARN_TR[own && w === 'church_unknown' ? 'church_spouse_unknown' : w]).filter(Boolean);
+      const lo = Math.round(Math.min(est.low, est.high)), hi = Math.round(Math.max(est.low, est.high));
+      card.innerHTML = `
+        <div class="tax-card-title">Tahmini hesaplama · ${escBB(est.tax_year)}</div>
+        <div class="tax-card-main ${isRefund ? 'refund' : 'due'}"><span>${isRefund ? 'Tahmini vergi iadesi' : 'Tahmini ek ödeme'}</span>: ≈&nbsp;${taxEur(Math.round(Math.abs(est.refund)))}</div>
+        <div class="tax-card-range">Muhtemel aralık: ${signed(lo)} … ${signed(hi)} (eksi = ek ödeme)</div>
+        ${taxTotalLine(est)}
+        <details><summary>Hesaplama adımları</summary><table class="tax-steps" data-no-translate>${steps}</table></details>
+        ${warns.length ? `<ul>${warns.map((w) => `<li>${escBB(w)}</li>`).join('')}</ul>` : ''}
+        <div class="tax-card-foot">Bu bağlayıcı olmayan bir tahmindir. Hesap, resmî kaynaklardan alınmış ve kontrol edilmiş değerlerle yapılır; kesin tutarı Finanzamt'ın Steuerbescheid'i belirler.</div>`;
+    } else if (est.status === 'missing_data') {
+      if (Object.keys(known || {}).length < 2) return;
+      card.classList.add('info');
+      card.innerHTML = `
+        <div class="tax-card-title">Tahmini hesaplama</div>
+        <div>Hesaplama için şu bilgiler eksik:</div>
+        <ul>${(est.missing || []).map((k) => `<li>${escBB(TAX_FIELD_TR[k] || k)}</li>`).join('')}</ul>`;
+    } else if (est.status === 'no_facts') {
+      card.classList.add('info');
+      card.innerHTML = `
+        <div class="tax-card-title">Tahmini hesaplama</div>
+        <div>${escBB(est.tax_year)} vergi yılı için kontrol edilmiş hesaplama değerleri henüz hazır değil. Değerler eklenince hesaplama burada görünecek.</div>`;
+    } else {
+      return;
+    }
+    const link = document.createElement('a');
+    link.className = 'tax-card-link';
+    link.href = 'vergi-formu.html' + (est.tax_year ? '?yil=' + encodeURIComponent(est.tax_year) : '');
+    link.textContent = '📝 Formu aç / düzenle →';
+    card.append(link);
+    line.querySelector('.msg-body').insertBefore(card, line.querySelector('.ai-disclaimer'));
+  }
+
+  // ── CALCULATOR ──
+  // Mode tax_estimate of abibot-chat: only code, no AI, no daily limit
+  // und speichert die Angaben in tax_returns, damit Chat und Formular sie kennen.
+  let taxCalcSaved = null;
+  const TC_NUM = { 'tc-gross': 'gross_income_brutto', 'tc-lst': 'wage_tax_paid_lohnsteuer', 'tc-sgross': 'spouse_gross_income_brutto',
+    'tc-slst': 'spouse_wage_tax_paid', 'tc-kist': 'church_tax_paid', 'tc-km': 'commute_distance_km', 'tc-days': 'working_days',
+    'tc-ho': 'homeoffice_days', 'tc-eq': 'work_equipment_eur', 'tc-rv': 'pension_insurance_employee', 'tc-kv': 'health_insurance_employee',
+    'tc-pv': 'care_insurance_employee', 'tc-av': 'unemployment_insurance_employee' };
+  function tcParse(v) {
+    let s = String(v || '').replace(/\s|€/g, '');
+    if (!s) return null;
+    if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    const n = Number(s);
+    return Number.isFinite(n) && n >= 0 ? n : NaN;
+  }
+  function syncTaxCalcFields() {
+    const ms = document.getElementById('tc-ms').value;
+    document.querySelectorAll('.tc-spouse').forEach((e) => { e.style.display = ms === 'married_de' ? '' : 'none'; });
+    const ch = document.getElementById('tc-church').value === 'true';
+    document.querySelectorAll('.tc-churchonly').forEach((e) => { e.style.display = ch ? '' : 'none'; });
+  }
+  async function openTaxCalc() {
+    const sb = window.supabase;
+    const now = new Date().getFullYear();
+    const yearBox = $('tc-year');
+    const offer = (years) => { yearBox.innerHTML = years.map((y) => `<option value="${y}">${y}</option>`).join(''); };
+    offer([now, now - 1]);
+    fillTaxCalc({});
+    $('tc-error').textContent = '';
+    $('taxcalc-modal').classList.add('open');
+    holdTaxCalc('Yükleniyor…');
+    await loggedIn;
+    const [saved, facts] = await Promise.allSettled([
+      bbGet('tax_returns', `select=tax_year,data&user_id=eq.${me}&order=updated_at.desc`),
+      bbGet('tax_facts', 'select=tax_year&fact_key=eq.grundfreibetrag&active=eq.true&verified_at=not.is.null&order=tax_year.desc'), // the years for which the server has checked values
+    ]);
+    const rows = saved.value || [], years = [...new Set((facts.value || []).map((f) => Number(f.tax_year)))].filter((y) => y <= now);
+    if (years.length) offer(years);
+    taxRows = new Map(rows.map((r) => [Number(r.tax_year), r.data || {}]));
+    const offered = [...yearBox.options].map((o) => Number(o.value));
+    yearBox.value = [...taxRows.keys(), now - 1, offered[0]].find((y) => offered.includes(y)); // the year that was changed last
+    fillTaxCalc(taxRows.get(Number(yearBox.value)) || {});
+    $('tc-error').textContent = saved.status === 'rejected' ? 'Kayıtlı bilgilerin yüklenemedi. Yazdıkların yine de hesaplanır ve kaydedilir.' : '';
+    holdTaxCalc();
+  }
+  function holdTaxCalc(text) { // the form waits; the button says for what
+    $('tc-fields').disabled = $('tc-submit').disabled = Boolean(text);
+    $('tc-submit').textContent = text || 'Hesapla →';
+  }
+  function closeTaxCalc() { $('taxcalc-modal').classList.remove('open'); }
+
+  let taxRows = new Map(); // year → what is saved for it (tax form and chat use the same data)
+  const CHURCH = BBTax.church; // the consent is the same as in the tax form
+  $('tc-church-label').textContent = CHURCH.text[BBTax.lang()].label;
+  $('tc-church-why').textContent = CHURCH.text[BBTax.lang()].why;
+  const MARITAL = {
+    single: { marital_status: 'single' },
+    married_de: { marital_status: 'married', spouse_lives_in_germany: true, joint_assessment: true },
+    married_sep: { marital_status: 'married', spouse_lives_in_germany: true, joint_assessment: false },
+    married_tr: { marital_status: 'married', spouse_lives_in_germany: false },
+  };
+  const maritalOf = (d) => !d.marital_status ? '' : d.marital_status !== 'married' ? 'single' // the form also knows divorced and widowed
+    : d.spouse_lives_in_germany == null ? '' : !d.spouse_lives_in_germany ? 'married_tr' : d.joint_assessment === false ? 'married_sep' : 'married_de';
+
+  // Shows the saved values of one year; what is not saved becomes empty
+  function fillTaxCalc(d) {
+    taxCalcSaved = d;
+    $('tc-ms').value = maritalOf(d);
+    for (const [id, key] of Object.entries(TC_NUM)) $(id).value = d[key] == null ? '' : String(d[key]).replace('.', ',');
+    const ok = Boolean(d[CHURCH.consent]);
+    $('tc-church-ok').checked = $('tc-church-box').open = ok;
+    $('tc-church').value = String(ok && d.church_member === true);
+    $('tc-state').value = d.federal_state || 'NW';
+    askChurch();
+  }
+  function askChurch() {
+    const ok = $('tc-church-ok').checked;
+    $('tc-church-fields').hidden = !ok;
+    if (!ok) { $('tc-church').value = 'false'; $('tc-kist').value = ''; }
+    syncTaxCalcFields();
+  }
+  $('tc-church-ok').addEventListener('change', async (e) => {
+    if (!e.target.checked && taxCalcSaved[CHURCH.consent]) { // the consent is taken back: the answers are deleted at once
+      const gone = [CHURCH.consent, ...CHURCH.fields].filter((key) => key in taxCalcSaved);
+      $('tc-error').textContent = '';
+      holdTaxCalc('Siliniyor…');
+      try {
+        await bbRpc('bb_tax_save', { p_year: Number($('tc-year').value), p_set: {}, p_remove: gone });
+        gone.forEach((key) => delete taxCalcSaved[key]);
+      } catch (error) {
+        e.target.checked = true;
+        $('tc-error').textContent = error.message;
+      }
+      holdTaxCalc();
+      e.target.focus();
+    }
+    askChurch();
+  });
+  $('tc-year').addEventListener('change', () => {
+    const next = taxRows.get(Number($('tc-year').value));
+    if (next || Object.keys(taxCalcSaved || {}).length) fillTaxCalc(next || {}); // the numbers of another year must not stay; what was only typed does
+  });
+
+  async function submitTaxCalc(ev) {
+    ev.preventDefault();
+    const year = Number($('tc-year').value), ms = $('tc-ms').value, saved = taxCalcSaved || {};
+    const churchOk = $('tc-church-ok').checked, church = churchOk && $('tc-church').value === 'true';
+    const set = {}, remove = []; // only what is new: the other fields of the tax form stay as they are
+    const put = (key, v) => { if (saved[key] !== v) set[key] = v; };
+    if (maritalOf(saved) !== ms) Object.assign(set, MARITAL[ms]);
+    for (const [id, key] of Object.entries(TC_NUM)) {
+      const el = $(id);
+      if ((el.closest('.tc-spouse') && ms !== 'married_de') || (el.closest('.tc-churchonly') && !church)) continue;
+      let v = tcParse(el.value);
+      if (Number.isNaN(v) || v < 0 || v > 10000000 || (key.endsWith('_days') && v > 366)) {
+        $('tc-error').textContent = 'Lütfen geçerli bir sayı gir: ' + el.closest('.tc-field').querySelector('label').innerText;
+        el.focus();
+        return;
+      }
+      if (v === null && el.closest('.tc-spouse')) { // empty is not "no wage": the result would be thousands of euros too high
+        if (id === 'tc-sgross' || tcParse($('tc-sgross').value) > 0) {
+          $('tc-error').textContent = id === 'tc-sgross' ? 'Eşinin brüt ücretini yaz. Çalışmıyorsa 0 yaz.' : 'Eşinden kesilen gelir vergisini yaz. Kesinti yoksa 0 yaz.';
+          el.focus();
+          return;
+        }
+        v = 0;
+      }
+      if (v !== null) put(key, key.endsWith('_days') ? Math.round(v) : v);
+      else if (key in saved) remove.push(key);
+    }
+    if (churchOk) {
+      put('church_member', church);
+      if (!saved[CHURCH.consent]) set[CHURCH.consent] = new Date().toISOString();
+      if (church) put('federal_state', $('tc-state').value);
+      else if ('church_tax_paid' in saved) remove.push('church_tax_paid');
+    }
+
+    const data = { ...saved, ...set, tax_year: year };
+    remove.forEach((key) => delete data[key]);
+    if (!churchOk) { CHURCH.fields.forEach((key) => delete data[key]); data.church_member = false; } // calculated without church tax; nothing about it is saved
+    $('tc-error').textContent = '';
+    holdTaxCalc('Hesaplanıyor…');
+    const changed = Object.keys(set).length || remove.length;
+    const [r, notSaved] = await Promise.all([
+      post('abibot-chat', { mode: 'tax_estimate', taxData: data }),
+      changed && bbRpc('bb_tax_save', { p_year: year, p_set: set, p_remove: remove }).then(() => '', (e) => e.message),
+    ]);
+    holdTaxCalc();
+    if (!r.ok || !r.data.taxEstimate) {
+      $('tc-error').textContent = r.status === 401 ? whyNot(r)[0] : 'Hesaplama şu anda yapılamadı. Biraz sonra tekrar dene.';
+      return;
+    }
+    closeTaxCalc();
+    const line = addQuestion(`${bbText('🧮 Vergimi hesapla')} (${year}, ${taxEur(data.gross_income_brutto)})`);
+    const reply = addNote('Girdiğin bilgilere göre tahmini hesaplama aşağıda. Bütün adımları "Hesaplama adımları" altında görebilirsin. Sorun varsa bana yaz, örneğin: "Hangi giderleri daha yazabilirim?"');
+    const est = r.data.taxEstimate;
+    if (!churchOk) { data.church_member = null; est.warnings = [...(est.warnings || []), 'church_unknown']; }
+    renderTaxEstimate(est, reply, data);
+    showFrom(line);
+    if (notSaved) addNote('Hesaplama yapıldı, ama bilgilerin vergi formuna kaydedilemedi. ' + bbText(notSaved));
+  }
+
+  // ── QUESTION TO AN EXPERT ──
+  // The database function bb_ask_expert checks and saves everything. Today every question is free.
+  let asked = null; // the answer the window is about
+  $('escalate-sidebar-btn').addEventListener('click', () => openEscalate(lastAnswer));
+
+  async function openEscalate(about) {
+    asked = about;
+    $('esc-question').value = about.file && about.question === 'Bu belgeyi açıklar mısın?' ? '' : about.question.slice(0, 4000);
+    $('esc-file-note').hidden = !about.file;
+    $('esc-error').textContent = '';
+    document.querySelector('[name="esc-expert"]').checked = true; // the team
+    $('esc-expert-list').innerHTML = '<div class="tc-hint">Uzmanlar yükleniyor…</div>';
+    $('escalate-modal').classList.add('open');
+    let experts;
+    try {
+      experts = await bbGet('experts_public', 'select=id,profile_id,first_name,last_name,avatar_url,title,categories,rating&order=rating.desc.nullslast');
+    } catch (e) { /* the question can go to the team all the same */ }
+    if (asked !== about) return;
+    const fit = (experts || []).filter((e) => e.profile_id !== me && (!(e.categories || []).length || e.categories.includes(about.category)));
+    if (!fit.length) {
+      $('esc-expert-list').innerHTML = `<div class="tc-hint">${experts ? 'Bu kategoride seçebileceğin bir uzman henüz yok. Sorunu ekibimize bırakabilirsin.' : 'Uzman listesi yüklenemedi. Sorunu ekibimize bırakabilirsin.'}</div>`;
+      return;
+    }
+    const COLORS = ['#D42B2B', '#185FA5', '#1E7B4B', '#897234', '#534AB7']; // the same as in the menu (bbMenuPicture)
+    $('esc-expert-list').innerHTML = fit.map((e) => {
+      const name = `${e.first_name || ''} ${e.last_name || ''}`.trim() || 'Uzman', picture = bbUrl(e.avatar_url);
+      const letters = [e.first_name, e.last_name].map((n) => Array.from((n || '').trim())[0] || '').join('').toLocaleUpperCase('tr') || 'U';
+      return `<label class="expert-option"><input type="radio" name="esc-expert" value="${bbId(e.id)}">
+        <span class="exp-avatar" style="background:${COLORS[letters.charCodeAt(0) % COLORS.length]}" data-no-translate>${picture ? `<img src="${escBB(picture)}" alt="">` : escBB(letters)}</span>
+        <span class="exp-text" data-no-translate><span class="exp-name">${escBB(name)}</span><span class="exp-cred">${escBB(e.title)}</span></span>
+        ${Number(e.rating) ? `<span class="exp-rating">⭐ ${Number(e.rating).toFixed(1)}</span>` : ''}
+        <a href="expert-profile.html?id=${bbId(e.id)}" target="_blank" rel="noopener">Profil</a></label>`;
+    }).join('');
+  }
+  function closeEscalate() { $('escalate-modal').classList.remove('open'); }
+
+  async function submitEscalation(ev) {
+    ev.preventDefault();
+    const question = $('esc-question').value.trim(), expert = document.querySelector('[name="esc-expert"]:checked').value || null;
+    if (question.length < 20) {
+      $('esc-error').textContent = 'Sorunu biraz daha ayrıntılı yaz (en az 20 harf).';
+      $('esc-question').focus();
+      return;
+    }
+    const button = $('esc-main-btn');
+    $('esc-error').textContent = '';
+    button.disabled = true; button.textContent = 'Gönderiliyor…';
+    try {
+      const saved = await bbRpc('bb_ask_expert', { p_category: asked.category, p_question: question, p_expert: expert, p_abibot_answer: asked.answer, p_language: window.BB_LANG === 'de' ? 'de' : 'tr' });
+      if (expert) sendMail('direct_question', saved.id);
+      closeEscalate();
+      addNote('✅ Sorun uzmana iletildi. Cevap gelince bildirim alırsın; "Uzman sorularım" bölümünde okuyabilirsin.', [['📬 Uzman sorularım', openExpertAnswersModal]]);
+      loadOwnQuestions();
+    } catch (e) { $('esc-error').textContent = e.message; } // the typed question stays
+    button.disabled = false; button.textContent = 'Uzmana Gönder →';
+  }
+
+  // ── OWN QUESTIONS TO EXPERTS ──
+  const STATES = { pending: 'Cevap bekliyor', assigned: 'Cevap bekliyor', in_review: 'Cevap bekliyor', answered: 'Cevaplandı', closed: 'Kapatıldı' };
+  let ownQuestions = [];
+  $('own-btn').addEventListener('click', openExpertAnswersModal);
+  $('own-hint').addEventListener('click', openExpertAnswersModal);
+  $('info-btn').addEventListener('click', () => $('info-modal').classList.add('open'));
+  function closeInfoModal() { $('info-modal').classList.remove('open'); }
+  function openExpertAnswersModal() { $('expert-answers-modal').classList.add('open'); }
+  function closeExpertAnswersModal() { $('expert-answers-modal').classList.remove('open'); }
+
+  async function loadOwnQuestions() {
+    const box = $('expert-answers-list');
+    try {
+      ownQuestions = await bbGet('expert_reviews', `select=id,category,question,expert_response,status,rating,rating_comment,created_at&user_id=eq.${me}&order=created_at.desc&limit=100`);
+    } catch (e) { bbLoadFailed(box, loadOwnQuestions); return; }
+    box.innerHTML = ownQuestions.map(ownQuestionHtml).join('')
+      || '<p class="q-empty">Henüz bir uzmana soru göndermedin. AbiBOT\'un bir yanıtının altındaki "Uzmana gönder" düğmesiyle başlayabilirsin.</p>';
+    showOwnCount();
+  }
+  function showOwnCount() {
+    const fresh = ownQuestions.filter((q) => q.status === 'answered' && !q.rating).length; // answered, and not rated yet
+    $('own-count').textContent = ownQuestions.length ? `(${ownQuestions.length})` : '';
+    $('own-btn').classList.toggle('fresh', fresh > 0);
+    $('own-hint').hidden = !ownQuestions.length;
+    $('own-hint').textContent = fresh ? '✅ Uzman sorunu cevapladı: cevabı oku →' : '📬 Uzmanlara gönderdiğin sorular →';
+  }
+  function ownQuestionHtml(q) {
+    const c = catOf(q.category), answered = q.status === 'answered';
+    return `<article class="q-item" id="review-${bbId(q.id)}" data-id="${bbId(q.id)}">
+      <div class="q-head"><span>${c.icon} <span>${escBB(c.label)}</span> · ${bbDate(q.created_at)}</span><span class="q-state${answered ? ' done' : ''}">${STATES[q.status] || STATES.pending}</span></div>
+      <div class="q-text" data-no-translate>${escBB(q.question)}</div>
+      ${q.expert_response ? `<div class="q-answer" data-no-translate>${format(q.expert_response)}</div>` : ''}
+      ${answered ? `<div class="q-rating">${ratingHtml(q)}</div>` : ''}
+    </article>`;
+  }
+  function ratingHtml(q) {
+    const stars = Number(q.rating) || 0;
+    if (stars) {
+      return `<div class="rating-thanks"><span aria-hidden="true">${'⭐'.repeat(stars)}${'☆'.repeat(5 - stars)}</span> <span>✅ Değerlendirdin</span></div>
+        ${q.rating_comment ? `<div class="q-comment" data-no-translate>"${escBB(q.rating_comment)}"</div>` : ''}`;
+    }
+    return `<div class="rating-label">Bu uzman yanıtını değerlendir</div>
+      <div class="star-row">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="star-btn" data-star="${n}" aria-label="${n} yıldız" aria-pressed="false">☆</button>`).join('')}</div>
+      <textarea class="rating-comment" maxlength="1000" rows="2" aria-label="Yorum (isteğe bağlı)" placeholder="Yorum ekle (isteğe bağlı)"></textarea>
+      <div class="tc-error" role="alert"></div>
+      <button type="button" class="rating-submit" disabled>Değerlendir →</button>`;
+  }
+  $('expert-answers-list').addEventListener('click', (e) => {
+    const star = e.target.closest('.star-btn'), send = e.target.closest('.rating-submit'), item = e.target.closest('.q-item');
+    if (star) {
+      item.dataset.stars = star.dataset.star;
+      item.querySelectorAll('.star-btn').forEach((b) => {
+        b.textContent = Number(b.dataset.star) <= Number(star.dataset.star) ? '⭐' : '☆';
+        b.setAttribute('aria-pressed', b === star);
+      });
+      item.querySelector('.rating-submit').disabled = false;
+    }
+    if (send) submitRating(item, send);
+  });
+  async function submitRating(item, button) {
+    const rating = Number(item.dataset.stars), comment = item.querySelector('.rating-comment').value.trim() || null;
+    button.disabled = true; button.textContent = 'Gönderiliyor…';
+    try {
+      await bbRpc('bb_rate_answer', { p_review: item.dataset.id, p_rating: rating, p_comment: comment });
+    } catch (e) {
+      item.querySelector('.tc-error').textContent = e.message;
+      button.disabled = false; button.textContent = 'Değerlendir →';
+      return;
+    }
+    sendMail('question_rated', item.dataset.id);
+    const q = ownQuestions.find((x) => x.id === item.dataset.id);
+    Object.assign(q, { rating, rating_comment: comment });
+    item.querySelector('.q-rating').innerHTML = ratingHtml(q);
+    showOwnCount();
+  }
+  function showOwnQuestion(id) {
+    openExpertAnswersModal();
+    const item = $('review-' + bbId(id));
+    if (!item) return;
+    item.classList.add('wanted');
+    item.scrollIntoView({ block: 'center' });
+  }
+</script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' })
+          .then(reg => console.log('[BizdenBize] SW registered:', reg.scope))
+          .catch(err => console.warn('[BizdenBize] SW failed:', err));
+      });
+    }
+  </script>
+
+<div id="bb-sandbox-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#D42B2B;color:#fff;font:600 12px/1.2 system-ui,sans-serif;text-align:center;padding:6px 8px;pointer-events:none;letter-spacing:.02em">SANDBOX — test environment, no real data</div></body>
+</html>

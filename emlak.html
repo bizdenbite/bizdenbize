@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script src="auth-gate.js"></script>
+  <script src="bb-ortak.js"></script>
+  <script src="ilan-ortak.js"></script>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>BizdenBize — Konut & Emlak</title>
+  <meta property="og:site_name" content="BizdenBize">
+  <meta property="og:title" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
+  <meta property="og:description" content="Almanya'daki Türk topluluğu için platform. Topluluk, ilan, etkinlik ve AbiBOT.">
+  <meta property="og:image" content="https://bizdenbize.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BizdenBize — Almanya’daki güvenilir Türklerin Dijital Mahallesi">
+  <meta property="og:url" content="https://bizdenbize.com">
+<style>
+    :root{--navy:#1B3A8C;--red:#D42B2B;--red2:#E8393A;--cream:#FAF7F2;--warm:#F0EAE0;--sand:#D4C5A9;--ink:#1A1208;--muted:#6B5E4E;--white:#FFFFFF;--gold:#C9A84C;--green:#1E7B4B;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Instrument Sans',sans-serif;background:var(--cream);color:var(--ink);}
+    .nav-avatar{width:36px;height:36px;border-radius:50%;background:var(--red);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;cursor:pointer;}
+
+    .page{padding:80px 40px 40px;max-width:1200px;margin:0 auto;}
+    .page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;}
+    @media (max-width:600px){ html[lang=de] .page-header{flex-wrap:wrap;gap:12px;} }
+    .page-title{font-family:'Playfair Display',serif;font-size:36px;font-weight:900;letter-spacing:-0.8px;}
+    .page-title span{color:var(--red);}
+    .page-sub{font-size:14px;color:var(--muted);margin-top:4px;}
+    .post-btn{display:flex;align-items:center;gap:8px;background:var(--red);color:var(--white);padding:12px 24px;border-radius:8px;font-size:14px;font-weight:600;border:none;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:background .2s;}
+    .post-btn:hover{background:var(--red2);}
+
+    /* Filter bar */
+    .filter-bar{display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap;align-items:center;}
+    .filter-select{padding:9px 14px;border:1.5px solid var(--sand);border-radius:8px;background:var(--white);font-size:13px;font-family:'Instrument Sans',sans-serif;color:var(--ink);outline:none;cursor:pointer;max-width:100%;}
+    .filter-select:focus{border-color:var(--red);}
+    .filter-cat{padding:8px 16px;border-radius:20px;border:1.5px solid var(--sand);background:var(--white);font-size:12px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;color:var(--muted);transition:all .15s;}
+    .filter-cat:hover{border-color:var(--red);color:var(--red);}
+    .filter-cat.active{border-color:var(--red);background:var(--red);color:var(--white);}
+    .result-count{margin-left:auto;font-size:13px;color:var(--muted);}
+
+    /* Grid */
+    .listings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
+    .listing{background:var(--white);border:1px solid var(--sand);border-radius:14px;overflow:hidden;cursor:pointer;transition:all .2s;}
+    .listing:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(26,18,8,0.1);}
+    .listing.sold{opacity:.9;}
+    .listing-thumb{height:180px;background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:44px;position:relative;}
+    .listing-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+    .sold-mark{position:absolute;inset:0;background:rgba(26,18,8,.45);display:flex;align-items:center;justify-content:center;}
+    .sold-mark span{background:#B82424;color:#fff;font-size:13px;font-weight:700;padding:6px 16px;border-radius:20px;transform:rotate(-8deg);}
+    .listing-body{padding:14px 16px;}
+    .listing-price{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--ink);}
+    .listing-price span{font-size:11px;color:#B82424;font-weight:600;}
+    .listing-title{font-size:14px;font-weight:500;color:var(--ink);margin-top:4px;line-height:1.4;}
+    .listing-meta{font-size:11px;color:var(--muted);margin-top:6px;}
+    .own-bar{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+    .own-bar button{flex:1 1 auto;white-space:nowrap;border:1px solid var(--sand);border-radius:7px;padding:6px;font-size:11px;font-weight:600;cursor:pointer;background:var(--warm);color:var(--ink);}
+    .own-bar .own-done{background:var(--green);border-color:var(--green);color:#fff;}
+    .own-bar .own-edit{background:rgba(27,58,140,.08);border-color:rgba(27,58,140,.25);color:var(--navy);}
+    .own-bar .own-delete{background:rgba(212,43,43,.08);border-color:rgba(212,43,43,.25);color:#B82424;}
+    .own-bar button:disabled{opacity:.5;cursor:default;}
+
+    /* Modal */
+    .modal-overlay{position:fixed;inset:0;z-index:400;background:rgba(26,18,8,.6);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+    .modal-overlay.open{display:flex;}
+    .modal{background:var(--white);border-radius:20px;padding:40px;max-width:520px;width:90%;max-height:90vh;overflow-y:auto;position:relative;animation:slideUp .3s ease;}
+    @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .modal-close{position:absolute;top:16px;right:16px;background:none;border:none;cursor:pointer;font-size:22px;color:var(--muted);}
+    .modal h3{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;margin-bottom:6px;}
+    .modal p{font-size:13px;color:var(--muted);margin-bottom:20px;}
+    .form-group{margin-bottom:16px;}
+    .form-group label{display:block;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+    .form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 14px;border:1.5px solid var(--sand);border-radius:8px;font-family:'Instrument Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .2s;}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--red);}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .form-group textarea{resize:vertical;min-height:80px;}
+    .field-note{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4;}
+    .submit-btn{width:100%;padding:14px;background:var(--red);color:var(--white);border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;margin-top:8px;}
+    .submit-btn:hover{background:var(--red2);}
+
+    /* ── TOP BAR ── */
+    .nav-logo-link { display:flex;align-items:center;flex-shrink:0;margin-right:12px; }
+    .nav-right { display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto; }
+        @media (max-width:900px) { .nav-primary { display:none!important; } .bottom-tabbar { display:flex!important; } body{ padding-bottom:64px; } }
+
+    /* ── SIMPLIFIED PRIMARY NAV ── */
+    .nav-primary{display:flex;align-items:center;gap:2px;margin-left:10px;}
+    .nav-primary a,.nav-kesfet-btn{
+      display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:8px;
+      font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;
+      background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;
+    }
+    .nav-primary a:hover,.nav-kesfet-btn:hover{background:var(--warm);}
+    .nav-primary a.active{background:var(--warm);color:#C32828;}
+
+    /* ── UTILITY: messages icon (matches existing notif-bell styling) ── */
+    .nav-msg{position:relative;background:none;border:none;font-size:19px;cursor:pointer;
+      padding:8px;border-radius:8px;text-decoration:none;display:inline-flex;color:var(--ink);}
+    .nav-msg:hover{background:var(--warm);}
+
+    /* ── BOTTOM TAB BAR (mobile only) ── */
+    .bottom-tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:300;
+      background:#fff;border-top:1px solid var(--sand);
+      padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
+    .bt-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+      font-size:10px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 0;
+      background:none;border:none;font-family:inherit;cursor:pointer;}
+    .bt-item.active{color:var(--red);}
+    .bt-icon{font-size:20px;}
+
+  </style>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BizdenBize">
+  <meta name="application-name" content="BizdenBize">
+  <meta name="theme-color" content="#1B3A8C">
+  <meta name="msapplication-TileColor" content="#1B3A8C">
+  <meta name="msapplication-TileImage" content="icons/icon-144.png">
+  <!-- Apple touch icons -->
+  <link rel="apple-touch-icon" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="72x72"  href="icons/icon-72.png">
+  <link rel="apple-touch-icon" sizes="96x96"  href="icons/icon-96.png">
+  <link rel="apple-touch-icon" sizes="128x128" href="icons/icon-128.png">
+  <link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-96.png">
+  <link rel="shortcut icon" href="icons/icon-96.png">
+  <script type="module">
+    import { createClient } from '/supabase.js';
+    const _authSb = createClient('https://nsizpnhffjmockgeyqto.supabase.co','sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft');
+    window._authSb=_authSb;
+    window._authReady=_authSb.auth.getSession().then(({data:{session}})=>{window._currentSession=session||null;});
+  </script>
+  <link rel="stylesheet" href="brand.css">
+<script src="lang.js"></script>
+</head>
+<body>
+<!-- NAV -->
+<nav style="position:sticky;top:0;z-index:200;background:rgba(250,247,242,0.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,197,169,0.4);height:58px;display:flex;align-items:center;padding:0 16px 0 12px;gap:4px;">
+  <a href="mahallem.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
+  <div class="nav-primary">
+    <a href="mahallem.html" id="np-mahallem">🏘️ Mahallem</a>
+    <a href="abibot.html" id="np-abibot">🤖 AbiBOT</a>
+    <a href="classifieds.html" id="np-ilanlar">🛍️ İlanlar</a>
+    <button class="nav-kesfet-btn" onclick="toggleKesfet(event)" id="np-kesfet">🔍 Keşfet</button>
+  </div>
+  <div style="flex:1;"></div>
+  <div class="nav-right">
+    <a class="nav-msg" href="messages.html" title="Mesajlar">💬</a>
+    <div class="nav-avatar" id="nav-avatar" onclick="toggleAvatarMenu()" title="Profilim" style="position:relative;">—</div>
+    <div id="avatar-menu" style="display:none;position:absolute;top:54px;right:16px;background:#fff;border:1px solid rgba(212,197,169,.5);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:300;">
+      <a href="profile.html" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#1A1208;text-decoration:none;">👤 Profilim</a>
+      <hr style="border:none;border-top:1px solid #F0EAE0;margin:4px 0;">
+      <button onclick="bbLogout()" style="display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#D42B2B;background:none;border:none;cursor:pointer;width:100%;font-family:inherit;">Çıkış Yap</button>
+    </div>
+  </div>
+</nav>
+
+<!-- BOTTOM TAB BAR (mobile) -->
+<div class="bottom-tabbar" id="bottom-tabbar">
+  <a class="bt-item" href="mahallem.html" id="bt-mahallem"><span class="bt-icon">🏘️</span>Mahallem</a>
+  <a class="bt-item" href="abibot.html" id="bt-abibot"><span class="bt-icon">🤖</span>AbiBOT</a>
+  <a class="bt-item" href="classifieds.html" id="bt-ilanlar"><span class="bt-icon">🛍️</span>İlanlar</a>
+  <button class="bt-item" onclick="openKesfetSheet()" id="bt-kesfet"><span class="bt-icon">🔍</span>Keşfet</button>
+  <a class="bt-item" href="profile.html" id="bt-profil"><span class="bt-icon">👤</span>Profil</a>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Konut <span>&</span> Emlak</h1>
+      <p class="page-sub">Güvenilir Türk komşularınla ev bul, kirala, sat.</p>
+    </div>
+    <button class="post-btn" onclick="openModal()">+ Emlak İlanı Ver</button>
+  </div>
+
+  <!-- Own entries, drawn by bbOwnListings -->
+  <section id="own-listings" hidden></section>
+
+  <div class="filter-bar">
+    <select class="filter-select" id="cl-loc-select" aria-label="Konum" onchange="clFilterLoc(this.value)">
+      <option value="all">📍 Tüm Konumlar</option>
+    </select>
+    <select class="filter-select" id="cl-price-select" aria-label="Fiyat" onchange="clFilterPrice(this.value)">
+      <option value="all">Fiyat: Hepsi</option>
+      <option value="0-500">€0 – €500</option>
+      <option value="500-1000">€500 – €1000</option>
+      <option value="1000-2000">€1000 – €2000</option>
+      <option value="2000+">€2000+</option>
+    </select>
+    <button class="filter-cat active" aria-pressed="true" onclick="clFilter('all',this)">Tümü</button>
+    <button class="filter-cat" aria-pressed="false" onclick="clFilter('kiralik',this)">🔑 Kiralık</button>
+    <button class="filter-cat" aria-pressed="false" onclick="clFilter('satilik',this)">🏡 Satılık</button>
+    <button class="filter-cat" aria-pressed="false" onclick="clFilter('sublet',this)">🤝 Sublet</button>
+    <button class="filter-cat" aria-pressed="false" onclick="clFilter('paylasimli',this)">👥 Paylaşımlı</button>
+    <button class="filter-cat" onclick="window.location='ev-takasi.html'" title="Puanla ev takası yap" style="border-color:var(--gold);color:#8a6d1f;">🔄 Tatil Takası ↗</button>
+    <span class="result-count" id="cl-count"></span>
+  </div>
+
+  <div class="listings-grid" id="listings-grid">
+    <div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--muted);">İlanlar yükleniyor…</div>
+  </div>
+</div>
+
+<!-- Post Ad Modal -->
+<div class="modal-overlay" id="post-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()" aria-label="Kapat">×</button>
+    <h3 id="cl-modal-title">İlan Ver</h3>
+    <p>Mahallenle güvenli ev/konut ilanı paylaş.</p>
+    <div class="form-group">
+      <label for="cl-tip">İlan tipi *</label>
+      <select id="cl-tip">
+        <option value="kiralik">🔑 Kiralık</option>
+        <option value="satilik">🏡 Satılık</option>
+        <option value="sublet">🤝 Sublet</option>
+        <option value="paylasimli">👥 Paylaşımlı Ev</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="cl-title">Başlık *</label>
+      <input type="text" id="cl-title" placeholder="Ör: 2+1 Kiralık Daire, Frankfurt Bornheim">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="cl-price">Fiyat / Kira (€)</label>
+        <input type="text" inputmode="decimal" id="cl-price" placeholder="Aylık kira ya da satış fiyatı" aria-describedby="cl-price-view">
+        <div class="field-note" id="cl-price-view" aria-live="polite"></div>
+      </div>
+      <div class="form-group">
+        <label for="cl-nebenkosten">Yan giderler (€)</label>
+        <input type="text" inputmode="decimal" id="cl-nebenkosten" placeholder="Nebenkosten (ops.)">
+      </div>
+    </div>
+    <div id="cl-price-help" style="margin-bottom:16px;padding:12px;background:var(--warm);border:1px solid var(--sand);border-radius:11px;">
+      <div style="font-size:10.5px;font-weight:700;color:#7A5F14;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;">✨ Yapay Zeka Destekli</div>
+      <button type="button" id="cl-price-help-btn" onclick="clEstimatePrice()"
+        style="width:100%;background:var(--navy,#1B3A8C);border:none;border-radius:9px;padding:11px;font-size:13.5px;font-weight:700;color:#fff;cursor:pointer;font-family:'Instrument Sans',sans-serif;">
+        💡 Fiyat Tahmini Al
+      </button>
+      <div class="field-note">Düğmeye basınca başlık, açıklama, ev bilgileri, şehir ve en fazla 3 fotoğraf bir yapay zekâ hizmetine (Google Gemini) gönderilir.</div>
+      <div id="cl-price-help-hint" style="font-size:11px;color:var(--muted);margin-top:7px;line-height:1.5;">Fotoğraf eklersen tahmin daha isabetli olur. Bu bir tahmindir, garanti edilen bir fiyat değildir.</div>
+      <div id="cl-price-help-result" aria-live="polite" style="display:none;margin-top:10px;padding:10px 12px;background:var(--white);border-radius:10px;font-size:12.5px;line-height:1.5;"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="cl-rooms">Oda</label>
+        <input type="text" id="cl-rooms" placeholder="Ör: 2+1 / 2 Zimmer">
+      </div>
+      <div class="form-group">
+        <label for="cl-size">Büyüklük (m²)</label>
+        <input type="text" inputmode="decimal" id="cl-size" placeholder="Ör: 65">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="cl-kaution">Depozito (€)</label>
+        <input type="text" inputmode="decimal" id="cl-kaution" placeholder="Kaution (ops.)">
+      </div>
+      <div class="form-group">
+        <label for="cl-floor">Kat</label>
+        <input type="text" id="cl-floor" placeholder="Opsiyonel">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="cl-furnished">Eşyalı mı?</label>
+        <select id="cl-furnished"><option value="false">Hayır</option><option value="true">Evet</option></select>
+      </div>
+      <div class="form-group">
+        <label for="cl-available">Müsait olduğu tarih</label>
+        <input type="date" id="cl-available">
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="cl-desc">Açıklama</label>
+      <textarea id="cl-desc" placeholder="Konum, ısıtma, ulaşım, ev kuralları... detaylıca anlat."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="cl-city">Şehir *</label>
+        <input type="text" id="cl-city" placeholder="Frankfurt">
+      </div>
+      <div class="form-group">
+        <label for="cl-location">Semt / Konum</label>
+        <input type="text" id="cl-location" placeholder="Ör: Bornheim">
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="cl-photos">Fotoğraflar (en fazla 5)</label>
+      <input type="file" id="cl-photos" accept="image/*" multiple>
+      <div id="cl-photo-preview" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
+    </div>
+    <div id="cl-form-err" role="alert" style="display:none;color:var(--red);font-size:13px;margin-bottom:10px;"></div>
+    <button class="submit-btn" id="cl-submit-btn" onclick="submitAd()">İlanı Yayınla →</button>
+  </div>
+</div>
+
+<script>
+  const CL_CATS={kiralik:{l:'Kiralık',e:'🔑'},satilik:{l:'Satılık',e:'🏡'},sublet:{l:'Sublet',e:'🤝'},paylasimli:{l:'Paylaşımlı Ev',e:'👥'}};
+  let clMe=null; // own id
+
+  function clCard(l){
+    const cat=CL_CATS[l.tip]||{l:'Emlak',e:'🏠'};
+    const id=bbId(l.id);
+    const photo=bbPhotos(l.photos)[0];
+    const isSold=l.status==='dolu';
+    const doneWord=l.tip==='satilik' ? 'Satıldı' : 'Kiralandı';
+    const loc=[l.location,l.city].filter(Boolean).join(', ');
+    const specs=[l.rooms, l.size_sqm!=null && Number(l.size_sqm).toLocaleString('de-DE')+' m²', loc && '📍 '+loc].filter(Boolean).join(' · ');
+    const ownerBar=clMe && l.created_by===clMe ? `<div class="own-bar">
+          ${isSold
+            ? `<button onclick="event.stopPropagation();clSetSold('${id}',false,this)">↩ Tekrar aktif</button>`
+            : `<button class="own-done" onclick="event.stopPropagation();clSetSold('${id}',true,this)">✓ ${doneWord}</button>`}
+          <button class="own-edit" onclick="event.stopPropagation();clEditListing('${id}')">✏️ Düzenle</button>
+          <button class="own-delete" onclick="event.stopPropagation();clRemove('${id}',this)">🗑 Sil</button>
+        </div>` : '';
+    return `<div class="listing${isSold?' sold':''}" onclick="location.href='emlak-detail.html?id=${id}'">
+      <div class="listing-thumb">${photo?`<img src="${escBB(photo)}" alt="" loading="lazy" onerror="this.remove()">`:cat.e}${isSold?`<div class="sold-mark"><span>${doneWord.toLocaleUpperCase('tr')}</span></div>`:''}</div>
+      <div class="listing-body">
+        <div class="listing-price">${bbPrice(l)}${isSold?` <span>· ${doneWord}</span>`:''}</div>
+        <div class="listing-title" data-no-translate>${escBB(l.title)}</div>
+        <div class="listing-meta"><span>${cat.e} ${cat.l}</span>${specs?` <span data-no-translate>· ${escBB(specs)}</span>`:''}</div>
+        ${ownerBar}
+      </div></div>`;
+  }
+
+  let clAll=[];
+  let currentCat='all';
+  let currentLoc='all';
+  let currentPrice='all';
+
+  async function loadListings(){
+    const box=document.getElementById('listings-grid');
+    try{
+      clAll=await bbGet('emlak_listings', 'select=id,created_by,title,tip,price,rooms,size_sqm,city,location,photos,status&'+bbOnline()+'&order=created_at.desc&limit=500');
+    }catch(e){
+      console.error('Listings:', e);
+      document.getElementById('cl-count').textContent='';
+      bbLoadFailed(box, loadListings);
+      return;
+    }
+    fillCities();
+    renderListings();
+  }
+
+  function loadOwn(){
+    if(!clMe) return;
+    bbOwnListings({
+      box:'own-listings', me:clMe, get:bbGet, changed:loadListings, edit:r=>clEditListing(r.id),
+      sources:[{ table:'emlak_listings', owner:'created_by', columns:'title,tip,status,photos', only:'active=is.true',
+        title:r=>`<span data-no-translate>${escBB(r.title)}</span>`, live:()=>true, done:r=>r.status!=='dolu'?'':r.tip==='satilik'?'Satıldı':'Kiralandı' }]
+    });
+  }
+
+  function clRefresh(){ loadOwn(); return loadListings(); }
+
+  // The city is typed by hand: "Frankfurt am Main" counts as "Frankfurt", "Münih" as "München"
+  function clCity(l){
+    const name=(l.city||'').split(/ am main|[,/]/i)[0].trim();
+    return /^(munih|munich)$/.test(bbFold(name)) ? 'München' : name;
+  }
+  // the cities of the listings that are online
+  function fillCities(){
+    const select=document.getElementById('cl-loc-select');
+    const names=new Map();
+    clAll.map(clCity).filter(Boolean).forEach(name=>{ if(!names.has(bbFold(name))) names.set(bbFold(name), name.charAt(0).toUpperCase()+name.slice(1)); });
+    select.length=1; // "Tüm Konumlar" stays
+    [...names].sort((a,b)=>a[1].localeCompare(b[1],'de')).forEach(([value,name])=>{
+      const option=new Option('📍 '+name, value);
+      option.setAttribute('data-no-translate','');
+      select.add(option);
+    });
+    if(!names.has(currentLoc)) currentLoc='all';
+    select.value=currentLoc;
+  }
+
+  function renderListings(){
+    const box=document.getElementById('listings-grid');
+    const rows=clAll.filter(l=>
+      (currentCat==='all' || l.tip===currentCat)
+      && (currentLoc==='all' || bbFold(clCity(l))===currentLoc)
+      && bbInRange(l.price, currentPrice));
+    document.getElementById('cl-count').textContent = rows.length+' emlak ilanı';
+    if(!rows.length){
+      box.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--muted);">Bu filtrede henüz ilan yok. İlk ilanı sen ver! 👆</div>';
+      return;
+    }
+    box.innerHTML=rows.map(clCard).join('');
+    bbPaged(box);
+  }
+
+  window.clFilterLoc=function(val){ currentLoc=val; renderListings(); };
+  window.clFilterPrice=function(val){ currentPrice=val; renderListings(); };
+
+  // ── OWNER CONTROLS: mark sold / remove ──
+  window.clSetSold=async function(id, sold, btn){
+    btn.disabled=true;
+    try{
+      await bbSave('emlak_listings', { status: sold?'dolu':'aktif' }, id);
+      clRefresh();
+    }catch(e){ alert(e.message); btn.disabled=false; }
+  };
+
+  window.clRemove=async function(id, btn){
+    btn.disabled=true;
+    try{
+      if(await bbDeleteListing('emlak_listings', clAll.find(l=>String(l.id)===id))) clRefresh();
+      else btn.disabled=false;
+    }catch(e){ alert(e.message); btn.disabled=false; }
+  };
+
+  window.clFilter=function(cat,btn){
+    document.querySelectorAll('.filter-cat[aria-pressed]').forEach(b=>{ b.classList.toggle('active', b===btn); b.setAttribute('aria-pressed', b===btn); });
+    currentCat=cat;
+    renderListings();
+  };
+
+  // ── Form ──
+  const clPhotos=bbPhotoField(document.getElementById('cl-photos'), document.getElementById('cl-photo-preview'), clSyncPriceHelpBtn);
+  const clDraft=bbDraft('bb_draft_emlak', ['cl-tip','cl-title','cl-price','cl-nebenkosten','cl-kaution','cl-rooms','cl-size','cl-floor','cl-furnished','cl-available','cl-desc','cl-city','cl-location'], ()=>clEditId===null);
+  let clEditId=null; // null: a new listing
+
+  function clShowPrice(){
+    const n=bbNum(document.getElementById('cl-price').value);
+    document.getElementById('cl-price-view').textContent = n===null ? '' : n>=0 ? 'İlanda görünecek: '+bbText(bbPrice({price:n, tip:document.getElementById('cl-tip').value})) : 'Yalnız rakam yaz, örneğin 1.200';
+  }
+  document.getElementById('cl-price').addEventListener('input', clShowPrice);
+  document.getElementById('cl-tip').addEventListener('input', clShowPrice);
+
+  function clSyncPriceHelpBtn(){
+    document.getElementById('cl-price-help-hint').textContent = clPhotos.list().length
+      ? 'Bu bir tahmindir, garanti edilen bir fiyat değildir.'
+      : 'Fotoğraf eklersen tahmin daha isabetli olur. Bu bir tahmindir, garanti edilen bir fiyat değildir.';
+    document.getElementById('cl-price-help-result').style.display='none';
+  }
+
+  window.clEstimatePrice=async function(){
+    const btn=document.getElementById('cl-price-help-btn');
+    const resultBox=document.getElementById('cl-price-help-result');
+    const val=id=>document.getElementById(id).value.trim();
+    if(btn.disabled) return;
+    if(!val('cl-title')){ alert('Önce bir başlık gir.'); return; }
+    btn.disabled=true; btn.textContent='⏳ Tahmin ediliyor...';
+    resultBox.style.display='none';
+    let message='Tahmin alınamadı. Lütfen tekrar dene.';
+    try{
+      const toBase64=async file=>{
+        const small=await bbImage(file, 1024);
+        return new Promise((resolve,reject)=>{
+          const r=new FileReader();
+          r.onload=()=>resolve({ mime:small.type, data:r.result.split(',')[1] });
+          r.onerror=reject;
+          r.readAsDataURL(small);
+        });
+      };
+      const photos=clPhotos.list().slice(0,3);
+
+      // The function has no fields of its own for a home: rooms, size and so on go into
+      // the description. They matter a lot for the price.
+      const tip=val('cl-tip');
+      const extras=[['Oda', val('cl-rooms')], ['Büyüklük', val('cl-size') && val('cl-size')+' m²'], ['Eşyalı', val('cl-furnished')==='true'?'Evet':'Hayır'], ['Kat', val('cl-floor')]]
+        .filter(([,v])=>v).map(([name,v])=>name+': '+v);
+
+      const r=await fetch('https://nsizpnhffjmockgeyqto.supabase.co/functions/v1/estimate-price',{
+        method:'POST',
+        headers:{ 'apikey':'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft', 'Authorization':'Bearer '+await bbToken(), 'Content-Type':'application/json' },
+        body: JSON.stringify({
+          title: val('cl-title'),
+          description: [extras.join(', '), val('cl-desc')].filter(Boolean).join('\n\n'),
+          category: CL_CATS[tip].l,
+          condition: null,
+          city: val('cl-city'),
+          photoUrls: photos.filter(p=>p.url).map(p=>p.url),
+          photoBase64: await Promise.all(photos.filter(p=>!p.url).map(p=>toBase64(p.file))),
+          domain: 'real_estate'
+        })
+      });
+      const data=await r.json();
+      if(data.error) message=data.error; // a sentence for the member
+      if(!(data.min<=data.max)) throw new Error('estimate-price: '+r.status);
+
+      const price=n=>bbText(bbPrice({price:n, tip}));
+      const middle=Math.round((data.min+data.max)/2);
+      resultBox.innerHTML=
+        `<div style="font-weight:700;color:var(--ink);margin-bottom:4px;">💡 Tahmini fiyat aralığı: ${price(data.min)} – ${price(data.max)}</div>`
+        + (photos.length ? '' : '<div style="font-size:11px;color:#7A5F14;margin-bottom:6px;">📷 Fotoğrafsız tahmin — daha geniş bir aralık olabilir.</div>')
+        + (data.gerekce ? `<div data-no-translate style="color:var(--muted);margin-bottom:8px;">${escBB(data.gerekce)}</div>` : '')
+        + '<div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Bu bir yapay zeka tahminidir, gerçek piyasa verisi değildir. Son kararı sen ver.</div>'
+        + `<button type="button" style="background:var(--navy,#1B3A8C);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Ortalama değeri kullan: ${price(middle)}</button>`;
+      resultBox.querySelector('button').addEventListener('click', ()=>{
+        const field=document.getElementById('cl-price');
+        field.value=bbEuro(middle).slice(1);
+        field.dispatchEvent(new Event('input'));
+      });
+    }catch(e){
+      console.error('Estimate:', e);
+      resultBox.innerHTML=`<div style="color:var(--red);">${escBB(message)}</div>`;
+    }
+    resultBox.style.display='block';
+    btn.disabled=false; btn.textContent='💡 Fiyat Tahmini Al';
+  };
+
+  // with a listing: change it; without: a new one
+  function clFillForm(l){
+    const v=l||{};
+    const set=(id,value)=>{ document.getElementById(id).value=value; };
+    const num=n=>bbEuro(n).slice(1);
+    clEditId=l ? l.id : null;
+    set('cl-tip', v.tip||'kiralik');
+    set('cl-title', v.title||'');
+    set('cl-price', num(v.price));
+    set('cl-nebenkosten', num(v.nebenkosten));
+    set('cl-kaution', num(v.kaution));
+    set('cl-rooms', v.rooms||'');
+    set('cl-size', num(v.size_sqm));
+    set('cl-floor', v.floor||'');
+    set('cl-furnished', v.furnished ? 'true' : 'false');
+    set('cl-available', v.available_from||'');
+    set('cl-desc', v.description||'');
+    set('cl-city', v.city||'');
+    set('cl-location', v.location||'');
+    clPhotos.set(v.photos);
+    clShowPrice();
+    document.getElementById('cl-modal-title').textContent=l ? 'Emlak İlanını Düzenle' : 'Emlak İlanı Ver';
+    document.getElementById('cl-submit-btn').textContent=l ? 'Değişiklikleri Kaydet →' : 'İlanı Yayınla →';
+    document.getElementById('cl-form-err').style.display='none';
+  }
+
+  async function openModal(){
+    await window._authReady;
+    if(!window._currentSession){ bbLogin(); return; }
+    clFillForm(null);
+    clDraft.restore();
+    clShowPrice();
+    document.getElementById('post-modal').classList.add('open');
+  }
+  function closeModal(){
+    if(document.getElementById('cl-submit-btn').disabled) return; // it is being sent
+    document.getElementById('post-modal').classList.remove('open');
+  }
+  document.getElementById('post-modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+  window.clEditListing=async function(id){
+    let l;
+    try{
+      [l]=await bbGet('emlak_listings', 'select=id,tip,title,price,nebenkosten,kaution,rooms,size_sqm,floor,furnished,available_from,description,city,location,photos&id=eq.'+id+'&created_by=eq.'+clMe);
+    }catch(e){ console.error('Listing:', e); }
+    if(!l){ alert('İlan açılamadı. Sayfayı yenileyip tekrar dene.'); return; }
+    clFillForm(l);
+    document.getElementById('post-modal').classList.add('open');
+  };
+
+  // ── SUBMIT AD (upload photos → insert listing) ──
+  window.submitAd=async function(){
+    const err=document.getElementById('cl-form-err');
+    const btn=document.getElementById('cl-submit-btn');
+    const val=id=>document.getElementById(id).value.trim();
+    const show=m=>{ err.textContent=m; err.style.display='block'; };
+    const editId=clEditId;
+    if(btn.disabled) return;
+    err.style.display='none';
+    if(!val('cl-title')){ show('Başlık gerekli.'); return; }
+    if(!val('cl-city')){ show('Şehir gerekli.'); return; }
+
+    btn.disabled=true; btn.textContent='Yükleniyor…';
+    try{
+      const fields={
+        tip: val('cl-tip'),
+        title: val('cl-title'),
+        price: bbAmount('cl-price'),
+        nebenkosten: bbAmount('cl-nebenkosten'),
+        kaution: bbAmount('cl-kaution'),
+        rooms: val('cl-rooms') || null,
+        size_sqm: bbAmount('cl-size'),
+        floor: val('cl-floor') || null,
+        furnished: val('cl-furnished')==='true',
+        available_from: val('cl-available') || null,
+        description: val('cl-desc') || null,
+        city: val('cl-city'),
+        location: val('cl-location') || null
+      };
+      if(!editId) Object.assign(fields, { created_by: clMe, active: true, country: 'de' });
+      await clPhotos.send(photos=>bbSave('emlak_listings', { ...fields, photos }, editId));
+      if(!editId) clDraft.clear();
+      document.getElementById('post-modal').classList.remove('open');
+      clFillForm(null);
+      await clRefresh();
+      alert(editId ? 'İlanın güncellendi! ✓' : 'İlanın yayınlandı! ✓');
+    }catch(e){
+      show(e.code==='42501' && !editId ? await bbRefused(clMe) : e.message);
+    }finally{
+      btn.disabled=false; btn.textContent = clEditId ? 'Değişiklikleri Kaydet →' : 'İlanı Yayınla →';
+    }
+  };
+
+  bbReady(me=>{ clMe=me; clRefresh(); });
+</script>
+  <script type="module" src="nav-msg-badge.js"></script>
+  <script src="site-footer.js" defer></script>
+<div id="bb-sandbox-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#D42B2B;color:#fff;font:600 12px/1.2 system-ui,sans-serif;text-align:center;padding:6px 8px;pointer-events:none;letter-spacing:.02em">SANDBOX — test environment, no real data</div></body>
+</html>

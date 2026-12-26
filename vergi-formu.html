@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script src="auth-gate.js"></script>
+  <script src="bb-ortak.js"></script>
+  <script src="tax-api.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vergi Formu — TaxAbiBot · BizdenBize</title>
+  <meta name="description" content="Vergi beyannamenize hazırlık: bilgilerinizi girin, düzenleyin ve tahmini vergi iadenizi görün.">
+  <meta name="robots" content="noindex">
+<style>
+    :root {
+      --red:#D42B2B; --red2:#E8393A; --cream:#FAF7F2; --warm:#F0EAE0;
+      --sand:#D4C5A9; --ink:#1A1208; --deep:#002266; --muted:#6B5E4E; --white:#FFFFFF;
+      --gold:#C9A84C; --green:#1E7B4B; --blue:#185FA5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Instrument Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
+    a { color: inherit; }
+
+    nav { position: sticky; top: 0; z-index: 200; background: rgba(250,247,242,.97); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(212,197,169,.4); height: 58px; display: flex; align-items: center; padding: 0 16px 0 12px; gap: 10px; }
+    .nav-logo-link { display: flex; align-items: center; text-decoration: none; }
+    .nav-spacer { flex: 1; }
+    .nav-link { font-size: 13px; color: var(--muted); text-decoration: none; font-weight: 500; }
+
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; width: 100%; }
+    h1 { font-family: 'Playfair Display', serif; font-weight: 900; font-size: clamp(24px, 4.5vw, 32px); line-height: 1.15; margin-bottom: 8px; }
+    .lead { font-size: 14.5px; line-height: 1.7; color: var(--muted); margin-bottom: 18px; max-width: 680px; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; align-items: start; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .side { position: static !important; } }
+
+    .yearbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .yearbar label { font-size: 13px; font-weight: 700; }
+    .yearbar select { padding: 8px 10px; border: 1px solid var(--sand); border-radius: 8px; font: inherit; background: var(--white); }
+    .save-state { font-size: 12px; color: var(--muted); }
+    .save-state.err { color: var(--red); }
+
+    .section { background: var(--white); border: 1px solid var(--sand); border-radius: 13px; margin-bottom: 14px; overflow: hidden; }
+    .section > summary { list-style: none; cursor: pointer; padding: 14px 18px; display: flex; align-items: baseline; gap: 10px; }
+    .section > summary::-webkit-details-marker { display: none; }
+    .section > summary::before { content: '▸'; color: var(--muted); transition: transform .15s; }
+    .section[open] > summary::before { transform: rotate(90deg); }
+    .sec-title { font-weight: 700; font-size: 15px; }
+    .sec-form { font-size: 12px; color: var(--muted); }
+    .sec-body { padding: 4px 18px 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 16px; }
+    .sec-note { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .field .de { font-weight: 400; color: var(--muted); font-style: italic; }
+    .field input, .field select { width: 100%; padding: 9px 11px; border: 1px solid var(--sand); border-radius: 8px; font: inherit; font-size: 14px; background: var(--cream); color: var(--ink); }
+    .field input:focus, .field select:focus { outline: 2px solid rgba(24,95,165,.35); background: var(--white); }
+    .field .hint { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+    .field .err { font-size: 12px; color: var(--red); margin-top: 3px; line-height: 1.45; }
+    .field [aria-invalid] { border-color: var(--red); }
+    .field.hidden { display: none; }
+    .church { grid-column: 1 / -1; border: 1px solid var(--sand); border-radius: 10px; padding: 11px 13px; }
+    .church label { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; font-weight: 600; line-height: 1.45; cursor: pointer; }
+    .church input { width: 18px; height: 18px; flex: none; }
+    .church p { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+    .church a { color: var(--blue); }
+    .field .unit { position: relative; }
+    .field .unit input { padding-right: 34px; }
+    .field .unit span { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--muted); }
+
+    .side { position: sticky; top: 74px; }
+    .tax-card { border: 1px solid var(--sand); border-left: 3px solid var(--green); border-radius: 12px; background: var(--white); padding: 14px 16px; font-size: 13px; }
+    .tax-card.info { border-left-color: var(--gold); }
+    .tax-card-title { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .tax-card-main { font-size: 20px; font-weight: 700; margin-bottom: 2px; }
+    .tax-card-main.refund { color: var(--green); }
+    .tax-card-main.due { color: var(--red); }
+    .tax-card-range { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .tax-card summary { cursor: pointer; font-weight: 600; font-size: 12px; color: var(--blue); margin-top: 6px; }
+    .tax-steps { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12px; }
+    .tax-steps td { padding: 4px 0; border-bottom: 1px solid var(--warm); vertical-align: top; }
+    .tax-steps td.amt { text-align: right; white-space: nowrap; padding-left: 10px; font-variant-numeric: tabular-nums; }
+    .tax-steps .form { display: block; font-size: 11px; color: var(--muted); }
+    .tax-card ul { margin: 6px 0 0 18px; font-size: 12px; line-height: 1.5; }
+    .tax-card-foot { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
+    .side-actions { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .btn { display: block; text-align: center; padding: 10px 14px; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; border: 1px solid var(--sand); background: var(--white); color: var(--ink); }
+    .btn.primary { background: var(--deep); border-color: var(--deep); color: var(--white); }
+    .btn.danger { color: var(--red); border-color: rgba(212,43,43,.35); background: transparent; font-weight: 600; }
+    .privacy { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin-top: 10px; }
+
+    /* Adım adım (Wizard) */
+    .steps { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .step-pill { border: 1px solid var(--sand); background: var(--white); color: var(--muted); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .step-pill.done { color: var(--green); border-color: rgba(30,123,75,.4); }
+    .step-pill.active { background: var(--deep); border-color: var(--deep); color: var(--white); }
+    .progress { height: 4px; background: var(--warm); border-radius: 4px; margin-bottom: 14px; overflow: hidden; }
+    .progress > div { height: 100%; background: var(--green); transition: width .2s; }
+    .step-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; }
+    .step-nav .btn { min-width: 120px; }
+    .mode-toggle { font-size: 12px; color: var(--blue); background: none; border: none; cursor: pointer; text-decoration: underline; font: inherit; font-size: 12px; }
+    body.all-mode .steps, body.all-mode .progress, body.all-mode .step-nav { display: none; }
+    body:not(.all-mode) .section:not(.current) { display: none; }
+    body:not(.all-mode) .section > summary { pointer-events: none; }
+    body:not(.all-mode) .section > summary::before { content: none; }
+
+    /* ELSTER'e aktarma rehberi */
+    body.guide-mode .steps, body.guide-mode .progress, body.guide-mode #sections, body.guide-mode .step-nav { display: none; }
+    #elster-guide { display: none; }
+    body.guide-mode #elster-guide { display: block; }
+    .eg-intro { background: var(--white); border: 1px solid var(--sand); border-radius: 13px; padding: 16px 18px; margin-bottom: 14px; font-size: 13.5px; line-height: 1.65; }
+    .eg-intro h2 { font-size: 17px; margin-bottom: 6px; }
+    .eg-intro ol { margin: 6px 0 0 18px; }
+    .eg-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .eg-tools .btn { display: inline-block; }
+    .eg-form { background: var(--white); border: 1px solid var(--sand); border-radius: 13px; margin-bottom: 14px; overflow: hidden; }
+    .eg-head { padding: 12px 18px; background: var(--warm); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+    .eg-head b { font-size: 15px; }
+    .eg-head span { font-size: 12px; color: var(--muted); }
+    .eg-note { padding: 10px 18px 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+    .eg-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .eg-table td { padding: 9px 18px; border-top: 1px solid var(--warm); vertical-align: top; }
+    .eg-table .lbl b { display: block; font-weight: 600; }
+    .eg-table .lbl small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.45; margin-top: 2px; }
+    .eg-table .val { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .eg-table .cp { width: 1%; white-space: nowrap; text-align: right; }
+    .eg-copy { border: 1px solid var(--sand); background: var(--cream); border-radius: 7px; padding: 5px 9px; font: inherit; font-size: 12px; cursor: pointer; }
+    .eg-copy.ok { color: var(--green); border-color: rgba(30,123,75,.4); }
+    .eg-badge { display: inline-block; font-size: 10.5px; font-weight: 700; color: var(--blue); border: 1px solid rgba(24,95,165,.35); border-radius: 999px; padding: 1px 7px; margin-top: 3px; }
+    .eg-empty { padding: 12px 18px 14px; font-size: 13px; color: var(--muted); }
+    .eg-check { padding: 6px 18px 14px 36px; font-size: 12.5px; line-height: 1.6; }
+    @media print {
+      nav, footer, .yearbar, .side, .eg-tools, .eg-copy, .eg-table .cp { display: none !important; }
+      .layout { display: block; }
+      .eg-form { break-inside: avoid; }
+    }
+
+    .intro-box { background: var(--white); border: 1px solid var(--sand); border-left: 3px solid var(--green); border-radius: 13px; padding: 14px 18px; margin-bottom: 18px; font-size: 13.5px; line-height: 1.6; max-width: 760px; }
+    .intro-box > b { font-size: 15px; display: block; margin-bottom: 4px; }
+    .intro-box ol { margin: 4px 0 6px 18px; }
+    .intro-box a { color: var(--blue); }
+    .intro-note { font-size: 12px; color: var(--muted); }
+    body.guide-mode .intro-box { display: none; }
+    @media print { .intro-box { display: none !important; } }
+
+    #gate { background: var(--white); border: 1px solid var(--sand); border-radius: 13px; padding: 22px; font-size: 14px; line-height: 1.6; }
+
+    footer { background: var(--deep); color: rgba(255,255,255,.75); padding: 30px 24px 22px; margin-top: auto; text-align: center; font-size: 12px; }
+    footer a { color: rgba(255,255,255,.85); text-decoration: none; }
+  </style>
+  <link rel="stylesheet" href="brand.css">
+</head>
+<body data-yalniz-turkce>
+
+  <nav>
+    <a href="abibot.html" class="nav-logo-link"><span class="bb-logo">Bizden<span>Bize</span></span></a>
+    <span style="color:var(--sand);">|</span>
+    <span style="font-size:13px;color:var(--muted);font-weight:500;">Vergi Formu</span>
+    <span class="nav-spacer"></span>
+    <a href="abibot.html" class="nav-link">AbiBOT'a dön →</a>
+  </nav>
+
+  <div class="wrap">
+    <h1>Vergi formum</h1>
+    <p class="lead">Beyannamenize gereken bilgileri burada toplayın ve istediğiniz zaman düzenleyin. Bölümler, ELSTER'deki form ve eklere (Anlage) göre sıralanmıştır. AbiBOT ile sohbette verdiğiniz bilgiler de burada görünür. Sağdaki tahmin her değişiklikte yeniden hesaplanır.</p>
+
+    <div class="intro-box">
+      <b>Beyannameni 3 adımda kendin hazırla</b>
+      <ol>
+        <li><b>Sor:</b> Anlamadığın her şeyi <a href="abibot.html">AbiBOT</a>'a Türkçe sor.</li>
+        <li><b>Doldur:</b> Bilgilerini bu formda topla; sağda tahmini iaden hesaplanır.</li>
+        <li><b>Aktar:</b> „ELSTER'e aktarma rehberi“ ile değerleri adım adım ELSTER'e gir ve gönder. Yardım istersen: <a href="elster-oturumu.html">online ELSTER oturumu</a>.</li>
+      </ol>
+      <div class="intro-note">Şu an çalışanlar (Arbeitnehmer, Anlage N) için gelir vergisi beyannamesi (Einkommensteuererklärung). Serbest çalışma, kira ve yurt dışı geliri gibi özel durumlar için Ocak 2027'den itibaren anlaşmalı vergi danışmanlarımız (Steuerberater) uzman olarak destek verecek.</div>
+    </div>
+
+    <div id="gate" hidden></div>
+
+    <div id="app" hidden>
+      <div class="yearbar">
+        <label for="year-select">Vergi yılı (Steuerjahr)</label>
+        <select id="year-select"></select>
+        <span class="save-state" id="save-state" role="status"></span>
+        <button type="button" class="mode-toggle" id="save-again" hidden>Tekrar dene</button>
+        <span class="nav-spacer" style="flex:1"></span>
+        <button type="button" class="mode-toggle" id="mode-toggle">Tüm bölümleri tek sayfada göster</button>
+      </div>
+
+      <div class="progress"><div id="progress-bar" style="width:0"></div></div>
+      <div class="steps" id="steps"></div>
+
+      <div class="layout">
+        <div>
+          <div id="sections"></div>
+          <div class="step-nav">
+            <button type="button" class="btn" id="step-prev">← Geri</button>
+            <button type="button" class="btn primary" id="step-next">İleri →</button>
+          </div>
+          <div id="elster-guide"></div>
+        </div>
+
+        <aside class="side">
+          <div id="estimate"></div>
+          <div class="side-actions">
+            <button type="button" class="btn primary" id="open-guide">📋 ELSTER'e aktarma rehberi</button>
+            <a class="btn" href="abibot.html">💬 AbiBOT'a soru sor</a>
+            <a class="btn" href="elster-oturumu.html">🗓️ Online ELSTER oturumu</a>
+            <button type="button" class="btn danger" id="delete-year">Bu yılın verilerini sil</button>
+            <button type="button" class="btn danger" id="delete-all">Tüm vergi verilerimi sil</button>
+            <p class="privacy" id="delete-note" role="status" style="margin:0"></p>
+          </div>
+          <p class="privacy">🔒 Bilgilerinizi yalnızca siz görürsünüz. Tek istisna: AbiBOT'a vergi sorusu sorduğunuzda buraya kaydettiğiniz bilgiler de yanıt için yapay zekâ sağlayıcımıza (Anthropic) iletilir (<a href="legal.html#section-abibot" style="color:var(--blue)">gizlilik metni</a>). Kayıtlı veriler, hesabınıza bağlı olarak saklanır ve buradan her an silinebilir. Bu form ELSTER'in yerine geçmez: beyannamenizi ELSTER üzerinden kendiniz verirsiniz.</p>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    TaxAbiBot bir doldurma yardımcısıdır (Ausfüllhilfe), vergi danışmanı değildir. Tahminler bağlayıcı değildir; kesin sonucu Finanzamt belirler.
+  </footer>
+
+  <script type="module">
+    import { createClient } from '/supabase.js';
+
+    const SUPABASE_URL  = 'https://nsizpnhffjmockgeyqto.supabase.co';
+    const SUPABASE_ANON = 'sb_publishable_KFF6r8T9sYm7cMKVxKZheA_GNo7VJft';
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+    // ── Felder (gleiche Namen wie taxData im Chat / TAX_FIELDS in abibot-chat) ──
+    // type: num | int | bool | date | select ; show(d) = sichtbar wenn
+    const YES_NO = [['', '—'], ['true', 'Evet'], ['false', 'Hayır']];
+    const STATES = [['', '—'], ['BW', 'Baden-Württemberg'], ['BY', 'Bayern'], ['BE', 'Berlin'], ['BB', 'Brandenburg'], ['HB', 'Bremen'], ['HH', 'Hamburg'], ['HE', 'Hessen'], ['MV', 'Mecklenburg-Vorpommern'], ['NI', 'Niedersachsen'], ['NW', 'Nordrhein-Westfalen'], ['RP', 'Rheinland-Pfalz'], ['SL', 'Saarland'], ['SN', 'Sachsen'], ['ST', 'Sachsen-Anhalt'], ['SH', 'Schleswig-Holstein'], ['TH', 'Thüringen']];
+    const married = (d) => d.marital_status === 'married';
+    const joint = (d) => married(d) && d.spouse_lives_in_germany === true && d.joint_assessment !== false;
+    const CHURCH = window.BBTax.church;     // the consent for the questions about the church, the same as in the chat
+    const churchOk = (d) => !!d[CHURCH.consent];
+    const MOST = { '€': 10000000, km: 1000, 'gün': 366, 'kişi': 50 };   // more than this is a typing mistake
+
+    const SECTIONS = [
+      { title: 'Kişisel bilgiler', form: 'ESt 1 A (Hauptvordruck)', open: true, fields: [
+        { k: 'marital_status', tr: 'Medeni durum', de: 'Familienstand', type: 'select', opts: [['', '—'], ['single', 'Bekâr'], ['married', 'Evli'], ['divorced', 'Boşanmış'], ['widowed', 'Dul']] },
+        { k: 'spouse_lives_in_germany', tr: "Eşiniz Almanya'da mı yaşıyor?", de: 'Ehegatte im Inland', type: 'bool', show: married },
+        { k: 'joint_assessment', tr: 'Ortak beyan', de: 'Zusammenveranlagung', type: 'bool', show: (d) => married(d) && d.spouse_lives_in_germany === true, hint: 'Eşler genellikle ortak beyanda bulunur (Splittingtarif).' },
+        { k: 'federal_state', tr: 'Eyalet', de: 'Bundesland', type: 'select', opts: STATES },
+        { consent: true },
+        { k: 'church_member', tr: 'Kilise üyesi misiniz?', de: 'Kirchensteuerpflicht', type: 'bool', show: churchOk, hint: 'Lohnsteuerbescheinigung, satır 6’da kilise vergisi varsa: Evet.' },
+        { k: 'spouse_church_member', tr: 'Eşiniz kilise üyesi mi?', de: 'Ehegatte kirchensteuerpflichtig', type: 'bool', show: (d) => churchOk(d) && joint(d) },
+        { k: 'has_children', tr: 'Çocuğunuz var mı?', de: 'Kinder', type: 'bool', hint: 'Çocuklar için Anlage Kind doldurulur; tahmine henüz dahil değil.' },
+        { k: 'other_income', tr: 'Ücret dışında geliriniz var mı?', de: 'andere Einkünfte', type: 'bool', hint: 'Kira, serbest meslek, faiz gibi. Tahmine dahil değil.' },
+      ] },
+      { title: 'Ücret ve kesilen vergiler', form: 'Anlage N · Lohnsteuerbescheinigung', open: true, fields: [
+        { k: 'gross_income_brutto', tr: 'Brüt ücret', de: 'Bruttoarbeitslohn', type: 'num', hint: 'Lohnsteuerbescheinigung, satır 3' },
+        { k: 'wage_tax_paid_lohnsteuer', tr: 'Kesilen gelir vergisi', de: 'Lohnsteuer', type: 'num', hint: 'Satır 4' },
+        { k: 'soli_paid', tr: 'Kesilen dayanışma vergisi', de: 'Solidaritätszuschlag', type: 'num', hint: 'Satır 5 (çoğu zaman 0)' },
+        { k: 'church_tax_paid', tr: 'Kesilen kilise vergisi', de: 'Kirchensteuer', type: 'num', hint: 'Satır 6', show: (d) => d.church_member === true },
+        { k: 'wage_replacement_benefits', tr: 'İşsizlik parası, Elterngeld, Kurzarbeitergeld', de: 'Lohnersatzleistungen', type: 'num', hint: 'Yıl toplamı. Vergisizdir ama vergi oranını artırır (Progressionsvorbehalt).' },
+      ] },
+      { title: 'İşe bağlı giderler', form: 'Anlage N · Werbungskosten', open: true, fields: [
+        { k: 'commute_distance_km', tr: 'Ev – iş yeri mesafesi', de: 'Entfernung (einfach)', type: 'num', unit: 'km', hint: 'Tek yön, en kısa yol' },
+        { k: 'working_days', tr: 'İşe gidilen gün sayısı', de: 'Arbeitstage', type: 'int', unit: 'gün' },
+        { k: 'homeoffice_days', tr: 'Evden çalışılan gün sayısı', de: 'Homeoffice-Tage', type: 'int', unit: 'gün', hint: 'İşe gidilen günlerle çakışmamalı' },
+        { k: 'work_equipment_eur', tr: 'İş araçları', de: 'Arbeitsmittel', type: 'num', hint: 'Bilgisayar, iş kıyafeti, mesleki kitap vb. (fatura saklayın)' },
+        { k: 'relocation_costs_eur', tr: 'İş nedeniyle taşınma masrafları', de: 'Umzugskosten', type: 'num' },
+        { k: 'other_work_expenses_eur', tr: 'Diğer işe bağlı giderler', de: 'weitere Werbungskosten', type: 'num', hint: 'Kurs, sendika aidatı, hesap ücreti vb.' },
+      ] },
+      { title: 'Sigorta primleri', form: 'Anlage Vorsorgeaufwand', open: false, fields: [
+        { k: 'pension_insurance_employee', tr: 'Emeklilik sigortası (çalışan payı)', de: 'Rentenversicherung AN-Anteil', type: 'num', hint: 'Satır 23a' },
+        { k: 'health_insurance_employee', tr: 'Sağlık sigortası (çalışan payı)', de: 'Krankenversicherung AN-Beiträge', type: 'num', hint: 'Satır 25' },
+        { k: 'care_insurance_employee', tr: 'Bakım sigortası (çalışan payı)', de: 'Pflegeversicherung AN-Beiträge', type: 'num', hint: 'Satır 26' },
+        { k: 'unemployment_insurance_employee', tr: 'İşsizlik sigortası (çalışan payı)', de: 'Arbeitslosenversicherung AN-Beiträge', type: 'num', hint: 'Satır 27' },
+        { note: 'Boş bırakırsanız tahmin, brüt ücretten kabaca hesaplanır. ELSTER’deki "Belegabruf" ile bu tutarları otomatik alabilirsiniz.' },
+      ] },
+      { title: 'Eşinizin bilgileri', form: 'Anlage N (Ehegatte) · Anlage Vorsorgeaufwand', open: true, show: joint, fields: [
+        { k: 'spouse_gross_income_brutto', tr: 'Brüt ücret', de: 'Bruttoarbeitslohn', type: 'num', hint: 'Eşinizin Lohnsteuerbescheinigung’u, satır 3. Çalışmıyorsa 0.' },
+        { k: 'spouse_wage_tax_paid', tr: 'Kesilen gelir vergisi', de: 'Lohnsteuer', type: 'num', hint: 'Satır 4' },
+        { k: 'spouse_soli_paid', tr: 'Kesilen dayanışma vergisi', de: 'Solidaritätszuschlag', type: 'num', hint: 'Satır 5' },
+        { k: 'spouse_church_tax_paid', tr: 'Kesilen kilise vergisi', de: 'Kirchensteuer', type: 'num', hint: 'Satır 6', show: (d) => d.spouse_church_member === true },
+        { k: 'spouse_wage_replacement_benefits', tr: 'İşsizlik parası, Elterngeld vb.', de: 'Lohnersatzleistungen', type: 'num' },
+        { k: 'spouse_pension_insurance_employee', tr: 'Emeklilik sigortası', de: 'RV AN-Anteil', type: 'num', hint: 'Satır 23a' },
+        { k: 'spouse_health_insurance_employee', tr: 'Sağlık sigortası', de: 'KV AN-Beiträge', type: 'num', hint: 'Satır 25' },
+        { k: 'spouse_care_insurance_employee', tr: 'Bakım sigortası', de: 'PV AN-Beiträge', type: 'num', hint: 'Satır 26' },
+        { k: 'spouse_unemployment_insurance_employee', tr: 'İşsizlik sigortası', de: 'AV AN-Beiträge', type: 'num', hint: 'Satır 27' },
+        { k: 'spouse_commute_distance_km', tr: 'Ev – iş yeri mesafesi', de: 'Entfernung', type: 'num', unit: 'km' },
+        { k: 'spouse_working_days', tr: 'İşe gidilen gün', de: 'Arbeitstage', type: 'int', unit: 'gün' },
+        { k: 'spouse_homeoffice_days', tr: 'Evden çalışılan gün', de: 'Homeoffice-Tage', type: 'int', unit: 'gün' },
+        { k: 'spouse_work_equipment_eur', tr: 'İş araçları', de: 'Arbeitsmittel', type: 'num' },
+        { k: 'spouse_relocation_costs_eur', tr: 'Taşınma masrafları', de: 'Umzugskosten', type: 'num' },
+        { k: 'spouse_other_work_expenses_eur', tr: 'Diğer işe bağlı giderler', de: 'weitere Werbungskosten', type: 'num' },
+      ] },
+      { title: "Almanya'ya taşınma", form: 'Anlage WA-ESt', open: false, fields: [
+        { k: 'arrival_date_germany', tr: "Almanya'ya taşınma tarihi", de: 'Zuzugsdatum', type: 'date', hint: 'Yıllardır Almanya’daysanız boş bırakın.' },
+        { k: 'foreign_income_before_arrival', tr: 'Taşınmadan önceki yurt dışı gelir (€)', de: 'ausländische Einkünfte vor Zuzug', type: 'num', hint: 'Sadece taşındığınız yıl için. Euro’ya çevirin. Vergisizdir ama oranı etkiler.', show: (d) => !!d.arrival_date_germany },
+      ] },
+      { title: "Türkiye'deki yakınlara destek", form: 'Anlage Unterhalt', open: false, fields: [
+        { k: 'family_support_turkey', tr: "Türkiye'deki yakınlarınıza düzenli para gönderiyor musunuz?", de: 'Unterhaltsleistungen', type: 'bool' },
+        { k: 'support_payments_eur', tr: 'Yıl içinde gönderilen toplam', de: 'Summe der Zahlungen', type: 'num', show: (d) => d.family_support_turkey === true, hint: 'Banka dekontlarını saklayın; Finanzamt ihtiyaç belgesi (Unterhaltserklärung) ister.' },
+        { k: 'supported_persons_count', tr: 'Desteklenen kişi sayısı', de: 'Anzahl unterstützter Personen', type: 'int', unit: 'kişi', show: (d) => d.family_support_turkey === true },
+      ] },
+    ];
+    const FIELD_BY_KEY = {};
+    SECTIONS.forEach((s) => s.fields.forEach((f) => { if (f.k) FIELD_BY_KEY[f.k] = f; }));
+    FIELD_BY_KEY.tax_year = { tr: 'Vergi yılı' };
+    // "Brüt ücret" stands twice in the form
+    const label = (k) => { const t = FIELD_BY_KEY[k] ? FIELD_BY_KEY[k].tr : k; return k.startsWith('spouse_') && !/^Eş/.test(t) ? 'Eşiniz: ' + t : t; };
+
+    const WARN_TR = {
+      vorsorge_estimated: 'Sigorta primleri girilmediği için kabaca tahmin edildi.',
+      unterhalt_not_included: "Türkiye'ye destek ödemeleri bu tahmine henüz dahil değil. Anlage Unterhalt ile yine de beyan edebilirsiniz.",
+      unterhalt_simplified: 'Destek ödemeleri basitleştirilerek hesaplandı (desteklenen kişinin kendi geliri dikkate alınmadı).',
+      children_not_included: 'Çocuklar için Kinderfreibetrag dahil değil.',
+      other_income_not_included: 'Ücret dışındaki gelirler dahil değil.',
+      married_no_splitting: "Eşiniz Almanya'da yaşamadığı için tek kişilik tarife ile hesaplandı.",
+      married_separate: 'Ayrı beyan seçildiği için tek kişilik tarife ile hesaplandı.',
+      church_unknown: 'Kilise üyeliği sorusu yanıtlanmadı; tahminde kilise vergisi yok.',
+      church_one_unknown: 'Eşlerden birinin kilise üyeliği sorusu yanıtlanmadı; tahminde onun kilise vergisi yok.',
+      church_tax_not_included: 'Kilise vergisi hesaplanamadı (eyalet eksik).',
+      church_tax_mixed_simplified: 'Eşlerden yalnızca biri kilise üyesi; kilise vergisi basitleştirildi.',
+      soli_paid_unknown: 'Ödenen dayanışma vergisi girilmedi; 0 kabul edildi.',
+    };
+
+    const esc = window.escBB;
+    const today = () => new Date().toLocaleDateString('sv'); // 2026-12-24
+    const eur = (n) => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' €';
+
+    let userId = null, jwt = '';
+    let data = {};          // Angaben des gewählten Jahres: gespeichert + gerade eingetippt
+    let year = null;
+    let rowsByYear = {};    // alle gespeicherten Jahre
+
+    // ── Formular aufbauen ──
+    function renderForm() {
+      const host = document.getElementById('sections');
+      host.innerHTML = '';
+      SECTIONS.forEach((s, si) => {
+        const det = document.createElement('details');
+        det.className = 'section';
+        det.dataset.si = si;
+        if (s.open) det.open = true;
+        det.innerHTML = `<summary><span class="sec-title">${esc(s.title)}</span><span class="sec-form">${esc(s.form)}</span></summary><div class="sec-body"></div>`;
+        const body = det.querySelector('.sec-body');
+        s.fields.forEach((f) => {
+          if (f.note) { const p = document.createElement('p'); p.className = 'sec-note'; p.textContent = f.note; body.appendChild(p); return; }
+          if (f.consent) { body.appendChild(churchBox()); return; }
+          const id = 'f_' + f.k;
+          const wrap = document.createElement('div');
+          wrap.className = 'field';
+          wrap.dataset.k = f.k;
+          let control;
+          if (f.type === 'bool' || f.type === 'select') {
+            const opts = f.type === 'bool' ? YES_NO : f.opts;
+            control = `<select id="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>`;
+          } else if (f.type === 'date') {
+            control = `<input id="${id}" type="date">`;
+          } else {
+            const unit = f.unit || '€';
+            control = `<div class="unit"><input id="${id}" type="text" inputmode="decimal" autocomplete="off"><span>${esc(unit)}</span></div>`;
+          }
+          wrap.innerHTML = `<label for="${id}">${esc(f.tr)} <span class="de">(${esc(f.de)})</span></label>${control}${f.hint ? `<div class="hint">${esc(f.hint)}</div>` : ''}`;
+          body.appendChild(wrap);
+          const el = wrap.querySelector('#' + id);
+          el.addEventListener('input', () => onFieldChange(f, el));
+          el.addEventListener('change', () => onFieldChange(f, el));
+          el.addEventListener('blur', () => leaveField(f, el));
+        });
+        host.appendChild(det);
+      });
+    }
+
+    function parseValue(f, raw) {
+      const v = String(raw).trim();
+      if (v === '') return null;
+      if (f.type === 'bool') return v === 'true';
+      if (f.type === 'select' || f.type === 'date') return v;
+      // "1.234,56" oder "1234.56"
+      let s = v.replace(/\s|€/g, '');
+      if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+      const n = Number(s);
+      if (!Number.isFinite(n) || n < 0) return undefined;
+      return f.type === 'int' ? Math.round(n) : n;
+    }
+
+    function fillForm() {
+      Object.entries(FIELD_BY_KEY).forEach(([k, f]) => {
+        const el = document.getElementById('f_' + k);
+        if (!el) return;
+        const v = data[k];
+        if (el === document.activeElement || refused[k]) return; // what somebody is typing stays as it is
+        el.value = shown(f, v);
+      });
+      updateVisibility();
+    }
+    // 45000 → "45.000", 12.5 → "12,50"; true → "true", the value of the option
+    function shown(f, v) {
+      if (v == null) return '';
+      if (f.type !== 'num' && f.type !== 'int') return String(v);
+      return Number.isFinite(+v) ? (+v).toLocaleString('tr-TR', { minimumFractionDigits: f.unit || v % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 }) : '';
+    }
+
+    // ── What was typed and what is saved ──
+    // rowsByYear: the rows as the database has them. unsaved: typed since then (field → value, null = emptied);
+    // sending: on its way. Only these fields are written, so two windows, or the form and the chat, do not overwrite
+    // each other. refused (field → sentence): stands in the field but cannot be saved like this.
+    let unsaved = {}, sending = {}, refused = {};
+    let saving = null, saveError = '', timer = null, writes = 0;
+    const isOpen = () => Object.keys(unsaved).length > 0;
+    const stored = () => ({ ...rowsByYear[year], ...sending, ...unsaved });
+
+    function current() {
+      const d = stored();
+      if (!churchOk(d)) CHURCH.fields.forEach((k) => delete d[k]);
+      Object.keys(d).forEach((k) => { if (d[k] == null) delete d[k]; });
+      return { ...d, tax_year: year };
+    }
+
+    function update() {
+      data = current();
+      fillForm();
+      if (document.body.classList.contains('guide-mode')) renderGuide();
+      renderState();
+    }
+
+    function updateVisibility() {
+      setTimeout(renderSteps, 0);
+      SECTIONS.forEach((s, si) => {
+        const det = document.querySelector(`.section[data-si="${si}"]`);
+        const away = s.show ? !s.show(data) : false;
+        if (det) det.hidden = away;
+        s.fields.forEach((f) => {
+          if (!f.k) return;
+          const w = document.querySelector(`.field[data-k="${f.k}"]`);
+          const hidden = away || (f.show ? !f.show(data) : false);
+          if (w) w.classList.toggle('hidden', hidden);
+          if (hidden && refused[f.k]) { mark(f.k, ''); document.getElementById('f_' + f.k).value = shown(f, data[f.k]); }
+        });
+      });
+      const answers = CHURCH.fields.some((k) => stored()[k] != null);
+      document.getElementById('church-ok').checked = churchOk(data);
+      document.getElementById('church-old').hidden = churchOk(data) || !answers;
+    }
+
+    // The sentence stands under the field; without one the field is in order again
+    function mark(k, sentence) {
+      const el = document.getElementById('f_' + k), id = 'f_' + k + '_err';
+      document.getElementById(id)?.remove();
+      el.removeAttribute('aria-invalid');
+      el.removeAttribute('aria-describedby');
+      if (!sentence) { delete refused[k]; return; }
+      el.closest('.field').insertAdjacentHTML('beforeend', `<div class="err" id="${id}">${esc(sentence)}</div>`);
+      el.setAttribute('aria-invalid', 'true');
+      el.setAttribute('aria-describedby', id);
+    }
+    function showRefused() {
+      Object.keys(refused).forEach((k) => mark(k, refused[k]));
+      renderState();
+    }
+
+    // What stands in the field: { value } (null = empty) or { error }
+    function readValue(f, el) {
+      if (f.type === 'date') {
+        if (el.validity.badInput) return { error: 'Tarih eksik: gün, ay ve yıl yaz.' };
+        if (el.value && (el.value < '1950-01-01' || el.value > today())) return { error: '1950 ile bugün arasında bir tarih yaz.' };
+      }
+      if (f.type !== 'num' && f.type !== 'int') return { value: parseValue(f, el.value) };
+      const n = bbNum(el.value), unit = f.unit || '€';
+      if (n === null) return { value: null };
+      if (Number.isNaN(n)) return { error: 'Bu bir sayı değil. Örnek: 45.000 veya 1.234,50' };
+      if (n < 0) return { error: 'Eksi işareti olmadan yaz.' };
+      if (n > MOST[unit]) return { error: `En fazla ${shown(f, MOST[unit])} ${unit} yazılabilir.` };
+      if (f.type === 'int' && n % 1) return { error: 'Tam sayı yaz.' };
+      return { value: Math.round(n * 100) / 100 };
+    }
+
+    function onFieldChange(f, el) {
+      const { value, error } = readValue(f, el);
+      if (error) { refused[f.k] = error; delete unsaved[f.k]; }
+      else {
+        if (refused[f.k]) mark(f.k, '');
+        if ((stored()[f.k] ?? null) !== value) unsaved[f.k] = value;
+      }
+      changed();
+    }
+    // While somebody is typing nothing is marked yet: "1.2" is on its way to "1.234"
+    function leaveField(f, el) {
+      const { error } = readValue(f, el);
+      if (error) { refused[f.k] = error; showRefused(); } else el.value = shown(f, data[f.k]);
+    }
+    function changed() {
+      update();
+      clearTimeout(timer);
+      timer = setTimeout(() => { showRefused(); save(); }, 800);
+    }
+
+    // The tick before the two questions about the church. Without it the answers are deleted.
+    function setChurch(ok) {
+      if (ok) unsaved[CHURCH.consent] = new Date().toISOString();
+      else if (CHURCH.fields.some((k) => stored()[k] != null)
+        && !confirm('İznini geri alırsan kilise üyeliği ve kilise vergisiyle ilgili yanıtların silinir. Devam edilsin mi?')) { update(); return; }
+      else [CHURCH.consent, ...CHURCH.fields].forEach((k) => { unsaved[k] = null; });
+      changed();
+    }
+    function churchBox() {
+      const box = document.createElement('div'), text = CHURCH.text.tr;
+      box.className = 'church';
+      box.innerHTML = `<label><input type="checkbox" id="church-ok" aria-describedby="church-why"><span>${esc(text.label)}</span></label>
+        <p id="church-why">${esc(text.why)} <a href="legal.html#section-abibot" target="_blank">Gizlilik metni</a></p>
+        <p id="church-old" hidden>Daha önce verdiğin kilise yanıtları izin olmadığı için gösterilmiyor ve hesaba katılmıyor. İzin verirsen yeniden kullanılır. <button type="button" class="mode-toggle">Bu yanıtları sil</button></p>`;
+      box.querySelector('input').addEventListener('change', (e) => setChurch(e.target.checked));
+      box.querySelector('button').addEventListener('click', () => { CHURCH.fields.forEach((k) => { unsaved[k] = null; }); changed(); });
+      return box;
+    }
+
+    function setState(t, err) {
+      const s = document.getElementById('save-state');
+      if (s.textContent !== t) s.textContent = t;
+      s.classList.toggle('err', !!err);
+    }
+    function renderState() {
+      const wrong = Object.keys(refused)[0], failed = isOpen() && saveError && !saving;
+      document.getElementById('save-again').hidden = !failed;
+      if (failed) setState('Kaydedilemedi. ' + saveError, true);
+      else if (wrong && document.getElementById('f_' + wrong).hasAttribute('aria-invalid')) setState('Kaydedilmedi: ' + label(wrong), true);
+      else if (wrong || isOpen() || saving) setState('Kaydediliyor…');
+      else setState(rowsByYear[year] ? '✓ Kaydedildi' : 'Henüz kayıt yok');
+    }
+
+    // ── Save ──
+    const headers = () => ({ 'Content-Type': 'application/json', apikey: SUPABASE_ANON, Authorization: 'Bearer ' + jwt });
+
+    // keepalive: the request arrives even when the page is closed right after typing. → the whole row
+    async function store(y, values) {
+      const set = {}, remove = [];
+      Object.entries(values).forEach(([k, v]) => { if (v === null) remove.push(k); else set[k] = v; });
+      writes += 1;
+      let res, out = null;
+      try {
+        res = await fetch(SUPABASE_URL + '/rest/v1/rpc/bb_tax_save', {
+          method: 'POST', keepalive: true, headers: headers(), body: JSON.stringify({ p_year: y, p_set: set, p_remove: remove }),
+        });
+        out = await res.json().catch(() => null);
+      } catch (e) { /* no connection: `res` stays empty */ }
+      if (res && res.ok && out) return out;
+      throw new Error(out && out.code === 'P0001' ? out.message : help(res ? null : { code: 'offline' }));
+    }
+
+    // One request after the other. What could not be saved stays open and goes out with the next one. → everything saved?
+    async function save() {
+      clearTimeout(timer); timer = null;
+      while (saving) await saving;
+      if (!isOpen() || !userId) return true;
+      const y = year, isNew = !rowsByYear[y];
+      sending = unsaved; unsaved = {};
+      saving = (async () => {
+        let row = null;
+        try { row = await store(y, sending); saveError = ''; } catch (e) { saveError = e.message; }
+        saving = null;
+        if (!userId) return false; // logged out in the meantime
+        if (row) rowsByYear[y] = row; else unsaved = { ...sending, ...unsaved };
+        sending = {};
+        if (row && isNew) fillYearSelect(year);
+        update();
+        estimate();
+        return !!row;
+      })();
+      renderState();
+      return saving;
+    }
+
+    // The page is closed or goes into the background: what is open goes out now
+    function leave() {
+      if (!isOpen()) return;
+      if (saving) store(year, unsaved).catch(() => {}); // it stays open too: save() sends it again when the page lives on
+      else save();
+    }
+
+    // Everything that was typed is in the database → true. Otherwise the line beside the year says what is missing.
+    async function settle() {
+      while (saving || isOpen()) { if (!(await save())) return false; }
+      showRefused();
+      const wrong = Object.keys(refused)[0];
+      if (!wrong) return true;
+      document.body.classList.remove('guide-mode');
+      step = SECTIONS.findIndex((s) => s.fields.some((f) => f.k === wrong));
+      renderSteps();
+      const el = document.getElementById('f_' + wrong);
+      el.closest('details').open = true;
+      el.focus();
+      return false;
+    }
+
+    // ── Read ──
+    async function readRows() {
+      const { data: rows, error, status } = await sb.from('tax_returns').select('tax_year,data,updated_at').eq('user_id', userId).order('updated_at', { ascending: false });
+      if (error) throw failure(error, status);
+      return rows || [];
+    }
+    const failure = (error, status) => Object.assign(new Error(error.message), { code: status ? error.code : 'offline' }); // 0: no answer at all
+    const help = (error) => window.BBTax.help(error, 'tr');
+    const byYear = (rows) => Object.fromEntries(rows.map((r) => [r.tax_year, r.data || {}]));
+
+    // Back in this window: another window or the chat may have saved something in the meantime
+    let lastRead = 0;
+    async function refresh() {
+      if (!userId || year === null || document.hidden || saving || Date.now() - lastRead < 2000) return;
+      if (isOpen()) { save(); return; }
+      lastRead = Date.now();
+      const before = writes;
+      const rows = await readRows().catch(() => null); // without an answer the screen stays as it is
+      if (!rows || !userId || before !== writes) return;
+      const old = JSON.stringify([data, Object.keys(rowsByYear)]);
+      rowsByYear = byYear(rows);
+      if (JSON.stringify([current(), Object.keys(rowsByYear)]) === old) return;
+      fillYearSelect(year);
+      update();
+      estimate();
+    }
+
+    // ── Estimate ──
+    let asked = 0; // only the answer to the last question counts
+    async function estimate() {
+      const turn = ++asked, d = data;
+      try {
+        const res = await fetch(SUPABASE_URL + '/functions/v1/abibot-chat', {
+          method: 'POST', headers: headers(),
+          // An open church question does not stop the calculation; the card then says that this tax is not included
+          body: JSON.stringify({ mode: 'tax_estimate', taxData: { church_member: false, ...d } }),
+        });
+        const out = await res.json();
+        if (!res.ok || !out.taxEstimate) throw new Error('estimate_' + res.status);
+        if (turn === asked) renderEstimate(out.taxEstimate, d);
+      } catch (e) {
+        if (turn === asked) renderEstimate(null);
+      }
+    }
+
+    function renderEstimate(est, d) { // d: what was calculated
+      const box = document.getElementById('estimate');
+      if (est && est.status === 'ok') {
+        const isRefund = est.refund >= 0;
+        const lo = Math.round(Math.min(est.low, est.high)), hi = Math.round(Math.max(est.low, est.high));
+        const steps = (est.steps || []).map((st) => `<tr><td>${esc(st.tr)}${st.form ? `<span class="form">ELSTER: ${esc(st.form)}</span>` : ''}</td><td class="amt">${eur(st.amount)}</td></tr>`).join('');
+        const keys = new Set(est.warnings), church = joint(d) ? [d.church_member, d.spouse_church_member] : [d.church_member];
+        if (church.some((answer) => answer == null)) { // whose answer is missing, the form knows better than the server
+          ['church_unknown', 'church_tax_mixed_simplified'].forEach((k) => keys.delete(k));
+          keys.add(church.includes(true) ? 'church_one_unknown' : 'church_unknown');
+        }
+        const warns = [...keys].map((w) => WARN_TR[w]).filter(Boolean);
+        box.innerHTML = `<div class="tax-card">
+          <div class="tax-card-title">Tahmini hesaplama · ${esc(est.tax_year)}</div>
+          <div class="tax-card-main ${isRefund ? 'refund' : 'due'}">${isRefund ? 'Tahmini iade' : 'Tahmini ek ödeme'}: ≈ ${eur(Math.round(Math.abs(est.refund)))}</div>
+          <div class="tax-card-range">Muhtemel aralık: ${lo < 0 ? '−' : ''}${eur(Math.abs(lo))} … ${hi < 0 ? '−' : ''}${eur(Math.abs(hi))} (eksi = ek ödeme)</div>
+          ${(() => { const g = (k) => (est.steps || []).find((x) => x.key === k); const due = g('due'), paid = g('paid');
+            return due && paid ? `<div style="font-size:12.5px;margin-bottom:4px">Yıllık vergi yükünüz: <strong>${eur(Math.round(due.amount))}</strong> · Maaştan kesilen: <strong>${eur(Math.round(paid.amount))}</strong></div>` : ''; })()}
+          <details><summary>Hesaplama adımları</summary><table class="tax-steps">${steps}</table></details>
+          ${warns.length ? `<ul>${warns.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
+          <div class="tax-card-foot">Bağlayıcı olmayan bir tahmindir. Resmî kaynaklardan alınmış, kontrol edilmiş değerlerle hesaplanır; kesin tutarı Finanzamt'ın Steuerbescheid'i belirler.</div>
+        </div>`;
+      } else if (est && est.status === 'missing_data') {
+        const labels = (est.missing || []).map(label);
+        box.innerHTML = `<div class="tax-card info"><div class="tax-card-title">Tahmini hesaplama</div>
+          <div>Hesaplama için şu bilgiler eksik:</div><ul>${labels.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div>`;
+      } else if (est && est.status === 'no_facts') {
+        box.innerHTML = `<div class="tax-card info"><div class="tax-card-title">Tahmini hesaplama</div>
+          <div>${esc(est.tax_year)} vergi yılı için kontrol edilmiş hesaplama değerleri henüz hazır değil. Bilgileriniz yine de kaydedilir.</div></div>`;
+      } else {
+        box.innerHTML = `<div class="tax-card info"><div class="tax-card-title">Tahmini hesaplama</div>
+          <div>Hesaplama şu anda yapılamadı.</div><button type="button" class="mode-toggle" id="estimate-again">Tekrar dene</button></div>`;
+      }
+    }
+
+    // ── Adım adım: ein Abschnitt pro Schritt, ausgeblendete Abschnitte werden übersprungen ──
+    let step = 0;
+    const visibleSteps = () => SECTIONS.map((s, i) => i).filter((i) => !SECTIONS[i].show || SECTIONS[i].show(data));
+    function sectionFilled(i) {
+      return SECTIONS[i].fields.some((f) => f.k && data[f.k] != null);
+    }
+    function renderSteps() {
+      const vis = visibleSteps();
+      if (!vis.includes(step)) step = vis.find((i) => i > step) ?? vis[vis.length - 1];
+      document.querySelectorAll('.section').forEach((det) => {
+        const i = Number(det.dataset.si);
+        det.classList.toggle('current', i === step);
+        if (i === step && !document.body.classList.contains('all-mode')) det.open = true;
+      });
+      const pos = vis.indexOf(step);
+      document.getElementById('steps').innerHTML = vis.map((i, n) =>
+        `<button type="button" class="step-pill${i === step ? ' active' : ''}${i !== step && sectionFilled(i) ? ' done' : ''}" data-step="${i}">${n + 1}. ${esc(SECTIONS[i].title)}</button>`).join('');
+      document.getElementById('progress-bar').style.width = Math.round(((pos + 1) / vis.length) * 100) + '%';
+      document.getElementById('step-prev').style.visibility = pos > 0 ? 'visible' : 'hidden';
+      const next = document.getElementById('step-next');
+      next.textContent = pos < vis.length - 1 ? 'İleri →' : '✓ Bitti: ELSTER’e geçiş';
+    }
+    function goStep(delta) {
+      const vis = visibleSteps();
+      const pos = vis.indexOf(step);
+      if (delta > 0 && pos === vis.length - 1) { showFinish(); return; }
+      step = vis[Math.min(Math.max(pos + delta, 0), vis.length - 1)];
+      renderSteps();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    // ── ELSTER'e aktarma rehberi (Ausfüllhilfe für Mein ELSTER) ──
+    // Zeigt die gespeicherten Angaben geordnet nach Formular, mit den
+    // Feldbezeichnungen, wie sie in Mein ELSTER stehen, und Kopier-Knopf.
+    // Keine Zeilennummern: die ändern sich jedes Jahr.
+    const deNum = (n, dec = 2) => Number(n).toLocaleString('de-DE', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: false });
+    const deDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${m[3]}.${m[2]}.${m[1]}` : ''; };
+    const has = (v) => v != null && v !== '';
+    const LSTB = 'Belegabruf ile otomatik gelir';
+
+    function guideForms(d) {
+      const isJoint = joint(d);
+      const forms = [];
+      const row = (de, tr, value, opts = {}) => (has(value) ? { de, tr, value, ...opts } : null);
+      const money = (v) => (has(v) ? deNum(v) : null);
+
+      // ESt 1 A
+      const famDe = { single: 'ledig', married: 'verheiratet', divorced: 'geschieden', widowed: 'verwitwet' }[d.marital_status];
+      const estRows = [
+        row('Familienstand', 'Medeni durum. Evli, boşanmış veya dul iseniz ELSTER tarihini de sorar (… seit dem).', famDe),
+        married(d) && d.spouse_lives_in_germany === true
+          ? row('Veranlagungsart', 'Ortak beyan (Zusammenveranlagung) mı, ayrı beyan mı?', d.joint_assessment === false ? 'Einzelveranlagung' : 'Zusammenveranlagung') : null,
+        row('Religion am 31.12.', 'Kilise üyesi değilseniz kilise vergisi olmayan seçeneği seçin.', d.church_member === true ? 'kirchensteuerpflichtig (EV / RK …)' : d.church_member === false ? 'nicht kirchensteuerpflichtig' : null),
+        isJoint ? row('Religion Ehegatte am 31.12.', 'Eşinizin dini (kilise vergisi).', d.spouse_church_member === true ? 'kirchensteuerpflichtig (EV / RK …)' : d.spouse_church_member === false ? 'nicht kirchensteuerpflichtig' : null) : null,
+        row('Einkommensersatzleistungen (z. B. Arbeitslosengeld, Elterngeld, Krankengeld)', 'İşsizlik parası, Elterngeld vb. Kurzarbeitergeld ise Lohnsteuerbescheinigung satır 15’te olup Anlage N’ye girilir.', money(d.wage_replacement_benefits)),
+        isJoint ? row('Einkommensersatzleistungen Ehegatte', 'Eşinizin aldığı işsizlik parası, Elterngeld vb.', money(d.spouse_wage_replacement_benefits)) : null,
+      ].filter(Boolean);
+      forms.push({ de: 'Hauptvordruck (ESt 1 A)', tr: 'Ana form: kişisel bilgiler', rows: estRows,
+        note: 'Ad, adres, vergi kimlik numarası (Steuer-ID) ve banka hesabınızı (IBAN) ELSTER’de kendiniz girin. Bu bilgileri burada saklamıyoruz.' });
+
+      // Anlage N je Person
+      const persons = [{ p: '', who: isJoint ? 'Person A (siz)' : '' }];
+      if (isJoint) persons.push({ p: 'spouse_', who: 'Person B (eşiniz)' });
+      persons.forEach(({ p, who }) => {
+        const g = (k) => d[p ? (p + k.replace(/^wage_tax_paid_lohnsteuer$/, 'wage_tax_paid')) : k];
+        const church = p ? d.spouse_church_member : d.church_member;
+        const rows = [
+          row('Bruttoarbeitslohn einschließlich Sachbezüge', 'Brüt ücret (Lohnsteuerbescheinigung satır 3)', money(g('gross_income_brutto')), { badge: LSTB }),
+          row('Lohnsteuer', 'Kesilen gelir vergisi (satır 4)', money(g('wage_tax_paid_lohnsteuer')), { badge: LSTB }),
+          row('Solidaritätszuschlag', 'Dayanışma vergisi (satır 5)', money(g('soli_paid')), { badge: LSTB }),
+          church === true ? row('Kirchensteuer des Arbeitnehmers', 'Kilise vergisi (satır 6)', money(g('church_tax_paid')), { badge: LSTB }) : null,
+        ].filter(Boolean);
+        const wk = [
+          row('Wege zwischen Wohnung und erster Tätigkeitsstätte: aufgesucht an Tagen', 'İşe gidilen gün sayısı. ELSTER ayrıca iş yerinin adresini ister.', has(g('working_days')) ? String(Math.round(g('working_days'))) : null),
+          row('einfache Entfernung in Kilometern (auf volle Kilometer abgerundet)', 'Tek yön mesafe, tam km’ye aşağı yuvarlanmış.', has(g('commute_distance_km')) ? String(Math.floor(g('commute_distance_km'))) : null),
+          row('Tagespauschale Homeoffice: Anzahl der Kalendertage', 'Evden çalışılan gün sayısı (işe gidilen günlerle aynı gün sayılmaz).', has(g('homeoffice_days')) ? String(Math.round(g('homeoffice_days'))) : null),
+          row('Aufwendungen für Arbeitsmittel (Summe)', 'İş araçları. ELSTER her kalemin türünü de sorar (Art der Arbeitsmittel).', money(g('work_equipment_eur'))),
+          row('Umzugskosten (beruflich veranlasst)', '“Weitere Werbungskosten” bölümünde.', money(g('relocation_costs_eur'))),
+          row('Weitere Werbungskosten / Sonstiges (z. B. Fortbildung, Berufsverband, Kontoführung)', 'Kurs, sendika aidatı, hesap ücreti. ELSTER’de uygun satıra dağıtın: Fortbildungskosten, Beiträge zu Berufsverbänden, Sonstiges.', money(g('other_work_expenses_eur'))),
+        ].filter(Boolean);
+        forms.push({ de: 'Anlage N' + (who ? ' – ' + who : ''), tr: 'Ücretli çalışma: ücret ve işe bağlı giderler', rows: rows.concat(wk),
+          note: 'Belegabruf açıksa işverenin bildirdiği tutarlar ELSTER’de hazır gelir. Sadece buradaki rakamlarla karşılaştırın, farklıysa Lohnsteuerbescheinigung geçerlidir.' });
+      });
+
+      // Anlage Vorsorgeaufwand
+      const vRows = [];
+      persons.forEach(({ p, who }) => {
+        const sfx = who ? ' – ' + who : '';
+        vRows.push(
+          row('Arbeitnehmeranteil zur gesetzlichen Rentenversicherung (Nr. 23 a/b der Lohnsteuerbescheinigung)' + sfx, 'Emeklilik sigortası çalışan payı', money(d[p + 'pension_insurance_employee']), { badge: LSTB }),
+          row('Beiträge zur gesetzlichen Krankenversicherung (Nr. 25)' + sfx, 'Sağlık sigortası', money(d[p + 'health_insurance_employee']), { badge: LSTB }),
+          row('Beiträge zur sozialen Pflegeversicherung (Nr. 26)' + sfx, 'Bakım sigortası', money(d[p + 'care_insurance_employee']), { badge: LSTB }),
+          row('Beiträge zur Arbeitslosenversicherung (Nr. 27)' + sfx, 'İşsizlik sigortası', money(d[p + 'unemployment_insurance_employee']), { badge: LSTB }),
+        );
+      });
+      forms.push({ de: 'Anlage Vorsorgeaufwand', tr: 'Sigorta primleri', rows: vRows.filter(Boolean),
+        note: 'Bu tutarlar Lohnsteuerbescheinigung’da yazar ve Belegabruf ile otomatik gelir. Özel sigortalar (ör. hayat, kaza) varsa ayrıca girin.' });
+
+      // Anlage WA-ESt
+      if (d.arrival_date_germany) {
+        forms.push({ de: 'Anlage WA-ESt', tr: 'Almanya’ya taşındığınız yıl: yurt dışı gelir', rows: [
+          row('Zuzug aus dem Ausland am', 'Almanya’ya taşınma tarihi', deDate(d.arrival_date_germany)),
+          row('Ausländische Einkünfte außerhalb der unbeschränkten Steuerpflicht', 'Taşınmadan önceki yurt dışı gelir, Euro’ya çevrilmiş. Vergi oranını etkiler (Progressionsvorbehalt).', money(d.foreign_income_before_arrival)),
+        ].filter(Boolean) });
+      }
+
+      // Anlage Unterhalt
+      if (d.family_support_turkey === true) {
+        forms.push({ de: 'Anlage Unterhalt', tr: 'Türkiye’deki yakınlara destek', rows: [
+          row('Anzahl der unterstützten Personen', 'Her hane (Haushalt) için ayrı bir Anlage Unterhalt doldurulur.', has(d.supported_persons_count) ? String(Math.round(d.supported_persons_count)) : null),
+          row('Summe der Unterhaltsleistungen', 'Yıl içinde gönderilen toplam. ELSTER her ödemeyi tarih ve tutarla ayrı ister.', money(d.support_payments_eur)),
+        ].filter(Boolean),
+          check: ['Desteklenen kişinin adı, doğum tarihi, adresi ve size yakınlığı', 'Her havalenin tarihi ve tutarı (banka dekontu)', 'Desteklenen kişinin kendi geliri ve varlığı', 'Türkiye’de resmi makamca onaylı Unterhaltserklärung (Almanca–Türkçe form, Bundeszentralamt für Steuern)'] });
+      }
+      return forms;
+    }
+
+    function renderGuide() {
+      const box = document.getElementById('elster-guide');
+      const forms = guideForms(data);
+      const rowsHtml = (rows) => rows.map((r, i) => `<tr>
+          <td class="lbl"><b>${esc(r.de)}</b><small>${esc(r.tr)}</small>${r.badge ? `<span class="eg-badge">${esc(r.badge)}</span>` : ''}</td>
+          <td class="val">${esc(r.value)}</td>
+          <td class="cp"><button type="button" class="eg-copy" data-copy="${esc(r.value)}">Kopyala</button></td></tr>`).join('');
+      box.innerHTML = `<div class="eg-intro">
+          <h2>ELSTER'e aktarma rehberi · ${esc(year)}</h2>
+          <ol>
+            <li>Mein ELSTER’e girin (hesabınız yoksa kayıt olun; aktivasyon kodu posta ile gelir).</li>
+            <li>“Formulare &amp; Leistungen → Einkommensteuer → Einkommensteuererklärung ${esc(year)}” açın ve “Belegabruf” ile verileri aldırın.</li>
+            <li>Aşağıdaki formları sırayla açın. Her satırda ELSTER’deki alanın adı ve sizin değeriniz var. “Kopyala” ile kopyalayıp yapıştırın.</li>
+            <li>“Prüfen” ile kontrol edin, sonra “Absenden” ile gönderin. Gelen Steuerbescheid’i sağdaki tahminle karşılaştırın.</li>
+          </ol>
+          <div class="eg-tools">
+            <button type="button" class="btn" id="guide-back">← Forma dön</button>
+            <button type="button" class="btn" id="guide-print">🖨 Yazdır / PDF</button>
+          </div>
+        </div>` + forms.map((f) => `<div class="eg-form">
+          <div class="eg-head"><b>${esc(f.de)}</b><span>${esc(f.tr)}</span></div>
+          ${f.note ? `<div class="eg-note">${esc(f.note)}</div>` : ''}
+          ${f.rows.length ? `<table class="eg-table">${rowsHtml(f.rows)}</table>` : '<div class="eg-empty">Bu form için henüz bilgi girmediniz.</div>'}
+          ${f.check ? `<div class="eg-note">ELSTER şunları da ister, hazırlayın:</div><ul class="eg-check">${f.check.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
+        </div>`).join('') + `<p class="privacy">Alan adları ELSTER’deki başlıklara göre yazılmıştır; satır numaraları her yıl değiştiği için verilmez. Takıldığınız yerde AbiBOT’a sorun.</p>`;
+    }
+
+    function openGuide() {
+      renderGuide();
+      document.body.classList.add('guide-mode');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function closeGuide() {
+      document.body.classList.remove('guide-mode');
+      renderSteps();
+    }
+    function showFinish() { openGuide(); }
+
+    async function copyValue(btn) {
+      const v = btn.dataset.copy || '';
+      let ok = true;
+      try { await navigator.clipboard.writeText(v); }
+      catch (e) {
+        const t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select();
+        try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+        t.remove();
+      }
+      btn.textContent = ok ? '✓ Kopyalandı' : 'Kopyalanamadı';
+      btn.classList.toggle('ok', ok);
+      setTimeout(() => { btn.textContent = 'Kopyala'; btn.classList.remove('ok'); }, 1500);
+    }
+
+    // ── Jahr wechseln ──
+    function selectYear(y) {
+      year = y;
+      unsaved = {}; saveError = '';
+      Object.keys(refused).forEach((k) => mark(k, ''));
+      document.getElementById('estimate').innerHTML = '';
+      update();
+      const u = new URL(location.href);
+      u.searchParams.set('yil', y);
+      history.replaceState(null, '', u);
+      estimate();
+    }
+
+    let factYears = null; // years the calculation has checked values for; null = not known
+    function fillYearSelect(selected) {
+      const now = new Date().getFullYear();
+      const years = new Set([selected, now, now - 1, now - 2, now - 3, now - 4, ...Object.keys(rowsByYear).map(Number)]);
+      const sel = document.getElementById('year-select');
+      sel.innerHTML = [...years].sort((a, b) => b - a)
+        .map((y) => `<option value="${y}">${y}${rowsByYear[y] ? ' ✓' : ''}${factYears && !factYears.has(y) ? ' (tahmin yok)' : ''}</option>`).join('');
+      sel.value = String(selected);
+    }
+
+    // ── Löschen ──
+    // First nothing may be on its way any more. "Silindi" only when a look into the database finds no row.
+    async function erase(y) {
+      const app = document.getElementById('app'), note = document.getElementById('delete-note'), button = document.activeElement;
+      note.textContent = '';
+      if (!confirm(y ? `${y} yılına ait tüm vergi bilgileriniz silinsin mi? Bu işlem geri alınamaz.`
+        : 'Bütün yıllara ait tüm vergi bilgileriniz silinsin mi? Bu işlem geri alınamaz.')) return;
+      app.inert = true;
+      note.textContent = 'Siliniyor…';
+      clearTimeout(timer); timer = null;
+      while (saving) await saving;
+      writes += 1;
+      const open = unsaved;
+      unsaved = {};
+      let rows = null, problem = 'Silinemedi. ';
+      try {
+        const all = sb.from('tax_returns').delete().eq('user_id', userId);
+        const { error, status } = await (y ? all.eq('tax_year', y) : all);
+        if (error) throw failure(error, status);
+        problem = 'Silindi mi, kontrol edilemedi. ';
+        rows = await readRows();
+        if (rows.some((r) => !y || r.tax_year === y)) { problem = 'Silinemedi. Tekrar dene.'; rows = null; }
+      } catch (e) { problem += help(e); }
+      writes += 1;
+      app.inert = false;
+      button.focus();
+      if (!userId) return;
+      if (!rows) {
+        unsaved = open;
+        note.textContent = problem;
+        renderState();
+        return;
+      }
+      rowsByYear = byYear(rows);
+      fillYearSelect(year);
+      selectYear(year);
+      note.textContent = y ? `${y} yılının bilgileri silindi.` : 'Tüm vergi bilgilerin silindi.';
+      if (!y && await hasSummary()) {
+        note.insertAdjacentHTML('beforeend', ' Danışman siparişine yazdığın özet ayrı duruyor; silinmesini istersen <a href="iletisim.html?konu=kvkk">bize yaz</a>.');
+      }
+    }
+    // The summary for a tax adviser belongs to the order and is not deleted here. Not known → rather say it.
+    async function hasSummary() {
+      const { data: rows, error } = await sb.from('tax_orders').select('id').eq('user_id', userId).not('summary_text', 'is', null).limit(1);
+      return !!error || rows.length > 0;
+    }
+
+    // ── Start ──
+    // Without a login nothing of the form stays on the screen
+    function showGate() {
+      userId = null; jwt = ''; data = {}; rowsByYear = {}; unsaved = {}; refused = {}; asked += 1;
+      clearTimeout(timer); timer = null;
+      document.getElementById('app').hidden = true;
+      ['sections', 'elster-guide', 'estimate'].forEach((id) => { document.getElementById(id).innerHTML = ''; });
+      const g = document.getElementById('gate');
+      g.innerHTML = `Vergi formunu kullanmak için <a href="login.html?redirect=${encodeURIComponent('vergi-formu.html' + location.search)}">giriş yap</a>.`;
+      g.hidden = false;
+    }
+
+    // An empty form instead of the saved one would look as if everything were gone, so nothing opens until the rows are here
+    async function load() {
+      const g = document.getElementById('gate');
+      let rows;
+      g.hidden = true;
+      try { rows = await readRows(); }
+      catch (e) {
+        g.innerHTML = '<p role="alert">Vergi bilgilerin yüklenemedi. Kayıtlı bilgilerin duruyor. ' + help(e) + '</p><button type="button" class="btn" id="load-again" style="margin-top:12px">Tekrar dene</button>';
+        g.hidden = false;
+        document.getElementById('load-again').addEventListener('click', load, { once: true });
+        return;
+      }
+      if (!userId) return;
+      lastRead = Date.now();
+      rowsByYear = byYear(rows);
+      const qs = Number(new URLSearchParams(location.search).get('yil'));
+      const latest = rows[0] ? rows[0].tax_year : new Date().getFullYear() - 1;
+      const start = qs >= 2000 && qs <= 2100 ? qs : latest;
+      fillYearSelect(start);
+      document.getElementById('app').hidden = false;
+      selectYear(start);
+      const { data: facts } = await sb.from('tax_facts').select('tax_year').eq('active', true).not('verified_at', 'is', null);
+      if (facts && facts.length && userId) { factYears = new Set(facts.map((r) => r.tax_year)); fillYearSelect(year); }
+    }
+
+    async function init() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) { showGate(); return; }
+      userId = session.user.id;
+      jwt = session.access_token;
+      sb.auth.onAuthStateChange((event, now) => {
+        if (!userId) return;
+        if (event === 'SIGNED_OUT' || (now && now.user.id !== userId)) showGate();
+        else if (now) jwt = now.access_token;
+      });
+
+      renderForm();
+      document.getElementById('year-select').addEventListener('change', async (e) => {
+        // Offene Änderungen erst für das alte Jahr speichern.
+        const sections = document.getElementById('sections');
+        sections.inert = true;
+        const done = await settle();
+        sections.inert = false;
+        if (done) selectYear(Number(e.target.value)); else e.target.value = String(year);
+      });
+      document.getElementById('save-again').addEventListener('click', save);
+      document.getElementById('estimate').addEventListener('click', (e) => { if (e.target.closest('#estimate-again')) estimate(); });
+      document.getElementById('delete-year').addEventListener('click', () => erase(year));
+      document.getElementById('delete-all').addEventListener('click', () => erase(null));
+      document.getElementById('step-prev').addEventListener('click', () => goStep(-1));
+      document.getElementById('step-next').addEventListener('click', () => goStep(1));
+      document.getElementById('steps').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-step]');
+        if (b) { step = Number(b.dataset.step); renderSteps(); document.querySelector('.step-pill.active').focus(); }
+      });
+      document.getElementById('mode-toggle').addEventListener('click', (e) => {
+        const all = document.body.classList.toggle('all-mode');
+        e.target.textContent = all ? 'Adım adım göster' : 'Tüm bölümleri tek sayfada göster';
+      });
+      document.getElementById('open-guide').addEventListener('click', openGuide);
+      document.getElementById('elster-guide').addEventListener('click', (e) => {
+        const c = e.target.closest('.eg-copy');
+        if (c) { copyValue(c); return; }
+        if (e.target.closest('#guide-back')) closeGuide();
+        else if (e.target.closest('#guide-print')) window.print();
+      });
+
+      document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); else refresh(); });
+      window.addEventListener('focus', refresh);
+      window.addEventListener('pagehide', leave);
+      window.addEventListener('online', save);
+      window.addEventListener('beforeunload', (e) => { // only when leaving would lose something
+        if ((isOpen() && saveError) || Object.keys(refused).length) { e.preventDefault(); e.returnValue = true; }
+      });
+      load();
+    }
+
+    init();
+  </script>
+  <script src="legal-footer.js" defer></script>
+<div id="bb-sandbox-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#D42B2B;color:#fff;font:600 12px/1.2 system-ui,sans-serif;text-align:center;padding:6px 8px;pointer-events:none;letter-spacing:.02em">SANDBOX — test environment, no real data</div></body>
+</html>
